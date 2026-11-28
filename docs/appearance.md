@@ -13,11 +13,26 @@ errors, are translated too.
 
 ## Light, dark and accent colour
 
-*Theme* switches between light, dark and *System*, which follows your
-operating system and changes with it in the evening. The *Accent color*
+*Theme* switches between light, dark and *Automatic*, which follows your
+operating system and changes with it in the evening. New accounts start
+with Automatic, and a member who has not chosen light or dark yet follows
+the system even when the administrator picked a dark theme. The *Accent color*
 tints buttons, links and highlights. Both built-in colour schemes meet WCAG
 AA contrast; a very light or very dark accent colour can lower it, so check
 that text on buttons stays readable.
+
+### Switch by sunset and sunrise
+
+With *Automatic* selected and at least one saved place, the
+setting *Switch by sunset and sunrise* appears. Choose a place and the page is
+dark between sunset and sunrise there and light otherwise, whatever the
+operating system says. The browser works the times out from the date and the
+place's coordinates, so nothing is sent anywhere and it works offline; it
+checks once a minute. The place is stored with your account, together with its
+coordinates, so the schedule keeps working if you delete the place. Choose
+*Follow the system setting* to turn it off. The schedule is not applied when a
+theme made for only light or dark is in use, or when you pick light or dark
+yourself.
 
 ## Theme gallery
 

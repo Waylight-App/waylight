@@ -131,3 +131,54 @@ func TestAppearanceMigrationKeepsTheRow(t *testing.T) {
 		t.Fatalf("%+v %v", got, err)
 	}
 }
+
+// TestSunPlaceIsPersonal: the place of the sun schedule (#863) is saved with
+// the account and not inherited from the admin, whose place is theirs alone.
+func TestSunPlaceIsPersonal(t *testing.T) {
+	repo := NewRepository(dbtest.Open(t, "appearance", Migrations()))
+	admin := kernel.WithPrincipal(context.Background(), kernel.AdminPrincipal())
+	anna := kernel.WithPrincipal(context.Background(), kernel.Principal{AccountID: "anna", Role: "member"})
+	place, err := domain.NewSunPlace("home", 52.52, 13.4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := domain.Default()
+	a.SetSunPlace(place)
+	if err := repo.Save(admin, a); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := repo.Load(admin); got.SunPlace() != place {
+		t.Fatalf("admin: %+v", got.SunPlace())
+	}
+	if got, _ := repo.Load(anna); got.SunPlace() != (domain.SunPlace{}) {
+		t.Fatalf("anna inherited the admin's place: %+v", got.SunPlace())
+	}
+}
+
+// TestMemberFollowsSystemScheme: light or dark is the account's own choice, so
+// a member who starts from the admin's look follows the system (#863), unless
+// the admin's look is a theme made for one scheme.
+func TestMemberFollowsSystemScheme(t *testing.T) {
+	repo := NewRepository(dbtest.Open(t, "appearance", Migrations()))
+	admin := kernel.WithPrincipal(context.Background(), kernel.AdminPrincipal())
+	anna := kernel.WithPrincipal(context.Background(), kernel.Principal{AccountID: "anna", Role: "member"})
+	dark, err := domain.NewAppearance(domain.ThemeDark, "", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.Save(admin, dark); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := repo.Load(admin); got.Theme() != domain.ThemeDark {
+		t.Fatalf("admin keeps dark, got %q", got.Theme())
+	}
+	if got, _ := repo.Load(anna); got.Theme() != domain.ThemeSystem {
+		t.Fatalf("anna should follow the system, got %q", got.Theme())
+	}
+	if err := repo.Save(anna, dark); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := repo.Load(anna); got.Theme() != domain.ThemeDark {
+		t.Fatalf("anna's own choice is kept, got %q", got.Theme())
+	}
+}

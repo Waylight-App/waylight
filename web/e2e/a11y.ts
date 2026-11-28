@@ -24,7 +24,9 @@ export async function expectAccessible(page: Page, view: string, include?: strin
   );
   // Soft: one run lists the violations of every view.
   expect.soft(report, `accessibility violations in ${view}`).toEqual([]);
-  expect.soft(await unnamedButtons(page, include), `buttons without an accessible name in ${view}`).toEqual([]);
+  expect
+    .soft(await unnamedButtons(page, include), `buttons without an accessible name in ${view}`)
+    .toEqual([]);
 }
 
 /**
@@ -50,9 +52,11 @@ export function unnamedButtons(page: Page, include = 'body'): Promise<string[]> 
     const name = (el: Element): string => {
       const ids = el.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
       const labelled = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
-      return [labelled, el.getAttribute('aria-label') ?? '', text(el), el.getAttribute('title') ?? '']
-        .map((s) => s.trim())
-        .find((s) => s !== '') ?? '';
+      return (
+        [labelled, el.getAttribute('aria-label') ?? '', text(el), el.getAttribute('title') ?? '']
+          .map((s) => s.trim())
+          .find((s) => s !== '') ?? ''
+      );
     };
     return [...document.querySelectorAll(scope)]
       .flatMap((root) => [...root.querySelectorAll('button, [role="button"]')])

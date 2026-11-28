@@ -81,8 +81,9 @@ func (r *Repository) Load(ctx context.Context) (domain.Appearance, error) {
 		if aerr == nil {
 			a.SetAccessibility(access)
 		}
-		// The place is one of the account's own saved places.
-		if sun, serr := domain.NewSunPlace(sunID, sunLat, sunLon); serr == nil {
+		// The place is one of the account's own saved places, so a member
+		// who starts from the admin's look never gets the admin's.
+		if sun, serr := domain.NewSunPlace(sunID, sunLat, sunLon); serr == nil && rowAccount == account {
 			a.SetSunPlace(sun)
 		}
 	}

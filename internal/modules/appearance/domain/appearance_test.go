@@ -115,3 +115,35 @@ func TestAccessibility(t *testing.T) {
 		t.Error("unknown text size accepted")
 	}
 }
+
+func TestSunPlace(t *testing.T) {
+	if Default().SunPlace() != (SunPlace{}) {
+		t.Fatal("default follows the system")
+	}
+	if p, err := NewSunPlace("  ", 1, 2); err != nil || p != (SunPlace{}) {
+		t.Fatalf("empty id switches the schedule off: %+v %v", p, err)
+	}
+	if p, err := NewSunPlace("home", 52.5, 13.4); err != nil || p.ID != "home" {
+		t.Fatalf("valid place: %+v %v", p, err)
+	}
+	for name, c := range map[string]struct {
+		id       string
+		lat, lon float64
+	}{"latitude": {"home", 91, 0}, "longitude": {"home", 0, -181}, "control character": {"ho\nme", 0, 0}, "too long": {strings.Repeat("a", 65), 0, 0}} {
+		if _, err := NewSunPlace(c.id, c.lat, c.lon); err == nil {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}
+
+func TestSingleSchemeThemeCSS(t *testing.T) {
+	if IsSingleSchemeThemeCSS("body { color: red }") {
+		t.Error("own CSS is no theme")
+	}
+	if !IsSingleSchemeThemeCSS(ThemeCSSMarker + "x */\n:root{}") {
+		t.Error("a theme without a dark block is single-scheme")
+	}
+	if IsSingleSchemeThemeCSS(ThemeCSSMarker + "x */\n" + darkVariantSelector + "{}") {
+		t.Error("a theme with a dark block has variants")
+	}
+}

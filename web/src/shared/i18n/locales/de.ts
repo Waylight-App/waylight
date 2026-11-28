@@ -294,9 +294,14 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.remove_widget': 'Widget entfernen',
   'appearance.theme_locked': 'Design und Akzentfarbe legt deine Organisation fest.',
   'appearance.theme': 'Farbschema',
-  'appearance.system': 'System',
+  'appearance.system': 'Automatisch',
   'appearance.light': 'Hell',
   'appearance.dark': 'Dunkel',
+  'appearance.sun_place': 'Nach Sonnenuntergang und -aufgang wechseln',
+  'appearance.sun_place_system': 'Der Systemeinstellung folgen',
+  'appearance.sun_place_deleted': 'Ein gelöschter Ort',
+  'appearance.sun_place_hint':
+    'Automatisch ist nach Sonnenuntergang am gewählten Ort dunkel und nach Sonnenaufgang hell. Die Uhrzeit wird im Browser berechnet, es wird nichts gesendet.',
   'appearance.accent_color': 'Akzentfarbe',
   'appearance.accent_hint': 'Ein Design setzt diese Farbe; du kannst sie danach hier ändern.',
   'appearance.custom_css_override_variables_such_as':

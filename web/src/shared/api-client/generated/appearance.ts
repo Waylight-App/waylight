@@ -49,10 +49,25 @@ export interface AppearanceDTO {
    */
   simpleView?: boolean;
   /**
+   * SunPlace is the saved place whose sunset and sunrise switch the
+   * automatic scheme (#863); an empty id means the system decides. Always
+   * sent in answers, omitted on PUT to keep the stored value.
+   */
+  sunPlace?: SunPlaceDTO;
+  /**
    * ThemeLocked: the organisation set theme and accent colour (#305); a
    * change to them is ignored. Never read from a PUT.
    */
   themeLocked?: boolean;
+}
+/**
+ * SunPlaceDTO is a saved place with its coordinates copied, so the schedule
+ * goes on working when the place is deleted.
+ */
+export interface SunPlaceDTO {
+  id: string;
+  lat: number /* float64 */;
+  lon: number /* float64 */;
 }
 /**
  * ThemeDTO is a gallery theme.

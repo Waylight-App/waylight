@@ -36,6 +36,10 @@ The options are part of `GET /api/appearance` (`textSize`, `highContrast`,
   - the new-tab, tab rules and widget settings dialogs, the tab menu and the background picker;
   - the dashboard in dark mode and on a phone.
 
+  The same run lists every button without an accessible name, including
+  buttons that only fade in on hover or focus, such as the help button of a
+  widget; axe cannot see those while they are faded out.
+
   A new violation fails CI.
 
 - **Contrast unit tests:**

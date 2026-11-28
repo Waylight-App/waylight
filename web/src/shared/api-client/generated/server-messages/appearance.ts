@@ -16,6 +16,8 @@ export const serverMessages = {
   srv_8527099a2a6e9931: "The file is not a Waylight theme (JSON).",
   srv_d55a4312396d903f: "The language must be en, de or empty (browser).",
   srv_64b6233c48b2792b: "The launcher shows both, services or bookmarks.",
+  srv_b5fe3821019d8977: "The place has no valid coordinates.",
+  srv_f8bccd0b00bc392c: "The place is not valid.",
   srv_a285cd5903e89e3c: "The scheme must be light or dark.",
   srv_0b5bd2bd6b39fd9a: "The start page shows everyday topics or also the home network.",
   srv_f3897995feaf1292: "The text size must be normal, large or larger.",
