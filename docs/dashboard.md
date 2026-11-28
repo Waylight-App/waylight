@@ -114,18 +114,20 @@ answered.
 
 | Template | Today | My things | System (admins) |
 | --- | --- | --- | --- |
-| Family | Weather, to-dos, calendar, waste collection, parcels, meal plan, chores, family board | Shopping list, birthdays, notes | Services |
-| Homelab | Clock, to-dos | Bookmarks | Services, backups, host metrics, containers, drive health |
-| Work | Calendar, to-dos, focus timer | Mail, notes, bookmarks | Services |
-| Wall tablet | Large clock, weather, calendar, departures | | Services |
+| Family | Tonight card, to-dos, calendar, waste collection, parcels, meal plan, chores, family board | Shopping list, birthdays, notes, countdown, habits, bookmarks | Services |
+| Homelab | Tonight card, to-dos | Bookmarks, news, notes | Services, backups, host metrics, containers, drive health, internet speed |
+| Work | Tonight card, calendar, to-dos, focus timer | Mail, notes, bookmarks, habits, news, countdown | Services |
+| Wall tablet | Tonight card, weather, calendar, departures, birthdays, countdown | | Services |
 
 A template creates a tab laid out in [zones](#zones) with its widgets
-placed, including the phone layout. Every row of a zone fills the full
-width: Family starts with two rows of small tiles, Homelab and Work use
-medium tiles of a third of the width, and the services span the System zone.
+placed, including the phone layout. Every template starts with the Tonight card
+in the Today zone, and every row of a zone fills the full width: Family adds
+small tiles beside it and medium tiles below, Homelab and Work pair it with
+half-width tiles, and the services span the System zone.
 Status widgets in the System zone feed the attention line.
-Templates with a weather widget ask for a location first (search or *Use my
-location*; *Set it up later* skips it). Widgets that need a service or a
+Every template asks for a location first (search or *Use my
+location*; *Set it up later* skips it), because the Tonight card shows its
+weather. Widgets that need a service or a
 setting show *Set up* or what is missing. Kiosk mode, night dimming and large
 text for a wall tablet are set on the kiosk display itself;
 [Set up a wall tablet](accounts.md#setting-up-a-wall-tablet) does both in
@@ -230,11 +232,11 @@ switching zones off again brings back the old layout unchanged. On phones the
 zones stack, one widget below the other.
 
 Only admins see the System zone; members and guests see Today and My things.
-Outside edit mode a zoned tab stays quiet: widgets with nothing to show, such
-as a calendar without upcoming events, a to-do list with nothing open, no
-parcels on the way or a services widget without services, are left out until
-there is something to show again. A widget whose source cannot be reached
-stays, so the problem is seen.
+A widget with nothing to show, such as a calendar without upcoming events, a
+to-do list with nothing open or no parcels on the way, stays in its place
+with a quiet empty state and one action: a small tile offers to open the
+widget, where you add something or connect the source. The dashboard looks
+the same outside and inside edit mode, so starting edit mode moves nothing.
 
 Every widget names itself the same way: its icon and title in one header,
 with the edit buttons at the end of that line in edit mode. Colour is kept
