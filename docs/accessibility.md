@@ -53,7 +53,8 @@ The options are part of `GET /api/appearance` (`textSize`, `highContrast`,
 | Keys                                | Action                                                               |
 | ----------------------------------- | -------------------------------------------------------------------- |
 | `Ctrl+K` or `/`                     | Open the quick search                                                |
-| `1` … `9`                           | Switch to tab 1 to 9                                                 |
+| `Alt+1` … `Alt+9`                   | Switch to tab 1 to 9                                                 |
+| `1` … `9`                           | Open the first nine links of the quick links widget                  |
 | `e`                                 | Start or finish edit mode                                            |
 | `?`                                 | Show all shortcuts                                                   |
 | `Ctrl+Z`, `Ctrl+Shift+Z` / `Ctrl+Y` | Undo and redo in edit mode                                           |

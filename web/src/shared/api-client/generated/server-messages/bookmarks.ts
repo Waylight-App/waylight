@@ -10,6 +10,7 @@ export const serverMessages = {
   srv_d7bffa395fc89711: "Enable fetching titles and icons in the bookmark settings first.",
   srv_f8405f015011b4d0: "Enable the link check in the bookmark settings first.",
   srv_2e56580cd044b5c5: "No bookmarks found. Please export your bookmarks as HTML from the browser.",
+  srv_448803e71f1cacfd: "Open the widget settings to choose up to twelve bookmarks and their order. Without a choice it shows your first bookmarks.",
   srv_7cdf99ade35d99e3: "Tags may only contain letters, digits, - and _ (max. 30 characters).",
   srv_781f5105c04c646b: "The bookmark does not exist.",
   srv_0e33c72d2ab4fc96: "The bookmark has no icon.",
@@ -20,6 +21,7 @@ export const serverMessages = {
   srv_c64f54da73ed8e20: "The icon must be a PNG, ICO, JPEG, GIF or WebP image of at most 64 KB.",
   srv_8dec33ac27b43136: "The page could not be read.",
   srv_1fd35c867febde72: "The title must be at most 200 characters long.",
+  srv_20bb576e6a764ff1: "Your favourite bookmarks as tiles; the keys 1 to 9 open the first nine.",
   srv_f2f1b3752718ef15: "Your links, sorted into folders and tags.",
 } as const;
 

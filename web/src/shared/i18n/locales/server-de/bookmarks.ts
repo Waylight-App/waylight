@@ -6,6 +6,11 @@ import type { ServerMessageKey } from '../../../api-client/generated/server-mess
  * compile error. The English original is shown as a comment above each entry.
  */
 export const serverDe: Record<ServerMessageKey, string> = {
+  // Open the widget settings to choose up to twelve bookmarks and their order. Without a choice it shows your first bookmarks.
+  srv_448803e71f1cacfd:
+    'Wähle in den Widget-Einstellungen bis zu zwölf Lesezeichen und ihre Reihenfolge. Ohne Auswahl zeigt das Widget deine ersten Lesezeichen.',
+  // Your favourite bookmarks as tiles; the keys 1 to 9 open the first nine.
+  srv_20bb576e6a764ff1: 'Deine Lieblings-Lesezeichen als Kacheln; die Tasten 1 bis 9 öffnen die ersten neun.',
   // A bookmark can have at most 10 tags.
   srv_350d099c21ede260: 'Ein Lesezeichen kann höchstens 10 Tags haben.',
   // At most {max} bookmarks can be imported at once.

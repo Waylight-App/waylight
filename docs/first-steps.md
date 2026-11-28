@@ -11,7 +11,7 @@ The bar at the top holds, from left to right, the tabs, the search field, the
 launcher and the account menu. Below it sit the widgets of the current tab on
 a grid of twelve columns.
 
-Press `?` to see every keyboard shortcut. `1` to `9` switch tabs, and `Ctrl+K`
+Press `?` to see every keyboard shortcut. `Alt+1` to `Alt+9` switch tabs, and `Ctrl+K`
 or `/` opens the quick search from anywhere.
 
 ## 2. Make a tab of your own
