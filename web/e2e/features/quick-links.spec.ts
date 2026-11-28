@@ -29,9 +29,9 @@ test('quick links open with the digits 1 to 9 (#859)', async ({ page }) => {
   await page.getByRole('button', { name: '+ Tab' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Quick');
   await page.getByRole('button', { name: 'Create' }).click();
-  // The offer of tab rules shows only once per account.
+  // A new tab offers rules (#673); decline them.
   const offer = page.getByTestId('tab-rule-offer');
-  if (await offer.isVisible()) await offer.getByRole('button', { name: 'Got it' }).click();
+  await offer.getByRole('button', { name: 'No, thanks' }).click();
   await page.getByRole('button', { name: '+ Add widget' }).click();
   await page.getByRole('button', { name: /^Quick links/ }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
