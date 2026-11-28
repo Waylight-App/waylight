@@ -37,3 +37,13 @@ test('a plain question in the search finds the help of a widget (#678)', async (
     page.getByRole('dialog', { name: 'About Notes' }).getByRole('heading', { name: 'How to set it up' }),
   ).toBeVisible();
 });
+
+// Widget help is reachable outside edit mode (#857): every card that offers
+// help has the button, with a name, also when it has no title bar.
+test('help is a named button on every card, also without a title bar (#857)', async ({ page }) => {
+  await logIn(page);
+  await expect(page.getByRole('button', { name: /^Help for / }).first()).toBeAttached();
+  for (const card of await page.locator('article.widget:not(:has(header)):has(button.help)').all()) {
+    await expect(card.getByRole('button', { name: /^Help for / })).toHaveCount(1);
+  }
+});

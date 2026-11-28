@@ -123,6 +123,14 @@ schemas:
       textSize: { type: string, enum: [normal, large, larger], description: "Scales the whole interface (#681). Empty or left out on PUT keeps the stored value" }
       highContrast: { type: boolean, description: "High-contrast colours of the light or dark scheme (#681); replaces theme, accent colour and background. Left out on PUT keeps the stored value" }
       simpleView: { type: boolean, description: "One column of compact views without edit controls (#681). Left out on PUT keeps the stored value" }
+      sunPlace:
+        type: object
+        description: "Saved place whose sunset and sunrise switch the automatic scheme (#863). An empty id follows the system. Left out on PUT keeps the stored value"
+        required: [id, lat, lon]
+        properties:
+          id: { type: string, maxLength: 64 }
+          lat: { type: number, minimum: -90, maximum: 90 }
+          lon: { type: number, minimum: -180, maximum: 180 }
   ThemeFile:
     type: object
     additionalProperties: false

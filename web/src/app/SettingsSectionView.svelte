@@ -72,6 +72,7 @@
     current={appearance}
     onchange={onappearance}
     {advanced}
+    places={modules.has('places') ? container.places : undefined}
   />
 {:else if id === 'search'}
   <SearchSettings search={container.search} keywordTargets={() => keywordTargets(container, modules)} />

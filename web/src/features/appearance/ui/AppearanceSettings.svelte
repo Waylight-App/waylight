@@ -4,6 +4,7 @@
   import { errorMessage } from '../../../shared/api-client/http';
   import { type Appearance, parseTextSize, TEXT_SIZES } from '../domain/appearance';
   import type { AppearanceUseCases } from '../usecase/appearanceUseCases';
+  import type { SavedPlace, SavedPlaces } from '../../../shared/places/places';
   import ThemeGallery from './ThemeGallery.svelte';
 
   /** Props of the appearance settings section. */
@@ -14,14 +15,31 @@
     onchange: (a: Appearance) => void;
     /** Shows the advanced fields (#602); custom CSS that is set stays visible anyway. */
     advanced?: boolean;
+    /** Saved places for the sun schedule (#863); left out while the places module is off. */
+    places?: SavedPlaces;
   }
-  let { appearance, current, onchange, advanced = true }: Props = $props();
+  let { appearance, current, onchange, advanced = true, places }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   let form = $state<Appearance>({ ...current, textSize: parseTextSize(current.textSize) });
   let error = $state('');
   let saved = $state(false);
   let picking = $state(false);
+  let savedPlaces = $state<SavedPlace[]>([]);
+  $effect(() => {
+    places
+      ?.list()
+      .then((l) => (savedPlaces = l))
+      .catch(() => (savedPlaces = []));
+  });
+
+  // The schedule keeps the coordinates of the place, so it goes on working
+  // when the place is deleted; the place stays chosen until another is picked.
+  const sunPlaceId = $derived(form.sunPlace?.id ?? '');
+  function pickSunPlace(id: string) {
+    const place = savedPlaces.find((p) => p.id === id);
+    form.sunPlace = place ? { id: place.id, lat: place.lat, lon: place.lon } : { id: '', lat: 0, lon: 0 };
+  }
   const loadPicker = () => import('./BackgroundPicker.svelte');
 
   // The picker saves right away, like on the dashboard; the rest of the
@@ -87,6 +105,27 @@
       <option value="dark">{t('appearance.dark')}</option>
     </select>
   </label>
+  {#if form.theme === 'system' && (savedPlaces.length || sunPlaceId)}
+    <label class="field">
+      <span>{t('appearance.sun_place')}</span>
+      <select
+        class="input"
+        value={sunPlaceId}
+        aria-describedby="sun-place-hint"
+        disabled={form.themeLocked}
+        onchange={(e) => pickSunPlace(e.currentTarget.value)}
+      >
+        <option value="">{t('appearance.sun_place_system')}</option>
+        {#each savedPlaces as p (p.id)}
+          <option value={p.id}>{p.label ? `${p.name} – ${p.label}` : p.name}</option>
+        {/each}
+        {#if sunPlaceId && !savedPlaces.some((p) => p.id === sunPlaceId)}
+          <option value={sunPlaceId}>{t('appearance.sun_place_deleted')}</option>
+        {/if}
+      </select>
+    </label>
+    <p class="muted small" id="sun-place-hint">{t('appearance.sun_place_hint')}</p>
+  {/if}
   <label class="field">
     <span>{t('appearance.accent_color')}</span>
     <span class="color">

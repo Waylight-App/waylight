@@ -32,16 +32,29 @@ type AppearanceDTO struct {
 	// SimpleView shows one column of compact views without edit controls
 	// (#681); always sent in answers, omitted on PUT to keep the stored value.
 	SimpleView *bool `json:"simpleView,omitempty"`
+	// SunPlace is the saved place whose sunset and sunrise switch the
+	// automatic scheme (#863); an empty id means the system decides. Always
+	// sent in answers, omitted on PUT to keep the stored value.
+	SunPlace *SunPlaceDTO `json:"sunPlace,omitempty"`
 	// ThemeLocked: the organisation set theme and accent colour (#305); a
 	// change to them is ignored. Never read from a PUT.
 	ThemeLocked bool `json:"themeLocked,omitempty"`
+}
+
+// SunPlaceDTO is a saved place with its coordinates copied, so the schedule
+// goes on working when the place is deleted.
+type SunPlaceDTO struct {
+	ID  string  `json:"id"`
+	Lat float64 `json:"lat"`
+	Lon float64 `json:"lon"`
 }
 
 // Appearance maps an AppearanceResponse.
 func Appearance(r usecase.AppearanceResponse) AppearanceDTO {
 	return AppearanceDTO{Theme: r.Theme, AccentColor: r.AccentColor, BackgroundImage: r.BackgroundImage, CustomCSS: r.CustomCSS, Language: r.Language,
 		GreetingName: r.GreetingName, GreetingMoment: r.GreetingMoment, Launcher: r.Launcher, Profile: r.Profile, ThemeLocked: r.ThemeLocked,
-		ShowAdvanced: &r.ShowAdvanced, TextSize: r.TextSize, HighContrast: &r.HighContrast, SimpleView: &r.SimpleView}
+		ShowAdvanced: &r.ShowAdvanced, TextSize: r.TextSize, HighContrast: &r.HighContrast, SimpleView: &r.SimpleView,
+		SunPlace: &SunPlaceDTO{ID: r.SunPlace.ID, Lat: r.SunPlace.Lat, Lon: r.SunPlace.Lon}}
 }
 
 // ThemeDTO is a gallery theme.

@@ -288,9 +288,14 @@ export const en = {
   'dashboard.remove_widget': 'Remove widget',
   'appearance.theme_locked': 'Your organisation sets the theme and the accent colour.',
   'appearance.theme': 'Theme',
-  'appearance.system': 'System',
+  'appearance.system': 'Automatic',
   'appearance.light': 'Light',
   'appearance.dark': 'Dark',
+  'appearance.sun_place': 'Switch by sunset and sunrise',
+  'appearance.sun_place_system': 'Follow the system setting',
+  'appearance.sun_place_deleted': 'A deleted place',
+  'appearance.sun_place_hint':
+    'Automatic is dark after sunset at the chosen place and light after sunrise. The time is worked out in the browser; nothing is sent anywhere.',
   'appearance.accent_color': 'Accent color',
   'appearance.accent_hint': 'A design sets this colour; change it here afterwards.',
   'appearance.custom_css_override_variables_such_as':
@@ -574,7 +579,13 @@ export const en = {
   'services.delete': 'Delete {name}',
   'services.defaults_to_the_url': 'defaults to the address',
   'services.no_services_yet_add_them_under': 'No services yet. Add them under Settings → Services.',
-  'services.response_time_of_over_24_hours': 'Response time of {name} over 24 hours',
+  'services.latency_caption': 'Response time, 24 h',
+  'services.latency_ms': '{value} ms',
+  'services.latency_down': 'Down',
+  'services.latency_summary':
+    'Response time of {name} over the last 24 hours: latest {latest} ms, average {average} ms, highest {max} ms. Outages: {outages}.',
+  'services.latency_summary_none':
+    'Response time of {name} over the last 24 hours: no answer. Outages: {outages}.',
   'services.tls_certificate_expires': 'Certificate expires {value}',
   'services.wake_up_wake_on_lan': 'Wake up (Wake-on-LAN)',
   'services.wake_up': 'Wake up {name}',
@@ -1251,6 +1262,10 @@ export const en = {
   'sharing.group': 'Group: {name}',
   'sharing.unknown_group': 'A group that no longer exists (only you see this)',
   'sharing.not_yours': 'Shared with you; only its owner can change it.',
+  'sharing.shared_with_group': 'Shared with {group}',
+  'sharing.shared_with_everyone': 'Shared with everyone',
+  'sharing.shared_with_a_group': 'Shared with a group',
+  'sharing.template_share': 'Who shares the shopping list and board',
   'auth.private_by_default': 'My new entries are private',
   'auth.private_by_default_hint':
     'Until now your notes, to-dos and lists were visible to everyone on this instance. With members, choose whether your new entries are only for you. Existing entries stay as they are.',

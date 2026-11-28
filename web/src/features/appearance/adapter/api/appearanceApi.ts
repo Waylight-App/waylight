@@ -26,6 +26,7 @@ const toAppearance = (d: AppearanceDTO): Appearance => ({
   textSize: parseTextSize(d.textSize),
   highContrast: d.highContrast ?? false,
   simpleView: d.simpleView ?? false,
+  sunPlace: d.sunPlace ?? { id: '', lat: 0, lon: 0 },
 });
 
 /** AppearanceGateway backed by the REST API. */

@@ -23,8 +23,17 @@ type AppearanceResponse struct {
 	TextSize     string
 	HighContrast bool
 	SimpleView   bool
+	// SunPlace is the place whose sunset and sunrise switch the automatic
+	// scheme (#863); its ID is empty when the scheme follows the system.
+	SunPlace SunPlace
 	// ThemeLocked: the organisation set theme and accent colour (#305).
 	ThemeLocked bool
+}
+
+// SunPlace is a saved place with the coordinates copied from it.
+type SunPlace struct {
+	ID       string
+	Lat, Lon float64
 }
 
 // UpdateAppearanceRequest is the input of UpdateAppearance.
@@ -47,12 +56,15 @@ type UpdateAppearanceRequest struct {
 	TextSize     string
 	HighContrast *bool
 	SimpleView   *bool
+	// SunPlace sets the place of the sun schedule (#863); an empty ID turns
+	// the schedule off. Nil keeps the stored value.
+	SunPlace *SunPlace
 }
 
 // keepsStored reports whether the request leaves a stored value as it is,
 // so the stored appearance has to be read first.
 func (r UpdateAppearanceRequest) keepsStored() bool {
-	return r.Profile == "" || r.ShowAdvanced == nil || r.TextSize == "" || r.HighContrast == nil || r.SimpleView == nil
+	return r.Profile == "" || r.ShowAdvanced == nil || r.TextSize == "" || r.HighContrast == nil || r.SimpleView == nil || r.SunPlace == nil
 }
 
 // GetAppearance returns the current preferences (input port).
@@ -76,7 +88,7 @@ func toResponse(a domain.Appearance) AppearanceResponse {
 	return AppearanceResponse{Theme: string(a.Theme()), AccentColor: a.AccentColor(), BackgroundImage: a.BackgroundImage(), CustomCSS: a.CustomCSS(), Language: a.Language(),
 		GreetingName: a.GreetingName(), GreetingMoment: a.GreetingMoment(), Launcher: string(a.Launcher()), Profile: string(a.Profile()),
 		ShowAdvanced: a.ShowAdvanced(), TextSize: string(a.Accessibility().TextSize), HighContrast: a.Accessibility().HighContrast,
-		SimpleView: a.Accessibility().SimpleView}
+		SimpleView: a.Accessibility().SimpleView, SunPlace: SunPlace(a.SunPlace())}
 }
 
 type getAppearance struct {
@@ -153,6 +165,11 @@ func (uc *updateAppearance) Execute(ctx context.Context, req UpdateAppearanceReq
 		access, err = domain.NewAccessibility(req.TextSize, *req.HighContrast, *req.SimpleView)
 		a.SetAccessibility(access)
 	}
+	if err == nil {
+		var sun domain.SunPlace
+		sun, err = domain.NewSunPlace(req.SunPlace.ID, req.SunPlace.Lat, req.SunPlace.Lon)
+		a.SetSunPlace(sun)
+	}
 	if err != nil {
 		return AppearanceResponse{}, err
 	}
@@ -182,6 +199,10 @@ func withStored(req UpdateAppearanceRequest, stored domain.Appearance) UpdateApp
 	}
 	if req.SimpleView == nil {
 		req.SimpleView = &access.SimpleView
+	}
+	if req.SunPlace == nil {
+		sun := SunPlace(stored.SunPlace())
+		req.SunPlace = &sun
 	}
 	return req
 }

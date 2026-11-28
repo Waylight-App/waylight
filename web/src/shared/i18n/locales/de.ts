@@ -294,9 +294,14 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.remove_widget': 'Widget entfernen',
   'appearance.theme_locked': 'Design und Akzentfarbe legt deine Organisation fest.',
   'appearance.theme': 'Farbschema',
-  'appearance.system': 'System',
+  'appearance.system': 'Automatisch',
   'appearance.light': 'Hell',
   'appearance.dark': 'Dunkel',
+  'appearance.sun_place': 'Nach Sonnenuntergang und -aufgang wechseln',
+  'appearance.sun_place_system': 'Der Systemeinstellung folgen',
+  'appearance.sun_place_deleted': 'Ein gelöschter Ort',
+  'appearance.sun_place_hint':
+    'Automatisch ist nach Sonnenuntergang am gewählten Ort dunkel und nach Sonnenaufgang hell. Die Uhrzeit wird im Browser berechnet, es wird nichts gesendet.',
   'appearance.accent_color': 'Akzentfarbe',
   'appearance.accent_hint': 'Ein Design setzt diese Farbe; du kannst sie danach hier ändern.',
   'appearance.custom_css_override_variables_such_as':
@@ -587,7 +592,13 @@ export const de: Record<BaseMessageKey, string> = {
   'services.defaults_to_the_url': 'standardmäßig die Adresse',
   'services.no_services_yet_add_them_under':
     'Noch keine Dienste. Füge sie unter Einstellungen → Dienste hinzu.',
-  'services.response_time_of_over_24_hours': 'Antwortzeit von {name} der letzten 24 Stunden',
+  'services.latency_caption': 'Antwortzeit, 24 h',
+  'services.latency_ms': '{value} ms',
+  'services.latency_down': 'Ausgefallen',
+  'services.latency_summary':
+    'Antwortzeit von {name} der letzten 24 Stunden: zuletzt {latest} ms, im Schnitt {average} ms, höchstens {max} ms. Ausfälle: {outages}.',
+  'services.latency_summary_none':
+    'Antwortzeit von {name} der letzten 24 Stunden: keine Antwort. Ausfälle: {outages}.',
   'services.tls_certificate_expires': 'Zertifikat läuft ab am {value}',
   'services.wake_up_wake_on_lan': 'Aufwecken (Wake-on-LAN)',
   'services.wake_up': '{name} aufwecken',
@@ -1279,6 +1290,10 @@ export const de: Record<BaseMessageKey, string> = {
   'sharing.group': 'Gruppe: {name}',
   'sharing.unknown_group': 'Eine Gruppe, die es nicht mehr gibt (nur du siehst das)',
   'sharing.not_yours': 'Mit dir geteilt; nur der Eigentümer kann es ändern.',
+  'sharing.shared_with_group': 'Geteilt mit {group}',
+  'sharing.shared_with_everyone': 'Mit allen geteilt',
+  'sharing.shared_with_a_group': 'Mit einer Gruppe geteilt',
+  'sharing.template_share': 'Wer Einkaufsliste und Pinnwand teilt',
   'auth.private_by_default': 'Meine neuen Einträge sind privat',
   'auth.private_by_default_hint':
     'Bisher waren deine Notizen, To-dos und Listen für alle auf dieser Instanz sichtbar. Mit Mitgliedern kannst du wählen, ob neue Einträge nur für dich sind. Bestehende Einträge bleiben, wie sie sind.',

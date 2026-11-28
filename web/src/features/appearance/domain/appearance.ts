@@ -1,5 +1,5 @@
 import { backgroundCss } from '../../../shared/theme/background';
-import type { ThemeMode } from '../../../shared/theme/theme';
+import type { SunPlace, ThemeMode } from '../../../shared/theme/theme';
 
 /** Visual preferences of the start page. */
 export interface Appearance {
@@ -30,6 +30,11 @@ export interface Appearance {
   highContrast?: boolean;
   /** One column of compact views without edit controls (#681). */
   simpleView?: boolean;
+  /**
+   * Saved place whose sunset and sunrise switch the automatic scheme (#863);
+   * an empty id follows the system.
+   */
+  sunPlace?: SunPlace;
 }
 
 /** Text sizes of the accessibility options (#681). */
