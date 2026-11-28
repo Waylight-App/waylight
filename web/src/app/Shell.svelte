@@ -428,7 +428,7 @@
   let lookPreview = $state<Partial<Personal> | null>(null);
   const shownLook = $derived(lookPreview ? { ...appearance, ...lookPreview } : appearance);
 
-  $effect(() => applyTheme(shownLook.theme));
+  $effect(() => applyTheme(shownLook.theme, shownLook.sunPlace));
   $effect(() => setLanguage(shownLook.language));
 
   // Accessibility options (#681): text size, high contrast and the simple

@@ -6,6 +6,10 @@ import type { ServerMessageKey } from '../../../api-client/generated/server-mess
  * compile error. The English original is shown as a comment above each entry.
  */
 export const serverDe: Record<ServerMessageKey, string> = {
+  // The place has no valid coordinates.
+  srv_b5fe3821019d8977: 'Der Ort hat keine gültigen Koordinaten.',
+  // The place is not valid.
+  srv_f8bccd0b00bc392c: 'Der Ort ist ungültig.',
   // The launcher shows both, services or bookmarks.
   srv_64b6233c48b2792b: 'Der Launcher zeigt beides, nur Dienste oder nur Lesezeichen.',
   // The accent color must look like #3b6ef5.

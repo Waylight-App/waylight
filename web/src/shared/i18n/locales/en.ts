@@ -288,9 +288,14 @@ export const en = {
   'dashboard.remove_widget': 'Remove widget',
   'appearance.theme_locked': 'Your organisation sets the theme and the accent colour.',
   'appearance.theme': 'Theme',
-  'appearance.system': 'System',
+  'appearance.system': 'Automatic',
   'appearance.light': 'Light',
   'appearance.dark': 'Dark',
+  'appearance.sun_place': 'Switch by sunset and sunrise',
+  'appearance.sun_place_system': 'Follow the system setting',
+  'appearance.sun_place_deleted': 'A deleted place',
+  'appearance.sun_place_hint':
+    'Automatic is dark after sunset at the chosen place and light after sunrise. The time is worked out in the browser; nothing is sent anywhere.',
   'appearance.accent_color': 'Accent color',
   'appearance.accent_hint': 'A design sets this colour; change it here afterwards.',
   'appearance.custom_css_override_variables_such_as':

@@ -266,7 +266,9 @@ of their own.
 ## Help on a widget
 
 Every widget has a `?` in its title bar; it shows on hover, on touch screens
-always, and in edit mode next to the other buttons. It opens a short help:
+always, and in edit mode next to the other buttons. A card without a title
+bar, such as a compact view, shows it in the top right corner instead, also on
+hover and on keyboard focus. It opens a short help:
 what the widget shows, how to set it up and a link to the matching page of
 this documentation. Kiosk displays do not show it.
 

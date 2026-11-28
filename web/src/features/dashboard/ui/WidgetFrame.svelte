@@ -150,10 +150,11 @@
   >
 {/snippet}
 
-{#snippet helpButton()}
+{#snippet helpButton(floating = false)}
   {#if onhelp}
     <button
       class="btn btn-icon help"
+      class:floating
       class:editing
       type="button"
       aria-haspopup="dialog"
@@ -203,6 +204,9 @@
     </header>
   {/if}
   <div class="content" bind:this={content}><div class="body">{@render children()}</div></div>
+  <!-- Without a title bar the help button sits in the corner, above the
+       stretched details button, so it is reachable outside edit mode (#857). -->
+  {#if !editing && (chromeless || compact)}{@render helpButton(true)}{/if}
   {#if onopen && !editing}
     <!-- The whole card opens the details; a stretched button keeps one tab stop
          and leaves room for quick actions above it (#598). -->
@@ -270,6 +274,12 @@
   .help.editing,
   .help:focus-visible {
     opacity: 1;
+  }
+  .help.floating {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 3;
   }
   @media (hover: none) {
     .help {

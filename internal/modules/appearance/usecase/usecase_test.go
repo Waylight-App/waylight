@@ -79,3 +79,23 @@ func TestAccessibilityKeptWhenNotSent(t *testing.T) {
 		t.Fatalf("not stored: %+v", got)
 	}
 }
+
+// TestSunPlaceKeptWhenNotSent: a client that does not know the sun schedule
+// (#863) saves its form without switching it off; an empty id does.
+func TestSunPlaceKeptWhenNotSent(t *testing.T) {
+	ctx := context.Background()
+	repo := &memRepo{}
+	update := NewUpdateAppearance(repo, nil)
+	if got, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system", SunPlace: &SunPlace{ID: "home", Lat: 52.5, Lon: 13.4}}); err != nil || got.SunPlace.ID != "home" {
+		t.Fatalf("set: %+v %v", got, err)
+	}
+	if got, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system"}); err != nil || got.SunPlace.ID != "home" {
+		t.Fatalf("an old client switched it off: %+v %v", got, err)
+	}
+	if _, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system", SunPlace: &SunPlace{ID: "home", Lat: 99}}); !errors.Is(err, kernel.ErrInvalid) {
+		t.Fatalf("invalid coordinates: %v", err)
+	}
+	if got, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system", SunPlace: &SunPlace{}}); err != nil || got.SunPlace.ID != "" {
+		t.Fatalf("switch off: %+v %v", got, err)
+	}
+}
