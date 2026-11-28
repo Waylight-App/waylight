@@ -446,11 +446,13 @@ test('header with greeting, search pill, launcher and account menu (#189)', asyn
 
   // The status pill only counts own services (#854), so the test adds one.
   const auth = await (await page.request.get('/api/auth/status')).json();
+  const csrf = { 'X-CSRF-Token': auth.csrfToken as string };
   const added = await page.request.post('/api/services', {
-    headers: { 'X-CSRF-Token': auth.csrfToken as string },
+    headers: csrf,
     data: { name: 'Docs', url: 'http://127.0.0.1:9/' },
   });
   expect(added.ok()).toBeTruthy();
+  const service = (await added.json()) as { id: string };
   await page.reload();
   await expect(page.locator('time')).toBeVisible();
 
@@ -519,6 +521,9 @@ test('header with greeting, search pill, launcher and account menu (#189)', asyn
   await expect(launcher.getByRole('heading', { name: 'Bookmarks' })).toBeVisible();
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
+
+  // The offline service would put a summary on the dashboard of the next specs.
+  await page.request.delete(`/api/services/${service.id}`, { headers: csrf });
 });
 
 test('widgets poll at their interval, not in a loop (#219)', async ({ page }) => {
