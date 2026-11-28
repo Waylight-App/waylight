@@ -1,16 +1,12 @@
 <script lang="ts">
   import type { TodosUseCases } from '../features/todos/usecase/todosUseCases';
-  import {
-    describe,
-    type WeatherConfig,
-    type WeatherIcon as WeatherIconKind,
-  } from '../features/weather/domain/weather';
+  import { describe, type Forecast, isDayAt, type WeatherConfig } from '../features/weather/domain/weather';
   import WeatherIcon from '../features/weather/ui/WeatherIcon.svelte';
   import type { WeatherUseCases } from '../features/weather/usecase/weatherUseCases';
   import { intlLocale, t } from '../shared/i18n';
   import { usePolling } from '../shared/refresh';
 
-  /** Props of the centre of the top bar (#189): date, weather and due to-dos. */
+  /** Props of the centre of the top bar (#189): date and time, weather and due to-dos. */
   interface Props {
     /** Null when the module is disabled. */
     weather: WeatherUseCases | null;
@@ -22,29 +18,50 @@
   const poll = usePolling();
 
   let now = $state(new Date());
-  let temperature = $state<{ value: number; icon: WeatherIconKind } | null>(null);
+  let forecast = $state<Forecast | null>(null);
   let due = $state<number | null>(null);
 
+  // Ticks on the full minute, so the time shown is never a minute behind (#864).
   $effect(() => {
-    const id = setInterval(() => (now = new Date()), 60_000);
-    return () => clearInterval(id);
+    let id: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      // A local copy: reading `now` back here would make the effect depend on what it writes.
+      const current = new Date();
+      now = current;
+      id = setTimeout(tick, 60_000 - (current.getSeconds() * 1000 + current.getMilliseconds()));
+    };
+    tick();
+    return () => clearTimeout(id);
   });
 
-  // The weather use case shares its forecast with the weather widget (#167).
+  // The weather use case shares its forecast with the weather widget (#167)
+  // and tells the line about every newer observation (#853), so the line,
+  // the tile and the panel always agree.
   $effect(() => {
     const loc = location;
-    temperature = null;
+    forecast = null;
     if (!weather || !loc) return;
     let cancelled = false;
+    const stop = weather.watch(loc, (f) => (forecast = f));
     weather
       .forecast(loc)
       .then((f) => {
-        if (!cancelled)
-          temperature = { value: Math.round(f.temperature), icon: describe(f.code, f.isDay).icon };
+        if (!cancelled) forecast = f;
       })
       .catch(() => {});
-    return () => (cancelled = true);
+    return () => {
+      cancelled = true;
+      stop();
+    };
   });
+  const temperature = $derived(
+    forecast
+      ? {
+          value: Math.round(forecast.temperature),
+          icon: describe(forecast.code, isDayAt(forecast, now)).icon,
+        }
+      : null,
+  );
 
   $effect(() => {
     if (!todos) return;
@@ -60,10 +77,14 @@
   const date = $derived(
     now.toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' }),
   );
+  // 24- or 12-hour clock as the interface language writes it.
+  const time = $derived(now.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }));
 </script>
 
 <p class="info">
   <span>{date}</span>
+  <span class="sep" aria-hidden="true">·</span>
+  <span class="time">{time}</span>
   {#if temperature}
     <span class="sep" aria-hidden="true">·</span>
     <span class="temperature"

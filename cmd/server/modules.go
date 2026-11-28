@@ -240,7 +240,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 			})
 			return m
 		}},
-		{"waste", func() modules.Module { return waste.New(db, client, clk, time.Local) }},
+		{"waste", func() modules.Module { return waste.New(db, client, clk, alerts, time.Local) }},
 		{"wireguard", func() modules.Module { return wireguard.New(db, cfg.WireGuardDir, clk) }},
 		{"fritzbox", func() modules.Module { return fritzbox.New(db, secrets, out.integration, connections, clk, time.Local) }},
 		{"backupmonitor", func() modules.Module {
@@ -298,6 +298,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 	kinds := append(append([]string{}, frontendOnlyWidgetKinds...), registry.WidgetKinds()...)
 	sample := dashboard.SampleWeather{Label: cfg.SampleWeather.Name, Lat: cfg.SampleWeather.Lat, Lon: cfg.SampleWeather.Lon}
 	dash := dashboard.New(db, ids, clk, kinds, sample, tabSharing)
+	dash.UseSharedSetup(householdSetup(registry))
 	if cfg.DemoMode {
 		dash.UseShowcase(sample)
 	}
