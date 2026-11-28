@@ -25,8 +25,10 @@
   $effect(() => {
     let id: ReturnType<typeof setTimeout>;
     const tick = () => {
-      now = new Date();
-      id = setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+      // A local copy: reading `now` back here would make the effect depend on what it writes.
+      const current = new Date();
+      now = current;
+      id = setTimeout(tick, 60_000 - (current.getSeconds() * 1000 + current.getMilliseconds()));
     };
     tick();
     return () => clearTimeout(id);
