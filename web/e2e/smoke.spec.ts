@@ -280,12 +280,12 @@ test('keyboard shortcuts switch tabs, toggle edit mode and show an overview (#95
   await expect(page.getByText('Switch to tab 1 to 9')).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await page.keyboard.press('2');
+  await page.keyboard.press('Alt+2');
   await expect(page.getByRole('button', { name: 'Server', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
-  await page.keyboard.press('1');
+  await page.keyboard.press('Alt+1');
   await expect(page.getByRole('button', { name: 'Home', exact: true })).toHaveAttribute(
     'aria-current',
     'page',

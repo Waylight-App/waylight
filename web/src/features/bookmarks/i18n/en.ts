@@ -6,7 +6,8 @@ export const en = {
   'bookmarks.sort_newest': 'Newest first',
   'widget.quicklinks.title': 'Quick links',
   'widget.quicklinks.description': 'Your favourite bookmarks as tiles; 1 to 9 open them',
-  'quicklinks.empty': 'No bookmarks yet. Add them in a bookmarks widget or with "b" and a link in the search.',
+  'quicklinks.empty':
+    'No bookmarks yet. Add them in a bookmarks widget or with "b" and a link in the search.',
   'quicklinks.key_hint': '{title} (key {key})',
   'quicklinks.settings_hint':
     'Choose up to {max} bookmarks. The first {keys} open with the keys 1 to {keys}. Without a choice the widget shows your first bookmarks.',

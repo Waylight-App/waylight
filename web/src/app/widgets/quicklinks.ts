@@ -7,7 +7,15 @@ export const widgets: WidgetDefinition[] = [
     type: {
       kind: 'quicklinks',
       category: 'everyday',
-      keywords: ['links', 'favorites', 'favourites', 'shortcuts', 'schnellzugriff', 'favoriten', 'lesezeichen'],
+      keywords: [
+        'links',
+        'favorites',
+        'favourites',
+        'shortcuts',
+        'schnellzugriff',
+        'favoriten',
+        'lesezeichen',
+      ],
       get title() {
         return t('widget.quicklinks.title');
       },

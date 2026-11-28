@@ -32,7 +32,7 @@ modules in detail.
 | Drop zone (`drop`) | Moves text, links and files up to 25 MB between your devices; items expire after one hour, a day or a week. [Details](modules/drop.md) |
 | Photo frame (`photos`) | Your own pictures one after another, uploaded to Waylight and scaled down there; albums per widget, interval and fit. In backups, not in data exports. [Details](modules/photos.md) |
 | Study progress (`study`) | Modules with credits, semester and grade, progress towards the degree and a weighted average. [Details](modules/study.md) |
-| Bookmarks (`bookmarks`) | Links in folders with tags. Opt-in: fetch title and icon when adding, and a weekly check for broken links. Browser bookmarks can be imported. |
+| Bookmarks (`bookmarks`) | Links in folders with tags. Opt-in: fetch title and icon when adding, and a weekly check for broken links. Browser bookmarks can be imported. The *Quick links* widget shows up to twelve favourite bookmarks as tiles with their icon and name; the keys `1` to `9` open the first nine ([details](dashboard.md#quick-links)). |
 
 ## Information
 

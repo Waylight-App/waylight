@@ -31,7 +31,12 @@
   const isWeb = (url: string) => /^https?:\/\//i.test(url);
 
   const owner = Symbol('quick-links');
-  $effect(() => targets.set(owner, links.map((b) => (isWeb(b.url) ? b.url : ''))));
+  $effect(() =>
+    targets.set(
+      owner,
+      links.map((b) => (isWeb(b.url) ? b.url : '')),
+    ),
+  );
 </script>
 
 {#if error}<p class="error">{error}</p>{/if}

@@ -263,6 +263,17 @@ modules you may use have one, with the path and the query parameters it
 takes (the smart home device needs `?entity=`), so clients do not need a list
 of their own.
 
+## Quick links
+
+The *Quick links* widget shows up to twelve favourite bookmarks as tiles with
+the icon and the full name. Open its settings to choose the bookmarks and their
+order; without a choice it shows your first bookmarks. While the dashboard has
+focus and no field is active, the keys `1` to `9` open the first nine links in
+a new tab. Tabs are switched with `Alt+1` to `Alt+9`. If a tab holds more than
+one quick links widget, the first one owns the digits. In small and strip
+sizes the tiles shrink to icons; the name stays in the tooltip. Only `http` and
+`https` links open from the keyboard.
+
 ## Help on a widget
 
 Every widget has a `?` in its title bar; it shows on hover, on touch screens
