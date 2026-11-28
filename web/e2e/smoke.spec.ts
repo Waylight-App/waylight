@@ -444,6 +444,16 @@ test('header with greeting, search pill, launcher and account menu (#189)', asyn
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.locator('time')).toBeVisible();
 
+  // The status pill only counts own services (#854), so the test adds one.
+  const auth = await (await page.request.get('/api/auth/status')).json();
+  const added = await page.request.post('/api/services', {
+    headers: { 'X-CSRF-Token': auth.csrfToken as string },
+    data: { name: 'Docs', url: 'http://127.0.0.1:9/' },
+  });
+  expect(added.ok()).toBeTruthy();
+  await page.reload();
+  await expect(page.locator('time')).toBeVisible();
+
   // Height budget (#189, decided against the mockup): top bar, greeting,
   // search pill and tab pills before the first widget.
   const firstWidget = await page.locator('[data-widget-id]').first().boundingBox();
