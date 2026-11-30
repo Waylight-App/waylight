@@ -144,6 +144,8 @@ type pushContent struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
 	Link  string `json:"link,omitempty"`
+	// Topic selects the notification channel in the app.
+	Topic string `json:"topic,omitempty"`
 }
 
 // maxBody keeps the sealed content below pushproto.MaxPayload: the
@@ -164,7 +166,7 @@ func (c *RelayClient) Push(ctx context.Context, d domain.AppDevice, m domain.Mes
 	if len(body) > maxBody {
 		body = body[:maxBody] + "…"
 	}
-	plain, _ := json.Marshal(pushContent{Title: m.Title, Body: body}) // plain struct: cannot fail
+	plain, _ := json.Marshal(pushContent{Title: m.Title, Body: body, Link: m.Link, Topic: m.Topic}) // plain struct: cannot fail
 	sealed, err := pushproto.Seal(pub, plain)
 	if err != nil {
 		return err

@@ -89,6 +89,16 @@ func TestRelayClient(t *testing.T) {
 	if content.Title != "Backup failed" || len(content.Body) > maxBody+len("…") {
 		t.Fatal("content:", content.Title, len(content.Body))
 	}
+	if content.Link != "" || content.Topic != "" {
+		t.Fatal("link and topic must be left out when empty:", content)
+	}
+	linked := domain.Message{Title: "Tomorrow: Biotonne", Link: "waylight://home?widget=waste", Topic: "waste"}
+	if err := c.Push(ctx, d, linked); err != nil {
+		t.Fatal(err)
+	}
+	if content.Link != linked.Link || content.Topic != "waste" {
+		t.Fatal("link and topic:", content)
+	}
 	d.Token = "gone"
 	if err := c.Push(ctx, d, msg); !errors.Is(err, usecase.ErrDeviceGone) {
 		t.Fatal(err)

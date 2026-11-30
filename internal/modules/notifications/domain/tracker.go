@@ -50,6 +50,10 @@ type Message struct {
 	// Type is the alert type ("service", "security", …, "digest").
 	Type     string
 	Severity Severity
+	// Link and Topic are for the app: where a tap opens and which
+	// notification channel the message belongs to (see kernel.Alert).
+	Link  string
+	Topic string
 }
 
 // Priorities as defined by ntfy.
