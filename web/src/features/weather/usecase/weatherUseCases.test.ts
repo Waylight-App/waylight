@@ -19,6 +19,8 @@ const forecast: Forecast = {
   windDirection: 315,
   code: 0,
   isDay: true,
+  hours: [],
+  rainNotice: null,
   days: [day(1), day(2), day(3), day(4), day(5)],
   updatedAt: new Date(),
 };

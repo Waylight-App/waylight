@@ -76,6 +76,24 @@ export interface ForecastDay {
   sunset: Date | null;
 }
 
+/** One forecast hour; time is the start of the hour. */
+export interface ForecastHour {
+  time: Date;
+  temperature: number;
+  code: number;
+  precipitationProbability: number;
+  /** Millimetres. */
+  precipitation: number;
+}
+
+/** When precipitation starts within the next hours (server rule: ≥ 50 % or ≥ 0.2 mm). */
+export interface RainNotice {
+  from: Date;
+  kind: 'rain' | 'snow';
+  /** Already wet in the current hour. */
+  ongoing: boolean;
+}
+
 /** Current conditions and outlook. */
 export interface Forecast {
   temperature: number;
@@ -86,6 +104,10 @@ export interface Forecast {
   windDirection: number | null;
   code: number;
   isDay: boolean;
+  /** The next hours, starting with the current one. */
+  hours: ForecastHour[];
+  /** Null when no precipitation is due. */
+  rainNotice: RainNotice | null;
   days: ForecastDay[];
   updatedAt: Date;
 }

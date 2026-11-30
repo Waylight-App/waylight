@@ -38,6 +38,21 @@ type DayView struct {
 	Sunrise, Sunset time.Time
 }
 
+// HourView is one hour of the forecast.
+type HourView struct {
+	Time                     time.Time
+	Temperature              float64
+	WeatherCode              int
+	PrecipitationProbability float64
+	Precipitation            float64
+}
+
+// RainNoticeView says when precipitation starts within the next hours.
+type RainNoticeView struct {
+	From          time.Time
+	Snow, Ongoing bool
+}
+
 // ForecastResponse is the output of GetForecast.
 type ForecastResponse struct {
 	Lat, Lon            float64
@@ -52,9 +67,12 @@ type ForecastResponse struct {
 	WeatherCode      int
 	// IsDay is the day/night state at the time of the response, from the
 	// place's sunrise and sunset, so every display shows the same icon.
-	IsDay     bool
-	Days      []DayView
-	UpdatedAt time.Time
+	IsDay bool
+	// Hours are the next hours, starting with the current one; RainNotice is nil when no rain is due.
+	Hours      []HourView
+	RainNotice *RainNoticeView
+	Days       []DayView
+	UpdatedAt  time.Time
 }
 
 // PlaceView is a geocoding result.
@@ -67,13 +85,14 @@ type PlaceView struct {
 type Weather interface {
 	GetForecast(ctx context.Context, req ForecastRequest) (ForecastResponse, error)
 	RefreshAll(ctx context.Context) error
-	SearchPlaces(ctx context.Context, query string) ([]PlaceView, error)
+	// SearchPlaces finds places; lang ("en", "de") is the language of region and country names.
+	SearchPlaces(ctx context.Context, query, lang string) ([]PlaceView, error)
 }
 
 // ForecastProvider fetches forecasts from an external service (output port).
 type ForecastProvider interface {
 	Forecast(ctx context.Context, loc domain.Location) (domain.Forecast, error)
-	SearchPlaces(ctx context.Context, query string) ([]domain.Place, error)
+	SearchPlaces(ctx context.Context, query, lang string) ([]domain.Place, error)
 }
 
 // ForecastCache stores forecasts per location (output port).
@@ -144,12 +163,12 @@ func (uc *weather) fetch(ctx context.Context, loc domain.Location) (domain.Forec
 }
 
 // SearchPlaces implements Weather.
-func (uc *weather) SearchPlaces(ctx context.Context, query string) ([]PlaceView, error) {
+func (uc *weather) SearchPlaces(ctx context.Context, query, lang string) ([]PlaceView, error) {
 	query = strings.TrimSpace(query)
 	if len(query) < minPlaceQuery || len(query) > maxPlaceQuery {
 		return nil, kernel.NewValidationError("q", "Please enter between 2 and 100 characters.")
 	}
-	places, err := uc.provider.SearchPlaces(ctx, query)
+	places, err := uc.provider.SearchPlaces(ctx, query, lang)
 	if err != nil {
 		return nil, fmt.Errorf("search places: %w", err)
 	}
@@ -167,6 +186,16 @@ func toResponse(f domain.Forecast, now time.Time) ForecastResponse {
 		Humidity: f.Current.Humidity, WindSpeed: f.Current.WindSpeed, WeatherCode: f.Current.WeatherCode,
 		WindDirection: f.Current.WindDirection, HasWindDirection: f.Current.HasWindDirection,
 		IsDay: f.IsDayAt(now), UpdatedAt: f.FetchedAt, Days: make([]DayView, 0, len(f.Days)),
+		Hours: make([]HourView, 0, len(f.Hours)),
+	}
+	for _, h := range f.Hours {
+		if h.Time.Add(time.Hour).After(now) { // the current hour stays, past ones go
+			res.Hours = append(res.Hours, HourView(h))
+		}
+	}
+	if n, ok := f.NextRain(now); ok {
+		v := RainNoticeView(n)
+		res.RainNotice = &v
 	}
 	for _, d := range f.Days {
 		res.Days = append(res.Days, DayView{

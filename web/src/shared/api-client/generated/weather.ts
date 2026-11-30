@@ -92,6 +92,25 @@ export interface DayDTO {
   sunset?: string /* RFC 3339 */;
 }
 /**
+ * HourDTO is one forecast hour; time is the start of the hour.
+ */
+export interface HourDTO {
+  time: string /* RFC 3339 */;
+  temperature: number /* float64 */;
+  weatherCode: number /* int */;
+  precipitationProbability: number /* float64 */;
+  precipitation: number /* float64 */;
+}
+/**
+ * RainNoticeDTO says when precipitation starts: kind is "rain" or "snow",
+ * ongoing is true when it is wet already.
+ */
+export interface RainNoticeDTO {
+  from: string /* RFC 3339 */;
+  kind: string;
+  ongoing: boolean;
+}
+/**
  * ForecastDTO is returned by GET /api/weather.
  */
 export interface ForecastDTO {
@@ -108,6 +127,11 @@ export interface ForecastDTO {
   windDirection?: number /* int */;
   weatherCode: number /* int */;
   isDay: boolean;
+  /**
+   * Hours start with the current hour; rainNotice is null when no rain is due in the next hours.
+   */
+  hours: HourDTO[];
+  rainNotice?: RainNoticeDTO;
   days: DayDTO[];
   updatedAt: string /* RFC 3339 */;
 }

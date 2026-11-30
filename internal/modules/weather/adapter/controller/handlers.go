@@ -3,6 +3,7 @@ package controller
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"waylight/internal/modules/weather/adapter/presenter"
 	"waylight/internal/modules/weather/usecase"
@@ -32,9 +33,22 @@ func (h *Handlers) Forecast(w http.ResponseWriter, r *http.Request) {
 	httpapi.WriteJSON(w, http.StatusOK, presenter.Forecast(res))
 }
 
-// Places handles GET /api/weather/places?q=….
+// placeLanguage is the language of region names: ?lang=, else Accept-Language,
+// "de" for German and "en" otherwise.
+func placeLanguage(r *http.Request) string {
+	lang := r.URL.Query().Get("lang")
+	if lang == "" {
+		lang = r.Header.Get("Accept-Language")
+	}
+	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(lang)), "de") {
+		return "de"
+	}
+	return "en"
+}
+
+// Places handles GET /api/weather/places?q=…&lang=….
 func (h *Handlers) Places(w http.ResponseWriter, r *http.Request) {
-	res, err := h.uc.SearchPlaces(r.Context(), r.URL.Query().Get("q"))
+	res, err := h.uc.SearchPlaces(r.Context(), r.URL.Query().Get("q"), placeLanguage(r))
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return

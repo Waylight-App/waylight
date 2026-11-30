@@ -22,7 +22,7 @@ func (f *fakeProvider) Forecast(_ context.Context, loc domain.Location) (domain.
 	return domain.Forecast{Current: domain.Current{Temperature: float64(f.calls)}}, nil
 }
 
-func (f *fakeProvider) SearchPlaces(context.Context, string) ([]domain.Place, error) {
+func (f *fakeProvider) SearchPlaces(context.Context, string, string) ([]domain.Place, error) {
 	return []domain.Place{{Name: "Oldenburg", Country: "Germany", Lat: 53.14, Lon: 8.21}}, nil
 }
 
@@ -140,11 +140,31 @@ func TestRefreshAllForgetsUnusedLocations(t *testing.T) {
 
 func TestSearchPlaces(t *testing.T) {
 	uc := NewWeather(&fakeProvider{}, newFakeCache(), &clock{})
-	if _, err := uc.SearchPlaces(context.Background(), "x"); err == nil {
+	if _, err := uc.SearchPlaces(context.Background(), "x", "en"); err == nil {
 		t.Fatal("expected validation error")
 	}
-	got, err := uc.SearchPlaces(context.Background(), "Oldenburg")
+	got, err := uc.SearchPlaces(context.Background(), "Oldenburg", "en")
 	if err != nil || len(got) != 1 || got[0].Country != "Germany" {
 		t.Fatalf("unexpected %+v %v", got, err)
+	}
+}
+
+// The response carries the hours from the current one on, and says when rain starts.
+func TestForecastHoursAndRainNotice(t *testing.T) {
+	at := func(h int) time.Time { return time.Date(2026, 11, 10, h, 0, 0, 0, time.UTC) }
+	f := domain.Forecast{Hours: []domain.Hour{
+		{Time: at(8), PrecipitationProbability: 90}, // over: neither listed nor announced
+		{Time: at(9)},
+		{Time: at(10), PrecipitationProbability: 70, WeatherCode: 61},
+	}}
+	res := toResponse(f, at(9).Add(20*time.Minute))
+	if len(res.Hours) != 2 || !res.Hours[0].Time.Equal(at(9)) {
+		t.Fatalf("hours %+v, want the current and the next one", res.Hours)
+	}
+	if res.RainNotice == nil || !res.RainNotice.From.Equal(at(10)) || res.RainNotice.Ongoing {
+		t.Fatalf("rain notice %+v, want rain from 10:00", res.RainNotice)
+	}
+	if dry := toResponse(domain.Forecast{}, at(9)); dry.RainNotice != nil || dry.Hours == nil {
+		t.Fatalf("no data: no notice, but an empty list: %+v", dry)
 	}
 }

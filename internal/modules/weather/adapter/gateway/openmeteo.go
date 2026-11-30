@@ -18,6 +18,7 @@ const (
 	DefaultForecastURL  = "https://api.open-meteo.com/v1/forecast"
 	DefaultGeocodingURL = "https://geocoding-api.open-meteo.com/v1/search"
 	forecastDays        = 5
+	forecastHours       = 24
 	maxPlaces           = 6
 	maxResponseBytes    = 1 << 20
 )
@@ -27,12 +28,11 @@ type OpenMeteo struct {
 	client       *http.Client
 	forecastURL  string
 	geocodingURL string
-	language     string
 }
 
 // NewOpenMeteo returns a client. Base URLs are injectable for tests.
-func NewOpenMeteo(client *http.Client, forecastURL, geocodingURL, language string) *OpenMeteo {
-	return &OpenMeteo{client: client, forecastURL: forecastURL, geocodingURL: geocodingURL, language: language}
+func NewOpenMeteo(client *http.Client, forecastURL, geocodingURL string) *OpenMeteo {
+	return &OpenMeteo{client: client, forecastURL: forecastURL, geocodingURL: geocodingURL}
 }
 
 // forecastPayload is the subset of the Open-Meteo forecast response we use.
@@ -50,6 +50,13 @@ type forecastPayload struct {
 		WeatherCode   int      `json:"weather_code"`
 		IsDay         int      `json:"is_day"`
 	} `json:"current"`
+	Hourly struct {
+		Time          []string   `json:"time"`
+		Temperature   []float64  `json:"temperature_2m"`
+		WeatherCode   []int      `json:"weather_code"`
+		Probability   []*float64 `json:"precipitation_probability"`
+		Precipitation []*float64 `json:"precipitation"`
+	} `json:"hourly"`
 	Daily struct {
 		Time           []string   `json:"time"`
 		WeatherCode    []int      `json:"weather_code"`
@@ -68,6 +75,8 @@ func (o *OpenMeteo) Forecast(ctx context.Context, loc domain.Location) (domain.F
 	q.Set("longitude", strconv.FormatFloat(loc.Lon(), 'f', 2, 64))
 	q.Set("current", "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day")
 	q.Set("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset")
+	q.Set("hourly", "temperature_2m,weather_code,precipitation_probability,precipitation")
+	q.Set("forecast_hours", strconv.Itoa(forecastHours))
 	q.Set("timezone", "auto")
 	q.Set("forecast_days", strconv.Itoa(forecastDays))
 	var p forecastPayload
@@ -88,6 +97,20 @@ func (o *OpenMeteo) Forecast(ctx context.Context, loc domain.Location) (domain.F
 	}
 	d := p.Daily
 	zone := time.FixedZone("", p.UTCOffset)
+	h := p.Hourly
+	for i := range h.Time {
+		if i >= len(h.Temperature) || i >= len(h.WeatherCode) {
+			break
+		}
+		at := localTime(h.Time, i, zone)
+		if at.IsZero() {
+			continue
+		}
+		f.Hours = append(f.Hours, domain.Hour{
+			Time: at, Temperature: h.Temperature[i], WeatherCode: h.WeatherCode[i],
+			PrecipitationProbability: valueAt(h.Probability, i), Precipitation: valueAt(h.Precipitation, i),
+		})
+	}
 	for i, day := range d.Time {
 		if i >= len(d.WeatherCode) || i >= len(d.TemperatureMax) || i >= len(d.TemperatureMin) {
 			break
@@ -96,10 +119,7 @@ func (o *OpenMeteo) Forecast(ctx context.Context, loc domain.Location) (domain.F
 		if err != nil {
 			return domain.Forecast{}, fmt.Errorf("parse forecast date %q: %w", day, err)
 		}
-		var precip float64
-		if i < len(d.Precipitation) && d.Precipitation[i] != nil {
-			precip = *d.Precipitation[i]
-		}
+		precip := valueAt(d.Precipitation, i)
 		f.Days = append(f.Days, domain.Day{
 			Date: date, WeatherCode: d.WeatherCode[i], TemperatureMax: d.TemperatureMax[i],
 			TemperatureMin: d.TemperatureMin[i], PrecipitationProbability: precip,
@@ -107,6 +127,14 @@ func (o *OpenMeteo) Forecast(ctx context.Context, loc domain.Location) (domain.F
 		})
 	}
 	return f, nil
+}
+
+// valueAt is the i-th value, 0 when it is missing or null.
+func valueAt(values []*float64, i int) float64 {
+	if i >= len(values) || values[i] == nil {
+		return 0
+	}
+	return *values[i]
 }
 
 // localTime reads the i-th wall clock time ("2026-11-10T07:58") in the
@@ -132,12 +160,13 @@ type geocodingPayload struct {
 	} `json:"results"`
 }
 
-// SearchPlaces looks up places by name.
-func (o *OpenMeteo) SearchPlaces(ctx context.Context, query string) ([]domain.Place, error) {
+// SearchPlaces looks up places by name; names of regions and countries come
+// in the given language ("en", "de").
+func (o *OpenMeteo) SearchPlaces(ctx context.Context, query, language string) ([]domain.Place, error) {
 	q := url.Values{}
 	q.Set("name", query)
 	q.Set("count", strconv.Itoa(maxPlaces))
-	q.Set("language", o.language)
+	q.Set("language", language)
 	q.Set("format", "json")
 	var p geocodingPayload
 	if err := o.getJSON(ctx, o.geocodingURL+"?"+q.Encode(), &p); err != nil {

@@ -63,3 +63,41 @@ func TestIsDayAt(t *testing.T) {
 		t.Error("without sun times the service's flag must be used")
 	}
 }
+
+func TestNextRain(t *testing.T) {
+	at := func(h, m int) time.Time { return time.Date(2026, 11, 10, h, m, 0, 0, time.UTC) }
+	hours := func(wet map[int]Hour) []Hour {
+		var out []Hour
+		for h := 8; h < 24; h++ {
+			hr := Hour{Time: at(h, 0), WeatherCode: 3}
+			if w, ok := wet[h]; ok {
+				w.Time = hr.Time
+				hr = w
+			}
+			out = append(out, hr)
+		}
+		return out
+	}
+	tests := []struct {
+		name     string
+		hours    []Hour
+		now      time.Time
+		want     RainNotice
+		wantRain bool
+	}{
+		{"dry", hours(nil), at(9, 10), RainNotice{}, false},
+		{"likely rain later", hours(map[int]Hour{15: {PrecipitationProbability: 60, WeatherCode: 61}}), at(9, 10), RainNotice{From: at(15, 0)}, true},
+		{"amount counts without probability", hours(map[int]Hour{11: {Precipitation: 0.3, WeatherCode: 61}}), at(9, 10), RainNotice{From: at(11, 0)}, true},
+		{"snow", hours(map[int]Hour{12: {PrecipitationProbability: 80, WeatherCode: 73}}), at(9, 10), RainNotice{From: at(12, 0), Snow: true}, true},
+		{"already wet", hours(map[int]Hour{9: {PrecipitationProbability: 90, WeatherCode: 63}}), at(9, 40), RainNotice{From: at(9, 0), Ongoing: true}, true},
+		{"past hours are ignored", hours(map[int]Hour{8: {PrecipitationProbability: 90}}), at(10, 5), RainNotice{}, false},
+		{"beyond the lookahead", hours(map[int]Hour{23: {PrecipitationProbability: 90}}), at(9, 0), RainNotice{}, false},
+		{"weak chance", hours(map[int]Hour{12: {PrecipitationProbability: 40, Precipitation: 0.1}}), at(9, 0), RainNotice{}, false},
+	}
+	for _, tt := range tests {
+		got, ok := Forecast{Hours: tt.hours}.NextRain(tt.now)
+		if ok != tt.wantRain || got != tt.want {
+			t.Errorf("%s: got %+v, %v; want %+v, %v", tt.name, got, ok, tt.want, tt.wantRain)
+		}
+	}
+}

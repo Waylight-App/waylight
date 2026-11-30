@@ -75,11 +75,24 @@
     return () => clearInterval(id);
   });
 
+  const hourLabel = (d: Date) => d.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
+  // The hours of the next half day, enough to see the rain coming without a list of 24 columns.
+  const HOURS_SHOWN = 12;
+  function rainText(n: Forecast['rainNotice']): string {
+    if (!n) return '';
+    if (n.ongoing) return t(n.kind === 'snow' ? 'weather.snow_now' : 'weather.rain_now');
+    return t(n.kind === 'snow' ? 'weather.snow_from' : 'weather.rain_from', { time: hourLabel(n.from) });
+  }
+
   const weekday = (d: Date) => d.toLocaleDateString(intlLocale(), { weekday: 'short' });
   const deg = (v: number) => `${Math.round(v)}°`;
 
   // One hint for the next days (#509): thunderstorm, frost, heat or rain.
-  const hint = $derived(forecast ? forecastHint(forecast.days) : null);
+  // The rain notice is more precise than the daily "rain likely" hint, so it replaces it.
+  const hint = $derived.by(() => {
+    const h = forecast ? forecastHint(forecast.days) : null;
+    return h?.kind === 'rain' && forecast?.rainNotice ? null : h;
+  });
   const hintTone: Record<HintKind, 'accent' | 'warning'> = {
     storm: 'warning',
     frost: 'warning',
@@ -148,6 +161,24 @@
         </div>
       </div>
     </div>
+    {#if forecast.rainNotice}
+      <p class="hint"><HintChip lead={rainText(forecast.rainNotice)} tone="accent" /></p>
+    {/if}
+    {#if forecast.hours.length > 1}
+      <ul class="hours" aria-label={t('weather.next_hours')}>
+        {#each forecast.hours.slice(0, HOURS_SHOWN) as h, i (h.time.getTime())}
+          {@const c = describe(h.code, isDayAt(forecast, h.time))}
+          <li title={c.label}>
+            <span class="muted small">{i === 0 ? t('weather.now') : hourLabel(h.time)}</span>
+            <span class="day-icon"><WeatherIcon icon={c.icon} /></span>
+            <span>{deg(h.temperature)}</span>
+            {#if h.precipitationProbability >= 10}<span class="rain small"
+                >{Math.round(h.precipitationProbability)}%</span
+              >{/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
     {#if forecast.days.length}
       <ul class="days">
         {#each forecast.days as d (d.date.getTime())}
@@ -234,8 +265,12 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: space-around;
+    justify-content: center;
     gap: var(--space-3);
+    min-width: 0;
+  }
+  .now > div {
+    min-width: 0;
   }
   .now {
     display: flex;
@@ -245,7 +280,7 @@
   }
   .icon {
     display: flex;
-    font-size: clamp(2rem, 20cqmin, 8rem);
+    font-size: clamp(2rem, min(20cqmin, 18cqw), 8rem);
     line-height: 1;
     color: var(--color-accent-text);
   }
@@ -271,6 +306,23 @@
     grid-template-columns: repeat(auto-fit, minmax(3.5em, 1fr));
     gap: var(--space-2);
     text-align: center;
+  }
+  /* Hours scroll sideways instead of squeezing, so the widget keeps its size. */
+  .hours {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+    text-align: center;
+  }
+  .hours li {
+    flex: none;
+    min-width: 3em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
   }
   .days li {
     display: flex;
@@ -318,6 +370,7 @@
   /* Low widgets drop the forecast, very low ones the details as well. */
   @container widget (max-height: 150px) and (max-width: 519px) {
     .days,
+    .hours,
     .health {
       display: none;
     }

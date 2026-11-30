@@ -19,6 +19,23 @@ type DayDTO struct {
 	Sunset  *time.Time `json:"sunset"`
 }
 
+// HourDTO is one forecast hour; time is the start of the hour.
+type HourDTO struct {
+	Time                     time.Time `json:"time"`
+	Temperature              float64   `json:"temperature"`
+	WeatherCode              int       `json:"weatherCode"`
+	PrecipitationProbability float64   `json:"precipitationProbability"`
+	Precipitation            float64   `json:"precipitation"`
+}
+
+// RainNoticeDTO says when precipitation starts: kind is "rain" or "snow",
+// ongoing is true when it is wet already.
+type RainNoticeDTO struct {
+	From    time.Time `json:"from"`
+	Kind    string    `json:"kind"`
+	Ongoing bool      `json:"ongoing"`
+}
+
 // ForecastDTO is returned by GET /api/weather.
 type ForecastDTO struct {
 	Lat                 float64 `json:"lat"`
@@ -29,11 +46,14 @@ type ForecastDTO struct {
 	Humidity            float64 `json:"humidity"`
 	WindSpeed           float64 `json:"windSpeed"`
 	// WindDirection is where the wind comes from in whole degrees (0 = north); null when unknown.
-	WindDirection *int      `json:"windDirection"`
-	WeatherCode   int       `json:"weatherCode"`
-	IsDay         bool      `json:"isDay"`
-	Days          []DayDTO  `json:"days"`
-	UpdatedAt     time.Time `json:"updatedAt"`
+	WindDirection *int `json:"windDirection"`
+	WeatherCode   int  `json:"weatherCode"`
+	IsDay         bool `json:"isDay"`
+	// Hours start with the current hour; rainNotice is null when no rain is due in the next hours.
+	Hours      []HourDTO      `json:"hours"`
+	RainNotice *RainNoticeDTO `json:"rainNotice"`
+	Days       []DayDTO       `json:"days"`
+	UpdatedAt  time.Time      `json:"updatedAt"`
 }
 
 // PlaceDTO is a geocoding result returned by GET /api/weather/places.
@@ -51,6 +71,20 @@ func Forecast(r usecase.ForecastResponse) ForecastDTO {
 		Lat: r.Lat, Lon: r.Lon, Timezone: r.Timezone, Temperature: r.Temperature,
 		ApparentTemperature: r.ApparentTemperature, Humidity: r.Humidity, WindSpeed: r.WindSpeed,
 		WeatherCode: r.WeatherCode, IsDay: r.IsDay, UpdatedAt: r.UpdatedAt, Days: make([]DayDTO, 0, len(r.Days)),
+		Hours: make([]HourDTO, 0, len(r.Hours)),
+	}
+	for _, h := range r.Hours {
+		dto.Hours = append(dto.Hours, HourDTO{
+			Time: h.Time.UTC(), Temperature: h.Temperature, WeatherCode: h.WeatherCode,
+			PrecipitationProbability: h.PrecipitationProbability, Precipitation: h.Precipitation,
+		})
+	}
+	if n := r.RainNotice; n != nil {
+		kind := "rain"
+		if n.Snow {
+			kind = "snow"
+		}
+		dto.RainNotice = &RainNoticeDTO{From: n.From.UTC(), Kind: kind, Ongoing: n.Ongoing}
 	}
 	for _, d := range r.Days {
 		dto.Days = append(dto.Days, DayDTO{
