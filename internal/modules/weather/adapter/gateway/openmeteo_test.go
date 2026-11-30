@@ -13,11 +13,12 @@ import (
 
 const forecastJSON = `{"timezone":"Europe/Berlin","utc_offset_seconds":3600,
  "current":{"temperature_2m":7.4,"apparent_temperature":4.1,"relative_humidity_2m":81,"wind_speed_10m":14.2,"wind_direction_10m":315,"weather_code":3,"is_day":1},
+ "hourly":{"time":["2026-11-10T08:00","2026-11-10T09:00"],"temperature_2m":[7.4,8],"weather_code":[3,61],"precipitation_probability":[10,null],"precipitation":[0,0.4]},
  "daily":{"time":["2026-11-10","2026-11-11"],"weather_code":[3,61],"temperature_2m_max":[9.1,8],"temperature_2m_min":[4.2,3.5],"precipitation_probability_max":[20,null],
   "sunrise":["2026-11-10T07:41",""],"sunset":["2026-11-10T16:39"]}}`
 
 func TestOpenMeteo(t *testing.T) {
-	var gotDaily string
+	var gotDaily, gotLang string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/forecast":
@@ -30,13 +31,14 @@ func TestOpenMeteo(t *testing.T) {
 			}
 			_, _ = w.Write([]byte(forecastJSON))
 		case "/search":
+			gotLang = r.URL.Query().Get("language")
 			_, _ = w.Write([]byte(`{"results":[{"name":"Oldenburg","admin1":"Lower Saxony","country":"Germany","latitude":53.14,"longitude":8.21}]}`))
 		default:
 			http.NotFound(w, r)
 		}
 	}))
 	defer srv.Close()
-	om := NewOpenMeteo(srv.Client(), srv.URL+"/forecast", srv.URL+"/search", "en")
+	om := NewOpenMeteo(srv.Client(), srv.URL+"/forecast", srv.URL+"/search")
 	loc, _ := domain.NewLocation(53.1435, 8.2146)
 
 	f, err := om.Forecast(context.Background(), loc)
@@ -59,12 +61,21 @@ func TestOpenMeteo(t *testing.T) {
 	if !f.Current.HasWindDirection || f.Current.WindDirection != 315 {
 		t.Fatalf("wind direction %v (known: %v)", f.Current.WindDirection, f.Current.HasWindDirection)
 	}
-	places, err := om.SearchPlaces(context.Background(), "Oldenburg")
+	// Hours are wall clock times in the place's zone (UTC+1); null values count as zero.
+	if len(f.Hours) != 2 || !f.Hours[0].Time.Equal(time.Date(2026, 11, 10, 7, 0, 0, 0, time.UTC)) ||
+		f.Hours[1].PrecipitationProbability != 0 || f.Hours[1].Precipitation != 0.4 || f.Hours[1].WeatherCode != 61 {
+		t.Fatalf("unexpected hours %+v", f.Hours)
+	}
+	places, err := om.SearchPlaces(context.Background(), "Oldenburg", "en")
 	if err != nil || len(places) != 1 || places[0].Region != "Lower Saxony" {
 		t.Fatalf("unexpected places %+v %v", places, err)
 	}
 
-	bad := NewOpenMeteo(srv.Client(), srv.URL+"/missing", srv.URL+"/missing", "en")
+	if _, err := om.SearchPlaces(context.Background(), "Oldenburg", "de"); err != nil || gotLang != "de" {
+		t.Fatalf("language %q, err %v; the interface language must reach the geocoder", gotLang, err)
+	}
+
+	bad := NewOpenMeteo(srv.Client(), srv.URL+"/missing", srv.URL+"/missing")
 	if _, err := bad.Forecast(context.Background(), loc); err == nil {
 		t.Fatal("expected error for 404")
 	}
@@ -76,7 +87,7 @@ func TestForecastWithoutWindDirection(t *testing.T) {
 		"null":   `{"timezone":"UTC","current":{"temperature_2m":1,"wind_direction_10m":null,"weather_code":0,"is_day":1},"daily":{"time":[]}}`,
 	} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(raw)) }))
-		om := NewOpenMeteo(srv.Client(), srv.URL, srv.URL, "en")
+		om := NewOpenMeteo(srv.Client(), srv.URL, srv.URL)
 		loc, _ := domain.NewLocation(1, 1)
 		f, err := om.Forecast(context.Background(), loc)
 		srv.Close()
@@ -91,7 +102,7 @@ func TestForecastNormalisesWindDirection(t *testing.T) {
 		_, _ = w.Write([]byte(`{"timezone":"UTC","current":{"wind_direction_10m":-45,"weather_code":0,"is_day":1},"daily":{"time":[]}}`))
 	}))
 	defer srv.Close()
-	om := NewOpenMeteo(srv.Client(), srv.URL, srv.URL, "en")
+	om := NewOpenMeteo(srv.Client(), srv.URL, srv.URL)
 	loc, _ := domain.NewLocation(1, 1)
 	f, err := om.Forecast(context.Background(), loc)
 	if err != nil || f.Current.WindDirection != 315 {

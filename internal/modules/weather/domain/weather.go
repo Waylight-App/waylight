@@ -74,13 +74,64 @@ type Day struct {
 	Sunrise, Sunset time.Time
 }
 
-// Forecast combines current conditions and the daily outlook.
+// Hour is the forecast for one hour; Time is the start of the hour at the place.
+type Hour struct {
+	Time                     time.Time
+	Temperature              float64
+	WeatherCode              int
+	PrecipitationProbability float64
+	// Precipitation is the amount in mm of the hour.
+	Precipitation float64
+}
+
+// Forecast combines current conditions, the next hours and the daily outlook.
 type Forecast struct {
 	Location  Location
 	Timezone  string
 	Current   Current
+	Hours     []Hour
 	Days      []Day
 	FetchedAt time.Time
+}
+
+// What counts as rain in the hourly forecast: likely enough, or already wet.
+const (
+	rainProbability = 50
+	rainAmount      = 0.2
+	// RainLookahead is how far ahead a rain notice looks.
+	RainLookahead = 12 * time.Hour
+)
+
+// RainNotice tells when precipitation starts.
+type RainNotice struct {
+	// From is the start of the first wet hour.
+	From time.Time
+	// Snow is true when the first wet hour is snowfall.
+	Snow bool
+	// Ongoing is true when it is wet in the current hour already.
+	Ongoing bool
+}
+
+// isWet tells whether an hour is likely to bring precipitation.
+func (h Hour) isWet() bool {
+	return h.PrecipitationProbability >= rainProbability || h.Precipitation >= rainAmount
+}
+
+// isSnow reports whether a WMO weather code is snowfall.
+func isSnow(code int) bool { return (code >= 71 && code <= 77) || code == 85 || code == 86 }
+
+// NextRain returns the first wet hour within RainLookahead of now, or false.
+// Hours that ended before now are ignored.
+func (f Forecast) NextRain(now time.Time) (RainNotice, bool) {
+	for _, h := range f.Hours {
+		if !h.Time.Add(time.Hour).After(now) || h.Time.After(now.Add(RainLookahead)) {
+			continue
+		}
+		if h.isWet() {
+			return RainNotice{From: h.Time, Snow: isSnow(h.WeatherCode), Ongoing: !h.Time.After(now)}, true
+		}
+	}
+	return RainNotice{}, false
 }
 
 // IsDayAt tells whether the sun is up at the place at the given moment. It

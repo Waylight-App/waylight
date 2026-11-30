@@ -29,3 +29,21 @@ func TestForecastHandler(t *testing.T) {
 		}
 	}
 }
+
+func TestPlaceLanguage(t *testing.T) {
+	for _, tt := range []struct{ url, accept, want string }{
+		{"/api/weather/places?q=x", "", "en"},
+		{"/api/weather/places?q=x", "de-DE,de;q=0.9,en;q=0.8", "de"},
+		{"/api/weather/places?q=x", "fr", "en"},
+		{"/api/weather/places?q=x&lang=de", "en", "de"},
+		{"/api/weather/places?q=x&lang=en", "de", "en"},
+	} {
+		r := httptest.NewRequest(http.MethodGet, tt.url, nil)
+		if tt.accept != "" {
+			r.Header.Set("Accept-Language", tt.accept)
+		}
+		if got := placeLanguage(r); got != tt.want {
+			t.Errorf("%s with %q: %q, want %q", tt.url, tt.accept, got, tt.want)
+		}
+	}
+}

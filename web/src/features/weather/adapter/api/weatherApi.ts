@@ -1,3 +1,4 @@
+import { locale } from '../../../../shared/i18n';
 import type { HttpClient } from '../../../../shared/api-client/http';
 import type {
   ForecastDTO,
@@ -31,6 +32,20 @@ export class WeatherApi implements WeatherGateway {
       windDirection: typeof dto.windDirection === 'number' ? dto.windDirection : null,
       code: dto.weatherCode,
       isDay: dto.isDay,
+      hours: dto.hours.map((h) => ({
+        time: new Date(h.time),
+        temperature: h.temperature,
+        code: h.weatherCode,
+        precipitationProbability: h.precipitationProbability,
+        precipitation: h.precipitation,
+      })),
+      rainNotice: dto.rainNotice
+        ? {
+            from: new Date(dto.rainNotice.from),
+            kind: dto.rainNotice.kind === 'snow' ? 'snow' : 'rain',
+            ongoing: dto.rainNotice.ongoing,
+          }
+        : null,
       updatedAt: new Date(dto.updatedAt),
       days: dto.days.map((d) => ({
         date: new Date(`${d.date}T12:00:00`),
@@ -45,7 +60,9 @@ export class WeatherApi implements WeatherGateway {
   }
 
   async searchPlaces(query: string): Promise<Place[]> {
-    const dtos = await this.http.get<PlaceDTO[]>(`/api/weather/places?q=${encodeURIComponent(query)}`);
+    const dtos = await this.http.get<PlaceDTO[]>(
+      `/api/weather/places?q=${encodeURIComponent(query)}&lang=${locale()}`,
+    );
     return dtos.map((p) => ({ name: p.name, region: p.region, country: p.country, lat: p.lat, lon: p.lon }));
   }
 

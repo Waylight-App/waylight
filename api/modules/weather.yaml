@@ -99,7 +99,9 @@ paths:
     get:
       tags: [weather]
       summary: Search places by name (geocoding)
-      parameters: [{ name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }]
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }
+        - { name: lang, in: query, schema: { type: string, enum: [en, de] }, description: "Language of region and country names; default from Accept-Language" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Place" } } } } }
         "422": { $ref: "#/components/responses/Invalid" }
@@ -118,6 +120,25 @@ schemas:
       weatherCode: { type: integer, description: WMO weather code }
       isDay: { type: boolean, description: "Day/night state at the time of the response, from the place's sunrise and sunset" }
       updatedAt: { type: string, format: date-time }
+      hours:
+        type: array
+        description: "The next hours, starting with the current one"
+        items:
+          type: object
+          properties:
+            time: { type: string, format: date-time, description: "Start of the hour" }
+            temperature: { type: number }
+            weatherCode: { type: integer }
+            precipitationProbability: { type: number }
+            precipitation: { type: number, description: "mm" }
+      rainNotice:
+        type: object
+        nullable: true
+        description: "First wet hour within the next 12 hours; null when no precipitation is due"
+        properties:
+          from: { type: string, format: date-time }
+          kind: { type: string, enum: [rain, snow] }
+          ongoing: { type: boolean, description: "Already wet in the current hour" }
       days:
         type: array
         items:

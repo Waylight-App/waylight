@@ -83,6 +83,9 @@ export function toForecast(p: ForecastPayload, now: Date): Forecast {
     windDirection: typeof dir === 'number' ? ((dir % 360) + 360) % 360 : null,
     code: c.weather_code ?? 0,
     isDay: c.is_day === 1,
+    // The hourly forecast and the rain notice come from the server only.
+    hours: [],
+    rainNotice: null,
     days,
     updatedAt: now,
   };
@@ -93,7 +96,8 @@ export function toForecast(p: ForecastPayload, now: Date): Forecast {
  * Open-Meteo directly, which allows requests from any origin, so the
  * extension needs no host permission. Coordinates are rounded to two
  * decimals (about 1 km), as on the server. DWD warnings, pollen and UV come
- * from German services through the server and are not available here.
+ * from German services through the server and are not available here, nor are
+ * the hourly forecast and the rain notice.
  */
 export class LocalWeatherGateway implements WeatherGateway {
   constructor(

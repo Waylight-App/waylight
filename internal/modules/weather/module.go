@@ -30,7 +30,7 @@ type Module struct {
 
 // New builds the weather module. client is used for Open-Meteo requests.
 func New(client *http.Client, clock kernel.Clock) *Module {
-	provider := gateway.NewOpenMeteo(client, gateway.DefaultForecastURL, gateway.DefaultGeocodingURL, "en")
+	provider := gateway.NewOpenMeteo(client, gateway.DefaultForecastURL, gateway.DefaultGeocodingURL)
 	uc := usecase.NewWeather(provider, gateway.NewMemoryCache(), clock)
 	dwd := gateway.NewDWD(client, gateway.DefaultDWDWFS, gateway.DefaultDWDWMS)
 	alerts := usecase.NewAlerts(dwd, dwd, clock)

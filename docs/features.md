@@ -38,7 +38,7 @@ modules in detail.
 
 | Module | What it does |
 | --- | --- |
-| Weather (`weather`) | Forecast from Open-Meteo, no API key needed. In Germany also official DWD warnings, pollen forecast, UV index and a rain radar widget. |
+| Weather (`weather`) | Forecast from Open-Meteo, no API key needed: current conditions, the next twelve hours, the coming days and a rain notice ("Rain from 15:00") when rain or snow is due within twelve hours. Place search shows region names in the interface language. In Germany also official DWD warnings, pollen forecast, UV index and a rain radar widget. |
 | Places (`places`) | Places entered once by address search or browser location and chosen by the weather, rain radar and fuel price settings; Settings shows which widgets use each one. [Details](modules/places.md) |
 | Integrations (`integrations`) | Named connections to a service with an encrypted credential, saved once by an admin and later chosen by every widget of that service; lists which widgets use each one. [Details](modules/integrations.md) |
 | Clock (`clock`) | Time and date, optionally in another time zone. |
