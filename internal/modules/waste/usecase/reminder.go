@@ -12,7 +12,7 @@ import (
 
 const (
 	// reminderLink opens the dashboard on the tab with the waste widget.
-	reminderLink = "waylight://home?widget=waste"
+	reminderLink = "waylight://?widget=waste"
 	// reminderTopic gives the app a notification channel of its own, so the
 	// reminder can be turned off in the system settings.
 	reminderTopic = "waste"

@@ -13,7 +13,7 @@ type Alert struct {
 	// Urgent alerts are delivered with high priority.
 	Urgent bool
 	// Link is where the app opens when the notification is tapped, e.g.
-	// "waylight://home?widget=waste"; empty opens the app.
+	// "waylight://?widget=waste"; empty opens the app.
 	Link string
 	// Topic names the part of Waylight the alert is about, e.g. "waste", so
 	// the app can give it its own notification channel; empty is general.

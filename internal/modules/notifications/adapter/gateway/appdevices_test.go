@@ -92,7 +92,7 @@ func TestRelayClient(t *testing.T) {
 	if content.Link != "" || content.Topic != "" {
 		t.Fatal("link and topic must be left out when empty:", content)
 	}
-	linked := domain.Message{Title: "Tomorrow: Biotonne", Link: "waylight://home?widget=waste", Topic: "waste"}
+	linked := domain.Message{Title: "Tomorrow: Biotonne", Link: "waylight://?widget=waste", Topic: "waste"}
 	if err := c.Push(ctx, d, linked); err != nil {
 		t.Fatal(err)
 	}
