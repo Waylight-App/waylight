@@ -111,6 +111,11 @@ func TestAlert(t *testing.T) {
 	if got := sender.sent[len(sender.sent)-1]; got.Severity != domain.SeverityInfo || got.Tags[0] != "bell" {
 		t.Fatalf("reminder must be an info message with a bell: %+v", got)
 	}
+	n.Alert(ctx, kernel.Alert{Kind: "reminder", Title: "Tomorrow: Biotonne", Link: "waylight://?widget=waste", Topic: "waste"})
+	nn.Wait()
+	if got := sender.sent[len(sender.sent)-1]; got.Link != "waylight://?widget=waste" || got.Topic != "waste" {
+		t.Fatalf("link and topic must reach the message: %+v", got)
+	}
 }
 
 type memChannels struct{ list []domain.Channel }
