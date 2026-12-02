@@ -6,32 +6,48 @@ const today = new Date(2026, 10, 12, 9, 30);
 
 describe('captureCommand (#66)', () => {
   it('saves a bookmark with the host as fallback title', () => {
-    expect(captureCommand({ target: 'bookmark', url: 'example.org/a', title: '', text: '' }, today)).toEqual({
+    expect(
+      captureCommand({ target: 'bookmark', url: 'example.org/a', title: '', text: '', folderId: '' }, today),
+    ).toEqual({
       kind: 'bookmark',
       url: 'https://example.org/a',
       title: 'example.org',
     });
-    expect(captureCommand({ target: 'bookmark', url: 'not a url', title: 'x', text: '' }, today)).toBeNull();
+    expect(
+      captureCommand(
+        { target: 'bookmark', url: 'https://a.b/', title: 'A', text: '', folderId: 'f1' },
+        today,
+      ),
+    ).toEqual({ kind: 'bookmark', url: 'https://a.b/', title: 'A', folderId: 'f1' });
+    expect(
+      captureCommand({ target: 'bookmark', url: 'not a url', title: 'x', text: '', folderId: '' }, today),
+    ).toBeNull();
   });
 
   it('takes the due date of a to-do from its title', () => {
     expect(
-      captureCommand({ target: 'todo', url: '', title: 'Artikel lesen morgen', text: '' }, today),
+      captureCommand(
+        { target: 'todo', url: '', title: 'Artikel lesen morgen', text: '', folderId: '' },
+        today,
+      ),
     ).toEqual({
       kind: 'todo',
       title: 'Artikel lesen',
       due: '2026-11-13',
     });
-    expect(captureCommand({ target: 'todo', url: '', title: ' ', text: '' }, today)).toBeNull();
+    expect(captureCommand({ target: 'todo', url: '', title: ' ', text: '', folderId: '' }, today)).toBeNull();
   });
 
   it('keeps title, text and link in a note', () => {
     expect(
-      captureCommand({ target: 'note', url: 'https://a.b/', title: 'Idee', text: 'Fahrradtour' }, today),
+      captureCommand(
+        { target: 'note', url: 'https://a.b/', title: 'Idee', text: 'Fahrradtour', folderId: '' },
+        today,
+      ),
     ).toEqual({
       kind: 'note',
       title: 'Idee\nFahrradtour\nhttps://a.b/',
     });
-    expect(captureCommand({ target: 'note', url: '', title: '', text: '' }, today)).toBeNull();
+    expect(captureCommand({ target: 'note', url: '', title: '', text: '', folderId: '' }, today)).toBeNull();
   });
 });
