@@ -264,6 +264,17 @@ const conditions: Record<number, Condition> = {
   99: { label: 'weather.cond.thunderstorm_with_hail', icon: 'thunder' },
 };
 
+/** WMO codes of freezing drizzle and freezing rain. */
+const FREEZING_CODES: ReadonlySet<number> = new Set([56, 57, 66, 67]);
+/** WMO codes of a clear and a mainly clear sky. */
+const CLEAR_CODES: ReadonlySet<number> = new Set([0, 1]);
+
+/** Whether a WMO code is freezing drizzle or freezing rain. */
+export const isFreezing = (code: number): boolean => FREEZING_CODES.has(code);
+
+/** Whether a WMO code means a clear or mainly clear sky. */
+export const isClearSky = (code: number): boolean => CLEAR_CODES.has(code);
+
 /** Night versions of the icons that show the sun. */
 const atNight: Partial<Record<WeatherIcon, WeatherIcon>> = {
   'clear-day': 'clear-night',

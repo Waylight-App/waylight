@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { emptyAgenda } from '../domain/outlook';
 import type { TonightWeather } from '../domain/tonight';
-import { type TonightSource, TonightUseCases } from './tonightUseCases';
+import { type TonightAgendaSource, type TonightSource, TonightUseCases } from './tonightUseCases';
 
-const sunny: TonightWeather = { temperature: 9, condition: 'Clear', icon: 'clear-day', place: '', days: [] };
+const sunny: TonightWeather = {
+  temperature: 9,
+  condition: 'Clear',
+  icon: 'clear-day',
+  place: '',
+  hours: [],
+  days: [],
+};
 const warning = { id: 'w', title: 'Frost', validity: '', severity: 'minor' } as const;
 
 const source = (over: Partial<TonightSource>): TonightSource => ({
@@ -30,5 +38,42 @@ describe('TonightUseCases.snapshot', () => {
   it('passes a failing forecast on', async () => {
     const uc = new TonightUseCases(source({ weather: () => Promise.reject(new Error('offline')) }));
     await expect(uc.snapshot({})).rejects.toThrow('offline');
+  });
+});
+
+describe('TonightUseCases.agenda', () => {
+  const agendaSource = (over: Partial<TonightAgendaSource>): TonightAgendaSource => ({
+    events: () => Promise.resolve([{ title: 'Dentist', start: new Date(0) }]),
+    todos: () => Promise.resolve([{ title: 'Taxes', due: '2026-12-03' }]),
+    wasteTomorrow: () => Promise.resolve(['Paper']),
+    servicesDown: () => Promise.resolve(['NAS']),
+    ...over,
+  });
+
+  it('combines every source', async () => {
+    const health = { pollen: [{ label: 'Birch', level: 'high' as const }], uv: null };
+    const uc = new TonightUseCases(source({ health: () => Promise.resolve(health) }), agendaSource({}));
+    expect(await uc.agenda({})).toEqual({
+      events: [{ title: 'Dentist', start: new Date(0) }],
+      todos: [{ title: 'Taxes', due: '2026-12-03' }],
+      wasteTomorrow: ['Paper'],
+      servicesDown: ['NAS'],
+      health,
+    });
+  });
+
+  it('leaves a failing source empty and keeps the others', async () => {
+    const uc = new TonightUseCases(
+      source({ health: () => Promise.reject(new Error('dwd')) }),
+      agendaSource({ events: () => Promise.reject(new Error('caldav')) }),
+    );
+    const a = await uc.agenda({});
+    expect(a.events).toEqual([]);
+    expect(a.health).toEqual({ pollen: [], uv: null });
+    expect(a.servicesDown).toEqual(['NAS']);
+  });
+
+  it('is empty without an agenda source', async () => {
+    expect(await new TonightUseCases(source({})).agenda({})).toEqual(emptyAgenda());
   });
 });

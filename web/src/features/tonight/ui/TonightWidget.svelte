@@ -10,9 +10,12 @@
     warningLevel,
     worstWarning,
   } from '../domain/tonight';
+  import { type OutlookLine, outlook } from '../domain/outlook';
   import type { TonightUseCases } from '../usecase/tonightUseCases';
   import { useTonight } from './useTonight.svelte';
   import WidgetHeader from '../../../shared/ui/WidgetHeader.svelte';
+  import Icon from '../../../shared/ui/icons/Icon.svelte';
+  import type { IconName } from '../../../shared/ui/icons/paths';
 
   /** Props of the Tonight card: the clock and the current weather in one lit card. */
   interface Props {
@@ -24,10 +27,75 @@
   let { tonight, config, icon }: Props = $props();
 
   const cfg = $derived(parseTonightConfig(config));
-  const data = useTonight(() => ({ tonight, config }));
+  const data = useTonight(() => ({ tonight, config }), true);
   const warning = $derived(worstWarning(data.warnings));
+  const lines = $derived(outlook(data.weather, data.agenda, data.now, cfg));
   const weekday = (d: Date) =>
     d.toLocaleDateString(intlLocale(), { weekday: 'short', timeZone: cfg.timeZone || undefined });
+  const time = (d: Date) => formatTime(d, cfg, intlLocale());
+  const list = (items: readonly string[]) =>
+    new Intl.ListFormat(intlLocale(), { style: 'narrow', type: 'unit' }).format(items);
+
+  /** The icon and the words of one outlook line. */
+  function describeLine(l: OutlookLine): { icon: IconName; text: string } {
+    switch (l.kind) {
+      case 'services':
+        return {
+          icon: 'server',
+          text:
+            l.names.length === 1
+              ? t('tonight.services_down_one', { name: l.names[0] ?? '' })
+              : t('tonight.services_down', { n: l.names.length, names: list(l.names) }),
+        };
+      case 'evening': {
+        const range = { from: degrees(l.from), to: degrees(l.to) };
+        return l.rainFrom
+          ? { icon: 'rain', text: t('tonight.evening_rain', { ...range, time: time(l.rainFrom) }) }
+          : { icon: 'cloud', text: t('tonight.evening_dry', range) };
+      }
+      case 'events': {
+        const text = t('tonight.event', { time: time(l.first.start), title: l.first.title });
+        return {
+          icon: 'calendar',
+          text: l.more > 0 ? `${text} · ${t('tonight.more_warnings', { n: l.more })}` : text,
+        };
+      }
+      case 'morning': {
+        const key = l.ice ? 'tonight.morning_ice' : l.frost ? 'tonight.morning_frost' : 'tonight.morning';
+        return { icon: l.ice || l.frost ? 'snowflake' : 'sun', text: t(key, { t: degrees(l.min) }) };
+      }
+      case 'first_event':
+        return {
+          icon: 'bell',
+          text: `${t('tonight.first_event', { time: time(l.event.start), title: l.event.title })} · ${t('tonight.wake_up', { time: time(l.wakeAt) })}`,
+        };
+      case 'waste':
+        return { icon: 'trash', text: t('tonight.waste', { labels: list(l.labels) }) };
+      case 'todos':
+        return {
+          icon: 'check',
+          text:
+            l.titles.length === 1
+              ? t('tonight.todo_one', { title: l.titles[0] ?? '' })
+              : t('tonight.todos', { n: l.titles.length }),
+        };
+      case 'pollen':
+        return {
+          icon: 'leaf',
+          text: t('tonight.pollen', {
+            items: list(l.items.map((p) => t(`tonight.pollen_${p.level}`, { label: p.label }))),
+          }),
+        };
+      case 'uv':
+        return { icon: 'sun', text: t('tonight.uv', { index: l.index, level: t(`tonight.uv_${l.level}`) }) };
+      case 'sunset':
+        return { icon: 'sun', text: t('tonight.sunset', { time: time(l.at) }) };
+      case 'moon': {
+        const phase = t(`tonight.moon_${l.phase}`);
+        return { icon: 'moon', text: l.clear ? `${phase} · ${t('tonight.clear_sky')}` : phase };
+      }
+    }
+  }
 </script>
 
 <section class="lit" aria-label={t('tonight.label')}>
@@ -65,6 +133,18 @@
         <span class="muted">{t('tonight.more_warnings', { n: data.warnings.length - 1 })}</span>
       {/if}
     </p>
+  {/if}
+  {#if lines.length}
+    <!-- Lines come by priority; those that do not fit wrap into a hidden column. -->
+    <ul class="outlook" aria-label={t('tonight.outlook')}>
+      {#each lines as l (l.kind)}
+        {@const d = describeLine(l)}
+        <li data-kind={l.kind}>
+          <span class="muted line-icon"><Icon name={d.icon} size={16} /></span>
+          <span class="text">{d.text}</span>
+        </li>
+      {/each}
+    </ul>
   {/if}
   {#if data.weather?.days.length}
     <ul class="days" aria-label={t('tonight.forecast')}>
@@ -152,6 +232,43 @@
   }
   [data-level='problem'] .dot {
     background: var(--color-lit-danger);
+  }
+  /*
+   * The outlook takes the room between the head and the forecast. It wraps
+   * into columns as wide as the card, so a line that does not fit moves into
+   * the clipped second column whole instead of being cut in half.
+   */
+  .outlook {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-flow: column wrap;
+    align-content: flex-start;
+    column-gap: var(--space-6);
+    row-gap: var(--space-1);
+    overflow: hidden;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+  }
+  .outlook li {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .line-icon {
+    flex: none;
+    display: inline-flex;
+  }
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .days {
     list-style: none;

@@ -1,7 +1,7 @@
 import { t } from '../../shared/i18n';
 import { compactSource } from '../../features/compact/domain/compact';
 import { parseWeatherConfig } from '../../features/weather/domain/weather';
-import { tonightFor } from '../tonight/weatherSource';
+import { tonightFor } from '../tonight/agendaSource';
 import { lazy, type WidgetDefinition } from '../widgetKit';
 
 /** The Tonight card: clock and weather in one lit card. */
@@ -30,15 +30,15 @@ export const widgets: WidgetDefinition[] = [
     chromeless: true,
     view: lazy(
       () => import('../tonight/TonightView.svelte'),
-      (config, c) => ({ config, tonight: tonightFor(c.weather) }),
+      (config, c) => ({ config, tonight: tonightFor(c) }),
     ),
     compactView: lazy(
       () => import('../../features/tonight/ui/TonightCompact.svelte'),
-      (config, c) => ({ config, tonight: tonightFor(c.weather) }),
+      (config, c) => ({ config, tonight: tonightFor(c) }),
     ),
     settings: lazy(
       () => import('../../features/weather/ui/WeatherSettings.svelte'),
-      (config, c) => ({ config, weather: c.weather, mode: 'radar' as const, places: c.places }),
+      (config, c) => ({ config, weather: c.weather, mode: 'tonight' as const, places: c.places }),
     ),
   },
 ];

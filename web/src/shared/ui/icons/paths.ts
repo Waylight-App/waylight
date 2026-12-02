@@ -94,6 +94,15 @@ export const iconPaths = {
     'M12 7c-3 0-4-4-1-4c2 0 1 4 1 4z',
     'M12 7c3 0 4-4 1-4c-2 0-1 4-1 4z',
   ],
+  moon: ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+  snowflake: [
+    'M12 3v18',
+    'M4.2 7.5l15.6 9',
+    'M4.2 16.5l15.6-9',
+    'M9.5 4.5L12 7l2.5-2.5',
+    'M9.5 19.5L12 17l2.5 2.5',
+  ],
+  leaf: ['M5 19c0-8 5-14 14-14c0 9-6 14-14 14z', 'M5 19l8-8'],
 } as const;
 
 export type IconName = keyof typeof iconPaths;

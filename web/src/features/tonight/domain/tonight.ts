@@ -33,6 +33,22 @@ export interface TonightDay {
   min: number;
   /** Probability of precipitation in percent. */
   rain: number;
+  /** Null on polar days and nights, and where the source has none. */
+  sunset: Date | null;
+}
+
+/** One hour of the forecast; time is the start of the hour. */
+export interface TonightHour {
+  time: Date;
+  temperature: number;
+  /** Probability of precipitation in percent. */
+  precipitationProbability: number;
+  /** Millimetres. */
+  precipitation: number;
+  /** Freezing drizzle or freezing rain. */
+  freezing: boolean;
+  /** Clear or mainly clear sky. */
+  clear: boolean;
 }
 
 /** The current weather and the next days, as the weather source describes them. */
@@ -44,6 +60,8 @@ export interface TonightWeather {
   icon: string;
   /** Name of the place; empty when none was given. */
   place: string;
+  /** The next hours, starting with the current one. */
+  hours: TonightHour[];
   days: TonightDay[];
 }
 
