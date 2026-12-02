@@ -18,8 +18,8 @@
     weather: WeatherUseCases;
     config: Record<string, unknown>;
     onsave: (config: Record<string, unknown>) => Promise<void>;
-    /** The radar widget only needs a location. */
-    mode?: 'forecast' | 'radar';
+    /** The radar widget only needs a location; the Tonight card adds pollen and UV index. */
+    mode?: 'forecast' | 'radar' | 'tonight';
     /** Saved places to choose from (#591); omitted where there are none. */
     places?: SavedPlaces;
   }
@@ -144,6 +144,8 @@
     ><input type="checkbox" bind:checked={showWarnings} />
     {t('weather.show_official_weather_warnings_dwd_germa')}</label
   >
+{/if}
+{#if mode !== 'radar'}
   <label><input type="checkbox" bind:checked={showHealth} /> {t('weather.show_pollen_uv')}</label>
   {#if showHealth}
     <fieldset class="health">

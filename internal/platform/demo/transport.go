@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -73,9 +74,36 @@ func mustJSON(v any) string {
 	return string(b)
 }
 
-// forecast is a plausible seven-day forecast starting today.
+// Shape of the made-up hourly temperature: a daily wave around the mean that
+// peaks in the afternoon, cool enough at night for the Tonight outlook.
+const (
+	demoMeanTemp  = 8.0
+	demoTempSwing = 6.0
+	demoPeakHour  = 15
+	demoHours     = 24
+	// Hours with a few clouds; the rest of the day is clear.
+	demoCloudsFrom, demoCloudsUntil = 9, 18
+	demoRainChance                  = 10
+)
+
+// forecast is a plausible seven-day forecast starting today, with the next
+// hours in the zone of the answer.
 func forecast(now time.Time) string {
 	days := 7
+	zone := time.FixedZone("", int(time.Hour/time.Second))
+	start := now.In(zone).Truncate(time.Hour)
+	hourTimes, temps, codes := make([]string, demoHours), make([]float64, demoHours), make([]int, demoHours)
+	probs, amounts := make([]float64, demoHours), make([]float64, demoHours)
+	for i := range demoHours {
+		at := start.Add(time.Duration(i) * time.Hour)
+		hourTimes[i] = at.Format("2006-01-02T15:04")
+		temps[i] = math.Round(10*(demoMeanTemp+demoTempSwing*math.Cos(float64(at.Hour()-demoPeakHour)*math.Pi/12))) / 10
+		codes[i] = 1
+		if at.Hour() >= demoCloudsFrom && at.Hour() < demoCloudsUntil {
+			codes[i] = 2
+		}
+		probs[i] = demoRainChance
+	}
 	times, sunrise, sunset := make([]string, days), make([]string, days), make([]string, days)
 	for i := range days {
 		times[i] = now.AddDate(0, 0, i).Format(time.DateOnly)
@@ -87,6 +115,10 @@ func forecast(now time.Time) string {
 		"current": map[string]any{
 			"temperature_2m": 14.2, "apparent_temperature": 12.8, "relative_humidity_2m": 68,
 			"wind_speed_10m": 11.5, "weather_code": 2, "is_day": 1,
+		},
+		"hourly": map[string]any{
+			"time": hourTimes, "temperature_2m": temps, "weather_code": codes,
+			"precipitation_probability": probs, "precipitation": amounts,
 		},
 		"daily": map[string]any{
 			"time":                          times,
