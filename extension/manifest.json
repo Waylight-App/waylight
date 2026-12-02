@@ -9,6 +9,7 @@
   "action": { "default_title": "Save page to Waylight", "default_icon": { "128": "icons/icon-192.png" } },
   "background": { "service_worker": "src/background.js", "scripts": ["src/background.js"], "type": "module" },
   "permissions": ["storage", "contextMenus", "activeTab"],
+  "content_security_policy": { "extension_pages": "script-src 'self'" },
   "browser_specific_settings": {
     "gecko": {
       "id": "waylight@extension",
