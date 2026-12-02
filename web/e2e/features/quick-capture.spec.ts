@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { password, openSettings } from '../support';
 
-test('quick capture saves a shared page only after confirming (#66)', async ({ page }) => {
+test('quick capture saves a shared page only after confirming (#66, #902)', async ({ page }) => {
   const shared = new URLSearchParams({ url: 'https://example.org/article', title: 'An article', text: '' });
   // Not signed in yet: the capture page waits behind the login.
   await page.goto(`/capture?${shared}`);
@@ -15,12 +15,25 @@ test('quick capture saves a shared page only after confirming (#66)', async ({ p
   const before = await (await page.request.get('/api/bookmarks')).text();
   expect(before).not.toContain('example.org/article');
 
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText('Bookmark saved.')).toBeVisible();
+  await page.getByRole('button', { name: 'Save bookmark' }).click();
+  await expect(page.getByRole('heading', { name: 'Bookmark saved' })).toBeVisible();
   expect(await (await page.request.get('/api/bookmarks')).text()).toContain('example.org/article');
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByText('Removed again.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Removed again' })).toBeVisible();
   expect(await (await page.request.get('/api/bookmarks')).text()).not.toContain('example.org/article');
+
+  // A bookmark goes into the folder chosen under "Add to".
+  const status = await (await page.request.get('/api/auth/status')).json();
+  const headers = { 'X-CSRF-Token': status.csrfToken as string };
+  const folder = await (
+    await page.request.post('/api/bookmarks/folders', { headers, data: { name: 'Reading list' } })
+  ).json();
+  await page.goto(`/capture?${shared}`);
+  await page.getByLabel('Add to').selectOption({ label: 'Bookmarks · Reading list' });
+  await page.getByRole('button', { name: 'Save bookmark' }).click();
+  await expect(page.getByText('in Bookmarks · Reading list')).toBeVisible();
+  const inFolder = await (await page.request.get(`/api/bookmarks?folder=${folder.id}`)).text();
+  expect(inFolder).toContain('example.org/article');
 
   // Shared text becomes a note; the bookmarklet is offered in the settings.
   await page.goto(`/capture?${new URLSearchParams({ text: 'Idee: Fahrradtour' })}`);
