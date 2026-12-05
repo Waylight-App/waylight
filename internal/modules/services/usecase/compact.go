@@ -10,12 +10,16 @@ import (
 // CompactState sums the services up for the compact view (#594, #597):
 // "11 of 12 running", with the service that is down (or the number of
 // them) as detail. Tiles that lost their container and example tiles of
-// the sample data (#854) are left out; services not checked yet count as
-// neither up nor down.
+// the sample data (#854) are left out; with only example tiles the summary
+// says so instead of claiming there are none. Services not checked yet count
+// as neither up nor down.
 func CompactState(list []ServiceView, now time.Time) kernel.CompactState {
-	total, online, offline := 0, 0, 0
+	total, online, offline, examples := 0, 0, 0, 0
 	var down string
 	for _, s := range list {
+		if s.Example && !s.Hidden {
+			examples++
+		}
 		if s.Hidden || s.Example {
 			continue
 		}
@@ -32,6 +36,10 @@ func CompactState(list []ServiceView, now time.Time) kernel.CompactState {
 	}
 	state := kernel.CompactState{Level: kernel.CompactNone, Count: kernel.IntPtr(offline), UpdatedAt: now}
 	switch {
+	case total == 0 && examples > 0:
+		state.Title = kernel.NewText("Example services only")
+		state.Empty = true
+		return state
 	case total == 0:
 		state.Title = kernel.NewText("No services yet")
 		state.Empty = true
