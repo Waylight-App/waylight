@@ -47,4 +47,12 @@ describe('scrollFocusable', () => {
     expect(el.getAttribute('aria-label')).toBe('Next hours');
     expect(el.hasAttribute('role')).toBe(false);
   });
+
+  it('stays a focusable box without a name to give', () => {
+    const el = box(400, 200);
+    scrollFocusable(el, '');
+    expect(el.tabIndex).toBe(0);
+    expect(el.hasAttribute('role')).toBe(false);
+    expect(el.hasAttribute('aria-label')).toBe(false);
+  });
 });

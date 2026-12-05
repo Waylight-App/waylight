@@ -11,7 +11,8 @@ export function scrollFocusable(node: HTMLElement, label: string) {
     const overflows = node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth;
     if (overflows) {
       node.tabIndex = 0;
-      if (named) return;
+      // Without a name of its own or given, a region would be announced empty.
+      if (named || name === '') return;
       node.setAttribute('role', 'region');
       node.setAttribute('aria-label', name);
     } else {
