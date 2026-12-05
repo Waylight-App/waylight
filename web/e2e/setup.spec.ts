@@ -26,6 +26,25 @@ test('setup, logout and login lead to the dashboard', async ({ page }) => {
   for (const title of ['Tabs', 'Search', 'Edit mode', 'Settings', 'Server overview']) {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    if (title === 'Edit mode') {
+      // The spotlight settles on the edit button, not on the account menu (#913).
+      const ring = page.locator('.tour .spotlight');
+      const target = page.getByRole('button', { name: 'Edit layout' });
+      await expect
+        .poll(async () => {
+          const r = await ring.boundingBox();
+          const b = await target.boundingBox();
+          return (
+            !!r &&
+            !!b &&
+            b.x >= r.x &&
+            b.y >= r.y &&
+            b.x + b.width <= r.x + r.width &&
+            b.y + b.height <= r.y + r.height
+          );
+        })
+        .toBe(true);
+    }
   }
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: "Let's go" }).click();
