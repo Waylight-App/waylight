@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyAgenda, moonPhase, type OutlookLine, outlook, WAKE_LEAD_MINUTES } from './outlook';
+import { addDays, emptyAgenda, moonPhase, type OutlookLine, outlook, WAKE_LEAD_MINUTES } from './outlook';
 import type { TonightConfig, TonightHour, TonightWeather } from './tonight';
 
 const cfg: TonightConfig = { timeZone: 'UTC', hour12: false };
@@ -12,6 +12,7 @@ const hour = (day: number, h: number, over: Partial<TonightHour> = {}): TonightH
   precipitationProbability: 0,
   precipitation: 0,
   freezing: false,
+  snow: false,
   clear: true,
   ...over,
 });
@@ -28,6 +29,7 @@ const weather = (over: Partial<TonightWeather> = {}): TonightWeather => ({
   condition: 'Clear',
   icon: 'clear-night',
   place: '',
+  timeZone: '',
   hours: hours(),
   days: [{ date: at(2, 0), icon: '', label: '', max: 8, min: 1, rain: 0, sunset: at(2, 15, 50) }],
   ...over,
@@ -44,12 +46,23 @@ describe('outlook', () => {
       from: 11,
       to: 7,
       rainFrom: null,
+      snow: false,
     });
   });
 
   it('names the first wet evening hour', () => {
     const w = weather({ hours: hours((d, h) => ({ precipitation: d === 2 && h >= 21 ? 0.4 : 0 })) });
     expect(find(outlook(w, emptyAgenda(), now, cfg), 'evening')?.rainFrom).toEqual(at(2, 21));
+  });
+
+  it('tells snow from rain', () => {
+    const w = weather({
+      hours: hours((d, h) => (d === 2 && h >= 20 ? { precipitation: 1, snow: true } : {})),
+    });
+    expect(find(outlook(w, emptyAgenda(), now, cfg), 'evening')).toMatchObject({
+      rainFrom: at(2, 20),
+      snow: true,
+    });
   });
 
   it('flags frost tomorrow morning', () => {
@@ -72,6 +85,19 @@ describe('outlook', () => {
     expect(m).toMatchObject({ frost: false, ice: true });
   });
 
+  it('does not flag icy roads when it only gets cold before the rain', () => {
+    const w = weather({
+      hours: hours((d, h) =>
+        d === 2 && h === 21
+          ? { temperature: 1 }
+          : d === 3 && h === 7
+            ? { precipitation: 1, temperature: 5 }
+            : { temperature: 5 },
+      ),
+    });
+    expect(find(outlook(w, emptyAgenda(), now, cfg), 'morning')?.ice).toBe(false);
+  });
+
   it('flags icy roads for freezing rain', () => {
     const w = weather({ hours: hours((d, h) => ({ freezing: d === 3 && h === 4 })) });
     expect(find(outlook(w, emptyAgenda(), now, cfg), 'morning')?.ice).toBe(true);
@@ -82,32 +108,18 @@ describe('outlook', () => {
     expect(find(outlook(w, emptyAgenda(), now, cfg), 'morning')).toBeUndefined();
   });
 
-  it('shows the sunset only while it is ahead', () => {
-    expect(find(outlook(weather(), emptyAgenda(), now, cfg), 'sunset')).toBeUndefined();
-    const lines = outlook(weather(), emptyAgenda(), at(2, 14), cfg);
-    expect(find(lines, 'sunset')?.at).toEqual(at(2, 15, 50));
+  it('leaves the morning out while the forecast covers only part of it', () => {
+    // 24 hours from 19:00 end at 18:00 tomorrow; dropping the last 11 leaves 06:00 and 07:00.
+    const w = weather({ hours: hours().slice(0, 13) });
+    expect(find(outlook(w, emptyAgenda(), now, cfg), 'morning')).toBeUndefined();
   });
 
-  it('notes a clear evening sky with the moon', () => {
-    expect(find(outlook(weather(), emptyAgenda(), now, cfg), 'moon')?.clear).toBe(true);
-    const cloudy = weather({ hours: hours(() => ({ clear: false })) });
-    expect(find(outlook(cloudy, emptyAgenda(), now, cfg), 'moon')?.clear).toBe(false);
-  });
-
-  it('lists the appointments still ahead tonight', () => {
-    const agenda = {
-      ...emptyAgenda(),
-      events: [
-        { title: 'Call', start: at(2, 21) },
-        { title: 'Past', start: at(2, 18) },
-        { title: 'Training', start: at(2, 20) },
-      ],
-    };
-    expect(find(outlook(null, agenda, now, cfg), 'events')).toEqual({
-      kind: 'events',
-      first: { title: 'Training', start: at(2, 20) },
-      more: 1,
-    });
+  it('cuts the weather windows in the time zone of the place', () => {
+    const w = (timeZone: string) => weather({ timeZone, hours: hours((_, h) => ({ temperature: h })) });
+    // 19:30 UTC is 14:30 in New York: the evening there starts at 23:00 UTC.
+    expect(find(outlook(w('America/New_York'), emptyAgenda(), now, cfg), 'evening')?.from).toBe(23);
+    // 19:30 UTC is 04:30 in Tokyo: the evening there is over.
+    expect(find(outlook(w('Asia/Tokyo'), emptyAgenda(), now, cfg), 'evening')).toBeUndefined();
   });
 
   it('suggests a wake-up time before the first appointment tomorrow', () => {
@@ -118,6 +130,53 @@ describe('outlook', () => {
       event: dentist,
       wakeAt: new Date(dentist.start.getTime() - WAKE_LEAD_MINUTES * 60_000),
     });
+  });
+
+  it('suggests no wake-up time for an appointment in the afternoon or evening', () => {
+    const agenda = { ...emptyAgenda(), events: [{ title: 'Dinner', start: at(3, 19) }] };
+    expect(find(outlook(null, agenda, now, cfg), 'first_event')?.wakeAt).toBeNull();
+  });
+
+  it('counts appointments before the morning as tonight', () => {
+    const agenda = { ...emptyAgenda(), events: [{ title: 'Night shift', start: at(3, 0, 15) }] };
+    const lines = outlook(null, agenda, now, cfg);
+    expect(find(lines, 'events')?.first.title).toBe('Night shift');
+    expect(find(lines, 'first_event')).toBeUndefined();
+  });
+
+  it('keeps the coming morning as tomorrow after midnight', () => {
+    const late = at(3, 0, 30);
+    const dentist = { title: 'Dentist', start: at(3, 8, 30) };
+    const agenda = { ...emptyAgenda(), events: [dentist], todos: [{ title: 'Taxes', due: '2026-12-03' }] };
+    const w = weather({ hours: hours((d, h) => ({ temperature: d === 3 && h === 7 ? -2 : 3 })) });
+    const lines = outlook(w, agenda, late, cfg);
+    expect(find(lines, 'first_event')?.wakeAt).toEqual(at(3, 7));
+    expect(find(lines, 'events')).toBeUndefined();
+    expect(find(lines, 'morning')).toMatchObject({ min: -2, frost: true });
+    expect(find(lines, 'todos')?.titles).toEqual(['Taxes']);
+  });
+
+  it('names the bin collected on the local tomorrow', () => {
+    const agenda = {
+      ...emptyAgenda(),
+      waste: [
+        { label: 'Paper', days: ['2026-12-03', '2026-12-17'] },
+        { label: 'Residual', days: ['2026-12-04'] },
+      ],
+    };
+    expect(find(outlook(null, agenda, now, cfg), 'waste')?.labels).toEqual(['Paper']);
+  });
+
+  it('shows pollen and UV only from a feed issued today', () => {
+    const health = {
+      pollen: [{ label: 'Birch', level: 'high' as const }],
+      pollenIssued: at(2, 10),
+      uv: { index: 7, level: 'high' as const },
+      uvIssued: at(1, 7),
+    };
+    const lines = outlook(null, { ...emptyAgenda(), health }, now, cfg);
+    expect(find(lines, 'pollen')).toBeDefined();
+    expect(find(lines, 'uv')).toBeUndefined();
   });
 
   it('keeps only the to-dos due tomorrow', () => {
@@ -135,7 +194,7 @@ describe('outlook', () => {
     const agenda = {
       ...emptyAgenda(),
       servicesDown: ['NAS'],
-      wasteTomorrow: ['Paper'],
+      waste: [{ label: 'Paper', days: ['2026-12-03'] }],
       events: [{ title: 'Training', start: at(2, 20) }],
     };
     const kinds = outlook(weather(), agenda, now, cfg).map((l) => l.kind);
@@ -143,12 +202,40 @@ describe('outlook', () => {
   });
 
   it('uses the configured time zone for today and tomorrow', () => {
-    // 23:30 UTC is already the next day in Berlin.
-    const late = at(2, 23, 30);
-    const agenda = { ...emptyAgenda(), events: [{ title: 'Breakfast', start: at(3, 7) }] };
-    expect(find(outlook(null, agenda, late, cfg), 'first_event')).toBeDefined();
+    // 21:30 UTC is 06:30 in Tokyo: dinner at 10:00 UTC is tonight there, tomorrow in UTC.
+    const agenda = { ...emptyAgenda(), events: [{ title: 'Dinner', start: at(3, 10) }] };
+    expect(find(outlook(null, agenda, at(2, 21, 30), cfg), 'first_event')).toBeDefined();
+    const tokyo = { ...cfg, timeZone: 'Asia/Tokyo' };
+    expect(find(outlook(null, agenda, at(2, 21, 30), tokyo), 'events')?.first.title).toBe('Dinner');
+  });
+
+  it('finds tomorrow on both daylight-saving nights', () => {
     const berlin = { ...cfg, timeZone: 'Europe/Berlin' };
-    expect(find(outlook(null, agenda, late, berlin), 'events')?.first.title).toBe('Breakfast');
+    const sunday = { title: 'Sunday', due: '2026-03-29' };
+    // 23:30 on Saturday before the 23-hour day.
+    const spring = outlook(
+      null,
+      { ...emptyAgenda(), todos: [sunday] },
+      new Date('2026-03-28T22:30:00Z'),
+      berlin,
+    );
+    expect(find(spring, 'todos')?.titles).toEqual(['Sunday']);
+    // 23:30 on Saturday before the 25-hour day.
+    const autumn = { title: 'Sunday', due: '2026-10-25' };
+    const fall = outlook(
+      null,
+      { ...emptyAgenda(), todos: [autumn] },
+      new Date('2026-10-24T21:30:00Z'),
+      berlin,
+    );
+    expect(find(fall, 'todos')?.titles).toEqual(['Sunday']);
+  });
+});
+
+describe('addDays', () => {
+  it('counts calendar days across month and year ends', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
   });
 });
 

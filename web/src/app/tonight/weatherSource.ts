@@ -12,6 +12,7 @@ import {
   isClearSky,
   isDayAt,
   isFreezing,
+  isSnow,
   parseWeatherConfig,
   validity,
 } from '../../features/weather/domain/weather';
@@ -64,7 +65,7 @@ const UV_LEVELS: Partial<Record<string, UVLevel>> = {
   extreme: 'extreme',
 };
 
-/** Tomorrow's pollen and UV index, keeping only what calls for attention. */
+/** The pollen and UV index of the day after each feed's issue, keeping only what calls for attention. */
 export function toHealth(report: HealthReport | null): TonightHealth {
   const pollen = (report?.pollen?.days ?? []).flatMap((d) => {
     const level = POLLEN_LEVELS[d.tomorrowBurden];
@@ -72,7 +73,12 @@ export function toHealth(report: HealthReport | null): TonightHealth {
   });
   const uvLevel = report?.uv ? UV_LEVELS[report.uv.tomorrowLevel] : undefined;
   const uv = report?.uv && uvLevel ? { index: report.uv.tomorrow, level: uvLevel } : null;
-  return { pollen, uv };
+  return {
+    pollen,
+    pollenIssued: report?.pollen?.updatedAt ?? null,
+    uv,
+    uvIssued: report?.uv?.updatedAt ?? null,
+  };
 }
 
 function toTonight(f: Forecast, place: string): TonightWeather {
@@ -83,12 +89,14 @@ function toTonight(f: Forecast, place: string): TonightWeather {
     condition: now.label,
     icon: now.icon,
     place,
+    timeZone: f.timeZone,
     hours: f.hours.map((h) => ({
       time: h.time,
       temperature: h.temperature,
       precipitationProbability: h.precipitationProbability,
       precipitation: h.precipitation,
       freezing: isFreezing(h.code),
+      snow: isSnow(h.code),
       clear: isClearSky(h.code),
     })),
     days: f.days.map((d) => {

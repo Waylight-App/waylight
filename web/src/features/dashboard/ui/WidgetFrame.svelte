@@ -315,6 +315,25 @@
     padding: var(--space-4) var(--space-6) var(--space-6);
     container: widget / size;
   }
+  /* Content that scrolls fades out at the bottom edge while more follows
+     (#923): a scroll-driven animation masks the last 32 px and drops the
+     mask at the end. Without overflow the timeline is inactive, so nothing
+     fades; browsers without scroll timelines show the plain edge. */
+  @supports (animation-timeline: scroll()) {
+    .content {
+      animation: scroll-fade linear both;
+      animation-timeline: scroll(self block);
+    }
+  }
+  @keyframes scroll-fade {
+    0%,
+    95% {
+      mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--space-8)), transparent);
+    }
+    100% {
+      mask-image: none;
+    }
+  }
   .body {
     height: 100%;
     font-size: clamp(var(--fs-sm), 0.7rem + 1.2cqmin, 1.3rem);

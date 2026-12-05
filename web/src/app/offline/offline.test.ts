@@ -127,6 +127,17 @@ describe('offline to-dos (#80)', () => {
     expect(sync.revision).toBe(1);
   });
 
+  it('forgets the last list on sign-out, so a failed load shows nothing of the previous account', async () => {
+    const server = new FakeServer();
+    server.items.set('a', todo('a', 'Private', 1));
+    const sync = new OfflineSync(new MemoryStore());
+    const gw = new OfflineTodosGateway(server, sync);
+    await gw.list(false);
+    await sync.clear();
+    server.offline = true;
+    expect(await gw.list(false)).toEqual([]);
+  });
+
   it('turns a change made elsewhere into a conflict the user decides', async () => {
     const server = new FakeServer();
     server.items.set('a', todo('a', 'Milch', 1));

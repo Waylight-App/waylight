@@ -8,6 +8,7 @@ const sunny: TonightWeather = {
   condition: 'Clear',
   icon: 'clear-day',
   place: '',
+  timeZone: '',
   hours: [],
   days: [],
 };
@@ -45,18 +46,23 @@ describe('TonightUseCases.agenda', () => {
   const agendaSource = (over: Partial<TonightAgendaSource>): TonightAgendaSource => ({
     events: () => Promise.resolve([{ title: 'Dentist', start: new Date(0) }]),
     todos: () => Promise.resolve([{ title: 'Taxes', due: '2026-12-03' }]),
-    wasteTomorrow: () => Promise.resolve(['Paper']),
+    waste: () => Promise.resolve([{ label: 'Paper', days: ['2026-12-03'] }]),
     servicesDown: () => Promise.resolve(['NAS']),
     ...over,
   });
 
   it('combines every source', async () => {
-    const health = { pollen: [{ label: 'Birch', level: 'high' as const }], uv: null };
+    const health = {
+      pollen: [{ label: 'Birch', level: 'high' as const }],
+      pollenIssued: new Date(0),
+      uv: null,
+      uvIssued: null,
+    };
     const uc = new TonightUseCases(source({ health: () => Promise.resolve(health) }), agendaSource({}));
     expect(await uc.agenda({})).toEqual({
       events: [{ title: 'Dentist', start: new Date(0) }],
       todos: [{ title: 'Taxes', due: '2026-12-03' }],
-      wasteTomorrow: ['Paper'],
+      waste: [{ label: 'Paper', days: ['2026-12-03'] }],
       servicesDown: ['NAS'],
       health,
     });
@@ -69,7 +75,7 @@ describe('TonightUseCases.agenda', () => {
     );
     const a = await uc.agenda({});
     expect(a.events).toEqual([]);
-    expect(a.health).toEqual({ pollen: [], uv: null });
+    expect(a.health).toEqual(emptyAgenda().health);
     expect(a.servicesDown).toEqual(['NAS']);
   });
 

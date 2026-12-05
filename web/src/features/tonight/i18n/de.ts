@@ -17,6 +17,7 @@ export const de: Record<keyof typeof en, string> = {
   'tonight.services_down': '{n} Dienste nicht erreichbar: {names}',
   'tonight.evening_dry': 'Abends {from} bis {to}, trocken',
   'tonight.evening_rain': 'Abends {from} bis {to}, Regen ab {time}',
+  'tonight.evening_snow': 'Abends {from} bis {to}, Schnee ab {time}',
   'tonight.event': '{time} {title}',
   'tonight.morning': 'Morgen früh {t}',
   'tonight.morning_frost': 'Morgen früh {t}, Frost',
