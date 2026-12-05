@@ -12,7 +12,10 @@ export interface TonightConfig {
 /** Reads a stored configuration; the keys match those of the clock widget. */
 export function parseTonightConfig(raw: Record<string, unknown>): TonightConfig {
   const zone = typeof raw['timeZone'] === 'string' ? raw['timeZone'] : '';
-  return { timeZone: isValidTimeZone(zone) ? zone : '', hour12: typeof raw['hour12'] === 'boolean' ? raw['hour12'] : undefined };
+  return {
+    timeZone: isValidTimeZone(zone) ? zone : '',
+    hour12: typeof raw['hour12'] === 'boolean' ? raw['hour12'] : undefined,
+  };
 }
 
 function isValidTimeZone(tz: string): boolean {

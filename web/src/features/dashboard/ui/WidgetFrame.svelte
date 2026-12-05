@@ -204,7 +204,9 @@
       />
     </header>
   {/if}
-  <div class="content" bind:this={content} use:scrollFocusable={title}><div class="body">{@render children()}</div></div>
+  <div class="content" bind:this={content} use:scrollFocusable={title}>
+    <div class="body">{@render children()}</div>
+  </div>
   <!-- Without a title bar the help button sits in the corner, above the
        stretched details button, so it is reachable outside edit mode (#857). -->
   {#if !editing && (chromeless || compact)}{@render helpButton(true)}{/if}
