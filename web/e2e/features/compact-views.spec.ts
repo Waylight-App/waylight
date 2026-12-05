@@ -180,8 +180,11 @@ test('the details of a widget that is not set up open without its setup, Escape 
     .getByRole('button', { name: /^Calendar/ })
     .first()
     .click();
-  // Whatever the widget opens after adding (settings or setup) is closed first.
-  while (await page.getByRole('dialog').count()) await page.keyboard.press('Escape');
+  // The settings form opens right after adding; wait for it before closing it.
+  const settings = page.getByRole('dialog', { name: 'Calendar settings' });
+  await expect(settings).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(settings).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Size of Calendar' }).selectOption('small');
   await account(page, 'Done');
 
