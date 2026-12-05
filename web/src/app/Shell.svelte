@@ -679,9 +679,10 @@
             <AttentionBadge {state} onopen={() => void openSettingsAt('attention')} />
           {/await}
         {/if}
-        {#if serviceStatus.kind === 'empty'}
+        {#if serviceStatus.kind === 'empty' || serviceStatus.kind === 'examples'}
           <!-- No own service yet (#854): the pill leads to adding one; guests cannot. -->
           {#if !container.auth.guest}
+            {@const examples = serviceStatus.kind === 'examples'}
             <button
               type="button"
               class="status"
@@ -690,8 +691,9 @@
               onclick={() => void openSettingsAt('services')}
             >
               <span class="dot" aria-hidden="true"></span>
-              <span class="long">{t('launcher.no_services_yet')}</span>
-              <span class="add">{t('launcher.add_one')}</span>
+              <span class="long">{t(examples ? 'launcher.examples_only' : 'launcher.no_services_yet')}</span>
+              <span class="long add">{t(examples ? 'launcher.add_own' : 'launcher.add_one')}</span>
+              <span class="short">{t('launcher.add_service')}</span>
             </button>
           {/if}
         {:else if serviceStatus.kind !== 'none'}
@@ -736,6 +738,7 @@
           <button
             type="button"
             class="icon-btn edit"
+            data-tour="edit"
             aria-pressed={editing}
             aria-label={t('app.edit_layout')}
             title={t('app.edit_layout')}

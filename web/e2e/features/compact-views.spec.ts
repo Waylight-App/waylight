@@ -142,6 +142,8 @@ test('status widgets fold into the system summary and come back (#593, #846)', a
     await page.reload();
     await expect(summary).toContainText('Backups:');
     await expect(summary).toContainText('Services:');
+    // The failure is named once: the summary, not also the attention line (#915).
+    await expect(page.getByTestId('attention-line')).toHaveCount(0);
     await summary.getByRole('button', { name: 'Collapse' }).click();
     await expect(grid).toHaveCount(0);
     // No "empty tab" hint while the widgets are folded away.
