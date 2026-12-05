@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"waylight/internal/modules/auth/domain"
@@ -70,11 +71,21 @@ func (f *fakeIdentities) RemoveAccount(_ context.Context, accountID string) erro
 }
 
 // licenceStub answers like the ee/ module: sign in with any licence, link
-// with full use only.
-type licenceStub struct{ signIn, link bool }
+// with full use only. removed are subjects the provider no longer lets in.
+type licenceStub struct {
+	signIn, link bool
+	removed      []string
+}
 
 func (licenceStub) Resolve(context.Context, domain.ExternalIdentity) (string, error) {
 	return "", domain.ErrSSONotAllowed
+}
+
+func (l licenceStub) Recheck(_ context.Context, id domain.ExternalIdentity, _ string) error {
+	if slices.Contains(l.removed, id.Subject) {
+		return domain.ErrSSONotAllowed
+	}
+	return nil
 }
 
 func (l licenceStub) SSOLicensed(context.Context) (bool, bool) { return l.signIn, l.link }
@@ -92,7 +103,7 @@ func TestLinkedSignIns(t *testing.T) {
 	client := domain.Client{IP: "10.0.0.7"}
 
 	link := func(account, subject string) error {
-		_, state, err := uc.BeginLink(ctx, account)
+		_, state, err := uc.BeginLink(ctx, account, "10.0.0.1")
 		if err != nil {
 			return err
 		}
@@ -104,7 +115,7 @@ func TestLinkedSignIns(t *testing.T) {
 		return err
 	}
 	signIn := func(subject string) (SessionResponse, error) {
-		_, state, err := uc.BeginOIDC(ctx)
+		_, state, err := uc.BeginOIDC(ctx, "10.0.0.1")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -139,8 +150,17 @@ func TestLinkedSignIns(t *testing.T) {
 	if _, err := signIn("anna-sub"); err != nil {
 		t.Fatalf("member, expired licence: %v", err)
 	}
-	if _, _, err := uc.BeginLink(ctx, "m1"); !errors.Is(err, domain.ErrLinkNeedsLicence) {
+	if _, _, err := uc.BeginLink(ctx, "m1", "10.0.0.1"); !errors.Is(err, domain.ErrLinkNeedsLicence) {
 		t.Fatalf("new link, expired licence: %v", err)
+	}
+	// The provider took the member out of its groups: the link does not
+	// bypass that, while the owner's link is never rechecked.
+	uc.SetExternalAccounts(licenceStub{signIn: true, link: true, removed: []string{"anna-sub", "owner-sub"}})
+	if _, err := signIn("anna-sub"); !errors.Is(err, domain.ErrSSONotAllowed) {
+		t.Fatalf("member removed at the provider: %v", err)
+	}
+	if _, err := signIn("owner-sub"); err != nil {
+		t.Fatalf("owner rechecked: %v", err)
 	}
 	// No licence at all: the member's link no longer signs in.
 	uc.SetExternalAccounts(nil)

@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"sync"
 	"time"
@@ -39,9 +40,10 @@ func (p Policy) MemberMayUse(module string) bool {
 }
 
 // PolicySource provides the current policy (output port). Only the ee/
-// admin policies (#304) set one.
+// admin policies (#304) set one. An error means the policy is unknown, and
+// callers refuse what they were asked rather than run without it.
 type PolicySource interface {
-	Policy(ctx context.Context) Policy
+	Policy(ctx context.Context) (Policy, error)
 }
 
 // Policies holds the source once the server is built; Deps keep a pointer to
@@ -59,17 +61,21 @@ func (p *Policies) Set(src PolicySource) {
 }
 
 // Current returns the policy in force; the zero Policy without a source.
-func (p *Policies) Current(ctx context.Context) Policy {
+func (p *Policies) Current(ctx context.Context) (Policy, error) {
 	if p == nil {
-		return Policy{}
+		return Policy{}, nil
 	}
 	p.mu.Lock()
 	src := p.src
 	p.mu.Unlock()
 	if src == nil {
-		return Policy{}
+		return Policy{}, nil
 	}
-	return src.Policy(ctx)
+	policy, err := src.Policy(ctx)
+	if err != nil {
+		return Policy{}, fmt.Errorf("load policy: %w", err)
+	}
+	return policy, nil
 }
 
 // newPassword applies the domain's password rules and the policy's minimum.
@@ -78,7 +84,11 @@ func (d Deps) newPassword(ctx context.Context, raw string) (domain.Password, err
 	if err != nil {
 		return domain.Password{}, err
 	}
-	if min := d.Policies.Current(ctx).MinLength; utf8.RuneCountInString(raw) < min {
+	policy, err := d.Policies.Current(ctx)
+	if err != nil {
+		return domain.Password{}, err
+	}
+	if min := policy.MinLength; utf8.RuneCountInString(raw) < min {
 		return domain.Password{}, kernel.NewValidationErrorf("password", "The password must be at least {min} characters long.", "min", min)
 	}
 	return pw, nil

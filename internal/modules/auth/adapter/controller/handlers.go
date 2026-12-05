@@ -546,7 +546,7 @@ func (h *Handlers) OIDCStart(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteDomainError(w, r, domain.ErrSSOUnavailable)
 		return
 	}
-	url, state, err := h.uc.SSO.BeginOIDC(r.Context())
+	url, state, err := h.uc.SSO.BeginOIDC(r.Context(), clientKey(r))
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return
@@ -555,7 +555,9 @@ func (h *Handlers) OIDCStart(w http.ResponseWriter, r *http.Request) {
 	// Secure follows COOKIE_SECURE like the session cookie (plain HTTP in the LAN by default).
 	http.SetCookie(w, &http.Cookie{Name: oidcStateCookie, Value: state, Path: "/api/auth/oidc/", HttpOnly: true, //nolint:gosec // see above
 		Secure: h.cookies.Secure, SameSite: http.SameSiteLaxMode, MaxAge: 600})
-	http.Redirect(w, r, url, http.StatusFound)
+	// The target is the configured provider's authorization URL; the client
+	// key passed above only counts started sign-ins.
+	http.Redirect(w, r, url, http.StatusFound) //nolint:gosec // see comment above
 }
 
 // OIDCCallback handles GET /api/auth/oidc/callback.

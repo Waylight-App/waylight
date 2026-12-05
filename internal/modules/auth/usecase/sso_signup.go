@@ -37,7 +37,7 @@ func (uc *sso) BeginSignUp(ctx context.Context, token, clientKey string) (string
 	if err := uc.inviteSignUp().CheckInvite(ctx, token, clientKey); err != nil {
 		return "", "", err
 	}
-	return uc.beginWith(ctx, pendingSSO{invite: token, inviteClient: clientKey})
+	return uc.beginWith(ctx, pendingSSO{invite: token, inviteClient: clientKey, client: clientKey})
 }
 
 // completeSignUp creates the invited account for the identity the provider
