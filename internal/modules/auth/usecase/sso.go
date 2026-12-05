@@ -31,6 +31,11 @@ type OIDCProvider interface {
 // refuse the person.
 type ExternalAccounts interface {
 	Resolve(ctx context.Context, id domain.ExternalIdentity) (accountID string, err error)
+	// Recheck applies the provider's current answer to a linked sign-in
+	// (#527) of accountID. For a member the provider provisioned it locks
+	// out, syncs groups and takes back the admin role like Resolve, and an
+	// error refuses the sign-in; accounts it did not provision pass.
+	Recheck(ctx context.Context, id domain.ExternalIdentity, accountID string) error
 }
 
 // SSOConfig configures single sign-on for the owner.
@@ -290,6 +295,10 @@ func (uc *sso) finish(ctx context.Context, id domain.ExternalIdentity, client do
 	}
 	switch {
 	case linked != "":
+		if err := uc.recheckLinked(ctx, id, linked); err != nil {
+			uc.deps.Events.record(ctx, domain.EventLoginFailed, linked, client, "sso: "+id.Subject+" not allowed")
+			return SessionResponse{}, "", domain.ErrSSONotAllowed
+		}
 		accountID = linked
 	case id.Provider == "microsoft":
 		// Microsoft accounts only sign in once linked (#535): the address of a
@@ -333,6 +342,19 @@ func (uc *sso) finish(ctx context.Context, id domain.ExternalIdentity, client do
 	uc.deps.Events.loginSucceeded(ctx, accountID, client, id.Provider)
 	res, err := uc.deps.issuer().issue(ctx, accountID, client)
 	return res, "", err
+}
+
+// recheckLinked lets ExternalAccounts apply the provider's current groups to
+// a linked OpenID Connect sign-in of someone other than the owner, so leaving
+// the provider's groups has the same effect with and without a link.
+func (uc *sso) recheckLinked(ctx context.Context, id domain.ExternalIdentity, accountID string) error {
+	uc.mu.Lock()
+	external := uc.external
+	uc.mu.Unlock()
+	if external == nil || id.Provider != "oidc" || accountID == domain.OwnerID {
+		return nil
+	}
+	return external.Recheck(ctx, id, accountID)
 }
 
 // resolveExternal asks ExternalAccounts about someone who is not the owner.

@@ -106,6 +106,8 @@ func (m externalByEmail) Resolve(_ context.Context, id domain.ExternalIdentity) 
 	return "", errors.New("not allowed")
 }
 
+func (externalByEmail) Recheck(context.Context, domain.ExternalIdentity, string) error { return nil }
+
 func TestOIDCSignsInMembersThroughExternalAccounts(t *testing.T) {
 	e := newEnv().withAccount()
 	member, _ := domain.NewMember("m1", "anna", "hash", e.clock.now)
