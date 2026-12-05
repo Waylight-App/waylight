@@ -19,16 +19,22 @@ type Module struct {
 	modules.Transferable
 	handlers *controller.Handlers
 	seed     usecase.SeedSampleData
+	localize usecase.LocalizeSampleData
 }
 
 // SeedSampleData implements modules.Seeder.
 func (m *Module) SeedSampleData(ctx context.Context) error { return m.seed.Execute(ctx) }
 
+// LocalizeSampleData implements modules.SampleLocalizer (#925).
+func (m *Module) LocalizeSampleData(ctx context.Context, language string) error {
+	return m.localize.Execute(ctx, language)
+}
+
 // New builds the notes module.
 func New(db *sql.DB, clock kernel.Clock, ids kernel.IDGenerator) *Module {
 	repo := gateway.NewRepository(db)
 	d := usecase.Deps{Repo: repo, Clock: clock, IDs: ids, Search: repo, Revisions: repo}
-	return &Module{Transferable: modules.Transferable{DB: db, Tables: gateway.TransferTables}, seed: usecase.NewSeedSampleData(d), seedDemo: func(ctx context.Context) error { return usecase.SeedDemo(ctx, d) }, handlers: controller.NewHandlers(controller.UseCases{
+	return &Module{Transferable: modules.Transferable{DB: db, Tables: gateway.TransferTables}, seed: usecase.NewSeedSampleData(d), localize: usecase.NewLocalizeSampleData(d), seedDemo: func(ctx context.Context) error { return usecase.SeedDemo(ctx, d) }, handlers: controller.NewHandlers(controller.UseCases{
 		List: usecase.NewListNotes(d), Get: usecase.NewGetNote(d), Save: usecase.NewSaveNote(d), Delete: usecase.NewDeleteNote(d),
 		Search: usecase.NewSearchNotes(d), Backlinks: usecase.NewListBacklinks(d), Revisions: usecase.NewListRevisions(d),
 		Revision: usecase.NewGetRevision(d), Restore: usecase.NewRestoreRevision(d), Share: usecase.NewShareNote(d),

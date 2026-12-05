@@ -9,7 +9,7 @@
   import LiveRegion from '../shared/a11y/LiveRegion.svelte';
   import SyncStatus from './offline/SyncStatus.svelte';
   import MaintenanceBanner from '../features/notifications/ui/MaintenanceBanner.svelte';
-  import { setLanguage, t } from '../shared/i18n';
+  import { locale, setLanguage, t } from '../shared/i18n';
   import { tick } from 'svelte';
   import {
     type Appearance,
@@ -529,13 +529,14 @@
 
   /** The wizard is finished or skipped: the dashboard opens, then the tour. */
   async function wizardDone() {
-    wizardStep = null;
-    lookPreview = null;
     try {
-      await container.onboarding.finishWizard();
+      // Before the dashboard opens, so its widgets load the localized samples.
+      await container.onboarding.finishWizard(locale());
     } catch (err) {
       error = errorMessage(err);
     }
+    wizardStep = null;
+    lookPreview = null;
     // A setup walk started on the done page comes first; the tour follows it.
     if (setupWalk.active) setupWalk.whenFinished(startTour);
     else setTimeout(startTour, 600);
