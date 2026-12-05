@@ -119,7 +119,7 @@
     font-weight: 600;
   }
   /* The tinted background of a due type lowers the contrast of the subtle value colour. */
-  .types :global(.type.soon) .when {
+  .types :global(.type.soon .when) {
     color: var(--color-text);
   }
   .when {
