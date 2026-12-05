@@ -27,16 +27,23 @@ test('setup, logout and login lead to the dashboard', async ({ page }) => {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('dialog', { name: title })).toBeVisible();
     if (title === 'Edit mode') {
-      // The spotlight sits on the edit button, not on the account menu (#913).
-      const ring = await page.locator('.tour .spotlight').boundingBox();
-      const target = await page.getByRole('button', { name: 'Edit layout' }).boundingBox();
-      expect(ring && target).toBeTruthy();
-      if (ring && target) {
-        expect(target.x).toBeGreaterThanOrEqual(ring.x);
-        expect(target.y).toBeGreaterThanOrEqual(ring.y);
-        expect(target.x + target.width).toBeLessThanOrEqual(ring.x + ring.width);
-        expect(target.y + target.height).toBeLessThanOrEqual(ring.y + ring.height);
-      }
+      // The spotlight settles on the edit button, not on the account menu (#913).
+      const ring = page.locator('.tour .spotlight');
+      const target = page.getByRole('button', { name: 'Edit layout' });
+      await expect
+        .poll(async () => {
+          const r = await ring.boundingBox();
+          const b = await target.boundingBox();
+          return (
+            !!r &&
+            !!b &&
+            b.x >= r.x &&
+            b.y >= r.y &&
+            b.x + b.width <= r.x + r.width &&
+            b.y + b.height <= r.y + r.height
+          );
+        })
+        .toBe(true);
     }
   }
   await page.getByRole('button', { name: 'Next', exact: true }).click();

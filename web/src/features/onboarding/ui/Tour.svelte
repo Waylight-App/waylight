@@ -145,6 +145,12 @@
       top 200ms ease,
       left 200ms ease;
   }
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight,
+    .popover {
+      transition: none;
+    }
+  }
   h2 {
     font-family: var(--font-display);
     margin: 0 0 var(--space-2);
