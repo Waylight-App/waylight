@@ -245,6 +245,22 @@
     flex-direction: column;
     justify-content: center;
   }
+  /* The edit controls (size, zone, settings, duplicate, remove) need more
+     room than a small card has next to the title; they wrap onto their own
+     row instead of pushing the title and the remove button out (#922). */
+  header.draggable :global(.widget-header) {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  header.draggable :global(.widget-header > .action) {
+    margin-left: auto;
+  }
+  /* With the wrapped controls a small card has less room than its compact
+     view needs; starting the content at the top keeps a centred view from
+     spilling up behind the controls. */
+  header.draggable + .content > .body {
+    height: auto;
+  }
   /* A strip that shows its header row (edit mode, or a widget without a
      compact view) has no room for content: the header is centred in the
      56 px with the same space above and below (#821). */
