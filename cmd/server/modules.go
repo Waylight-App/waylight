@@ -295,6 +295,8 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		registry.Register(briefing.New(db, clk, bc))
 	}
 
+	useTonightAgenda(registry, authModule.MayRead)
+
 	kinds := append(append([]string{}, frontendOnlyWidgetKinds...), registry.WidgetKinds()...)
 	sample := dashboard.SampleWeather{Label: cfg.SampleWeather.Name, Lat: cfg.SampleWeather.Lat, Lon: cfg.SampleWeather.Lon}
 	dash := dashboard.New(db, ids, clk, kinds, sample, tabSharing)
@@ -551,6 +553,9 @@ func (f observationFanOut) Observe(ctx context.Context, o kernel.Observation) {
 	}
 }
 
+// tonightKind is the widget kind of the Tonight card.
+const tonightKind = "tonight"
+
 // guestScope implements the auth module's GuestScope port: the modules a
 // guest may read are those whose widgets are on the guest's tabs; routes a
 // module reserves for a widget kind stay closed without it (#168).
@@ -583,6 +588,19 @@ func (g *guestScope) ReachForTabs(ctx context.Context, tabs []string) (authdomai
 				}
 			}
 		}
+	}
+	// The outlook's agenda shows appointments and to-dos, so it opens only
+	// for a Tonight card whose owner left it switched on (#941).
+	shown := false
+	if g.dashboard != nil && slices.Contains(kinds, tonightKind) {
+		configs, err := g.dashboard.WidgetConfigsOnTabs(ctx, tabs, tonightKind)
+		if err != nil {
+			return authdomain.GuestReach{}, err
+		}
+		shown = slices.ContainsFunc(configs, weather.TonightShowsAgenda)
+	}
+	if !shown {
+		reach.Closed = append(reach.Closed, weather.TonightAgendaRoute)
 	}
 	slices.Sort(reach.Closed) // map order is random; keep it stable
 	return reach, nil

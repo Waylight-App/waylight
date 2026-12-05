@@ -18,6 +18,8 @@ export const en = {
   'weather.wind_name_w': 'the west',
   'weather.wind_name_nw': 'the north-west',
   'weather.show_pollen_uv': 'Show pollen and UV index (DWD, Germany)',
+  'weather.tonight_show_agenda':
+    'Show appointments, to-dos, waste collection and services, also on guest and kiosk displays',
   'weather.pollen_uv_dwd': 'Pollen and UV index (DWD)',
   'weather.pollen_region': 'Pollen region',
   'weather.pollen_types': 'Pollen types',

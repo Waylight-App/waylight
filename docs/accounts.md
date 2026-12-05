@@ -59,6 +59,11 @@ Two details are worth knowing:
 - A guest sees the data of every widget on a shared tab. If a tab holds your
   calendar, the guest sees your appointments. Build a separate tab for
   guests rather than sharing your personal one.
+- The Tonight card shows appointments, to-dos, waste collection and
+  services that are down in its outlook, also on guest and kiosk displays.
+  Switch *Show appointments, to-dos, waste collection and services* off in
+  the card's settings to keep them off a shared tab; the card then shows
+  weather lines only and the server refuses that data to the guest.
 - The server enforces the read-only rule centrally, for every request, not
   only by hiding buttons. New features are closed to guests until they are
   explicitly allowed. [ADR 0012](adr/0012-owner-and-guest-roles.md) has the

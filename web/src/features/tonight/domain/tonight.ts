@@ -18,6 +18,11 @@ export function parseTonightConfig(raw: Record<string, unknown>): TonightConfig 
   };
 }
 
+/** Whether the outlook shows appointments, to-dos, waste and services; on unless switched off (#941). */
+export function showsAgenda(raw: Record<string, unknown>): boolean {
+  return raw['agenda'] !== false;
+}
+
 function isValidTimeZone(tz: string): boolean {
   if (tz === '') return true;
   try {
