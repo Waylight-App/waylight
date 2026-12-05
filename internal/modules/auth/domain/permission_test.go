@@ -88,3 +88,31 @@ func TestOwnerOnlyPath(t *testing.T) {
 		}
 	}
 }
+
+func TestSecondFactorSetupPath(t *testing.T) {
+	for _, c := range []struct {
+		method, path string
+		want         bool
+	}{
+		{"GET", "/api/auth/status", true},
+		{"POST", "/api/auth/logout", true},
+		{"POST", "/api/auth/totp/setup", true},
+		{"POST", "/api/auth/totp/confirm", true},
+		{"POST", "/api/auth/passkeys/register/begin", true},
+		{"POST", "/api/auth/passkeys/register/finish", true},
+		{"HEAD", "/api/modules", true},
+		{"GET", "/api/appearance", true},
+		{"POST", "/api/auth/tokens", false},
+		{"POST", "/api/auth/kiosks", false},
+		{"POST", "/api/auth/invites", false},
+		{"POST", "/api/auth/totp/disable", false},
+		{"DELETE", "/api/auth/passkeys/p1", false},
+		{"PUT", "/api/auth/password", false},
+		{"PUT", "/api/appearance", false},
+		{"GET", "/api/notes", false},
+	} {
+		if got := SecondFactorSetupPath(c.method, c.path); got != c.want {
+			t.Errorf("%s %s: %v, want %v", c.method, c.path, got, c.want)
+		}
+	}
+}

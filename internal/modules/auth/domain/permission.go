@@ -120,16 +120,32 @@ func ModuleOfPath(path string) string {
 	return module
 }
 
+// secondFactorSetup are the routes an account may call while it still has to
+// set up a second factor, as "METHOD path": the sign-in status, signing out,
+// setting up TOTP or a passkey, and what the interface needs to draw the
+// setup page. Everything else waits until the account is protected, so a
+// password alone cannot create tokens, kiosks or invitations.
+var secondFactorSetup = []string{
+	"GET /api/auth/status",
+	"POST /api/auth/logout",
+	"GET /api/auth/totp",
+	"POST /api/auth/totp/setup",
+	"POST /api/auth/totp/confirm",
+	"GET /api/auth/passkeys",
+	"POST /api/auth/passkeys/register/begin",
+	"POST /api/auth/passkeys/register/finish",
+	"GET /api/modules",
+	"GET /api/appearance",
+}
+
 // SecondFactorSetupPath reports what an account may reach while an admin
-// policy requires a second factor it has not set up yet (#304): its own
-// account endpoints (status, two-factor and passkey setup, sign-out) and what
-// the interface needs to show the setup page.
+// policy requires a second factor it has not set up yet (#304); see
+// secondFactorSetup. HEAD counts as GET.
 func SecondFactorSetupPath(method, path string) bool {
-	if strings.HasPrefix(path, "/api/auth/") {
-		return true
+	if method == "HEAD" {
+		method = "GET"
 	}
-	read := method == "GET" || method == "HEAD"
-	return read && (path == "/api/modules" || path == "/api/appearance")
+	return slices.Contains(secondFactorSetup, method+" "+path)
 }
 
 // ownerOnlyPrefixes are the routes only the owner may use, also against

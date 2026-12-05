@@ -73,6 +73,11 @@ func TestPolicyRequiresASecondFactor(t *testing.T) {
 	if err := authz.Authorize(ctx, got.Principal, "POST", "/api/auth/totp/setup"); err != nil {
 		t.Fatalf("setup blocked: %v", err)
 	}
+	for _, path := range []string{"/api/auth/tokens", "/api/auth/kiosks"} {
+		if err := authz.Authorize(ctx, got.Principal, "POST", path); !errors.Is(err, domain.ErrSecondFactorRequired) {
+			t.Fatalf("%s reachable before the second factor: %v", path, err)
+		}
+	}
 }
 
 func TestPolicyLimitsMemberModules(t *testing.T) {
