@@ -638,6 +638,8 @@ export const en = {
   'rss.unread_items_only': 'Unread items only',
   'rss.save': 'Save',
   'auth.current_password': 'Current password',
+  'auth.confirm_password_sso_hint':
+    'If you have never set a password and sign in through your provider, leave this empty.',
   'auth.new_password': 'New password',
   'auth.repeat_new_password': 'Repeat new password',
   'auth.change_password': 'Change password',

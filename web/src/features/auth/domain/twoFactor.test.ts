@@ -6,6 +6,8 @@ describe('two-factor domain', () => {
   it('recognises codes', () => {
     expect(looksLikeCode('123 456')).toBe(true);
     expect(looksLikeCode('abcd-efgh')).toBe(true);
+    expect(looksLikeCode('abcd-efgh-ijkl-mnop')).toBe(true);
+    expect(looksLikeCode('abcd-efgh-ijkl')).toBe(false);
     expect(looksLikeCode('12345')).toBe(false);
   });
   it('builds the recovery code file', () => {

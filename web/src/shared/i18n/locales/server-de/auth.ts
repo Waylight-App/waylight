@@ -108,6 +108,9 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_5b702bf7f69da54c: 'Dieses Konto ist deaktiviert.',
   // This account is not allowed to sign in here.
   srv_bd7029b4a21fcba0: 'Dieses Konto darf sich hier nicht anmelden.',
+  // This account signs in with a passkey, which needs HTTPS and PUBLIC_URL on this instance. Ask the admin.
+  srv_a263e7ba136040be:
+    'Dieses Konto meldet sich mit einem Passkey an; dafür braucht diese Instanz HTTPS und PUBLIC_URL. Bitte wende dich an den Admin.',
   // This passkey could not be verified.
   srv_ad0a8083bfc3f124: 'Dieser Passkey konnte nicht überprüft werden.',
   // This passkey is already registered.

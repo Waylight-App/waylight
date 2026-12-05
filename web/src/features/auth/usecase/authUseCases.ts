@@ -138,8 +138,8 @@ export class AuthUseCases {
     return this.gateway.finishPasskeyRegistration(name.trim(), attestation);
   }
 
-  deletePasskey(id: string): Promise<void> {
-    return this.gateway.deletePasskey(id);
+  deletePasskey(id: string, password: string): Promise<void> {
+    return this.gateway.deletePasskey(id, password);
   }
 
   /** Sign-ins at the OpenID provider linked to this account (#527). */
@@ -325,8 +325,8 @@ export class AuthUseCases {
     return this.gateway.myEmail();
   }
 
-  setMyEmail(email: string): Promise<string> {
-    return this.gateway.setMyEmail(email.trim());
+  setMyEmail(email: string, password: string): Promise<string> {
+    return this.gateway.setMyEmail(email.trim(), password);
   }
 
   /** What an invitation or reset link is for; public. */
