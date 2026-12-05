@@ -3,6 +3,7 @@
   import { usePolling } from '../../../shared/refresh';
   import { intlLocale, t } from '../../../shared/i18n';
   import { warningLabel } from '../../../shared/weather/warningLabel';
+  import { scrollFocusable } from '../../../shared/a11y/scrollFocusable';
   import { errorMessage } from '../../../shared/api-client/http';
   import {
     compass,
@@ -166,7 +167,7 @@
       <p class="hint"><HintChip lead={rainText(forecast.rainNotice)} tone="accent" /></p>
     {/if}
     {#if forecast.hours.length > 1}
-      <ul class="hours" aria-label={t('weather.next_hours')}>
+      <ul class="hours" aria-label={t('weather.next_hours')} use:scrollFocusable={t('weather.next_hours')}>
         {#each forecast.hours.slice(0, HOURS_SHOWN) as h, i (h.time.getTime())}
           {@const c = describe(h.code, isDayAt(forecast, h.time))}
           <li title={c.label}>

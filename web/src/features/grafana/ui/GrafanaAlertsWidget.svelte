@@ -90,4 +90,9 @@
   .small {
     font-size: var(--fs-xs);
   }
+  a.small {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
 </style>

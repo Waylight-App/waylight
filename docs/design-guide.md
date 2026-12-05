@@ -46,6 +46,10 @@ and `--space-12`. The dashboard grid has 12 columns with a 16 px gap and 24 px
 of padding around it. A card has 24 px of padding (16 px on a phone) and 16 px
 between its parts.
 
+Every control has a hit area of at least 24 × 24 px (`--target-min`, WCAG
+2.2 target size). Small marks such as the habit squares keep their look and
+get the area from padding or an invisible pseudo-element.
+
 ## Colour
 
 Amber is the only accent. It marks the primary button, checked boxes, the
