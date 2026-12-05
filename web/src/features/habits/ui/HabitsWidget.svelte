@@ -156,6 +156,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+    min-width: var(--target-min);
+    min-height: var(--target-min);
     cursor: pointer;
   }
   .today input {
@@ -217,8 +219,19 @@
     background: var(--color-accent);
   }
   button.cell {
+    position: relative;
     cursor: pointer;
     outline: 1px dashed var(--color-accent-text);
     outline-offset: 1px;
+  }
+  /* The square stays small; the invisible area around it is the hit target. */
+  button.cell::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--target-min);
+    height: var(--target-min);
+    transform: translate(-50%, -50%);
   }
 </style>
