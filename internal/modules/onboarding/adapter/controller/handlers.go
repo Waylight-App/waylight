@@ -30,12 +30,6 @@ func (h *Handlers) Update(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteDomainError(w, r, err)
 		return
 	}
-	if dto.SampleLanguage != "" {
-		if err := h.uc.LocalizeSamples(r.Context(), dto.SampleLanguage); err != nil {
-			httpapi.WriteDomainError(w, r, err)
-			return
-		}
-	}
 	var (
 		res usecase.StatusResponse
 		err error
@@ -47,6 +41,10 @@ func (h *Handlers) Update(w http.ResponseWriter, r *http.Request) {
 		res, err = h.uc.Resume(r.Context(), dto.Step)
 	default:
 		res, err = h.uc.Restart(r.Context())
+	}
+	// After the update, so a rejected update changes no sample data.
+	if err == nil && dto.SampleLanguage != "" {
+		err = h.uc.LocalizeSamples(r.Context(), dto.SampleLanguage)
 	}
 	h.respond(w, r, res, err)
 }

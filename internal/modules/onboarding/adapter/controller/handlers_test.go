@@ -57,7 +57,7 @@ func TestUpdate(t *testing.T) {
 	}
 }
 
-func TestUpdateLocalizesSamplesBeforeTheStep(t *testing.T) {
+func TestUpdateLocalizesSamplesAfterTheStep(t *testing.T) {
 	uc := &fakeUC{}
 	rec := httptest.NewRecorder()
 	body := `{"completed":false,"step":"done","sampleLanguage":"de"}`

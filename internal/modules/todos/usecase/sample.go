@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -79,20 +80,23 @@ func (uc *localizeSampleData) Execute(ctx context.Context, language string) erro
 	if err != nil {
 		return fmt.Errorf("list todos: %w", err)
 	}
+	var errs []error
 	for _, t := range todos {
 		title, ok := sampleTitle(t.Title(), language)
 		if !ok || title == t.Title() {
 			continue
 		}
 		if err := t.Edit(title, t.Due()); err != nil {
-			return err
+			errs = append(errs, err)
+			continue
 		}
 		t.Bump()
+		// Another account's samples cannot be saved; the others still are.
 		if err := uc.d.Repo.Save(ctx, t); err != nil {
-			return fmt.Errorf("save todo: %w", err)
+			errs = append(errs, fmt.Errorf("save todo: %w", err))
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // sampleTitle returns the sample title in language when title is one.
