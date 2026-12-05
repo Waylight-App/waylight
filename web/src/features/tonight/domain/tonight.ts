@@ -5,13 +5,17 @@ export const TONIGHT_DAYS = 4;
 export interface TonightConfig {
   /** IANA time zone, empty for the browser's zone. */
   timeZone: string;
-  hour12: boolean;
+  /** Explicit 12- or 24-hour choice; undefined follows the interface language like every other time on the page. */
+  hour12: boolean | undefined;
 }
 
 /** Reads a stored configuration; the keys match those of the clock widget. */
 export function parseTonightConfig(raw: Record<string, unknown>): TonightConfig {
   const zone = typeof raw['timeZone'] === 'string' ? raw['timeZone'] : '';
-  return { timeZone: isValidTimeZone(zone) ? zone : '', hour12: raw['hour12'] === true };
+  return {
+    timeZone: isValidTimeZone(zone) ? zone : '',
+    hour12: typeof raw['hour12'] === 'boolean' ? raw['hour12'] : undefined,
+  };
 }
 
 function isValidTimeZone(tz: string): boolean {
@@ -88,17 +92,6 @@ export function worstWarning(warnings: readonly TonightWarning[]): TonightWarnin
     (worst, w) => (!worst || RANK[w.severity] > RANK[worst.severity] ? w : worst),
     undefined,
   );
-}
-
-/**
- * A warning title in sentence case: weather services send event names such
- * as "STARKWIND" in capitals, which the chip of the card does not shout.
- * Titles with lower-case letters already are written as meant.
- */
-export function sentenceCase(title: string): string {
-  if (title !== title.toUpperCase()) return title;
-  const lower = title.toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
 /** Severe and extreme warnings are problems; the others ask for attention. */

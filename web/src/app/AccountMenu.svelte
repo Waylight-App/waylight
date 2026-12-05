@@ -70,7 +70,7 @@
 </script>
 
 <div class="account">
-  <!-- The tour points at this button for "Edit mode" and "Settings". -->
+  <!-- The tour points at this button for "Settings", and for "Edit mode" where the edit button of the top bar is hidden. -->
   <span data-tour="settings"
     ><button
       bind:this={trigger}

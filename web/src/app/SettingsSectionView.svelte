@@ -172,9 +172,12 @@
 {:else if id === 'adguard'}
   <AdGuardSettings adguard={container.adguard} />
 {:else if registered}
-  {#await registered.load() then Section}
-    <Section {...registered.props(container, { modules, advanced })} />
-  {/await}
+  <!-- Keyed so the previous section unmounts before the next one's props are computed. -->
+  {#key registered.id}
+    {#await registered.load() then Section}
+      <Section {...registered.props(container, { modules, advanced })} />
+    {/await}
+  {/key}
 {:else if id === 'notifications'}
   <NotificationSettings notifications={container.notifications} />
 {:else if id === 'backupmonitor'}

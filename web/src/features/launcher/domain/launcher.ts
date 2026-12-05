@@ -109,16 +109,17 @@ export function buildView(
 }
 
 /**
- * Summary of the status pill: all online, how many are offline, or "empty"
- * while there is no own service. Example tiles of the sample data do not
- * count (#854); "none" is the state before the first load.
+ * Summary of the status pill: all online, how many are offline, "examples"
+ * while only example tiles of the sample data exist (they do not count,
+ * #854), or "empty" without any service; "none" is the state before the
+ * first load.
  */
 export function statusSummary(services: readonly Pick<LauncherService, 'state' | 'example'>[]): {
-  kind: 'none' | 'empty' | 'ok' | 'offline';
+  kind: 'none' | 'empty' | 'examples' | 'ok' | 'offline';
   offline: number;
 } {
   const own = services.filter((s) => !s.example);
-  if (own.length === 0) return { kind: 'empty', offline: 0 };
+  if (own.length === 0) return { kind: services.length > 0 ? 'examples' : 'empty', offline: 0 };
   const offline = own.filter((s) => s.state === 'offline').length;
   return { kind: offline > 0 ? 'offline' : 'ok', offline };
 }

@@ -42,6 +42,10 @@ func (h *Handlers) Update(w http.ResponseWriter, r *http.Request) {
 	default:
 		res, err = h.uc.Restart(r.Context())
 	}
+	// After the update, so a rejected update changes no sample data.
+	if err == nil && dto.SampleLanguage != "" {
+		err = h.uc.LocalizeSamples(r.Context(), dto.SampleLanguage)
+	}
 	h.respond(w, r, res, err)
 }
 

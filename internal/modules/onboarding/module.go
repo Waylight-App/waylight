@@ -19,9 +19,9 @@ type Module struct {
 	handlers *controller.Handlers
 }
 
-// New builds the onboarding module.
-func New(db *sql.DB, clock kernel.Clock) *Module {
-	uc := usecase.NewOnboarding(gateway.NewRepository(db), clock)
+// New builds the onboarding module; localize may be nil (no sample data).
+func New(db *sql.DB, clock kernel.Clock, localize usecase.SampleLocalizer) *Module {
+	uc := usecase.NewOnboarding(gateway.NewRepository(db), clock, localize)
 	return &Module{uc: uc, handlers: controller.NewHandlers(uc)}
 }
 

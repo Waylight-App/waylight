@@ -7,6 +7,7 @@
   import type { StepActions, WizardContext } from './wizardContext';
   import { StepControl, WizardSession } from './wizardState.svelte';
   import './wizard.css';
+  import WaylightMark from '../../../../shared/ui/WaylightMark.svelte';
 
   /**
    * The onboarding wizard (#739): a full-screen view before the dashboard,
@@ -97,18 +98,7 @@
 <div class="wz" class:wz-glow-middle={glow === 'middle'} role="region" aria-label={t('wizard.label')}>
   <header class="wz-top">
     <div class="wz-logo">
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        ><path d="M11 22c0-3-3-4.5-3-8a8 8 0 0 1 16 0c0 3.5-3 5-3 8z" /><path d="M12 26h8M13 29.5h6" /></svg
-      >Waylight
+      <WaylightMark size={30} />Waylight
     </div>
     <div
       class="wz-dots"

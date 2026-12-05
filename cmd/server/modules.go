@@ -179,7 +179,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		name  string
 		build func() modules.Module
 	}{
-		{"onboarding", func() modules.Module { return onboarding.New(db, clk) }},
+		{"onboarding", func() modules.Module { return onboarding.New(db, clk, sampleLocalizer(cfg, log, registry)) }},
 		{"appearance", func() modules.Module {
 			m := appearance.New(db, clk, ids)
 			m.SetPresetSource(appearancePreset)
@@ -412,6 +412,30 @@ func seedSampleData(ctx context.Context, cfg config.Config, log *slog.Logger, re
 		}
 	}
 	log.InfoContext(ctx, "sample data created", "modules", len(registry.Seeders()))
+}
+
+// sampleLocalizer turns the untouched sample data of every module into the
+// language the setup wizard ended in (#925); nil without sample data and on
+// the public demo, whose visitors share one set of sample data. Like the
+// seeding it is best effort: entries the account may not change (another
+// account's samples) are logged and skipped, the wizard finishes anyway.
+func sampleLocalizer(cfg config.Config, log *slog.Logger, registry *modules.Registry) func(ctx context.Context, language string) error {
+	if !cfg.SampleData || cfg.DemoMode {
+		return nil
+	}
+	return func(ctx context.Context, language string) error {
+		managed := managedSections(registry)
+		for _, m := range registry.All() {
+			l, ok := m.(modules.SampleLocalizer)
+			if !ok || managed[m.Name()] {
+				continue
+			}
+			if err := l.LocalizeSampleData(ctx, language); err != nil {
+				log.WarnContext(ctx, "could not localize sample data", "module", m.Name(), "err", err)
+			}
+		}
+		return nil
+	}
 }
 
 // secretStore encrypts credentials before modules store them.

@@ -25,7 +25,14 @@ type Onboarding interface {
 	// Resume stores the wizard step and makes the tour pending, e.g. "done"
 	// to show the tour alone.
 	Resume(ctx context.Context, step string) (StatusResponse, error)
+	// LocalizeSamples turns the untouched sample data into language, the
+	// one the wizard ended in (#925).
+	LocalizeSamples(ctx context.Context, language string) error
 }
+
+// SampleLocalizer rewrites the untouched sample data of every module into
+// a language (output port); nil when the installation has no sample data.
+type SampleLocalizer func(ctx context.Context, language string) error
 
 // Repository persists the state (output port). Load returns the zero state
 // when nothing has been stored yet.
@@ -35,13 +42,30 @@ type Repository interface {
 }
 
 type onboarding struct {
-	repo  Repository
-	clock kernel.Clock
+	repo     Repository
+	clock    kernel.Clock
+	localize SampleLocalizer
 }
 
-// NewOnboarding returns the onboarding use cases.
-func NewOnboarding(repo Repository, clock kernel.Clock) Onboarding {
-	return &onboarding{repo: repo, clock: clock}
+// NewOnboarding returns the onboarding use cases; localize may be nil.
+func NewOnboarding(repo Repository, clock kernel.Clock, localize SampleLocalizer) Onboarding {
+	return &onboarding{repo: repo, clock: clock, localize: localize}
+}
+
+// supportedLanguages are the UI languages sample data exists in.
+var supportedLanguages = map[string]bool{"en": true, "de": true}
+
+func (uc *onboarding) LocalizeSamples(ctx context.Context, language string) error {
+	if !supportedLanguages[language] {
+		return kernel.NewValidationError("sampleLanguage", "The language must be en or de.")
+	}
+	if uc.localize == nil {
+		return nil
+	}
+	if err := uc.localize(ctx, language); err != nil {
+		return fmt.Errorf("localize sample data: %w", err)
+	}
+	return nil
 }
 
 func toResponse(s domain.State) StatusResponse {

@@ -51,6 +51,13 @@ type Seeder interface {
 	SeedSampleData(ctx context.Context) error
 }
 
+// SampleLocalizer is implemented by modules whose sample data contains
+// words. LocalizeSampleData rewrites the sample entries the user has not
+// changed into language ("en" or "de"); everything else stays as it is.
+type SampleLocalizer interface {
+	LocalizeSampleData(ctx context.Context, language string) error
+}
+
 // DemoSeeder is implemented by modules that add showcase data to the public
 // demo (DEMO_MODE): settings of example integrations, entries that make
 // their widget look used. It runs once, after the sample data and before the

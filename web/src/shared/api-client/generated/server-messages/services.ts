@@ -6,6 +6,7 @@ export const serverMessages = {
   srv_8838681c99377be8: "Add services in Settings under Services, or let Waylight find them on your network. Containers with Waylight labels appear by themselves.",
   srv_1f3976061912504c: "Docker discovery needs the docker module to be enabled.",
   srv_2ad35206dae11b67: "Each service name can be used only once in the file.",
+  srv_471bf850e6b838df: "Example services only",
   srv_e02aa2085e4c6961: "It uses the services you added in Settings under Services; there is nothing else to set up.",
   srv_591001f7788fb502: "No MAC address is stored for this service.",
   srv_e40289b4499ed164: "No services yet",

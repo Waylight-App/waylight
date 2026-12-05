@@ -16,7 +16,7 @@ func TestCompactState(t *testing.T) {
 		t.Fatalf("empty: %+v", s)
 	}
 	// Example tiles of the sample data do not count (#854).
-	if s := CompactState([]ServiceView{{Name: "DuckDuckGo", State: "online", Example: true}}, now); !s.Empty {
+	if s := CompactState([]ServiceView{{Name: "DuckDuckGo", State: "online", Example: true}}, now); !s.Empty || s.Title.String() != "Example services only" {
 		t.Fatalf("examples only: %+v", s)
 	}
 	s := CompactState([]ServiceView{up("Wiki"), up("Git"), {Name: "Gone", State: "offline", Hidden: true}, {Name: "Ex", State: "offline", Example: true}}, now)
