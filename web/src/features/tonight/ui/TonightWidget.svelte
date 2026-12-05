@@ -6,7 +6,6 @@
     formatDate,
     formatTime,
     parseTonightConfig,
-    sentenceCase,
     warningLevel,
     worstWarning,
   } from '../domain/tonight';
@@ -15,6 +14,7 @@
   import { useTonight } from './useTonight.svelte';
   import WidgetHeader from '../../../shared/ui/WidgetHeader.svelte';
   import Icon from '../../../shared/ui/icons/Icon.svelte';
+  import { warningLabel } from '../../../shared/weather/warningLabel';
   import type { IconName } from '../../../shared/ui/icons/paths';
 
   /** Props of the Tonight card: the clock and the current weather in one lit card. */
@@ -128,7 +128,7 @@
     <p class="warning" data-level={warningLevel(warning)}>
       <span class="dot" aria-hidden="true"></span>
       <span class="sr-only">{t('tonight.warning')}:</span>
-      <span>{sentenceCase(warning.title)}{warning.validity ? ` ${warning.validity}` : ''}</span>
+      <span>{warningLabel(warning.title)}{warning.validity ? ` ${warning.validity}` : ''}</span>
       {#if data.warnings.length > 1}
         <span class="muted">{t('tonight.more_warnings', { n: data.warnings.length - 1 })}</span>
       {/if}
