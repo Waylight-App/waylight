@@ -175,10 +175,17 @@ func (u *uc) Remind(ctx context.Context) (int, error) {
 	return sent, nil
 }
 
+// reminderDate is the date layout of reminder texts: alerts are English
+// (#928), so the dates read the way English text writes them.
+const reminderDate = "Jan 2, 2006"
+
 // reminderBody says by when to cancel and what happens otherwise.
 func reminderBody(c domain.Contract, t domain.Term) string {
-	body := fmt.Sprintf("Cancel by %s to end the contract on %s.", t.Deadline.Format(time.DateOnly), t.End.Format(time.DateOnly))
-	if c.RenewMonths > 0 {
+	body := fmt.Sprintf("Cancel by %s to end the contract on %s.", t.Deadline.Format(reminderDate), t.End.Format(reminderDate))
+	switch {
+	case c.RenewMonths == 1:
+		body += " Otherwise it renews for 1 month."
+	case c.RenewMonths > 1:
 		body += fmt.Sprintf(" Otherwise it renews for %d months.", c.RenewMonths)
 	}
 	return body

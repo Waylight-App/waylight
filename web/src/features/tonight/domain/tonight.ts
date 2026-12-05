@@ -86,17 +86,6 @@ export function worstWarning(warnings: readonly TonightWarning[]): TonightWarnin
   );
 }
 
-/**
- * A warning title in sentence case: weather services send event names such
- * as "STARKWIND" in capitals, which the chip of the card does not shout.
- * Titles with lower-case letters already are written as meant.
- */
-export function sentenceCase(title: string): string {
-  if (title !== title.toUpperCase()) return title;
-  const lower = title.toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
-}
-
 /** Severe and extreme warnings are problems; the others ask for attention. */
 export function warningLevel(w: Pick<TonightWarning, 'severity'>): 'attention' | 'problem' {
   return RANK[w.severity] >= RANK.severe ? 'problem' : 'attention';
