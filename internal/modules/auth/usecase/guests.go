@@ -210,6 +210,10 @@ type GuestScope interface {
 	ReachForTabs(ctx context.Context, tabs []string) (domain.GuestReach, error)
 	// DataKinds maps module names to their data kind.
 	DataKinds() map[string]string
+	// ModuleOfPath names the module that serves an API path. Data kinds,
+	// guest reach and policies are keyed by module name, and a module's
+	// routes need not start with it, so every rule asks this one resolver.
+	ModuleOfPath(path string) string
 }
 
 // Authorizer decides whether the principal may call an endpoint (input
@@ -240,7 +244,11 @@ func (uc *authorizer) Authorize(ctx context.Context, p kernel.Principal, method,
 	if p.SecondFactorMissing && !domain.SecondFactorSetupPath(method, path) {
 		return domain.ErrSecondFactorRequired
 	}
-	if p.Role == string(domain.RoleMember) && !uc.policies.Current(ctx).MemberMayUse(domain.ModuleOfPath(path)) {
+	module := domain.ModuleOfPath(path)
+	if uc.scope != nil {
+		module = uc.scope.ModuleOfPath(path)
+	}
+	if p.Role == string(domain.RoleMember) && !uc.policies.Current(ctx).MemberMayUse(module) {
 		return domain.ErrMemberNotAllowed
 	}
 	switch {
@@ -261,7 +269,7 @@ func (uc *authorizer) Authorize(ctx context.Context, p kernel.Principal, method,
 		if uc.scope != nil {
 			kinds = uc.scope.DataKinds()
 		}
-		if !domain.MemberMayAccess(method, path, kinds) {
+		if !domain.MemberMayAccess(method, path, module, kinds) {
 			return domain.ErrMemberNotAllowed
 		}
 		return nil
@@ -276,9 +284,9 @@ func (uc *authorizer) Authorize(ctx context.Context, p kernel.Principal, method,
 		}
 		reach = r
 	}
-	allowed := domain.GuestMayAccess(method, path, reach)
+	allowed := domain.GuestMayAccess(method, path, module, reach)
 	if p.IsKiosk() {
-		allowed = domain.KioskMayAccess(method, path, reach)
+		allowed = domain.KioskMayAccess(method, path, module, reach)
 	}
 	if !allowed {
 		return domain.ErrReadOnly

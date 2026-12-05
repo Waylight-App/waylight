@@ -25,7 +25,7 @@ func TestDataKinds(t *testing.T) {
 	want := map[modules.DataKind][]string{
 		modules.PersonalContent: {"birthdays", "board", "bookmarks", "chores", "contracts", "countdown", "dashboard", "documents", "drop", "focus", "gamedeals", "gifts", "habits",
 			"markets", "meals", "meters", "notes", "parcels", "photos", "places", "readlater", "releases", "rss", "shopping", "study", "todos"},
-		modules.PersonalSettings: {"appearance", "attention", "briefing", "calendar", "mail", "onboarding", "search"},
+		modules.PersonalSettings: {"appearance", "attention", "briefing", "calendar", "mail", "onboarding", "search", "setupsignin"},
 	}
 	got := map[modules.DataKind][]string{}
 	for _, m := range a.registry.All() {

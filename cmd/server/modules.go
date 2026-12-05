@@ -628,6 +628,11 @@ func (g *guestScope) DataKinds() map[string]string {
 	return out
 }
 
+// ModuleOfPath implements auth's usecase.GuestScope: the module that
+// registered the path's routes, whose name keys the data kinds, the guest
+// reach and the member policies.
+func (g *guestScope) ModuleOfPath(path string) string { return g.registry.ModuleOfPath(path) }
+
 // ssoConfig builds the single sign-on settings of the auth module.
 func ssoConfig(cfg config.Config, client *http.Client, clk clock.System) auth.SSOConfig {
 	sso := auth.SSOConfig{AllowedSubjects: cfg.OIDCAllowedSubjects, AllowedEmails: cfg.OIDCAllowedEmails,

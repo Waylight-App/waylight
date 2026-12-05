@@ -151,7 +151,8 @@ type kindScope map[string]string
 func (kindScope) ReachForTabs(context.Context, []string) (domain.GuestReach, error) {
 	return domain.GuestReach{}, nil
 }
-func (k kindScope) DataKinds() map[string]string { return k }
+func (k kindScope) DataKinds() map[string]string  { return k }
+func (kindScope) ModuleOfPath(path string) string { return domain.ModuleOfPath(path) }
 
 func TestAuthorizeMember(t *testing.T) {
 	a := NewAuthorizer(kindScope{"notes": domain.KindPersonalContent, "services": "instance"})

@@ -36,7 +36,7 @@ func TestKiosk(t *testing.T) {
 }
 
 func TestKioskMayAccess(t *testing.T) {
-	mods := GuestReach{Modules: map[string]bool{"weather": true}}
+	mods := GuestReach{Modules: map[string]bool{"weather": true, "countdown": true}}
 	for _, c := range []struct {
 		method, path string
 		want         bool
@@ -53,8 +53,9 @@ func TestKioskMayAccess(t *testing.T) {
 		{"GET", "/api/auth/sessions", false},
 		{"POST", "/api/weather/x", false},
 		{"GET", "/api/auth/kiosks", false},
+		{"GET", "/api/countdowns", true},
 	} {
-		if got := KioskMayAccess(c.method, c.path, mods); got != c.want {
+		if got := KioskMayAccess(c.method, c.path, moduleOf(c.path), mods); got != c.want {
 			t.Errorf("%s %s = %v", c.method, c.path, got)
 		}
 	}
