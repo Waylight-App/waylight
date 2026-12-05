@@ -208,6 +208,11 @@ still in progress, such as the credits of running modules in Study progress.
 | Chip           | 32 px high pill, 12 px padding, `--fs-xs`, weight 500                     |
 | Progress bar   | 4 px high pill on surface 2, muted fill; accent for the one that matters  |
 
+When a widget's content is longer than its card, the card scrolls and the
+last 32 px fade out towards the card colour as long as more content follows;
+at the end the fade disappears. Content that fits shows no fade. Browsers
+without scroll-driven animations show the plain edge.
+
 A widget has four sizes: small, medium, large and strip. They show different
 content, not the same content scaled. Medium and large show the full widget.
 Small and strip show a compact view of one or two lines, such as
