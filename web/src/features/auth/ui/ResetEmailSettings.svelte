@@ -10,6 +10,7 @@
   let { auth }: Props = $props();
 
   let email = $state('');
+  let password = $state('');
   let error = $state('');
   let message = $state('');
 
@@ -24,7 +25,8 @@
     e.preventDefault();
     error = message = '';
     try {
-      email = await auth.setMyEmail(email);
+      email = await auth.setMyEmail(email, password);
+      password = '';
       message = t('common.saved');
     } catch (err) {
       error = errorMessage(err);
@@ -38,6 +40,11 @@
     <span>{t('auth.reset_email')} {t('common.optional')}</span>
     <input class="input" type="email" autocomplete="email" bind:value={email} />
   </label>
+  <label class="field">
+    <span>{t('auth.current_password')}</span>
+    <input class="input" type="password" autocomplete="current-password" bind:value={password} />
+  </label>
+  <p class="muted small">{t('auth.confirm_password_sso_hint')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted" role="status">{message}</p>{/if}
   <button class="btn" type="submit">{t('common.save')}</button>
@@ -51,5 +58,8 @@
   }
   form .field {
     justify-self: stretch;
+  }
+  .small {
+    font-size: var(--fs-xs);
   }
 </style>

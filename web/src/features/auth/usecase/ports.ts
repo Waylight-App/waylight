@@ -36,7 +36,8 @@ export interface AuthGateway {
   passkeys(): Promise<{ available: boolean; passkeys: Passkey[] }>;
   beginPasskeyRegistration(): Promise<PasskeyRegistrationOptions>;
   finishPasskeyRegistration(name: string, attestation: PasskeyAttestation): Promise<string[]>;
-  deletePasskey(id: string): Promise<void>;
+  /** Removes a passkey; the current password confirms it. */
+  deletePasskey(id: string, password: string): Promise<void>;
   /** Sign-ins at the OpenID provider linked to this account (#527). */
   linkedSignIns(): Promise<LinkedSignIn[]>;
   /** Starts linking; returns the provider URL to open. */
@@ -75,7 +76,8 @@ export interface AuthGateway {
   createResetLink(accountId: string): Promise<{ token: string; expiresAt: Date }>;
   requestPasswordReset(name: string): Promise<void>;
   myEmail(): Promise<string>;
-  setMyEmail(email: string): Promise<string>;
+  /** Sets the own address for reset links; the current password confirms it. */
+  setMyEmail(email: string, password: string): Promise<string>;
   inspectLink(token: string): Promise<LinkInfo>;
   acceptLink(token: string, password: string): Promise<LinkInfo>;
   apiTokens(): Promise<ApiToken[]>;
