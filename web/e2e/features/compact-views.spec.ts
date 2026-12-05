@@ -161,3 +161,35 @@ test('status widgets fold into the system summary and come back (#593, #846)', a
   await expect(grid).toHaveCount(2);
   await expect(summary).toHaveCount(0);
 });
+
+test('the details of a widget that is not set up open without its setup, Escape closes them (#943)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByTestId('dashboard')).toBeVisible();
+
+  await account(page, 'Edit');
+  await page.getByRole('button', { name: '+ Tab' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Agenda');
+  await page.getByRole('button', { name: 'Create' }).click();
+  await page.getByRole('button', { name: '+ Add widget' }).click();
+  await page.getByRole('searchbox', { name: 'Search widgets…' }).fill('calendar');
+  await page
+    .getByRole('button', { name: /^Calendar/ })
+    .first()
+    .click();
+  // Whatever the widget opens after adding (settings or setup) is closed first.
+  while (await page.getByRole('dialog').count()) await page.keyboard.press('Escape');
+  await page.getByRole('combobox', { name: 'Size of Calendar' }).selectOption('small');
+  await account(page, 'Done');
+
+  const open = page.getByRole('button', { name: 'Calendar: show details' });
+  await open.press('Enter');
+  const panel = page.getByTestId('detail-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
