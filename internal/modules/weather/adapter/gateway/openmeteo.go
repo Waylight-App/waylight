@@ -76,7 +76,9 @@ func (o *OpenMeteo) Forecast(ctx context.Context, loc domain.Location) (domain.F
 	q.Set("current", "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day")
 	q.Set("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset")
 	q.Set("hourly", "temperature_2m,weather_code,precipitation_probability,precipitation")
-	q.Set("forecast_hours", strconv.Itoa(forecastHours))
+	// One hour more than the forecast keeps: the last one only carries the
+	// precipitation of the hour before it.
+	q.Set("forecast_hours", strconv.Itoa(forecastHours+1))
 	q.Set("timezone", "auto")
 	q.Set("forecast_days", strconv.Itoa(forecastDays))
 	var p forecastPayload
@@ -98,8 +100,13 @@ func (o *OpenMeteo) Forecast(ctx context.Context, loc domain.Location) (domain.F
 	d := p.Daily
 	zone := time.FixedZone("", p.UTCOffset)
 	h := p.Hourly
+	// Open-Meteo reports precipitation, its probability and the weather code
+	// for the hour before each timestamp, the temperature at it. A domain hour
+	// starts at its time, so it takes the precipitation fields of the next
+	// timestamp.
 	for i := range h.Time {
-		if i >= len(h.Temperature) || i >= len(h.WeatherCode) {
+		next := i + 1
+		if next >= len(h.Time) || next >= len(h.Temperature) || next >= len(h.WeatherCode) {
 			break
 		}
 		at := localTime(h.Time, i, zone)
@@ -107,8 +114,8 @@ func (o *OpenMeteo) Forecast(ctx context.Context, loc domain.Location) (domain.F
 			continue
 		}
 		f.Hours = append(f.Hours, domain.Hour{
-			Time: at, Temperature: h.Temperature[i], WeatherCode: h.WeatherCode[i],
-			PrecipitationProbability: valueAt(h.Probability, i), Precipitation: valueAt(h.Precipitation, i),
+			Time: at, Temperature: h.Temperature[i], WeatherCode: h.WeatherCode[next],
+			PrecipitationProbability: valueAt(h.Probability, next), Precipitation: valueAt(h.Precipitation, next),
 		})
 	}
 	for i, day := range d.Time {

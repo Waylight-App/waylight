@@ -19,6 +19,8 @@ export class WeatherNeedsServerError extends Error {
 interface ForecastPayload {
   /** The place's offset; daily times are local wall clock times without it. */
   utc_offset_seconds?: number;
+  /** IANA name of the place's zone. */
+  timezone?: string;
   current?: {
     temperature_2m?: number;
     apparent_temperature?: number;
@@ -83,6 +85,7 @@ export function toForecast(p: ForecastPayload, now: Date): Forecast {
     windDirection: typeof dir === 'number' ? ((dir % 360) + 360) % 360 : null,
     code: c.weather_code ?? 0,
     isDay: c.is_day === 1,
+    timeZone: p.timezone ?? '',
     // The hourly forecast and the rain notice come from the server only.
     hours: [],
     rainNotice: null,

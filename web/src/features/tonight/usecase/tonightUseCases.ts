@@ -4,6 +4,7 @@ import {
   type TonightEvent,
   type TonightHealth,
   type TonightTodo,
+  type TonightWaste,
 } from '../domain/outlook';
 import type { TonightWarning, TonightWeather } from '../domain/tonight';
 
@@ -15,7 +16,7 @@ export interface TonightSource {
   warnings(config: Record<string, unknown>): Promise<TonightWarning[]>;
   /** Calls back with every newer observation, so the card agrees with the other weather displays; returns the stop function. */
   watch?(config: Record<string, unknown>, onweather: (w: TonightWeather) => void): () => void;
-  /** Tomorrow's pollen and UV index at the widget's location, if set up in its settings. */
+  /** The pollen and UV index at the widget's location, if set up in its settings. */
   health?(config: Record<string, unknown>): Promise<TonightHealth>;
 }
 
@@ -28,8 +29,8 @@ export interface TonightAgendaSource {
   events(): Promise<TonightEvent[]>;
   /** Open to-dos with a due date. */
   todos(): Promise<TonightTodo[]>;
-  /** Waste types collected tomorrow. */
-  wasteTomorrow(): Promise<string[]>;
+  /** Waste types with their next collection days. */
+  waste(): Promise<TonightWaste[]>;
   /** Names of the services that are down. */
   servicesDown(): Promise<string[]>;
 }
@@ -69,14 +70,14 @@ export class TonightUseCases {
     const a = this.agendaSource;
     const quiet = <T>(p: Promise<T> | undefined, fallback: T): Promise<T> =>
       (p ?? Promise.resolve(fallback)).catch(() => fallback);
-    const [events, todos, wasteTomorrow, servicesDown, health] = await Promise.all([
+    const [events, todos, waste, servicesDown, health] = await Promise.all([
       quiet(a?.events(), empty.events),
       quiet(a?.todos(), empty.todos),
-      quiet(a?.wasteTomorrow(), empty.wasteTomorrow),
+      quiet(a?.waste(), empty.waste),
       quiet(a?.servicesDown(), empty.servicesDown),
       quiet(this.source.health?.(config), empty.health),
     ]);
-    return { events, todos, wasteTomorrow, servicesDown, health };
+    return { events, todos, waste, servicesDown, health };
   }
 
   /** Follows newer observations of the card's place (#853). */
