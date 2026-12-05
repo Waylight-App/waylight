@@ -27,22 +27,24 @@
 
   function measure() {
     const el = step?.target ? findTarget(step.target) : null;
+    let next: Box | null = null;
     if (el) {
       el.scrollIntoView({ block: 'nearest' });
       const r = el.getBoundingClientRect();
-      box = {
+      next = {
         top: r.top - PADDING,
         left: r.left - PADDING,
         width: r.width + 2 * PADDING,
         height: r.height + 2 * PADDING,
       };
-    } else {
-      box = null;
     }
     const size = popover
       ? { width: popover.offsetWidth, height: popover.offsetHeight }
       : { width: 360, height: 200 };
-    pos = popoverPosition(box, size, { width: window.innerWidth, height: window.innerHeight });
+    // Positions from the local value: reading `box` here would make the
+    // calling effect depend on the state it writes and re-run endlessly.
+    box = next;
+    pos = popoverPosition(next, size, { width: window.innerWidth, height: window.innerHeight });
   }
 
   $effect(() => {
