@@ -126,6 +126,15 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 	// to them, or to a sink that discards them when the module is disabled.
 	// The timeline records the same observations and alerts (#74).
 	sinks := observationFanOut{}
+	// Alerts are written in the instance's language (#928); the appearance
+	// module that stores it is built further down.
+	var appearanceModule *appearance.Module
+	alertLanguage := func(ctx context.Context) string {
+		if appearanceModule == nil {
+			return ""
+		}
+		return appearanceModule.Language(ctx)
+	}
 	var maintenance maintenanceReader
 	var notifier kernel.AlertSink
 	var notificationsModule *notifications.Module
@@ -134,6 +143,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 			notifications.Push{RelayURL: cfg.PushRelayURL, Sessions: authModule})
 		notifier, notificationsModule = n, n
 		n.SetInstanceName(instanceName)
+		n.SetAlertLanguage(alertLanguage)
 		registry.Register(n)
 		sinks = append(sinks, n)
 		alerts.targets = append(alerts.targets, n)
@@ -142,6 +152,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 	}
 	if cfg.ModuleEnabled("timeline") {
 		tl := timeline.New(db, clk, ids)
+		tl.SetAlertLanguage(alertLanguage)
 		registry.Register(tl)
 		sinks = append(sinks, tl)
 		alerts.targets = append(alerts.targets, tl)
@@ -182,6 +193,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		{"onboarding", func() modules.Module { return onboarding.New(db, clk, sampleLocalizer(cfg, log, registry)) }},
 		{"appearance", func() modules.Module {
 			m := appearance.New(db, clk, ids)
+			appearanceModule = m
 			m.SetPresetSource(appearancePreset)
 			if err := m.SetDefaultTheme(cfg.DefaultTheme); err != nil {
 				log.Warn("DEFAULT_THEME is not a built-in theme, the built-in look stays", "theme", cfg.DefaultTheme, "err", err)

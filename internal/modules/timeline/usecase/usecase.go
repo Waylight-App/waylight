@@ -26,6 +26,9 @@ type Filter struct {
 type Timeline interface {
 	kernel.ObservationSink
 	kernel.AlertSink
+	// SetAlertLanguage sets the language alerts are written in; without it
+	// they are English.
+	SetAlertLanguage(lang kernel.AlertLanguage)
 	List(ctx context.Context, f Filter) ([]domain.Event, error)
 	RetentionDays(ctx context.Context) (int, error)
 	SetRetentionDays(ctx context.Context, days int) error
@@ -47,6 +50,7 @@ type timeline struct {
 	repo  Repository
 	clock kernel.Clock
 	ids   kernel.IDGenerator
+	lang  kernel.AlertLanguage
 
 	mu     sync.Mutex
 	tracks map[string]domain.Track
@@ -70,15 +74,22 @@ func (uc *timeline) Observe(ctx context.Context, o kernel.Observation) {
 	}
 }
 
+// SetAlertLanguage implements Timeline.
+func (uc *timeline) SetAlertLanguage(lang kernel.AlertLanguage) { uc.lang = lang }
+
 // Alert implements kernel.AlertSink.
 func (uc *timeline) Alert(ctx context.Context, a kernel.Alert) {
 	sev := domain.SeverityWarning
 	if a.Urgent {
 		sev = domain.SeverityCritical
 	}
-	msg := a.Title
-	if a.Body != "" {
-		msg += ": " + a.Body
+	lang := ""
+	if uc.lang != nil {
+		lang = uc.lang(ctx)
+	}
+	msg := kernel.RenderAlertText(a.Title, lang)
+	if a.Body.Template != "" {
+		msg += ": " + kernel.RenderAlertText(a.Body, lang)
 	}
 	_ = uc.repo.Add(ctx, domain.NewEvent(uc.ids.NewID(), uc.clock.Now(), a.Kind, sev, "", msg)) // best effort
 }

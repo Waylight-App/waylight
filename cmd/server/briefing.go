@@ -204,5 +204,5 @@ type briefingPublisher struct{ sink kernel.AlertSink }
 
 // Publish implements briefing.Publisher.
 func (p briefingPublisher) Publish(ctx context.Context, title, body string, urgent bool) {
-	p.sink.Alert(ctx, kernel.Alert{Kind: "briefing", Title: title, Body: body, Urgent: urgent})
+	p.sink.Alert(ctx, kernel.Alert{Kind: "briefing", Title: kernel.VerbatimText(title), Body: kernel.VerbatimText(body), Urgent: urgent})
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strconv"
 	"time"
 
 	"waylight/internal/modules/contracts/domain"
@@ -169,24 +170,23 @@ func (u *uc) Remind(ctx context.Context) (int, error) {
 		if err := u.d.Repo.MarkReminded(ctx, c.ID, deadline); err != nil {
 			return sent, err
 		}
-		u.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: c.Name, Body: reminderBody(c, term)})
+		u.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText(c.Name), Body: reminderBody(c, term)})
 		sent++
 	}
 	return sent, nil
 }
 
-// reminderDate is the date layout of reminder texts: alerts are English
-// (#928), so the dates read the way English text writes them.
-const reminderDate = "Jan 2, 2006"
-
 // reminderBody says by when to cancel and what happens otherwise.
-func reminderBody(c domain.Contract, t domain.Term) string {
-	body := fmt.Sprintf("Cancel by %s to end the contract on %s.", t.Deadline.Format(reminderDate), t.End.Format(reminderDate))
+func reminderBody(c domain.Contract, t domain.Term) kernel.Text {
+	deadline, end := kernel.AlertDate(t.Deadline), kernel.AlertDate(t.End)
 	switch {
 	case c.RenewMonths == 1:
-		body += " Otherwise it renews for 1 month."
+		return kernel.NewAlertText("Cancel by {deadlineDate} to end the contract on {endDate}. Otherwise it renews for 1 month.",
+			"deadlineDate", deadline, "endDate", end)
 	case c.RenewMonths > 1:
-		body += fmt.Sprintf(" Otherwise it renews for %d months.", c.RenewMonths)
+		return kernel.NewAlertText("Cancel by {deadlineDate} to end the contract on {endDate}. Otherwise it renews for {months} months.",
+			"deadlineDate", deadline, "endDate", end, "months", strconv.Itoa(c.RenewMonths))
+	default:
+		return kernel.NewAlertText("Cancel by {deadlineDate} to end the contract on {endDate}.", "deadlineDate", deadline, "endDate", end)
 	}
-	return body
 }

@@ -55,7 +55,7 @@ func (r Reminder) Due(now, sentFor time.Time) (time.Time, bool) {
 // upcoming dates per type: e.g. "Tomorrow: Yellow bag, Paper". ok is false
 // when nothing is collected that day. Push texts are English like the other
 // server notifications.
-func ReminderText(types []Upcoming, day time.Time) (title, body string, ok bool) {
+func ReminderText(types []Upcoming, day time.Time) (title, body kernel.Text, ok bool) {
 	var labels []string
 	for _, u := range types {
 		if slices.ContainsFunc(u.Dates, day.Equal) && !slices.Contains(labels, u.Style.Label) {
@@ -63,7 +63,8 @@ func ReminderText(types []Upcoming, day time.Time) (title, body string, ok bool)
 		}
 	}
 	if len(labels) == 0 {
-		return "", "", false
+		return kernel.Text{}, kernel.Text{}, false
 	}
-	return "Tomorrow: " + strings.Join(labels, ", "), "Waste collection tomorrow. Put the bins out tonight.", true
+	return kernel.NewAlertText("Tomorrow: {types}", "types", strings.Join(labels, ", ")),
+		kernel.NewAlertText("Waste collection tomorrow. Put the bins out tonight."), true
 }

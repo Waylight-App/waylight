@@ -109,11 +109,11 @@ func TestRemindOncePerDeadlineAndOnlyWhatTheAdminSees(t *testing.T) {
 		t.Fatal(err)
 	}
 	n, err := c.Remind(context.Background())
-	if err != nil || n != 1 || len(sink.got) != 1 || sink.got[0].Kind != "reminder" || sink.got[0].Title != "Mobile phone" {
+	if err != nil || n != 1 || len(sink.got) != 1 || sink.got[0].Kind != "reminder" || kernel.RenderAlertText(sink.got[0].Title, "") != "Mobile phone" {
 		t.Fatalf("%d %v %+v", n, err, sink.got)
 	}
-	if want := "Cancel by Dec 31, 2026 to end the contract on Mar 31, 2027. Otherwise it renews for 12 months."; sink.got[0].Body != want {
-		t.Fatalf("body %q", sink.got[0].Body)
+	if want := "Cancel by Dec 31, 2026 to end the contract on Mar 31, 2027. Otherwise it renews for 12 months."; kernel.RenderAlertText(sink.got[0].Body, "") != want {
+		t.Fatalf("body %q", kernel.RenderAlertText(sink.got[0].Body, ""))
 	}
 	if n, _ := c.Remind(context.Background()); n != 0 {
 		t.Fatal("reminded twice")
@@ -140,7 +140,7 @@ func TestSeedDemoOnce(t *testing.T) {
 
 func TestReminderBodySingularMonth(t *testing.T) {
 	term := domain.Term{Deadline: time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC), End: time.Date(2027, 1, 14, 0, 0, 0, 0, time.UTC)}
-	got := reminderBody(domain.Contract{RenewMonths: 1}, term)
+	got := kernel.RenderAlertText(reminderBody(domain.Contract{RenewMonths: 1}, term), "")
 	if want := "Cancel by Dec 15, 2026 to end the contract on Jan 14, 2027. Otherwise it renews for 1 month."; got != want {
 		t.Fatalf("body %q", got)
 	}
