@@ -104,9 +104,16 @@ func (s *Store) After(ctx context.Context, device string, after int64) ([]stream
 	return out, rows.Err()
 }
 
-// Ack implements stream.Mailbox.
+// Sent implements stream.Mailbox.
+func (s *Store) Sent(ctx context.Context, device string, id int64) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE mailbox SET sent = 1 WHERE device = ? AND id <= ? AND sent = 0`, device, id)
+	return err
+}
+
+// Ack implements stream.Mailbox. Messages never sent stay, whatever id the
+// device claims to have seen.
 func (s *Store) Ack(ctx context.Context, device string, id int64) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM mailbox WHERE device = ? AND id <= ?`, device, id)
+	_, err := s.db.ExecContext(ctx, `DELETE FROM mailbox WHERE device = ? AND id <= ? AND sent = 1`, device, id)
 	return err
 }
 
