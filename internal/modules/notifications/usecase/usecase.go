@@ -233,10 +233,7 @@ func (uc *notifier) Alert(ctx context.Context, a kernel.Alert) {
 	if uc.d.Language != nil {
 		lang = uc.d.Language(ctx)
 	}
-	title, body := kernel.RenderAlertText(a.Title, lang), ""
-	if a.Body.Template != "" {
-		body = kernel.RenderAlertText(a.Body, lang)
-	}
+	title, body := kernel.RenderAlertText(a.Title, lang), kernel.RenderAlertText(a.Body, lang)
 	msg := domain.Message{Title: title, Body: body, Type: a.Kind, Severity: s.Policy.SeverityOf(a.Kind), Tags: []string{domain.AlertTag(a.Kind)}, Link: a.Link, Topic: a.Topic}
 	if a.Urgent {
 		msg.Severity, msg.Tags = domain.SeverityCritical, []string{"rotating_light"}

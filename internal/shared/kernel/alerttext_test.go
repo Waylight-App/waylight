@@ -26,6 +26,12 @@ func TestRenderInEnglishAndGerman(t *testing.T) {
 	}
 }
 
+func TestEmptyVerbatimIsNoText(t *testing.T) {
+	if v := VerbatimText(""); v.Template != "" || v.Params != nil || RenderAlertText(VerbatimText(""), LanguageGerman) != "" {
+		t.Fatal("an empty verbatim text renders something")
+	}
+}
+
 func TestVerbatimKeepsUserText(t *testing.T) {
 	for _, lang := range []string{"en", LanguageGerman} {
 		if got := RenderAlertText(VerbatimText("Pay {rent} today"), lang); got != "Pay {rent} today" {

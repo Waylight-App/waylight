@@ -44,8 +44,12 @@ func NewAlertText(template string, params ...string) Text {
 	return t
 }
 
-// VerbatimText returns s as it is, in every language.
+// VerbatimText returns s as it is, in every language; an empty s is the
+// zero Text, so an alert without a body stays without one.
 func VerbatimText(s string) Text {
+	if s == "" {
+		return Text{}
+	}
 	return Text{Template: verbatimAlertTemplate, Params: map[string]string{"text": s}}
 }
 

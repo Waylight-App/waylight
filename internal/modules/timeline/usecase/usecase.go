@@ -88,8 +88,8 @@ func (uc *timeline) Alert(ctx context.Context, a kernel.Alert) {
 		lang = uc.lang(ctx)
 	}
 	msg := kernel.RenderAlertText(a.Title, lang)
-	if a.Body.Template != "" {
-		msg += ": " + kernel.RenderAlertText(a.Body, lang)
+	if body := kernel.RenderAlertText(a.Body, lang); body != "" {
+		msg += ": " + body
 	}
 	_ = uc.repo.Add(ctx, domain.NewEvent(uc.ids.NewID(), uc.clock.Now(), a.Kind, sev, "", msg)) // best effort
 }
