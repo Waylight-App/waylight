@@ -30,6 +30,12 @@ func (h *Handlers) Update(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteDomainError(w, r, err)
 		return
 	}
+	if dto.SampleLanguage != "" {
+		if err := h.uc.LocalizeSamples(r.Context(), dto.SampleLanguage); err != nil {
+			httpapi.WriteDomainError(w, r, err)
+			return
+		}
+	}
 	var (
 		res usecase.StatusResponse
 		err error

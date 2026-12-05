@@ -6,4 +6,7 @@ package controller
 type UpdateDTO struct {
 	Completed bool   `json:"completed"`
 	Step      string `json:"step,omitempty"`
+	// SampleLanguage, when set, turns the untouched sample data into this
+	// language ("en" or "de") before the update (#925).
+	SampleLanguage string `json:"sampleLanguage,omitempty"`
 }
