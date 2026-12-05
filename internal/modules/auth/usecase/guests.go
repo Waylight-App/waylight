@@ -248,8 +248,14 @@ func (uc *authorizer) Authorize(ctx context.Context, p kernel.Principal, method,
 	if uc.scope != nil {
 		module = uc.scope.ModuleOfPath(path)
 	}
-	if p.Role == string(domain.RoleMember) && !uc.policies.Current(ctx).MemberMayUse(module) {
-		return domain.ErrMemberNotAllowed
+	if p.Role == string(domain.RoleMember) {
+		policy, err := uc.policies.Current(ctx)
+		if err != nil {
+			return err
+		}
+		if !policy.MemberMayUse(module) {
+			return domain.ErrMemberNotAllowed
+		}
 	}
 	switch {
 	case p.IsToken():

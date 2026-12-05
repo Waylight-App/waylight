@@ -69,7 +69,10 @@ func (uc *authenticate) Execute(ctx context.Context, req AuthenticateRequest) (A
 	if err != nil {
 		return AuthenticateResponse{}, fmt.Errorf("load account: %w", err)
 	}
-	policy := uc.policies.Current(ctx)
+	policy, err := uc.policies.Current(ctx)
+	if err != nil {
+		return AuthenticateResponse{}, err
+	}
 	if policy.MaxSessionAge > 0 && !now.Before(s.CreatedAt().Add(policy.MaxSessionAge)) {
 		_ = uc.sessions.Delete(ctx, s.TokenHash())
 		return AuthenticateResponse{}, domain.ErrSessionInvalid
