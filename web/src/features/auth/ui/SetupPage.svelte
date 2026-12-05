@@ -31,6 +31,19 @@
       busy = false;
     }
   }
+
+  // The account form is the first screen of the welcome, so it wears the
+  // wizard's night look (#739) whatever the system scheme; the theme of the
+  // account applies after sign-in.
+  $effect(() => {
+    const root = document.documentElement;
+    const before = root.dataset['theme'];
+    root.dataset['theme'] = 'dark';
+    return () => {
+      if (before === undefined) delete root.dataset['theme'];
+      else root.dataset['theme'] = before;
+    };
+  });
 </script>
 
 <AuthCard title={t('auth.welcome_to_waylight')} subtitle={t('auth.setup_intro')} logo>
