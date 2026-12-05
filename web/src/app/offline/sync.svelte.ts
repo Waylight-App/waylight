@@ -18,6 +18,8 @@ import type { OutboxStore } from '../../shared/offline/adapter/outboxStore';
 export type Sender = (c: PendingChange) => Promise<void>;
 /** Reads the server's current version of an item after a 409 (0 = gone). */
 export type VersionReader = (c: PendingChange) => Promise<number>;
+/** Drops what a gateway remembers of the signed-in account. */
+export type Forget = () => void;
 
 /** Whether err means "no connection" rather than an answer of the server. */
 export const isNetworkError = (err: unknown): boolean =>
@@ -34,7 +36,9 @@ export class OfflineSync {
   syncing = $state(false);
   /** Bumped after a replay changed server data, so widgets reload. */
   revision = $state(0);
-  private readonly senders: Partial<Record<Entity, { send: Sender; version: VersionReader }>> = {};
+  private readonly senders: Partial<
+    Record<Entity, { send: Sender; version: VersionReader; forget?: Forget }>
+  > = {};
   private loaded: Promise<void>;
 
   constructor(private readonly store: OutboxStore) {
@@ -48,8 +52,8 @@ export class OfflineSync {
     return this.state.queue.length;
   }
 
-  register(entity: Entity, send: Sender, version: VersionReader): void {
-    this.senders[entity] = { send, version };
+  register(entity: Entity, send: Sender, version: VersionReader, forget?: Forget): void {
+    this.senders[entity] = { send, version, forget };
   }
 
   /** Waits for the persisted outbox (gateways overlay it on lists). */
@@ -95,7 +99,9 @@ export class OfflineSync {
     this.revision++;
   }
 
+  /** Empties the outbox on sign-out; the gateways forget the account's last lists too. */
   async clear(): Promise<void> {
+    for (const s of Object.values(this.senders)) s?.forget?.();
     this.state = emptyOutbox();
     await this.store.clear();
   }

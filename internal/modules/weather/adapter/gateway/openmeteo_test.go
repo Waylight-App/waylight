@@ -13,7 +13,7 @@ import (
 
 const forecastJSON = `{"timezone":"Europe/Berlin","utc_offset_seconds":3600,
  "current":{"temperature_2m":7.4,"apparent_temperature":4.1,"relative_humidity_2m":81,"wind_speed_10m":14.2,"wind_direction_10m":315,"weather_code":3,"is_day":1},
- "hourly":{"time":["2026-11-10T08:00","2026-11-10T09:00"],"temperature_2m":[7.4,8],"weather_code":[3,61],"precipitation_probability":[10,null],"precipitation":[0,0.4]},
+ "hourly":{"time":["2026-11-10T08:00","2026-11-10T09:00","2026-11-10T10:00"],"temperature_2m":[7.4,8,8.5],"weather_code":[3,3,61],"precipitation_probability":[10,10,null],"precipitation":[0,0,0.4]},
  "daily":{"time":["2026-11-10","2026-11-11"],"weather_code":[3,61],"temperature_2m_max":[9.1,8],"temperature_2m_min":[4.2,3.5],"precipitation_probability_max":[20,null],
   "sunrise":["2026-11-10T07:41",""],"sunset":["2026-11-10T16:39"]}}`
 
@@ -61,7 +61,8 @@ func TestOpenMeteo(t *testing.T) {
 	if !f.Current.HasWindDirection || f.Current.WindDirection != 315 {
 		t.Fatalf("wind direction %v (known: %v)", f.Current.WindDirection, f.Current.HasWindDirection)
 	}
-	// Hours are wall clock times in the place's zone (UTC+1); null values count as zero.
+	// Hours are wall clock times in the place's zone (UTC+1) and take the
+	// precipitation reported for the following timestamp; null values count as zero.
 	if len(f.Hours) != 2 || !f.Hours[0].Time.Equal(time.Date(2026, 11, 10, 7, 0, 0, 0, time.UTC)) ||
 		f.Hours[1].PrecipitationProbability != 0 || f.Hours[1].Precipitation != 0.4 || f.Hours[1].WeatherCode != 61 {
 		t.Fatalf("unexpected hours %+v", f.Hours)
