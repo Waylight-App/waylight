@@ -692,7 +692,13 @@ func (h *Handlers) FinishPasskeyRegistration(w http.ResponseWriter, r *http.Requ
 
 // DeletePasskey handles DELETE /api/auth/passkeys/{id}.
 func (h *Handlers) DeletePasskey(w http.ResponseWriter, r *http.Request) {
-	if err := h.uc.Passkeys.Delete(r.Context(), r.PathValue("id")); err != nil {
+	var dto DeletePasskeyDTO
+	if err := httpapi.DecodeJSON(w, r, &dto); err != nil {
+		httpapi.WriteDomainError(w, r, err)
+		return
+	}
+	req := usecase.DeletePasskeyRequest{ID: r.PathValue("id"), Password: dto.Password, ClientKey: clientKey(r)}
+	if err := h.uc.Passkeys.Delete(r.Context(), req); err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return
 	}
@@ -909,12 +915,12 @@ func (h *Handlers) MyEmail(w http.ResponseWriter, r *http.Request) {
 
 // SetMyEmail handles PUT /api/auth/email; an empty address removes it.
 func (h *Handlers) SetMyEmail(w http.ResponseWriter, r *http.Request) {
-	var dto presenter.EmailDTO
+	var dto SetEmailDTO
 	if err := httpapi.DecodeJSON(w, r, &dto); err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return
 	}
-	email, err := h.uc.PasswordReset.SetMyEmail(r.Context(), dto.Email)
+	email, err := h.uc.PasswordReset.SetMyEmail(r.Context(), usecase.SetEmailRequest{Email: dto.Email, Password: dto.Password, ClientKey: clientKey(r)})
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return

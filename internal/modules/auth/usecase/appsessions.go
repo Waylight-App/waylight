@@ -58,16 +58,17 @@ func (uc *appSessions) Create(ctx context.Context, req AppSessionRequest) (AppSe
 // failed logins, so codes cannot be guessed.
 func (uc *appSessions) pair(ctx context.Context, code, verifier string, login LoginRequest, device string) (AppSessionResponse, error) {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(login.ClientKey, now) {
+	if !uc.deps.Limiter.Begin(login.ClientKey, now) {
 		return AppSessionResponse{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(login.ClientKey)
 	client := domain.NewClient(login.UserAgent, login.ClientKey)
 	c, err := uc.pairing.Take(ctx, domain.HashToken(domain.CanonicalPairingCode(code)), now)
 	if err == nil && !c.AcceptsVerifier(verifier) {
 		err = domain.ErrInvalidPairingCode
 	}
 	if err != nil {
-		uc.deps.Limiter.RecordFailure(login.ClientKey, now)
+		uc.deps.Limiter.RecordFailure(login.ClientKey, "", now)
 		return AppSessionResponse{}, err
 	}
 	// The account may have been disabled since the code was shown.
@@ -75,7 +76,7 @@ func (uc *appSessions) pair(ctx context.Context, code, verifier string, login Lo
 	if err != nil || account.Disabled() {
 		return AppSessionResponse{}, domain.ErrInvalidPairingCode
 	}
-	uc.deps.Limiter.Reset(login.ClientKey)
+	uc.deps.Limiter.Succeeded(login.ClientKey, account.ID())
 	method := "pairing code"
 	if c.Challenge != "" {
 		method = "browser"

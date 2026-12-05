@@ -32,9 +32,10 @@ func (uc *login) verify(ctx context.Context, req LoginRequest) (domain.Account, 
 		return domain.Account{}, domain.Client{}, "", err
 	}
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(req.ClientKey, now) {
+	if !uc.deps.Limiter.Begin(req.ClientKey, now) {
 		return fail(domain.ErrTooManyAttempts)
 	}
+	defer uc.deps.Limiter.End(req.ClientKey)
 	owner, exists, err := loadAccount(ctx, uc.deps.Accounts)
 	if err != nil {
 		return fail(err)
@@ -49,7 +50,7 @@ func (uc *login) verify(ctx context.Context, req LoginRequest) (domain.Account, 
 	}
 	directory, checked, err := uc.viaDirectory(ctx, req)
 	if err != nil {
-		uc.deps.Events.loginFailed(ctx, account.ID(), client, uc.deps.Limiter.RecordFailure(req.ClientKey, now))
+		uc.deps.Events.loginFailed(ctx, account.ID(), client, uc.deps.Limiter.RecordFailure(req.ClientKey, account.ID(), now))
 		return fail(domain.ErrInvalidCredentials)
 	}
 	if checked {
@@ -68,7 +69,7 @@ func (uc *login) verify(ctx context.Context, req LoginRequest) (domain.Account, 
 		}
 	}
 	if !ok || account.Disabled() || (req.Username != "" && account.IsOwner()) {
-		uc.deps.Events.loginFailed(ctx, account.ID(), client, uc.deps.Limiter.RecordFailure(req.ClientKey, now))
+		uc.deps.Events.loginFailed(ctx, account.ID(), client, uc.deps.Limiter.RecordFailure(req.ClientKey, account.ID(), now))
 		return fail(domain.ErrInvalidCredentials)
 	}
 	keys, err := uc.deps.passkeysOf(ctx, account.ID())
@@ -76,21 +77,17 @@ func (uc *login) verify(ctx context.Context, req LoginRequest) (domain.Account, 
 		return fail(fmt.Errorf("list passkeys: %w", err))
 	}
 	if len(keys) > 0 && strings.TrimSpace(req.TOTPCode) == "" {
-		// Second step: sign a challenge with a passkey (or send a code).
-		return fail(uc.deps.startPasskeyLogin(account, keys))
+		return fail(uc.deps.passkeyStep(account, keys))
 	}
 	if account.TOTPEnabled() || len(keys) > 0 {
 		if err := uc.deps.checkSecondFactor(ctx, &account, req.TOTPCode, now); err != nil {
 			if errors.Is(err, domain.ErrInvalidTOTPCode) {
-				uc.deps.Events.loginFailed(ctx, account.ID(), client, uc.deps.Limiter.RecordFailure(req.ClientKey, now))
+				uc.deps.Events.loginFailed(ctx, account.ID(), client, uc.deps.Limiter.RecordFailure(req.ClientKey, account.ID(), now))
 			}
 			return fail(err)
 		}
-		if err := uc.deps.Accounts.Update(ctx, account); err != nil {
-			return fail(fmt.Errorf("update account: %w", err))
-		}
 	}
-	uc.deps.Limiter.Reset(req.ClientKey)
+	uc.deps.Limiter.Succeeded(req.ClientKey, account.ID())
 	method := "password"
 	if checked {
 		method = "directory"

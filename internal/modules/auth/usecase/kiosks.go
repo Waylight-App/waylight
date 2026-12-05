@@ -16,6 +16,10 @@ type KioskRepository interface {
 	Get(ctx context.Context, accountID string) (domain.Kiosk, error)
 	// FindByTokenHash returns domain.ErrKioskNotFound for unknown links.
 	FindByTokenHash(ctx context.Context, hash domain.TokenHash) (domain.Kiosk, error)
+	// RecordUse stores when and from where the link was used last, and
+	// nothing else, while hash is still the display's link; a replaced link
+	// yields domain.ErrKioskNotFound.
+	RecordUse(ctx context.Context, accountID string, hash domain.TokenHash, at time.Time, ip string) error
 	Delete(ctx context.Context, accountID string) error
 }
 
@@ -231,9 +235,10 @@ func (uc *kiosks) Delete(ctx context.Context, id string) error {
 // attempts count against the same limiter as password logins.
 func (uc *kiosks) Login(ctx context.Context, token, clientKey, userAgent string) (SessionResponse, error) {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(clientKey, now) {
+	if !uc.deps.Limiter.Begin(clientKey, now) {
 		return SessionResponse{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(clientKey)
 	client := domain.NewClient(userAgent, clientKey)
 	k, err := uc.repo.FindByTokenHash(ctx, domain.HashToken(token))
 	var a domain.Account
@@ -247,12 +252,13 @@ func (uc *kiosks) Login(ctx context.Context, token, clientKey, userAgent string)
 		if err != nil && !errors.Is(err, domain.ErrKioskNotFound) && !errors.Is(err, domain.ErrGuestNotFound) && !errors.Is(err, domain.ErrAccountNotFound) {
 			return SessionResponse{}, err
 		}
-		uc.deps.Limiter.RecordFailure(clientKey, now)
+		uc.deps.Limiter.RecordFailure(clientKey, "", now)
 		return SessionResponse{}, domain.ErrInvalidKioskLink
 	}
-	k.LastUsedAt, k.LastUsedIP = now, client.IP
-	if err := uc.repo.Save(ctx, k); err != nil {
-		return SessionResponse{}, fmt.Errorf("save kiosk: %w", err)
+	if err := uc.repo.RecordUse(ctx, k.AccountID, k.TokenHash, now, client.IP); errors.Is(err, domain.ErrKioskNotFound) {
+		return SessionResponse{}, domain.ErrInvalidKioskLink // replaced meanwhile
+	} else if err != nil {
+		return SessionResponse{}, fmt.Errorf("record kiosk use: %w", err)
 	}
 	uc.deps.Events.loginSucceeded(ctx, a.ID(), client, "kiosk link")
 	return uc.deps.issuer().issue(ctx, a.ID(), client)

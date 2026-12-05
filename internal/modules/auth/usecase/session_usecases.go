@@ -120,9 +120,10 @@ func NewChangePassword(deps Deps) ChangePassword { return &changePassword{deps: 
 // compromised session cannot outlive the password change.
 func (uc *changePassword) Execute(ctx context.Context, req ChangePasswordRequest) (SessionResponse, error) {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(req.ClientKey, now) {
+	if !uc.deps.Limiter.Begin(req.ClientKey, now) {
 		return SessionResponse{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(req.ClientKey)
 	account, err := uc.deps.Accounts.Get(ctx, me(ctx))
 	if err != nil {
 		return SessionResponse{}, err
@@ -132,7 +133,7 @@ func (uc *changePassword) Execute(ctx context.Context, req ChangePasswordRequest
 		return SessionResponse{}, fmt.Errorf("verify password: %w", err)
 	}
 	if !ok {
-		uc.deps.Events.loginFailed(ctx, account.ID(), domain.NewClient(req.UserAgent, req.ClientKey), uc.deps.Limiter.RecordFailure(req.ClientKey, now))
+		uc.deps.Events.loginFailed(ctx, account.ID(), domain.NewClient(req.UserAgent, req.ClientKey), uc.deps.Limiter.RecordFailure(req.ClientKey, account.ID(), now))
 		return SessionResponse{}, domain.ErrInvalidCredentials
 	}
 	password, err := uc.deps.newPassword(ctx, req.NewPassword)
@@ -152,28 +153,43 @@ func (uc *changePassword) Execute(ctx context.Context, req ChangePasswordRequest
 	if err := uc.deps.Sessions.DeleteAllFor(ctx, account.ID()); err != nil {
 		return SessionResponse{}, fmt.Errorf("revoke sessions: %w", err)
 	}
-	uc.deps.Limiter.Reset(req.ClientKey)
+	uc.deps.Limiter.Succeeded(req.ClientKey, account.ID())
 	client := domain.NewClient(req.UserAgent, req.ClientKey)
 	uc.deps.Events.record(ctx, domain.EventPasswordChanged, account.ID(), client, "")
 	return uc.deps.issuer().issue(ctx, account.ID(), client)
 }
 
 type resetAccount struct {
-	accounts AccountRepository
-	sessions SessionRepository
+	deps   Deps
+	tokens TokenRepository
 }
 
 // NewResetAccount returns the ResetAccount use case.
-func NewResetAccount(accounts AccountRepository, sessions SessionRepository) ResetAccount {
-	return &resetAccount{accounts: accounts, sessions: sessions}
+func NewResetAccount(deps Deps, tokens TokenRepository) ResetAccount {
+	return &resetAccount{deps: deps, tokens: tokens}
 }
 
-// Execute implements ResetAccount.
+// Execute implements ResetAccount. Everything that signs in as the owner
+// goes with the account (passkeys, API tokens and linked sign-ins), so
+// none of it carries over to whoever sets the instance up again.
 func (uc *resetAccount) Execute(ctx context.Context) error {
-	if err := uc.sessions.DeleteAll(ctx); err != nil {
+	if err := uc.deps.Sessions.DeleteAll(ctx); err != nil {
 		return fmt.Errorf("delete sessions: %w", err)
 	}
-	if err := uc.accounts.Delete(ctx, domain.OwnerID); err != nil && !errors.Is(err, domain.ErrAccountNotFound) {
+	if err := uc.tokens.DeleteAll(ctx); err != nil {
+		return fmt.Errorf("delete api tokens: %w", err)
+	}
+	if uc.deps.Passkeys != nil {
+		if err := uc.deps.Passkeys.DeleteByAccount(ctx, domain.OwnerID); err != nil {
+			return fmt.Errorf("delete passkeys: %w", err)
+		}
+	}
+	if uc.deps.Identities != nil {
+		if err := uc.deps.Identities.RemoveAccount(ctx, domain.OwnerID); err != nil {
+			return fmt.Errorf("delete linked sign-ins: %w", err)
+		}
+	}
+	if err := uc.deps.Accounts.Delete(ctx, domain.OwnerID); err != nil && !errors.Is(err, domain.ErrAccountNotFound) {
 		return fmt.Errorf("delete account: %w", err)
 	}
 	return nil

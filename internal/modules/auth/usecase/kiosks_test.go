@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"waylight/internal/modules/auth/domain"
 	"waylight/internal/shared/kernel"
@@ -27,6 +28,16 @@ func (r *memKiosks) FindByTokenHash(_ context.Context, h domain.TokenHash) (doma
 	}
 	return domain.Kiosk{}, domain.ErrKioskNotFound
 }
+func (r *memKiosks) RecordUse(_ context.Context, id string, h domain.TokenHash, at time.Time, ip string) error {
+	k, ok := r.m[id]
+	if !ok || k.TokenHash != h {
+		return domain.ErrKioskNotFound
+	}
+	k.LastUsedAt, k.LastUsedIP = at, ip
+	r.m[id] = k
+	return nil
+}
+
 func (r *memKiosks) Delete(_ context.Context, id string) error { delete(r.m, id); return nil }
 
 func TestKioskLifecycle(t *testing.T) {

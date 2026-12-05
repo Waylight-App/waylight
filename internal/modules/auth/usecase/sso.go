@@ -248,7 +248,7 @@ func (uc *sso) CompleteOIDC(ctx context.Context, state, code string, client doma
 	}
 	id, err := uc.cfg.OIDC.Exchange(ctx, code, p.verifier, p.nonce)
 	if err != nil {
-		uc.deps.Events.loginFailed(ctx, domain.OwnerID, client, uc.deps.Limiter.RecordFailure(client.IP, now))
+		uc.deps.Events.loginFailed(ctx, domain.OwnerID, client, uc.deps.Limiter.RecordFailure(client.IP, "", now))
 		return SessionResponse{}, "", kernel.NewPublicErrorf(kernel.ErrUnauthorized, "The identity provider did not confirm the sign-in: {detail}", "detail", err.Error())
 	}
 	id.Provider, id.Issuer = "oidc", uc.cfg.Issuer
@@ -329,7 +329,7 @@ func (uc *sso) finish(ctx context.Context, id domain.ExternalIdentity, client do
 		uc.mu.Unlock()
 		return SessionResponse{}, ticket, domain.ErrSSOSecondFactorNeed
 	}
-	uc.deps.Limiter.Reset(client.IP)
+	uc.deps.Limiter.Succeeded(client.IP, accountID)
 	uc.deps.Events.loginSucceeded(ctx, accountID, client, id.Provider)
 	res, err := uc.deps.issuer().issue(ctx, accountID, client)
 	return res, "", err
@@ -359,9 +359,10 @@ func (uc *sso) resolveExternal(ctx context.Context, external ExternalAccounts, i
 // CompleteSecondFactor implements SSO.
 func (uc *sso) CompleteSecondFactor(ctx context.Context, ticket, code string, client domain.Client) (SessionResponse, error) {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(client.IP, now) {
+	if !uc.deps.Limiter.Begin(client.IP, now) {
 		return SessionResponse{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(client.IP)
 	uc.mu.Lock()
 	t, ok := uc.tickets[ticket]
 	uc.mu.Unlock()
@@ -373,16 +374,13 @@ func (uc *sso) CompleteSecondFactor(ctx context.Context, ticket, code string, cl
 		return SessionResponse{}, err
 	}
 	if err := uc.deps.checkSecondFactor(ctx, &account, code, now); err != nil {
-		uc.deps.Events.loginFailed(ctx, t.account, client, uc.deps.Limiter.RecordFailure(client.IP, now))
+		uc.deps.Events.loginFailed(ctx, t.account, client, uc.deps.Limiter.RecordFailure(client.IP, t.account, now))
 		return SessionResponse{}, err
-	}
-	if err := uc.deps.Accounts.Update(ctx, account); err != nil {
-		return SessionResponse{}, fmt.Errorf("update account: %w", err)
 	}
 	uc.mu.Lock()
 	delete(uc.tickets, ticket)
 	uc.mu.Unlock()
-	uc.deps.Limiter.Reset(client.IP)
+	uc.deps.Limiter.Succeeded(client.IP, t.account)
 	uc.deps.Events.loginSucceeded(ctx, t.account, client, "sso+totp")
 	return uc.deps.issuer().issue(ctx, t.account, client)
 }

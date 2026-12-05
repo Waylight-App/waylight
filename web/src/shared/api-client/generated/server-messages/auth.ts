@@ -72,6 +72,7 @@ export const serverMessages = {
   srv_920db87f11531520: "This account has no password.",
   srv_5b702bf7f69da54c: "This account is disabled.",
   srv_bd7029b4a21fcba0: "This account is not allowed to sign in here.",
+  srv_a263e7ba136040be: "This account signs in with a passkey, which needs HTTPS and PUBLIC_URL on this instance. Ask the admin.",
   srv_d5825321d90da76c: "This kiosk link is not valid (any more). Ask for a new one.",
   srv_54c513952f5013f1: "This link is not valid (any more). Ask for a new one.",
   srv_6330f6a3d5db3d75: "This name is already used by an account or an open invitation.",
