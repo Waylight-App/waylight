@@ -235,6 +235,11 @@
 {/each}
 
 <style>
+  .how a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
   .bar {
     display: flex;
     gap: var(--space-1);
