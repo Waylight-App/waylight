@@ -17,6 +17,11 @@ const ssoStateTTL = 10 * time.Minute
 // maxPendingSSO bounds memory for started but unfinished sign-ins.
 const maxPendingSSO = 1000
 
+// maxPendingSSOPerClient bounds the unfinished sign-ins of one client, so a
+// single client cannot use up maxPendingSSO for everyone else. A person
+// needs one, a few with several tabs.
+const maxPendingSSOPerClient = 10
+
 // OIDCProvider is the OpenID Connect relying party (output port).
 type OIDCProvider interface {
 	AuthCodeURL(ctx context.Context, state, nonce, verifier string) (string, error)
@@ -86,8 +91,9 @@ type SSOStatus struct {
 // (input port). All methods end in the normal session creation.
 type SSO interface {
 	Status() SSOStatus
-	// BeginOIDC returns the provider URL and the state to bind to the browser.
-	BeginOIDC(ctx context.Context) (redirect, state string, err error)
+	// BeginOIDC returns the provider URL and the state to bind to the
+	// browser; clientKey identifies the client for the per-client limit.
+	BeginOIDC(ctx context.Context, clientKey string) (redirect, state string, err error)
 	// CompleteOIDC finishes the code flow. With Require2FA it returns
 	// domain.ErrSSOSecondFactorNeed and a ticket for CompleteSecondFactor.
 	CompleteOIDC(ctx context.Context, state, code string, client domain.Client) (SessionResponse, string, error)
@@ -96,7 +102,7 @@ type SSO interface {
 	CompleteSecondFactor(ctx context.Context, ticket, code string, client domain.Client) (SessionResponse, error)
 	// BeginLink starts linking a sign-in at the provider to the signed-in
 	// account (#527); CompleteOIDC then returns a response with Linked set.
-	BeginLink(ctx context.Context, accountID string) (redirect, state string, err error)
+	BeginLink(ctx context.Context, accountID, clientKey string) (redirect, state string, err error)
 	// Links lists the sign-ins linked to an account.
 	Links(ctx context.Context, accountID string) ([]domain.IdentityLink, error)
 	// Unlink removes one of the account's linked sign-ins.
@@ -111,7 +117,7 @@ type SSO interface {
 	SetInviteSignUp(s InviteSignUp)
 	// BeginDevice starts signing in with Microsoft by code (#535): to link
 	// the sign-in to linkAccount, or to sign in when it is "".
-	BeginDevice(ctx context.Context, linkAccount string) (DeviceFlow, error)
+	BeginDevice(ctx context.Context, linkAccount, clientKey string) (DeviceFlow, error)
 	// PollDevice tells whether the code was confirmed and finishes the flow.
 	PollDevice(ctx context.Context, flowID string, client domain.Client) (DeviceResult, error)
 	// SetExternalAccounts lets other people sign in through OpenID Connect
@@ -128,6 +134,8 @@ type pendingSSO struct {
 	// invite and inviteClient are the invitation accepted through the
 	// provider and the client key it was checked for (#528).
 	invite, inviteClient string
+	// client started the flow; it counts against maxPendingSSOPerClient.
+	client string
 }
 
 // pendingTicket waits for the local second factor of one account.
@@ -195,17 +203,17 @@ func (uc *sso) prune(now time.Time) {
 }
 
 // BeginOIDC implements SSO.
-func (uc *sso) BeginOIDC(ctx context.Context) (string, string, error) {
+func (uc *sso) BeginOIDC(ctx context.Context, clientKey string) (string, string, error) {
 	if uc.cfg.OIDC == nil {
 		return "", "", domain.ErrSSOUnavailable
 	}
-	return uc.begin(ctx, "")
+	return uc.begin(ctx, "", clientKey)
 }
 
 // begin starts the code flow; link is the account that links the sign-in,
 // or "" to sign in.
-func (uc *sso) begin(ctx context.Context, link string) (string, string, error) {
-	return uc.beginWith(ctx, pendingSSO{link: link})
+func (uc *sso) begin(ctx context.Context, link, clientKey string) (string, string, error) {
+	return uc.beginWith(ctx, pendingSSO{link: link, client: clientKey})
 }
 
 // beginWith starts the code flow for what p says (sign in, link, sign up).
@@ -230,12 +238,23 @@ func (uc *sso) beginWith(ctx context.Context, p pendingSSO) (string, string, err
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
 	uc.prune(now)
-	if len(uc.pending) >= maxPendingSSO {
+	if len(uc.pending) >= maxPendingSSO || uc.pendingOf(p.client) >= maxPendingSSOPerClient {
 		return "", "", domain.ErrTooManyAttempts
 	}
 	p.nonce, p.verifier, p.expires = nonce, verifier, now.Add(ssoStateTTL)
 	uc.pending[state] = p
 	return url, state, nil
+}
+
+// pendingOf counts the unfinished sign-ins of one client; callers hold mu.
+func (uc *sso) pendingOf(client string) int {
+	n := 0
+	for _, p := range uc.pending {
+		if p.client == client {
+			n++
+		}
+	}
+	return n
 }
 
 // CompleteOIDC implements SSO.

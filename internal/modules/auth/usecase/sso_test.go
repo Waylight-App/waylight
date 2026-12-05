@@ -34,7 +34,7 @@ func TestOIDCLogin(t *testing.T) {
 	uc := NewSSO(e.deps, SSOConfig{OIDC: provider, Mapping: domain.IdentityMapping{Emails: []string{"me@example.org"}}, LocalLogin: true})
 	client := domain.Client{IP: "10.0.0.2"}
 
-	_, state, err := uc.BeginOIDC(ctx)
+	_, state, err := uc.BeginOIDC(ctx, "10.0.0.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,18 +45,18 @@ func TestOIDCLogin(t *testing.T) {
 	if _, _, err := uc.CompleteOIDC(ctx, state, "good", client); !errors.Is(err, domain.ErrSSOStateInvalid) {
 		t.Fatalf("state reused: %v", err)
 	}
-	_, state, _ = uc.BeginOIDC(ctx)
+	_, state, _ = uc.BeginOIDC(ctx, "10.0.0.1")
 	if _, _, err := uc.CompleteOIDC(ctx, state, "bad", client); !errors.Is(err, kernel.ErrUnauthorized) {
 		t.Fatalf("bad code: %v", err)
 	}
 
 	provider.id = domain.ExternalIdentity{Subject: "s2", Email: "intruder@example.org", EmailVerified: true}
-	_, state, _ = uc.BeginOIDC(ctx)
+	_, state, _ = uc.BeginOIDC(ctx, "10.0.0.1")
 	if _, _, err := uc.CompleteOIDC(ctx, state, "good", client); !errors.Is(err, domain.ErrSSONotAllowed) {
 		t.Fatalf("unlisted user: %v", err)
 	}
 
-	_, state, _ = uc.BeginOIDC(ctx)
+	_, state, _ = uc.BeginOIDC(ctx, "10.0.0.1")
 	e.clock.now = e.clock.now.Add(11 * time.Minute)
 	if _, _, err := uc.CompleteOIDC(ctx, state, "good", client); !errors.Is(err, domain.ErrSSOStateInvalid) {
 		t.Fatalf("expired state: %v", err)
@@ -118,7 +118,7 @@ func TestOIDCSignsInMembersThroughExternalAccounts(t *testing.T) {
 	client := domain.Client{IP: "10.0.0.3"}
 	login := func(email string) (SessionResponse, error) {
 		provider.id = domain.ExternalIdentity{Subject: email, Email: email, EmailVerified: true}
-		_, state, err := uc.BeginOIDC(ctx)
+		_, state, err := uc.BeginOIDC(ctx, "10.0.0.1")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -169,5 +169,60 @@ func TestSSOStatusButtonAndRedirect(t *testing.T) {
 	}
 	if st := NewSSO(e.deps, SSOConfig{HeaderUsers: []string{"me"}, Button: button, AutoRedirect: true}).Status(); st.AutoRedirect || st.Button.Label != "" {
 		t.Fatalf("without OIDC: %+v", st)
+	}
+}
+
+// fakeDevice starts device flows that never get confirmed.
+type fakeDevice struct{ started int }
+
+func (f *fakeDevice) StartDevice(context.Context) (DeviceStart, error) {
+	f.started++
+	return DeviceStart{DeviceCode: "dc", UserCode: "UC", VerificationURI: "https://login.example/device",
+		ExpiresIn: 15 * time.Minute, Interval: 5 * time.Second}, nil
+}
+
+func (f *fakeDevice) PollDevice(context.Context, string) (domain.ExternalIdentity, error) {
+	return domain.ExternalIdentity{}, ErrDevicePending
+}
+
+// One client cannot fill the shared room for started sign-ins.
+func TestSSOFlowsAreLimitedPerClient(t *testing.T) {
+	e := newEnv().withAccount()
+	e.deps.Identities = &fakeIdentities{}
+	device := &fakeDevice{}
+	uc := NewSSO(e.deps, SSOConfig{OIDC: &fakeOIDC{}, Device: device, LocalLogin: true})
+	for range maxPendingSSOPerClient {
+		if _, _, err := uc.BeginOIDC(ctx, "10.0.0.66"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, _, err := uc.BeginOIDC(ctx, "10.0.0.66"); !errors.Is(err, domain.ErrTooManyAttempts) {
+		t.Fatalf("redirect past the client's limit: %v", err)
+	}
+	if _, _, err := uc.BeginOIDC(ctx, "10.0.0.7"); err != nil {
+		t.Fatalf("another client refused: %v", err)
+	}
+
+	for range maxDeviceFlowsPerClient {
+		if _, err := uc.BeginDevice(ctx, "", "10.0.0.66"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := uc.BeginDevice(ctx, "", "10.0.0.66"); !errors.Is(err, domain.ErrTooManyAttempts) {
+		t.Fatalf("device flow past the client's limit: %v", err)
+	}
+	if device.started != maxDeviceFlowsPerClient {
+		t.Fatalf("the provider was asked %d times", device.started)
+	}
+	if _, err := uc.BeginDevice(ctx, "", "10.0.0.7"); err != nil {
+		t.Fatalf("another client refused: %v", err)
+	}
+	// Expired flows free the room again.
+	e.clock.now = e.clock.now.Add(time.Hour)
+	if _, _, err := uc.BeginOIDC(ctx, "10.0.0.66"); err != nil {
+		t.Fatalf("after expiry: %v", err)
+	}
+	if _, err := uc.BeginDevice(ctx, "", "10.0.0.66"); err != nil {
+		t.Fatalf("device flow after expiry: %v", err)
 	}
 }

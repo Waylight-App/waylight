@@ -103,7 +103,7 @@ func TestLinkedSignIns(t *testing.T) {
 	client := domain.Client{IP: "10.0.0.7"}
 
 	link := func(account, subject string) error {
-		_, state, err := uc.BeginLink(ctx, account)
+		_, state, err := uc.BeginLink(ctx, account, "10.0.0.1")
 		if err != nil {
 			return err
 		}
@@ -115,7 +115,7 @@ func TestLinkedSignIns(t *testing.T) {
 		return err
 	}
 	signIn := func(subject string) (SessionResponse, error) {
-		_, state, err := uc.BeginOIDC(ctx)
+		_, state, err := uc.BeginOIDC(ctx, "10.0.0.1")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -150,7 +150,7 @@ func TestLinkedSignIns(t *testing.T) {
 	if _, err := signIn("anna-sub"); err != nil {
 		t.Fatalf("member, expired licence: %v", err)
 	}
-	if _, _, err := uc.BeginLink(ctx, "m1"); !errors.Is(err, domain.ErrLinkNeedsLicence) {
+	if _, _, err := uc.BeginLink(ctx, "m1", "10.0.0.1"); !errors.Is(err, domain.ErrLinkNeedsLicence) {
 		t.Fatalf("new link, expired licence: %v", err)
 	}
 	// The provider took the member out of its groups: the link does not
