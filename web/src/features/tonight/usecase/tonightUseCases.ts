@@ -6,7 +6,7 @@ import {
   type TonightTodo,
   type TonightWaste,
 } from '../domain/outlook';
-import type { TonightWarning, TonightWeather } from '../domain/tonight';
+import { showsAgenda, type TonightWarning, type TonightWeather } from '../domain/tonight';
 
 /** Output port: where the card gets its weather; the composition root adapts the weather feature. */
 export interface TonightSource {
@@ -20,19 +20,21 @@ export interface TonightSource {
   health?(config: Record<string, unknown>): Promise<TonightHealth>;
 }
 
-/**
- * Output port: what the other features add to the outlook. Each method
- * resolves empty when its feature is switched off.
- */
-export interface TonightAgendaSource {
-  /** Timed appointments of today and tomorrow. */
-  events(): Promise<TonightEvent[]>;
+/** What the other features add to the outlook; a part is empty when its feature is off. */
+export interface TonightPlans {
+  /** Timed appointments of today and the next days. */
+  events: TonightEvent[];
   /** Open to-dos with a due date. */
-  todos(): Promise<TonightTodo[]>;
+  todos: TonightTodo[];
   /** Waste types with their next collection days. */
-  waste(): Promise<TonightWaste[]>;
+  waste: TonightWaste[];
   /** Names of the services that are down. */
-  servicesDown(): Promise<string[]>;
+  servicesDown: string[];
+}
+
+/** Output port: the server collects the plans in one request (#941). */
+export interface TonightAgendaSource {
+  plans(): Promise<TonightPlans>;
 }
 
 /** What one refresh of the card loads. */
@@ -63,21 +65,17 @@ export class TonightUseCases {
 
   /**
    * Loads what the outlook needs besides the weather. Every part is optional:
-   * a failing source leaves its part empty and the rest of the card intact.
+   * a failing source leaves its part empty and the rest of the card intact,
+   * and a card with the agenda switched off does not ask for it.
    */
   async agenda(config: Record<string, unknown>): Promise<TonightAgenda> {
     const empty = emptyAgenda();
-    const a = this.agendaSource;
-    const quiet = <T>(p: Promise<T> | undefined, fallback: T): Promise<T> =>
-      (p ?? Promise.resolve(fallback)).catch(() => fallback);
-    const [events, todos, waste, servicesDown, health] = await Promise.all([
-      quiet(a?.events(), empty.events),
-      quiet(a?.todos(), empty.todos),
-      quiet(a?.waste(), empty.waste),
-      quiet(a?.servicesDown(), empty.servicesDown),
-      quiet(this.source.health?.(config), empty.health),
+    const plans = showsAgenda(config) ? this.agendaSource?.plans() : undefined;
+    const [p, health] = await Promise.all([
+      (plans ?? Promise.resolve(empty)).catch(() => empty),
+      (this.source.health?.(config) ?? Promise.resolve(empty.health)).catch(() => empty.health),
     ]);
-    return { events, todos, waste, servicesDown, health };
+    return { events: p.events, todos: p.todos, waste: p.waste, servicesDown: p.servicesDown, health };
   }
 
   /** Follows newer observations of the card's place (#853). */
