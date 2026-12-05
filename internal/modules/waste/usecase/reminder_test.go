@@ -56,7 +56,7 @@ func TestReminders(t *testing.T) {
 	if err := uc.Send(ctx); err != nil || len(*alerts) != 1 {
 		t.Fatalf("reminder: %v %v", *alerts, err)
 	}
-	if a := (*alerts)[0]; a.Kind != "reminder" || a.Title != "Tomorrow: Biotonne" || a.Link != "waylight://?widget=waste" || a.Topic != "waste" {
+	if a := (*alerts)[0]; a.Kind != "reminder" || kernel.RenderAlertText(a.Title, "") != "Tomorrow: Biotonne" || a.Link != "waylight://?widget=waste" || a.Topic != "waste" {
 		t.Fatalf("%+v", a)
 	}
 	if err := uc.Send(ctx); err != nil || len(*alerts) != 1 {

@@ -70,6 +70,9 @@ func New(db *sql.DB, cipher gateway.Cipher, client *http.Client, clock kernel.Cl
 // from the branding (#305) instead of the product's.
 func (m *Module) SetInstanceName(name kernel.InstanceName) { m.email.Name = name }
 
+// SetAlertLanguage makes alerts arrive in the account language (#928).
+func (m *Module) SetAlertLanguage(lang kernel.AlertLanguage) { m.uc.SetAlertLanguage(lang) }
+
 // Alert implements kernel.AlertSink.
 func (m *Module) Alert(ctx context.Context, a kernel.Alert) { m.uc.Alert(ctx, a) }
 

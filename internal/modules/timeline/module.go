@@ -39,6 +39,9 @@ func New(db *sql.DB, clock kernel.Clock, ids kernel.IDGenerator) *Module {
 // Observe implements kernel.ObservationSink.
 func (m *Module) Observe(ctx context.Context, o kernel.Observation) { m.uc.Observe(ctx, o) }
 
+// SetAlertLanguage makes alerts appear in the account language (#928).
+func (m *Module) SetAlertLanguage(lang kernel.AlertLanguage) { m.uc.SetAlertLanguage(lang) }
+
 // Alert implements kernel.AlertSink.
 func (m *Module) Alert(ctx context.Context, a kernel.Alert) { m.uc.Alert(ctx, a) }
 
