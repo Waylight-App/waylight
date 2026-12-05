@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '../../../shared/ui/icons/Icon.svelte';
   import { t } from '../../../shared/i18n';
+  import { scrollFocusable } from '../../../shared/a11y/scrollFocusable';
   import type { Snippet } from 'svelte';
   import WidgetHeader from '../../../shared/ui/WidgetHeader.svelte';
   import { provideWidgetIcon } from '../../../shared/ui/widgetIcon';
@@ -203,7 +204,7 @@
       />
     </header>
   {/if}
-  <div class="content" bind:this={content}><div class="body">{@render children()}</div></div>
+  <div class="content" bind:this={content} use:scrollFocusable={title}><div class="body">{@render children()}</div></div>
   <!-- Without a title bar the help button sits in the corner, above the
        stretched details button, so it is reachable outside edit mode (#857). -->
   {#if !editing && (chromeless || compact)}{@render helpButton(true)}{/if}
