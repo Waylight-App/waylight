@@ -73,3 +73,19 @@ func TestSend(t *testing.T) {
 		t.Fatal("provider token must be renewed")
 	}
 }
+
+func TestSendErrorHidesToken(t *testing.T) {
+	ek, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, _ := x509.MarshalPKCS8PrivateKey(ek)
+	srv := httptest.NewServer(http.NotFoundHandler())
+	srv.Close() // every request fails in the transport
+	s, err := New(srv.Client(), srv.URL, Config{KeyID: "K", TeamID: "T", Topic: "app.getwaylight.mobile",
+		Key: pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})}, time.Now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = s.Send(context.Background(), "secret-token", []byte{1})
+	if err == nil || strings.Contains(err.Error(), "secret-token") {
+		t.Fatalf("err = %v", err)
+	}
+}

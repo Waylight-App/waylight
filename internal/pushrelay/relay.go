@@ -41,6 +41,9 @@ var (
 	ErrUnregistered = errors.New("token unregistered")
 	// ErrUpstream means the push service failed for another reason.
 	ErrUpstream = errors.New("push service failed")
+	// ErrStore means reading or writing a token binding failed. It can come
+	// together with ErrUnregistered when the stale binding stays behind.
+	ErrStore = errors.New("binding store failed")
 )
 
 // Sender delivers a payload through one push service. It returns
@@ -107,20 +110,25 @@ func (r *Relay) Send(ctx context.Context, key, client string, m Message) error {
 	hash := TokenHash(sha256.Sum256([]byte(string(m.Platform) + ":" + m.Token)))
 	// The client limit comes first: it is the only one that cannot be
 	// avoided by making up new keys or tokens.
-	if !r.limits.Client.Allow(client, now) || !r.limits.Instance.Allow(key, now) || !r.limits.Token.Allow(string(hash[:]), now) {
+	if !r.limits.Client.Allow(client, now) || !r.limits.Instance.Allow(key, now) {
 		return ErrRateLimited
 	}
 	bound, err := r.bindings.Bind(ctx, hash, key, now)
 	if err != nil {
-		return fmt.Errorf("binding: %w", err)
+		return fmt.Errorf("%w: %w", ErrStore, err)
 	}
 	if bound != key {
 		return ErrForeignToken
 	}
+	// The token limit is charged only after the binding check, so another
+	// instance cannot use it up and silence the bound one.
+	if !r.limits.Token.Allow(string(hash[:]), now) {
+		return ErrRateLimited
+	}
 	switch err := sender.Send(ctx, m.Token, m.Payload); {
 	case errors.Is(err, ErrUnregistered):
 		if derr := r.bindings.Delete(ctx, hash); derr != nil {
-			return errors.Join(err, derr)
+			return fmt.Errorf("%w: %w: %w", err, ErrStore, derr)
 		}
 		return err
 	case err != nil:
