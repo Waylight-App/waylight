@@ -47,6 +47,10 @@ export class OfflineTodosGateway implements TodosGateway {
       entity,
       (c) => this.send(c),
       (c) => this.currentVersion(c.itemId),
+      () => {
+        this.last = [];
+        this.versions.clear();
+      },
     );
   }
 

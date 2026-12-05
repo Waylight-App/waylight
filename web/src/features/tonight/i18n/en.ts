@@ -15,6 +15,7 @@ export const en = {
   'tonight.services_down': '{n} services down: {names}',
   'tonight.evening_dry': 'Evening {from} to {to}, dry',
   'tonight.evening_rain': 'Evening {from} to {to}, rain from {time}',
+  'tonight.evening_snow': 'Evening {from} to {to}, snow from {time}',
   'tonight.event': '{time} {title}',
   'tonight.morning': 'Tomorrow morning {t}',
   'tonight.morning_frost': 'Tomorrow morning {t}, frost',

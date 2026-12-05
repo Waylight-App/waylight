@@ -1,10 +1,17 @@
 import { TonightUseCases, type TonightAgendaSource } from '../../features/tonight';
-import type { TonightEvent, TonightTodo } from '../../features/tonight/domain/outlook';
+import type { TonightEvent, TonightTodo, TonightWaste } from '../../features/tonight/domain/outlook';
 import type { Container } from '../container';
 import { WeatherTonightSource } from './weatherSource';
 
 /** Today and tomorrow: what the outlook reads from the calendar. */
 const AGENDA_DAYS = 2;
+
+/** How long one module list serves the four sources of an agenda poll. */
+const MODULES_TTL_MS = 60_000;
+
+/** The calendar day (YYYY-MM-DD) of a local date. */
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /**
  * Feeds the outlook of the Tonight card from the calendar, to-dos, waste
@@ -12,20 +19,26 @@ const AGENDA_DAYS = 2;
  * module that is switched off is not asked at all.
  */
 export class ContainerAgendaSource implements TonightAgendaSource {
-  private modules: Promise<Set<string>> | undefined;
+  private modules: { at: number; list: Promise<Set<string>> } | undefined;
 
-  constructor(private readonly c: Container) {}
+  constructor(
+    private readonly c: Container,
+    private readonly clock: () => number = Date.now,
+  ) {}
 
-  /** Loads the enabled modules once; a failed load is tried again next time. */
+  /**
+   * The module list depends on the signed-in account, which may change in
+   * the same tab, so it is loaded again for every poll; the sources of one
+   * poll share it.
+   */
   private enabled(module: string): Promise<boolean> {
-    this.modules ??= this.c.enabledModules().then(
-      (m) => m.modules,
-      (err: unknown) => {
-        this.modules = undefined;
-        throw err;
-      },
-    );
-    return this.modules.then((m) => m.has(module));
+    const now = this.clock();
+    if (!this.modules || now - this.modules.at >= MODULES_TTL_MS) {
+      const list = this.c.enabledModules().then((m) => m.modules);
+      list.catch(() => (this.modules = undefined));
+      this.modules = { at: now, list };
+    }
+    return this.modules.list.then((m) => m.has(module));
   }
 
   async events(): Promise<TonightEvent[]> {
@@ -40,10 +53,10 @@ export class ContainerAgendaSource implements TonightAgendaSource {
     return todos.filter((t) => !t.done && t.due !== '').map((t) => ({ title: t.title, due: t.due }));
   }
 
-  async wasteTomorrow(): Promise<string[]> {
+  async waste(): Promise<TonightWaste[]> {
     if (!(await this.enabled('waste'))) return [];
     const overview = await this.c.waste.upcoming();
-    return overview.types.filter((w) => w.daysUntil === 1).map((w) => w.label);
+    return overview.types.map((w) => ({ label: w.label, days: w.dates.map(localDay) }));
   }
 
   async servicesDown(): Promise<string[]> {

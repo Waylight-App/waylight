@@ -47,6 +47,8 @@ export interface TonightHour {
   precipitation: number;
   /** Freezing drizzle or freezing rain. */
   freezing: boolean;
+  /** Snowfall. */
+  snow: boolean;
   /** Clear or mainly clear sky. */
   clear: boolean;
 }
@@ -60,6 +62,8 @@ export interface TonightWeather {
   icon: string;
   /** Name of the place; empty when none was given. */
   place: string;
+  /** IANA time zone of the place; empty when the source has none. */
+  timeZone: string;
   /** The next hours, starting with the current one. */
   hours: TonightHour[];
   days: TonightDay[];

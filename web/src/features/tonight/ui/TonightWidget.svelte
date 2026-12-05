@@ -34,7 +34,7 @@
     d.toLocaleDateString(intlLocale(), { weekday: 'short', timeZone: cfg.timeZone || undefined });
   const time = (d: Date) => formatTime(d, cfg, intlLocale());
   const list = (items: readonly string[]) =>
-    new Intl.ListFormat(intlLocale(), { style: 'narrow', type: 'unit' }).format(items);
+    new Intl.ListFormat(intlLocale(), { style: 'long', type: 'conjunction' }).format(items);
 
   /** The icon and the words of one outlook line. */
   function describeLine(l: OutlookLine): { icon: IconName; text: string } {
@@ -49,9 +49,11 @@
         };
       case 'evening': {
         const range = { from: degrees(l.from), to: degrees(l.to) };
-        return l.rainFrom
-          ? { icon: 'rain', text: t('tonight.evening_rain', { ...range, time: time(l.rainFrom) }) }
-          : { icon: 'cloud', text: t('tonight.evening_dry', range) };
+        if (!l.rainFrom) return { icon: 'cloud', text: t('tonight.evening_dry', range) };
+        const wet = { ...range, time: time(l.rainFrom) };
+        return l.snow
+          ? { icon: 'snowflake', text: t('tonight.evening_snow', wet) }
+          : { icon: 'rain', text: t('tonight.evening_rain', wet) };
       }
       case 'events': {
         const text = t('tonight.event', { time: time(l.first.start), title: l.first.title });
@@ -64,11 +66,13 @@
         const key = l.ice ? 'tonight.morning_ice' : l.frost ? 'tonight.morning_frost' : 'tonight.morning';
         return { icon: l.ice || l.frost ? 'snowflake' : 'sun', text: t(key, { t: degrees(l.min) }) };
       }
-      case 'first_event':
+      case 'first_event': {
+        const text = t('tonight.first_event', { time: time(l.event.start), title: l.event.title });
         return {
           icon: 'bell',
-          text: `${t('tonight.first_event', { time: time(l.event.start), title: l.event.title })} · ${t('tonight.wake_up', { time: time(l.wakeAt) })}`,
+          text: l.wakeAt ? `${text} · ${t('tonight.wake_up', { time: time(l.wakeAt) })}` : text,
         };
+      }
       case 'waste':
         return { icon: 'trash', text: t('tonight.waste', { labels: list(l.labels) }) };
       case 'todos':
@@ -135,16 +139,18 @@
     </p>
   {/if}
   {#if lines.length}
-    <!-- Lines come by priority; those that do not fit wrap into a hidden column. -->
-    <ul class="outlook" aria-label={t('tonight.outlook')}>
-      {#each lines as l (l.kind)}
-        {@const d = describeLine(l)}
-        <li data-kind={l.kind}>
-          <span class="muted line-icon"><Icon name={d.icon} size={16} /></span>
-          <span class="text">{d.text}</span>
-        </li>
-      {/each}
-    </ul>
+    <div class="outlook-box">
+      <!-- Lines come by priority; those that do not fit wrap into a hidden column. -->
+      <ul class="outlook" aria-label={t('tonight.outlook')}>
+        {#each lines as l (l.kind)}
+          {@const d = describeLine(l)}
+          <li data-kind={l.kind}>
+            <span class="muted line-icon"><Icon name={d.icon} size={16} /></span>
+            <span class="text">{d.text}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
   {/if}
   {#if data.weather?.days.length}
     <ul class="days" aria-label={t('tonight.forecast')}>
@@ -234,16 +240,27 @@
     background: var(--color-lit-danger);
   }
   /*
-   * The outlook takes the room between the head and the forecast. It wraps
-   * into columns as wide as the card, so a line that does not fit moves into
-   * the clipped second column whole instead of being cut in half.
+   * The box takes the room between the head and the forecast. Its negative
+   * margin swallows the card's gap in front of it, so a box without room
+   * costs nothing and the forecast keeps its place; the list brings the gap
+   * back inside.
+   */
+  .outlook-box {
+    flex: 1 1 0;
+    min-height: 0;
+    margin-top: calc(-1 * var(--space-6));
+    container: outlook / size;
+  }
+  /*
+   * The list wraps into columns as wide as the card, so a line that does not
+   * fit moves into the clipped second column whole instead of being cut in
+   * half.
    */
   .outlook {
     list-style: none;
-    margin: 0;
+    margin: var(--space-6) 0 0;
     padding: 0;
-    flex: 1 1 0;
-    min-height: 0;
+    height: calc(100% - var(--space-6));
     display: flex;
     flex-flow: column wrap;
     align-content: flex-start;
@@ -328,6 +345,16 @@
   /* Medium tiles are short: the rain chance goes before anything else. */
   @container widget (max-height: 300px) {
     .rain {
+      display: none;
+    }
+  }
+  /*
+   * A flex line always keeps its first item, so the list hides itself while
+   * the gap and one line (1.5rem + 1rem) do not fit; queries cannot read
+   * custom properties.
+   */
+  @container outlook (height < 2.5rem) {
+    .outlook {
       display: none;
     }
   }
