@@ -211,3 +211,30 @@ func TestAdminGroupGrantsAndTakesBackOnlyItsOwnRole(t *testing.T) {
 		t.Fatalf("hand-made admin demoted: %v %+v", err, accounts.members[id])
 	}
 }
+
+func TestRecheckAppliesTheProviderToALinkedSignIn(t *testing.T) {
+	r, accounts, _, _ := setup()
+	id, _ := r.Resolve(ctx, anna())
+	_, _ = accounts.SetAdmin(ctx, id, true, roleSource)
+	// Still allowed: groups and the admin role follow the provider.
+	if err := r.Recheck(ctx, anna("Office"), id); err != nil {
+		t.Fatal(err)
+	}
+	if m := accounts.members[id]; !slices.Equal(m.groups, []string{"Office"}) || m.admin {
+		t.Fatalf("after recheck %+v", m)
+	}
+	gone := domain.Identity{Subject: "anna-sub", Email: "anna@elsewhere.test", EmailVerified: true}
+	if err := r.Recheck(ctx, gone, id); !errors.Is(err, ErrNotAllowed) {
+		t.Fatalf("after losing access: %v", err)
+	}
+	if !accounts.members[id].disabled {
+		t.Fatal("not locked out")
+	}
+	// An account the provider did not provision is not its business.
+	if err := r.Recheck(ctx, gone, "hand-made"); err != nil {
+		t.Fatalf("foreign account: %v", err)
+	}
+	if len(accounts.members) != 1 {
+		t.Fatalf("recheck created members: %+v", accounts.members)
+	}
+}

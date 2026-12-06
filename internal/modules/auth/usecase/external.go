@@ -385,6 +385,10 @@ func (uc provisioning) SetAdmin(ctx context.Context, accountID string, admin boo
 	}
 	detail := "made " + a.Name() + " an admin through " + source
 	if to == domain.RoleMember {
+		// As for a demotion by hand: no open tab or app keeps admin pages.
+		if err := uc.deps.Sessions.DeleteAllFor(ctx, a.ID()); err != nil {
+			return false, fmt.Errorf("end sessions: %w", err)
+		}
 		detail = "made " + a.Name() + " a member through " + source
 	}
 	uc.deps.Events.record(ctx, domain.EventMemberChanged, a.ID(), domain.Client{}, detail)

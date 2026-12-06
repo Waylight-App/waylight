@@ -72,14 +72,14 @@ func (uc *sso) maySignIn(ctx context.Context, accountID string) bool {
 
 // BeginLink starts the provider's sign-in to link it to the signed-in
 // account; the callback stores the link instead of signing in.
-func (uc *sso) BeginLink(ctx context.Context, accountID string) (string, string, error) {
+func (uc *sso) BeginLink(ctx context.Context, accountID, clientKey string) (string, string, error) {
 	if uc.cfg.OIDC == nil || uc.deps.Identities == nil {
 		return "", "", domain.ErrSSOUnavailable
 	}
 	if !uc.mayLink(ctx, accountID) {
 		return "", "", domain.ErrLinkNeedsLicence
 	}
-	return uc.begin(ctx, accountID)
+	return uc.begin(ctx, accountID, clientKey)
 }
 
 // Links lists the sign-ins linked to an account.

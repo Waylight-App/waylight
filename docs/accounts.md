@@ -15,7 +15,8 @@ you can:
   get ten recovery codes, each usable once instead of a code. Download them
   and keep them outside Waylight;
 - add passkeys as a second factor, if Waylight runs behind HTTPS with
-  `PUBLIC_URL` set (see [reverse proxy](reverse-proxy.md#passkeys));
+  `PUBLIC_URL` set (see [reverse proxy](reverse-proxy.md#passkeys)).
+  Removing one asks for your current password;
 - see every signed-in session with its device and last use, and sign out a
   single session or all others;
 
@@ -25,7 +26,8 @@ from a new device and a lockout are also pushed to your phone.
 
 After five failed sign-ins from one address within 15 minutes, further
 attempts from that address are refused for a while, and the wait grows with
-every new failure.
+every new failure. IPv6 addresses count per /64 network. A successful
+sign-in clears only the failures against the account that signed in.
 
 If you already run an identity provider such as Authelia, Authentik, Keycloak
 or Pocket ID, the owner can sign in through it instead. See
@@ -211,7 +213,9 @@ The link does not sign anyone in. After setting the password, the person
 signs in normally, including the second factor if one is set up.
 
 **Reset by e-mail:** members and guests can store an e-mail address under
-*Settings → Account → E-mail for password reset*. On the sign-in page,
+*Settings → Account → E-mail for password reset*; changing it asks for the
+current password, unless the account has only ever signed in through the
+identity provider. On the sign-in page,
 *Sign in as guest or member → Forgot your password?* then sends a reset link
 to that address. This needs two things on the instance:
 

@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -24,13 +25,22 @@ func (f *fakeAccounts) Get(_ context.Context, id string) (domain.Account, error)
 		if f.account == nil {
 			return domain.Account{}, domain.ErrAccountNotFound
 		}
-		return *f.account, nil
+		return detached(*f.account), nil
 	}
 	g, ok := f.guests[id]
 	if !ok {
 		return domain.Account{}, domain.ErrGuestNotFound
 	}
-	return g, nil
+	return detached(g), nil
+}
+
+// detached copies the recovery codes, so changing a loaded account does not
+// change the stored one, as with a database.
+func detached(a domain.Account) domain.Account {
+	t := a.TwoFactor()
+	t.RecoveryCodes = slices.Clone(t.RecoveryCodes)
+	a.RestoreTwoFactor(t)
+	return a
 }
 
 func (f *fakeAccounts) FindByName(_ context.Context, name string) (domain.Account, error) {
@@ -78,6 +88,35 @@ func (f *fakeAccounts) Update(_ context.Context, a domain.Account) error {
 		f.guests[a.ID()] = a
 	}
 	return nil
+}
+
+func (f *fakeAccounts) AcceptTOTPStep(_ context.Context, id string, step int64) error {
+	a, err := f.Get(context.Background(), id)
+	if err != nil {
+		return err
+	}
+	t := a.TwoFactor()
+	if step <= t.LastStep {
+		return domain.ErrInvalidTOTPCode
+	}
+	t.LastStep = step
+	a.RestoreTwoFactor(t)
+	return f.Update(context.Background(), a)
+}
+
+func (f *fakeAccounts) ConsumeRecoveryCode(_ context.Context, id string, code domain.TokenHash) error {
+	a, err := f.Get(context.Background(), id)
+	if err != nil {
+		return err
+	}
+	t := a.TwoFactor()
+	i := slices.Index(t.RecoveryCodes, code)
+	if i < 0 {
+		return domain.ErrInvalidTOTPCode
+	}
+	t.RecoveryCodes = slices.Delete(t.RecoveryCodes, i, i+1)
+	a.RestoreTwoFactor(t)
+	return f.Update(context.Background(), a)
 }
 
 func (f *fakeAccounts) Delete(_ context.Context, id string) error {
@@ -203,19 +242,43 @@ type staticSetupToken string
 
 func (s staticSetupToken) Verify(t string) bool { return string(s) == t }
 
+// fakeLimiter counts failures per client and target account; it locks a
+// client once its failures reach max and checks that reservations end.
 type fakeLimiter struct {
-	failures map[string]int
+	failures map[string]map[string]int
 	max      int
+	pending  int
 }
 
-func newFakeLimiter(max int) *fakeLimiter { return &fakeLimiter{failures: map[string]int{}, max: max} }
-
-func (l *fakeLimiter) Allow(k string, _ time.Time) bool { return l.failures[k] < l.max }
-func (l *fakeLimiter) RecordFailure(k string, _ time.Time) bool {
-	l.failures[k]++
-	return l.failures[k] >= l.max
+func newFakeLimiter(max int) *fakeLimiter {
+	return &fakeLimiter{failures: map[string]map[string]int{}, max: max}
 }
-func (l *fakeLimiter) Reset(k string) { delete(l.failures, k) }
+
+func (l *fakeLimiter) total(k string) int {
+	n := 0
+	for _, c := range l.failures[k] {
+		n += c
+	}
+	return n
+}
+
+func (l *fakeLimiter) Allow(k string, _ time.Time) bool { return l.total(k) < l.max }
+func (l *fakeLimiter) Begin(k string, now time.Time) bool {
+	if !l.Allow(k, now) {
+		return false
+	}
+	l.pending++
+	return true
+}
+func (l *fakeLimiter) End(string) { l.pending-- }
+func (l *fakeLimiter) RecordFailure(k, account string, _ time.Time) bool {
+	if l.failures[k] == nil {
+		l.failures[k] = map[string]int{}
+	}
+	l.failures[k][account]++
+	return l.total(k) >= l.max
+}
+func (l *fakeLimiter) Succeeded(k, account string) { delete(l.failures[k], account) }
 
 type countingObserver struct {
 	calls   int

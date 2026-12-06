@@ -254,6 +254,30 @@ func (r *AccountRepository) Update(ctx context.Context, a domain.Account) error 
 	return tx.Commit()
 }
 
+// AcceptTOTPStep implements usecase.AccountRepository.
+func (r *AccountRepository) AcceptTOTPStep(ctx context.Context, accountID string, step int64) error {
+	res, err := r.db.ExecContext(ctx, `UPDATE auth_accounts SET totp_last_step = ? WHERE id = ? AND totp_last_step < ?`, step, accountID, step)
+	if err != nil {
+		return fmt.Errorf("store totp step: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return domain.ErrInvalidTOTPCode
+	}
+	return nil
+}
+
+// ConsumeRecoveryCode implements usecase.AccountRepository.
+func (r *AccountRepository) ConsumeRecoveryCode(ctx context.Context, accountID string, code domain.TokenHash) error {
+	res, err := r.db.ExecContext(ctx, `DELETE FROM auth_recovery_codes WHERE account_id = ? AND code_hash = ?`, accountID, string(code))
+	if err != nil {
+		return fmt.Errorf("delete recovery code: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return domain.ErrInvalidTOTPCode
+	}
+	return nil
+}
+
 // Delete implements usecase.AccountRepository; the second factor goes with it.
 func (r *AccountRepository) Delete(ctx context.Context, id string) error {
 	if _, err := r.db.ExecContext(ctx, `DELETE FROM auth_recovery_codes WHERE account_id = ?`, id); err != nil {
@@ -347,11 +371,34 @@ func (r *SessionRepository) DeleteByPublicID(ctx context.Context, accountID, pub
 
 // DeleteAllExcept implements usecase.SessionRepository.
 func (r *SessionRepository) DeleteAllExcept(ctx context.Context, accountID string, keep domain.TokenHash) (int64, error) {
-	res, err := r.db.ExecContext(ctx, `DELETE FROM auth_sessions WHERE account_id = ? AND token_hash <> ?`, accountID, string(keep))
+	var n int64
+	err := r.withPendingCodes(ctx, `DELETE FROM auth_pairing_codes WHERE account_id = ?`, []any{accountID}, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `DELETE FROM auth_sessions WHERE account_id = ? AND token_hash <> ?`, accountID, string(keep))
+		if err != nil {
+			return fmt.Errorf("delete sessions: %w", err)
+		}
+		n, err = res.RowsAffected()
+		return err
+	})
+	return n, err
+}
+
+// withPendingCodes runs deleteSessions and deletes pending pairing and
+// handover codes with deleteCodes (and its args) in one transaction: such a
+// code would otherwise start a new session after the sessions were ended.
+func (r *SessionRepository) withPendingCodes(ctx context.Context, deleteCodes string, args []any, deleteSessions func(*sql.Tx) error) error {
+	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
-		return 0, fmt.Errorf("delete sessions: %w", err)
+		return fmt.Errorf("begin: %w", err)
 	}
-	return res.RowsAffected()
+	defer func() { _ = tx.Rollback() }()
+	if err := deleteSessions(tx); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, deleteCodes, args...); err != nil {
+		return fmt.Errorf("delete pairing codes: %w", err)
+	}
+	return tx.Commit()
 }
 
 // Update implements usecase.SessionRepository.
@@ -375,18 +422,22 @@ func (r *SessionRepository) Delete(ctx context.Context, hash domain.TokenHash) e
 
 // DeleteAllFor implements usecase.SessionRepository.
 func (r *SessionRepository) DeleteAllFor(ctx context.Context, accountID string) error {
-	if _, err := r.db.ExecContext(ctx, `DELETE FROM auth_sessions WHERE account_id = ?`, accountID); err != nil {
-		return fmt.Errorf("delete sessions: %w", err)
-	}
-	return nil
+	return r.withPendingCodes(ctx, `DELETE FROM auth_pairing_codes WHERE account_id = ?`, []any{accountID}, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM auth_sessions WHERE account_id = ?`, accountID); err != nil {
+			return fmt.Errorf("delete sessions: %w", err)
+		}
+		return nil
+	})
 }
 
 // DeleteAll implements usecase.SessionRepository.
 func (r *SessionRepository) DeleteAll(ctx context.Context) error {
-	if _, err := r.db.ExecContext(ctx, `DELETE FROM auth_sessions`); err != nil {
-		return fmt.Errorf("delete sessions: %w", err)
-	}
-	return nil
+	return r.withPendingCodes(ctx, `DELETE FROM auth_pairing_codes`, nil, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM auth_sessions`); err != nil {
+			return fmt.Errorf("delete sessions: %w", err)
+		}
+		return nil
+	})
 }
 
 // DeleteExpired implements usecase.SessionRepository.

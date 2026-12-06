@@ -121,31 +121,6 @@ func TestEventRepository(t *testing.T) {
 	}
 }
 
-func TestAttemptLimiterBackoff(t *testing.T) {
-	policy := domain.LoginThrottle{MaxFailures: 2, Window: time.Minute, BaseLockout: time.Minute, MaxLockout: time.Hour}
-	l := NewAttemptLimiter(policy)
-	now := time.Unix(0, 0)
-	if l.RecordFailure("a", now) || !l.Allow("a", now) {
-		t.Fatal("one failure must not lock")
-	}
-	if !l.RecordFailure("a", now) || l.Allow("a", now.Add(59*time.Second)) {
-		t.Fatal("second failure must lock for a minute")
-	}
-	now = now.Add(time.Minute)
-	if !l.Allow("a", now) {
-		t.Fatal("lock must expire")
-	}
-	l.RecordFailure("a", now)
-	l.RecordFailure("a", now)
-	if l.Allow("a", now.Add(119*time.Second)) || !l.Allow("a", now.Add(2*time.Minute)) {
-		t.Fatal("second lockout must last twice as long")
-	}
-	l.Reset("a")
-	if !l.Allow("a", now) {
-		t.Fatal("reset must unlock")
-	}
-}
-
 func TestGuestAccountsAndMigration(t *testing.T) {
 	ctx := context.Background()
 	db := dbtest.Open(t, "auth", Migrations())
@@ -219,5 +194,44 @@ func TestTokenRepository(t *testing.T) {
 	}
 	if err := repo.Delete(ctx, "t1"); !errors.Is(err, domain.ErrTokenNotFound) {
 		t.Fatalf("second delete: %v", err)
+	}
+	_ = repo.Create(ctx, tok)
+	if err := repo.DeleteAll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if list, _ := repo.List(ctx); len(list) != 0 {
+		t.Fatalf("delete all left %+v", list)
+	}
+}
+
+func TestSecondFactorUseIsConditional(t *testing.T) {
+	ctx := context.Background()
+	db := dbtest.Open(t, "auth", Migrations())
+	now := time.Date(2026, 3, 1, 8, 0, 0, 0, time.UTC)
+	accounts := NewAccountRepository(db, prefixCipher{})
+	a, _ := domain.NewAccount("hash1", now)
+	_ = accounts.Create(ctx, a)
+	_ = a.StartTOTPEnrollment("JBSWY3DPEHPK3PXP")
+	_ = a.ConfirmTOTP(42, []string{"abcd-efgh-ijkl-mnop"})
+	if err := accounts.Update(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	if err := accounts.AcceptTOTPStep(ctx, a.ID(), 43); err != nil {
+		t.Fatal(err)
+	}
+	if err := accounts.AcceptTOTPStep(ctx, a.ID(), 43); !errors.Is(err, domain.ErrInvalidTOTPCode) {
+		t.Fatalf("step used twice: %v", err)
+	}
+	code := domain.HashRecoveryCode("abcd-efgh-ijkl-mnop")
+	if err := accounts.ConsumeRecoveryCode(ctx, a.ID(), code); err != nil {
+		t.Fatal(err)
+	}
+	if err := accounts.ConsumeRecoveryCode(ctx, a.ID(), code); !errors.Is(err, domain.ErrInvalidTOTPCode) {
+		t.Fatalf("recovery code used twice: %v", err)
+	}
+	// Only the second-factor state changed; the password stays as stored.
+	got, _ := accounts.Get(ctx, a.ID())
+	if got.TwoFactor().LastStep != 43 || got.HasRecoveryCodes() || got.PasswordHash() != "hash1" {
+		t.Fatalf("%+v", got.TwoFactor())
 	}
 }

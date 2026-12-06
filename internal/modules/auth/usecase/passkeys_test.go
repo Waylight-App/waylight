@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"waylight/internal/modules/auth/domain"
@@ -49,7 +50,10 @@ func (m *memPasskeys) Delete(_ context.Context, acc, id string) error {
 	}
 	return domain.ErrPasskeyNotFound
 }
-func (m *memPasskeys) DeleteByAccount(context.Context, string) error { return nil }
+func (m *memPasskeys) DeleteByAccount(_ context.Context, acc string) error {
+	m.list = slices.DeleteFunc(m.list, func(p domain.Passkey) bool { return p.AccountID == acc })
+	return nil
+}
 
 // fakeWebAuthn accepts a signature that equals the challenge and returns
 // the counter encoded in the authenticator data's first byte.
@@ -115,10 +119,31 @@ func TestPasskeyAsSecondFactor(t *testing.T) {
 	if res, err := login.Execute(ctx, LoginRequest{Password: goodPassword, TOTPCode: codes[0], ClientKey: "ip4"}); err != nil || res.SessionToken == "" {
 		t.Fatalf("recovery code: %v", err)
 	}
-	if err := uc.Delete(ctx, view.ID); err != nil {
+	if err := uc.Delete(ctx, DeletePasskeyRequest{ID: view.ID, Password: "wrong", ClientKey: "ip6"}); !errors.Is(err, domain.ErrInvalidCredentials) {
+		t.Fatalf("removal without the password: %v", err)
+	}
+	if err := uc.Delete(ctx, DeletePasskeyRequest{ID: view.ID, Password: goodPassword, ClientKey: "ip6"}); err != nil {
 		t.Fatal(err)
 	}
 	if res, err := login.Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "ip5"}); err != nil || res.SessionToken == "" {
 		t.Fatalf("login without second factor after removing the passkey: %v", err)
+	}
+}
+
+func TestPasskeysWithoutWebAuthnStillNeedASecondFactor(t *testing.T) {
+	e := newEnv().withAccount()
+	keys := &memPasskeys{}
+	_ = keys.Create(ctx, domain.Passkey{ID: "p1", AccountID: domain.OwnerID, CredentialID: []byte("cred-1")})
+	e.deps.Passkeys = keys // WebAuthn is off, e.g. PUBLIC_URL was removed
+	login := NewLogin(e.deps)
+	if _, err := login.Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "ip"}); !errors.Is(err, domain.ErrPasskeyLoginUnavailable) {
+		t.Fatalf("password alone accepted: %v", err)
+	}
+	a := *e.accounts.account
+	_ = a.StartTOTPEnrollment("SECRET")
+	_ = a.ConfirmTOTP(1, nil)
+	_ = e.accounts.Update(ctx, a)
+	if _, err := login.Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "ip"}); !errors.Is(err, domain.ErrTOTPCodeRequired) {
+		t.Fatalf("TOTP not asked for: %v", err)
 	}
 }

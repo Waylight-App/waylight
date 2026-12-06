@@ -652,6 +652,8 @@ export const de: Record<BaseMessageKey, string> = {
   'rss.unread_items_only': 'Nur ungelesene Einträge',
   'rss.save': 'Speichern',
   'auth.current_password': 'Aktuelles Passwort',
+  'auth.confirm_password_sso_hint':
+    'Wenn du nie ein Passwort gesetzt hast und dich über deinen Anbieter anmeldest, lass das Feld leer.',
   'auth.new_password': 'Neues Passwort',
   'auth.repeat_new_password': 'Neues Passwort wiederholen',
   'auth.change_password': 'Passwort ändern',

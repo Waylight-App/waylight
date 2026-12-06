@@ -5,11 +5,14 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/x509"
+	"encoding/asn1"
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"math/big"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -56,8 +59,9 @@ func Authorization(key *ecdsa.PrivateKey, now time.Time) (string, error) {
 
 // Verify checks the header of a stream request and returns the device ID.
 // The key must be an ECDSA P-256 key; the signature covers the time stamp,
-// which must lie within MaxSkew of now.
-func Verify(header string, now time.Time) (string, error) {
+// which must lie within MaxSkew of now. Each signature opens one stream
+// only: seen refuses a header it accepted before.
+func Verify(header string, now time.Time, seen *Replays) (string, error) {
 	params, ok := strings.CutPrefix(header, Scheme+" ")
 	if !ok {
 		return "", ErrUnauthorized
@@ -95,7 +99,58 @@ func Verify(header string, now time.Time) (string, error) {
 	if !ecdsa.VerifyASN1(pub, digest[:], sig) {
 		return "", ErrUnauthorized
 	}
-	return DeviceID(spki), nil
+	device := DeviceID(spki)
+	// The replay key uses r, not the whole signature: (r, s) and (r, n-s)
+	// both verify, so a captured header could be altered to look new.
+	var rs struct{ R, S *big.Int }
+	if _, err := asn1.Unmarshal(sig, &rs); err != nil {
+		return "", ErrUnauthorized
+	}
+	key := device + "\n" + tsText + "\n" + rs.R.Text(16)
+	if err := seen.first(key, time.Unix(ts, 0).Add(MaxSkew), now); err != nil {
+		return "", err
+	}
+	return device, nil
+}
+
+// ErrBusy means the relay remembers as many signatures as it may and
+// cannot tell a new one from a replay until some expire.
+var ErrBusy = errors.New("too many recent stream requests")
+
+// Replays remembers the device signatures accepted while their time stamp
+// is valid, so a captured header cannot be replayed. Max bounds the memory:
+// when it is full of signatures that are still valid, requests are refused
+// rather than letting a flood push out the ones a replay would reuse.
+type Replays struct {
+	Max int
+
+	mu sync.Mutex
+	// seen maps a replay key to the moment its time stamp goes stale.
+	seen map[string]time.Time
+}
+
+// first records key until expires and fails if it is known already.
+func (r *Replays) first(key string, expires, now time.Time) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.seen == nil {
+		r.seen = make(map[string]time.Time)
+	}
+	if _, ok := r.seen[key]; ok {
+		return ErrUnauthorized
+	}
+	if len(r.seen) >= r.Max {
+		for k, exp := range r.seen {
+			if now.After(exp) {
+				delete(r.seen, k)
+			}
+		}
+		if len(r.seen) >= r.Max {
+			return ErrBusy
+		}
+	}
+	r.seen[key] = expires
+	return nil
 }
 
 // ValidDeviceID reports whether s has the form of a device ID.

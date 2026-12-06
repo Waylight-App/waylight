@@ -16,6 +16,9 @@
   let codes = $state<string[]>([]);
   let error = $state('');
   let busy = $state(false);
+  /** The passkey whose removal waits for the password. */
+  let removing = $state<Passkey | null>(null);
+  let password = $state('');
 
   const load = () =>
     auth
@@ -42,13 +45,25 @@
     }
   }
 
-  async function remove(p: Passkey) {
-    if (!confirm(t('auth.passkey_delete_confirm', { name: p.name }))) return;
+  function askRemove(p: Passkey) {
+    removing = p;
+    password = error = '';
+  }
+
+  async function remove(e: SubmitEvent) {
+    e.preventDefault();
+    if (!removing) return;
+    busy = true;
+    error = '';
     try {
-      await auth.deletePasskey(p.id);
+      await auth.deletePasskey(removing.id, password);
+      removing = null;
+      password = '';
       await load();
     } catch (err) {
       error = errorMessage(err);
+    } finally {
+      busy = false;
     }
   }
 </script>
@@ -79,7 +94,7 @@
             })}</span
           ></span
         >
-        <button class="btn btn-danger" type="button" onclick={() => remove(p)}
+        <button class="btn btn-danger" type="button" onclick={() => askRemove(p)}
           >{t('auth.passkey_delete')}</button
         >
       </li>
@@ -87,6 +102,20 @@
       <li class="muted">{t('auth.no_passkeys')}</li>
     {/each}
   </ul>
+  {#if removing}
+    <form class="confirm" onsubmit={remove}>
+      <p>{t('auth.passkey_delete_confirm', { name: removing.name })}</p>
+      <label class="field">
+        <span>{t('auth.current_password')}</span>
+        <input class="input" type="password" autocomplete="current-password" bind:value={password} />
+      </label>
+      <p class="muted small">{t('auth.confirm_password_sso_hint')}</p>
+      <div class="actions">
+        <button class="btn btn-danger" type="submit" disabled={busy}>{t('auth.passkey_delete')}</button>
+        <button class="btn" type="button" onclick={() => (removing = null)}>{t('common.cancel')}</button>
+      </div>
+    </form>
+  {/if}
   <form class="add" onsubmit={add}>
     <input
       class="input"
@@ -117,6 +146,15 @@
   }
   .add .input {
     flex: 1;
+  }
+  .confirm {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  .actions {
+    display: flex;
+    gap: var(--space-1);
   }
   .codes ul {
     columns: 2;

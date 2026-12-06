@@ -82,3 +82,46 @@ func TestTwoFactorLifecycleAndLogin(t *testing.T) {
 		t.Fatalf("login without 2FA after disable: %v", err)
 	}
 }
+
+func TestSecondFactorRejectsACodeUsedMeanwhile(t *testing.T) {
+	e := newEnv().withAccount()
+	e.deps.OTP = &fakeOTP{}
+	tf := NewTwoFactor(e.deps)
+	_, _ = tf.Start(ctx)
+	codes, _ := tf.Confirm(ctx, currentCode(e.clock))
+	// Two requests loaded the account before either used the code.
+	stale, _ := e.accounts.Get(ctx, domain.OwnerID)
+	first := stale
+	if err := e.deps.checkSecondFactor(ctx, &first, codes[0], e.clock.now); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.deps.checkSecondFactor(ctx, &stale, codes[0], e.clock.now); !errors.Is(err, domain.ErrInvalidTOTPCode) {
+		t.Fatalf("recovery code used twice: %v", err)
+	}
+	e.clock.now = e.clock.now.Add(30 * time.Second)
+	stale, _ = e.accounts.Get(ctx, domain.OwnerID)
+	first = stale
+	if err := e.deps.checkSecondFactor(ctx, &first, currentCode(e.clock), e.clock.now); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.deps.checkSecondFactor(ctx, &stale, currentCode(e.clock), e.clock.now); !errors.Is(err, domain.ErrInvalidTOTPCode) {
+		t.Fatalf("TOTP code used twice: %v", err)
+	}
+}
+
+func TestDisableTwoFactorKeepsRecoveryCodesForPasskeys(t *testing.T) {
+	e := newEnv().withAccount()
+	e.deps.OTP = &fakeOTP{}
+	keys := &memPasskeys{}
+	_ = keys.Create(ctx, domain.Passkey{ID: "p1", AccountID: domain.OwnerID})
+	e.deps.Passkeys = keys
+	tf := NewTwoFactor(e.deps)
+	_, _ = tf.Start(ctx)
+	codes, _ := tf.Confirm(ctx, currentCode(e.clock))
+	if err := tf.Disable(ctx, DisableTwoFactorRequest{Password: goodPassword, Code: codes[0], ClientKey: "ip"}); err != nil {
+		t.Fatal(err)
+	}
+	if a, _ := e.accounts.Get(ctx, domain.OwnerID); a.TOTPEnabled() || len(a.TwoFactor().RecoveryCodes) != domain.RecoveryCodeCount-1 {
+		t.Fatalf("recovery codes must stay while passkeys remain: %+v", a.TwoFactor())
+	}
+}

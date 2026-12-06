@@ -12,12 +12,15 @@ const MaxPasskeys = 10
 
 // Passkey errors.
 var (
-	ErrPasskeyNotFound    = kernel.NewPublicError(kernel.ErrNotFound, "The passkey does not exist.")
-	ErrPasskeyCloned      = kernel.NewPublicError(kernel.ErrUnauthorized, "This passkey reported an old signature counter and may have been cloned. Remove it and register it again.")
-	ErrTooManyPasskeys    = kernel.NewPublicError(kernel.ErrInvalid, "There are already 10 passkeys.")
-	ErrPasskeysNeedHTTPS  = kernel.NewPublicError(kernel.ErrNotFound, "Passkeys need HTTPS and PUBLIC_URL (see docs/accounts.md).")
-	ErrPasskeyChallenge   = kernel.NewPublicError(kernel.ErrUnauthorized, "The passkey request expired. Please try again.")
-	ErrPasskeyUnsupported = kernel.NewPublicError(kernel.ErrInvalid, "This passkey could not be verified.")
+	ErrPasskeyNotFound   = kernel.NewPublicError(kernel.ErrNotFound, "The passkey does not exist.")
+	ErrPasskeyCloned     = kernel.NewPublicError(kernel.ErrUnauthorized, "This passkey reported an old signature counter and may have been cloned. Remove it and register it again.")
+	ErrTooManyPasskeys   = kernel.NewPublicError(kernel.ErrInvalid, "There are already 10 passkeys.")
+	ErrPasskeysNeedHTTPS = kernel.NewPublicError(kernel.ErrNotFound, "Passkeys need HTTPS and PUBLIC_URL (see docs/accounts.md).")
+	// ErrPasskeyLoginUnavailable refuses a password-only sign-in of an
+	// account whose passkeys cannot be checked while WebAuthn is off.
+	ErrPasskeyLoginUnavailable = kernel.NewPublicError(kernel.ErrUnauthorized, "This account signs in with a passkey, which needs HTTPS and PUBLIC_URL on this instance. Ask the admin.")
+	ErrPasskeyChallenge        = kernel.NewPublicError(kernel.ErrUnauthorized, "The passkey request expired. Please try again.")
+	ErrPasskeyUnsupported      = kernel.NewPublicError(kernel.ErrInvalid, "This passkey could not be verified.")
 )
 
 // Passkey is a WebAuthn credential registered as a second factor.
