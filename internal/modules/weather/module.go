@@ -2,6 +2,7 @@ package weather
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -15,6 +16,22 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
+// TonightAgendaRoute serves the outlook's agenda; guests reach it only
+// while a Tonight card with the agenda switched on is on their tabs (#941).
+const TonightAgendaRoute = "/api/weather/tonight/agenda"
+
+// TonightShowsAgenda reports whether a Tonight card's settings (JSON) show
+// the agenda; it is on unless switched off with "agenda": false.
+func TonightShowsAgenda(config string) bool {
+	var c struct {
+		Agenda *bool `json:"agenda"`
+	}
+	if err := json.Unmarshal([]byte(config), &c); err != nil {
+		return true
+	}
+	return c.Agenda == nil || *c.Agenda
+}
+
 // refreshInterval keeps cached forecasts fresh; Open-Meteo updates hourly.
 const refreshInterval = 15 * time.Minute
 
@@ -25,7 +42,10 @@ type Module struct {
 	handlers *controller.Handlers
 	alerts   *controller.AlertHandlers
 	health   *controller.HealthHandlers
+	agenda   *controller.AgendaHandlers
 	warnings usecase.Alerts
+	// agendaSource feeds the Tonight card's outlook; set by UseAgenda.
+	agendaSource usecase.AgendaSource
 }
 
 // New builds the weather module. client is used for Open-Meteo requests.
@@ -35,9 +55,16 @@ func New(client *http.Client, clock kernel.Clock) *Module {
 	dwd := gateway.NewDWD(client, gateway.DefaultDWDWFS, gateway.DefaultDWDWMS)
 	alerts := usecase.NewAlerts(dwd, dwd, clock)
 	health := usecase.NewHealth(gateway.NewHealth(dwd, gateway.DefaultPollenURL, gateway.DefaultUVURL), clock)
-	return &Module{uc: uc, handlers: controller.NewHandlers(uc), alerts: controller.NewAlertHandlers(alerts),
+	m := &Module{uc: uc, handlers: controller.NewHandlers(uc), alerts: controller.NewAlertHandlers(alerts),
 		health: controller.NewHealthHandlers(health), warnings: alerts}
+	m.agenda = controller.NewAgendaHandlers(usecase.NewAgenda(func() usecase.AgendaSource { return m.agendaSource }, clock))
+	return m
 }
+
+// UseAgenda sets where the Tonight card's outlook reads appointments,
+// to-dos, waste collections and services (#941). The composition root calls
+// it once all modules exist, before the server starts.
+func (m *Module) UseAgenda(src usecase.AgendaSource) { m.agendaSource = src }
 
 // Name implements modules.Module.
 func (m *Module) Name() string { return "weather" }
@@ -56,6 +83,7 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 	r.Protected("GET /api/weather/radar", m.alerts.Radar)
 	r.Protected("GET /api/weather/health/options", m.health.Options)
 	r.Protected("GET /api/weather/health", m.health.Report)
+	r.Protected("GET "+TonightAgendaRoute, m.agenda.Agenda)
 }
 
 // Jobs implements modules.Module.

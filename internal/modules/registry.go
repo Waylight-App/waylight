@@ -2,9 +2,11 @@ package modules
 
 import (
 	"context"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"waylight/internal/shared/httpapi"
@@ -51,6 +53,13 @@ type Seeder interface {
 	SeedSampleData(ctx context.Context) error
 }
 
+// SampleLocalizer is implemented by modules whose sample data contains
+// words. LocalizeSampleData rewrites the sample entries the user has not
+// changed into language ("en" or "de"); everything else stays as it is.
+type SampleLocalizer interface {
+	LocalizeSampleData(ctx context.Context, language string) error
+}
+
 // DemoSeeder is implemented by modules that add showcase data to the public
 // demo (DEMO_MODE): settings of example integrations, entries that make
 // their widget look used. It runs once, after the sample data and before the
@@ -88,6 +97,10 @@ type Registry struct {
 	// memberMayUse hides modules from members by admin policy (#304); nil
 	// shows all.
 	memberMayUse func(ctx context.Context, module string) bool
+	// routes maps the first segment of every registered API path to the
+	// module that registered it; filled by RouteRecorder while the handler
+	// is built, before any request is served.
+	routes map[string]string
 }
 
 // SetMemberModules installs the admin policy that decides which modules
@@ -110,6 +123,73 @@ func (r *Registry) Names() []string {
 		names = append(names, m.Name())
 	}
 	return names
+}
+
+// RouteRecorder registers routes like next and remembers that the API paths
+// belong to m. A module's routes need not start with its name (countdown
+// serves /api/countdowns), so ModuleOfPath needs this record to find the
+// module whose name keys data kinds, guest reach and policies. Two modules
+// claiming the same first segment is a programming error and panics, as the
+// ServeMux does for conflicting patterns.
+func (r *Registry) RouteRecorder(next Router, m Module) Router {
+	return routeRecorder{Router: next, reg: r, module: m.Name()}
+}
+
+type routeRecorder struct {
+	Router
+	reg    *Registry
+	module string
+}
+
+func (rr routeRecorder) Public(pattern string, h http.HandlerFunc) {
+	rr.reg.claim(pattern, rr.module)
+	rr.Router.Public(pattern, h)
+}
+
+func (rr routeRecorder) Protected(pattern string, h http.HandlerFunc) {
+	rr.reg.claim(pattern, rr.module)
+	rr.Router.Protected(pattern, h)
+}
+
+// claim records the API segment of pattern ("GET /api/notes/{id}") as module's.
+func (r *Registry) claim(pattern, module string) {
+	_, path, found := strings.Cut(pattern, " ")
+	if !found {
+		path = pattern
+	}
+	segment, ok := apiSegment(path)
+	if !ok {
+		return
+	}
+	if r.routes == nil {
+		r.routes = map[string]string{}
+	}
+	if owner, taken := r.routes[segment]; taken && owner != module {
+		panic(fmt.Sprintf("modules: /api/%s is registered by %s and %s", segment, owner, module))
+	}
+	r.routes[segment] = module
+}
+
+// ModuleOfPath returns the name of the module that serves an API path. A
+// path no module registered (the core's own /api/modules, /api/help) is named
+// by its first segment, which is how the policies list those endpoints.
+func (r *Registry) ModuleOfPath(path string) string {
+	segment, _ := apiSegment(path)
+	if module, ok := r.routes[segment]; ok {
+		return module
+	}
+	return segment
+}
+
+// apiSegment returns the first segment after /api/ and whether path is an
+// API path at all.
+func apiSegment(path string) (string, bool) {
+	rest, ok := strings.CutPrefix(path, "/api/")
+	if !ok {
+		return "", false
+	}
+	segment, _, _ := strings.Cut(rest, "/")
+	return segment, segment != ""
 }
 
 // Seeders returns all registered modules that provide sample data.

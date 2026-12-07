@@ -57,6 +57,9 @@ type ChannelView struct {
 type Notifier interface {
 	kernel.ObservationSink
 	kernel.AlertSink
+	// SetAlertLanguage sets the language alerts are written in; without it
+	// they are English.
+	SetAlertLanguage(lang kernel.AlertLanguage)
 	kernel.Mailer
 	Settings(ctx context.Context) (SettingsView, error)
 	SaveSettings(ctx context.Context, in SettingsInput) (SettingsView, error)
@@ -134,6 +137,8 @@ type Deps struct {
 	IDs         kernel.IDGenerator
 	// Location is the time zone of quiet hours (TZ).
 	Location *time.Location
+	// Language is the language alerts are written in; nil writes English.
+	Language kernel.AlertLanguage
 }
 
 type notifier struct {
@@ -211,6 +216,10 @@ func (uc *notifier) Observe(ctx context.Context, o kernel.Observation) {
 	uc.dispatch(ctx, s, msg)
 }
 
+// SetAlertLanguage implements Notifier; it is called once while the server
+// starts, before alerts arrive.
+func (uc *notifier) SetAlertLanguage(lang kernel.AlertLanguage) { uc.d.Language = lang }
+
 // Alert implements kernel.AlertSink: one-off messages such as security alerts.
 func (uc *notifier) Alert(ctx context.Context, a kernel.Alert) {
 	s, err := uc.current(ctx)
@@ -220,7 +229,12 @@ func (uc *notifier) Alert(ctx context.Context, a kernel.Alert) {
 	if a.Kind == "security" && !s.Rules.Security {
 		return
 	}
-	msg := domain.Message{Title: a.Title, Body: a.Body, Type: a.Kind, Severity: s.Policy.SeverityOf(a.Kind), Tags: []string{domain.AlertTag(a.Kind)}, Link: a.Link, Topic: a.Topic}
+	lang := ""
+	if uc.d.Language != nil {
+		lang = uc.d.Language(ctx)
+	}
+	title, body := kernel.RenderAlertText(a.Title, lang), kernel.RenderAlertText(a.Body, lang)
+	msg := domain.Message{Title: title, Body: body, Type: a.Kind, Severity: s.Policy.SeverityOf(a.Kind), Tags: []string{domain.AlertTag(a.Kind)}, Link: a.Link, Topic: a.Topic}
 	if a.Urgent {
 		msg.Severity, msg.Tags = domain.SeverityCritical, []string{"rotating_light"}
 	}

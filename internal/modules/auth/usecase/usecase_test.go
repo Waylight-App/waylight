@@ -142,8 +142,16 @@ func TestLogoutAndReset(t *testing.T) {
 	if err := NewLogout(e.sessions).Execute(ctx, LogoutRequest{SessionToken: res.SessionToken}); err != nil || len(e.sessions.byHash) != 0 {
 		t.Fatalf("logout failed: %v", err)
 	}
-	if err := NewResetAccount(e.accounts, e.sessions).Execute(ctx); err != nil || e.accounts.account != nil {
+	keys, tokens, ids := &memPasskeys{}, &memTokens{}, &fakeIdentities{}
+	_ = keys.Create(ctx, domain.Passkey{ID: "p1", AccountID: domain.OwnerID})
+	_ = tokens.Create(ctx, domain.APIToken{ID: "t1"})
+	_ = ids.Add(ctx, domain.IdentityLink{AccountID: domain.OwnerID, Issuer: "idp", Subject: "s"})
+	e.deps.Passkeys, e.deps.Identities = keys, ids
+	if err := NewResetAccount(e.deps, tokens).Execute(ctx); err != nil || e.accounts.account != nil {
 		t.Fatalf("reset failed: %v", err)
+	}
+	if len(keys.list) != 0 || len(tokens.list) != 0 || len(ids.links) != 0 {
+		t.Fatalf("left behind: %v %v %v", keys.list, tokens.list, ids.links)
 	}
 }
 

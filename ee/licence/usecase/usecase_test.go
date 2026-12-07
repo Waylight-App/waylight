@@ -177,8 +177,22 @@ func TestAStoreErrorLocksOnlyUntilTheStoreWorksAgain(t *testing.T) {
 	if got := f.svc.Level(member, domain.FeatureBranding); got != domain.LevelNone {
 		t.Errorf("level during failure %d", got)
 	}
+	if _, err := f.svc.CheckLevel(member, domain.FeatureBranding); err == nil {
+		t.Error("CheckLevel hid the store error")
+	}
 	f.store.failing = false
 	if got := f.svc.Level(member, domain.FeatureBranding); got != domain.LevelFull {
 		t.Errorf("level after recovery %d", got)
+	}
+}
+
+func TestCheckLevelTreatsAMissingOrInvalidKeyAsNoLicence(t *testing.T) {
+	f := setup(t, "")
+	if got, err := f.svc.CheckLevel(member, domain.FeaturePolicies); err != nil || got != domain.LevelNone {
+		t.Errorf("no key: %d %v", got, err)
+	}
+	f.store.key = "not-a-key"
+	if got, err := f.svc.CheckLevel(member, domain.FeaturePolicies); err != nil || got != domain.LevelNone {
+		t.Errorf("invalid key: %d %v", got, err)
 	}
 }

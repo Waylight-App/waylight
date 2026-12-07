@@ -37,33 +37,36 @@ func (f *fakeMailer) Send(_ context.Context, m kernel.Mail) error {
 func newReset(t *testing.T, e *env, mailer *fakeMailer, links *memLinks) (*passwordReset, memEmails) {
 	t.Helper()
 	emails := memEmails{}
-	pr := NewPasswordReset(e.deps, links, emails, mailer, &url.URL{Scheme: "https", Host: "home.example.org"}).(*passwordReset)
+	pr := NewPasswordReset(e.deps, links, emails, mailer, &url.URL{Scheme: "https", Host: "home.example.org"}, newFakeLimiter(3)).(*passwordReset)
 	pr.send = func(f func()) { f() }
 	return pr, emails
 }
 
 func TestResetByEmail(t *testing.T) {
 	e := newEnv().withAccount()
-	e.limiter.max = 100
 	mailer := &fakeMailer{ready: true}
 	links := &memLinks{m: map[string]domain.AccountLink{}}
 	pr, _ := newReset(t, e, mailer, links)
+	pr.requests = newFakeLimiter(100)
 	g, err := NewGuests(e.deps).Create(ctx, NewGuestRequest{Name: "oma", Password: goodPassword, Tabs: []string{"home"}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	oma := kernel.WithPrincipal(ctx, kernel.Principal{AccountID: g.ID, Role: "guest"})
-	if _, err := pr.SetMyEmail(oma, "Oma <oma@example.org>"); !errors.Is(err, kernel.ErrInvalid) {
+	if _, err := pr.SetMyEmail(oma, SetEmailRequest{Email: "Oma <oma@example.org>", Password: goodPassword}); !errors.Is(err, kernel.ErrInvalid) {
 		t.Fatal("only a bare address", err)
 	}
-	if _, err := pr.SetMyEmail(oma, " oma@example.org "); err != nil {
+	if _, err := pr.SetMyEmail(oma, SetEmailRequest{Email: "evil@example.org", Password: "wrong"}); !errors.Is(err, domain.ErrInvalidCredentials) {
+		t.Fatal("the address needs the current password", err)
+	}
+	if _, err := pr.SetMyEmail(oma, SetEmailRequest{Email: " oma@example.org ", Password: goodPassword}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := pr.MyEmail(oma); got != "oma@example.org" {
 		t.Fatal(got)
 	}
 	owner := kernel.WithPrincipal(ctx, kernel.Principal{AccountID: domain.OwnerID, Role: "owner"})
-	if _, err := pr.SetMyEmail(owner, "admin@example.org"); !errors.Is(err, domain.ErrAdminResetByShell) {
+	if _, err := pr.SetMyEmail(owner, SetEmailRequest{Email: "admin@example.org", Password: goodPassword}); !errors.Is(err, domain.ErrAdminResetByShell) {
 		t.Fatal("the admin resets on the server", err)
 	}
 
@@ -108,7 +111,7 @@ func TestResetByEmailNeedsMailAndPublicURL(t *testing.T) {
 	if err := pr.Request(ctx, "oma", "c"); !errors.Is(err, domain.ErrResetUnavailable) {
 		t.Fatal(err)
 	}
-	noURL := NewPasswordReset(e.deps, links, memEmails{}, &fakeMailer{ready: true}, nil)
+	noURL := NewPasswordReset(e.deps, links, memEmails{}, &fakeMailer{ready: true}, nil, newFakeLimiter(3))
 	if noURL.Available(ctx) {
 		t.Fatal("without PUBLIC_URL there is no safe link to send")
 	}
@@ -122,5 +125,29 @@ func TestResetRequestsAreThrottled(t *testing.T) {
 	}
 	if err := pr.Request(ctx, "x", "c"); !errors.Is(err, domain.ErrTooManyAttempts) {
 		t.Fatal(err)
+	}
+	if _, err := NewLogin(e.deps).Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "c"}); err != nil {
+		t.Fatal("reset requests must not lock out the login", err)
+	}
+}
+
+func TestSetEmailWithoutKnownPassword(t *testing.T) {
+	e := newEnv().withAccount()
+	pr, _ := newReset(t, e, &fakeMailer{ready: true}, &memLinks{m: map[string]domain.AccountLink{}})
+	g, err := NewGuests(e.deps).Create(ctx, NewGuestRequest{Name: "oma", Password: goodPassword, Tabs: []string{"home"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := &fakeIdentities{links: []domain.IdentityLink{{AccountID: g.ID, Issuer: "idp", Subject: "s", OnlySignIn: true}}}
+	e.deps.Identities = ids
+	pr.deps = e.deps
+	oma := kernel.WithPrincipal(ctx, kernel.Principal{AccountID: g.ID, Role: "guest"})
+	// The provider is the only way in, so there is no password to ask for.
+	if _, err := pr.SetMyEmail(oma, SetEmailRequest{Email: "oma@example.org"}); err != nil {
+		t.Fatal(err)
+	}
+	_ = ids.PasswordSet(ctx, g.ID)
+	if _, err := pr.SetMyEmail(oma, SetEmailRequest{Email: "oma@example.org"}); !errors.Is(err, domain.ErrInvalidCredentials) {
+		t.Fatal("with a known password it is asked for", err)
 	}
 }

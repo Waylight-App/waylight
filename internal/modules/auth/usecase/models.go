@@ -65,6 +65,22 @@ type DisableTwoFactorRequest struct {
 	ClientKey string
 }
 
+// SetEmailRequest changes the own address for reset links; it requires the
+// current password.
+type SetEmailRequest struct {
+	Email     string
+	Password  string
+	ClientKey string
+}
+
+// DeletePasskeyRequest removes one of the own passkeys; it requires the
+// current password.
+type DeletePasskeyRequest struct {
+	ID        string
+	Password  string
+	ClientKey string
+}
+
 // LogoutRequest is the input of Logout.
 type LogoutRequest struct {
 	SessionToken string

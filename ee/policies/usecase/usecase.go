@@ -20,9 +20,11 @@ type Store interface {
 	Save(ctx context.Context, s domain.Settings) error
 }
 
-// Licensing tells whether policies are licensed (output port).
+// Licensing tells whether policies are licensed (output port). It reports
+// failures, because policies only tighten the rules and must not drop out
+// while the licence cannot be read.
 type Licensing interface {
-	Level(ctx context.Context, feature string) licence.Level
+	CheckLevel(ctx context.Context, feature string) (licence.Level, error)
 }
 
 var errAdminOnly = kernel.NewPublicError(kernel.ErrForbidden, "Only an admin can see or change the policies.")
@@ -42,16 +44,22 @@ func New(d Deps) *Service { return &Service{d: d} }
 
 // Current returns the policies in force: none without a licence key; with a
 // valid or expired key the saved ones, so an expired key does not quietly
-// weaken the rules.
-func (s *Service) Current(ctx context.Context) domain.Settings {
-	if s.d.Licensing.Level(ctx, licence.FeaturePolicies) == licence.LevelNone {
-		return domain.Settings{}
+// weaken the rules. A failure to read the licence or the policies is
+// returned instead of no policies, so the caller refuses the request rather
+// than dropping the rules.
+func (s *Service) Current(ctx context.Context) (domain.Settings, error) {
+	level, err := s.d.Licensing.CheckLevel(ctx, licence.FeaturePolicies)
+	if err != nil {
+		return domain.Settings{}, fmt.Errorf("check policies licence: %w", err)
+	}
+	if level == licence.LevelNone {
+		return domain.Settings{}, nil
 	}
 	set, err := s.d.Store.Load(ctx)
 	if err != nil {
-		return domain.Settings{}
+		return domain.Settings{}, fmt.Errorf("load policies: %w", err)
 	}
-	return set
+	return set, nil
 }
 
 // Get returns the saved policies for admins.

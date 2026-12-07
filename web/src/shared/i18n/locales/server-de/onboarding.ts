@@ -8,4 +8,6 @@ import type { ServerMessageKey } from '../../../api-client/generated/server-mess
 export const serverDe: Record<ServerMessageKey, string> = {
   // The step is invalid.
   srv_ebf9b10ecfebaca5: 'Der Schritt ist ungültig.',
+  // The language must be en or de.
+  srv_d9f8bcb6e6fabf4f: 'Die Sprache muss en oder de sein.',
 };

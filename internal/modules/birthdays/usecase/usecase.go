@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -342,11 +343,11 @@ func (uc *birthdays) Remind(ctx context.Context) (int, error) {
 		return 0, err
 	}
 	for _, u := range today {
-		body := "Birthday today."
+		body := kernel.NewAlertText("Birthday today.")
 		if u.Age > 0 {
-			body = fmt.Sprintf("Turns %d today.", u.Age)
+			body = kernel.NewAlertText("Turns {age} today.", "age", strconv.Itoa(u.Age))
 		}
-		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: u.Name, Body: body})
+		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText(u.Name), Body: body})
 	}
 	return len(today), nil
 }

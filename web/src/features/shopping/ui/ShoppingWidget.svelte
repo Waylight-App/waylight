@@ -282,6 +282,7 @@
   .remove {
     margin-top: 0;
     padding: 0 var(--space-1);
+    min-width: var(--target-min);
     opacity: 0.6;
   }
   .remove:hover,

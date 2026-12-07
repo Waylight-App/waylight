@@ -17,6 +17,11 @@ const ssoStateTTL = 10 * time.Minute
 // maxPendingSSO bounds memory for started but unfinished sign-ins.
 const maxPendingSSO = 1000
 
+// maxPendingSSOPerClient bounds the unfinished sign-ins of one client, so a
+// single client cannot use up maxPendingSSO for everyone else. A person
+// needs one, a few with several tabs.
+const maxPendingSSOPerClient = 10
+
 // OIDCProvider is the OpenID Connect relying party (output port).
 type OIDCProvider interface {
 	AuthCodeURL(ctx context.Context, state, nonce, verifier string) (string, error)
@@ -31,6 +36,11 @@ type OIDCProvider interface {
 // refuse the person.
 type ExternalAccounts interface {
 	Resolve(ctx context.Context, id domain.ExternalIdentity) (accountID string, err error)
+	// Recheck applies the provider's current answer to a linked sign-in
+	// (#527) of accountID. For a member the provider provisioned it locks
+	// out, syncs groups and takes back the admin role like Resolve, and an
+	// error refuses the sign-in; accounts it did not provision pass.
+	Recheck(ctx context.Context, id domain.ExternalIdentity, accountID string) error
 }
 
 // SSOConfig configures single sign-on for the owner.
@@ -81,8 +91,9 @@ type SSOStatus struct {
 // (input port). All methods end in the normal session creation.
 type SSO interface {
 	Status() SSOStatus
-	// BeginOIDC returns the provider URL and the state to bind to the browser.
-	BeginOIDC(ctx context.Context) (redirect, state string, err error)
+	// BeginOIDC returns the provider URL and the state to bind to the
+	// browser; clientKey identifies the client for the per-client limit.
+	BeginOIDC(ctx context.Context, clientKey string) (redirect, state string, err error)
 	// CompleteOIDC finishes the code flow. With Require2FA it returns
 	// domain.ErrSSOSecondFactorNeed and a ticket for CompleteSecondFactor.
 	CompleteOIDC(ctx context.Context, state, code string, client domain.Client) (SessionResponse, string, error)
@@ -91,7 +102,7 @@ type SSO interface {
 	CompleteSecondFactor(ctx context.Context, ticket, code string, client domain.Client) (SessionResponse, error)
 	// BeginLink starts linking a sign-in at the provider to the signed-in
 	// account (#527); CompleteOIDC then returns a response with Linked set.
-	BeginLink(ctx context.Context, accountID string) (redirect, state string, err error)
+	BeginLink(ctx context.Context, accountID, clientKey string) (redirect, state string, err error)
 	// Links lists the sign-ins linked to an account.
 	Links(ctx context.Context, accountID string) ([]domain.IdentityLink, error)
 	// Unlink removes one of the account's linked sign-ins.
@@ -106,7 +117,7 @@ type SSO interface {
 	SetInviteSignUp(s InviteSignUp)
 	// BeginDevice starts signing in with Microsoft by code (#535): to link
 	// the sign-in to linkAccount, or to sign in when it is "".
-	BeginDevice(ctx context.Context, linkAccount string) (DeviceFlow, error)
+	BeginDevice(ctx context.Context, linkAccount, clientKey string) (DeviceFlow, error)
 	// PollDevice tells whether the code was confirmed and finishes the flow.
 	PollDevice(ctx context.Context, flowID string, client domain.Client) (DeviceResult, error)
 	// SetExternalAccounts lets other people sign in through OpenID Connect
@@ -123,6 +134,8 @@ type pendingSSO struct {
 	// invite and inviteClient are the invitation accepted through the
 	// provider and the client key it was checked for (#528).
 	invite, inviteClient string
+	// client started the flow; it counts against maxPendingSSOPerClient.
+	client string
 }
 
 // pendingTicket waits for the local second factor of one account.
@@ -190,17 +203,17 @@ func (uc *sso) prune(now time.Time) {
 }
 
 // BeginOIDC implements SSO.
-func (uc *sso) BeginOIDC(ctx context.Context) (string, string, error) {
+func (uc *sso) BeginOIDC(ctx context.Context, clientKey string) (string, string, error) {
 	if uc.cfg.OIDC == nil {
 		return "", "", domain.ErrSSOUnavailable
 	}
-	return uc.begin(ctx, "")
+	return uc.begin(ctx, "", clientKey)
 }
 
 // begin starts the code flow; link is the account that links the sign-in,
 // or "" to sign in.
-func (uc *sso) begin(ctx context.Context, link string) (string, string, error) {
-	return uc.beginWith(ctx, pendingSSO{link: link})
+func (uc *sso) begin(ctx context.Context, link, clientKey string) (string, string, error) {
+	return uc.beginWith(ctx, pendingSSO{link: link, client: clientKey})
 }
 
 // beginWith starts the code flow for what p says (sign in, link, sign up).
@@ -225,12 +238,23 @@ func (uc *sso) beginWith(ctx context.Context, p pendingSSO) (string, string, err
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
 	uc.prune(now)
-	if len(uc.pending) >= maxPendingSSO {
+	if len(uc.pending) >= maxPendingSSO || uc.pendingOf(p.client) >= maxPendingSSOPerClient {
 		return "", "", domain.ErrTooManyAttempts
 	}
 	p.nonce, p.verifier, p.expires = nonce, verifier, now.Add(ssoStateTTL)
 	uc.pending[state] = p
 	return url, state, nil
+}
+
+// pendingOf counts the unfinished sign-ins of one client; callers hold mu.
+func (uc *sso) pendingOf(client string) int {
+	n := 0
+	for _, p := range uc.pending {
+		if p.client == client {
+			n++
+		}
+	}
+	return n
 }
 
 // CompleteOIDC implements SSO.
@@ -248,7 +272,7 @@ func (uc *sso) CompleteOIDC(ctx context.Context, state, code string, client doma
 	}
 	id, err := uc.cfg.OIDC.Exchange(ctx, code, p.verifier, p.nonce)
 	if err != nil {
-		uc.deps.Events.loginFailed(ctx, domain.OwnerID, client, uc.deps.Limiter.RecordFailure(client.IP, now))
+		uc.deps.Events.loginFailed(ctx, domain.OwnerID, client, uc.deps.Limiter.RecordFailure(client.IP, "", now))
 		return SessionResponse{}, "", kernel.NewPublicErrorf(kernel.ErrUnauthorized, "The identity provider did not confirm the sign-in: {detail}", "detail", err.Error())
 	}
 	id.Provider, id.Issuer = "oidc", uc.cfg.Issuer
@@ -290,6 +314,10 @@ func (uc *sso) finish(ctx context.Context, id domain.ExternalIdentity, client do
 	}
 	switch {
 	case linked != "":
+		if err := uc.recheckLinked(ctx, id, linked); err != nil {
+			uc.deps.Events.record(ctx, domain.EventLoginFailed, linked, client, "sso: "+id.Subject+" not allowed")
+			return SessionResponse{}, "", domain.ErrSSONotAllowed
+		}
 		accountID = linked
 	case id.Provider == "microsoft":
 		// Microsoft accounts only sign in once linked (#535): the address of a
@@ -329,10 +357,23 @@ func (uc *sso) finish(ctx context.Context, id domain.ExternalIdentity, client do
 		uc.mu.Unlock()
 		return SessionResponse{}, ticket, domain.ErrSSOSecondFactorNeed
 	}
-	uc.deps.Limiter.Reset(client.IP)
+	uc.deps.Limiter.Succeeded(client.IP, accountID)
 	uc.deps.Events.loginSucceeded(ctx, accountID, client, id.Provider)
 	res, err := uc.deps.issuer().issue(ctx, accountID, client)
 	return res, "", err
+}
+
+// recheckLinked lets ExternalAccounts apply the provider's current groups to
+// a linked OpenID Connect sign-in of someone other than the owner, so leaving
+// the provider's groups has the same effect with and without a link.
+func (uc *sso) recheckLinked(ctx context.Context, id domain.ExternalIdentity, accountID string) error {
+	uc.mu.Lock()
+	external := uc.external
+	uc.mu.Unlock()
+	if external == nil || id.Provider != "oidc" || accountID == domain.OwnerID {
+		return nil
+	}
+	return external.Recheck(ctx, id, accountID)
 }
 
 // resolveExternal asks ExternalAccounts about someone who is not the owner.
@@ -359,9 +400,10 @@ func (uc *sso) resolveExternal(ctx context.Context, external ExternalAccounts, i
 // CompleteSecondFactor implements SSO.
 func (uc *sso) CompleteSecondFactor(ctx context.Context, ticket, code string, client domain.Client) (SessionResponse, error) {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(client.IP, now) {
+	if !uc.deps.Limiter.Begin(client.IP, now) {
 		return SessionResponse{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(client.IP)
 	uc.mu.Lock()
 	t, ok := uc.tickets[ticket]
 	uc.mu.Unlock()
@@ -373,16 +415,13 @@ func (uc *sso) CompleteSecondFactor(ctx context.Context, ticket, code string, cl
 		return SessionResponse{}, err
 	}
 	if err := uc.deps.checkSecondFactor(ctx, &account, code, now); err != nil {
-		uc.deps.Events.loginFailed(ctx, t.account, client, uc.deps.Limiter.RecordFailure(client.IP, now))
+		uc.deps.Events.loginFailed(ctx, t.account, client, uc.deps.Limiter.RecordFailure(client.IP, t.account, now))
 		return SessionResponse{}, err
-	}
-	if err := uc.deps.Accounts.Update(ctx, account); err != nil {
-		return SessionResponse{}, fmt.Errorf("update account: %w", err)
 	}
 	uc.mu.Lock()
 	delete(uc.tickets, ticket)
 	uc.mu.Unlock()
-	uc.deps.Limiter.Reset(client.IP)
+	uc.deps.Limiter.Succeeded(client.IP, t.account)
 	uc.deps.Events.loginSucceeded(ctx, t.account, client, "sso+totp")
 	return uc.deps.issuer().issue(ctx, t.account, client)
 }

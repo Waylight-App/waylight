@@ -473,4 +473,7 @@ func TestFirstWidgetConfigFollowsTabOrder(t *testing.T) {
 	if _, ok, _ := scope.FirstWidgetConfig(ctx, "weather"); ok {
 		t.Fatal("no weather widget expected")
 	}
+	if cfgs, err := scope.WidgetConfigsOnTabs(ctx, []string{b.ID}, "transit"); err != nil || len(cfgs) != 1 || cfgs[0] != `{"stopId":"b"}` {
+		t.Fatalf("configs on tab b = %q, %v", cfgs, err)
+	}
 }

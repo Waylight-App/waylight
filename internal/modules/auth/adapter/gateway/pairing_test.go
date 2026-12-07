@@ -72,3 +72,42 @@ func TestHandoverCodeKeepsItsChallenge(t *testing.T) {
 		t.Fatalf("got %+v, %v", got, err)
 	}
 }
+
+func TestEndingSessionsDeletesPendingCodes(t *testing.T) {
+	ctx := context.Background()
+	db := dbtest.Open(t, "auth", Migrations())
+	codes, sessions := NewPairingCodeRepository(db), NewSessionRepository(db)
+	now := time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)
+	create := func(raw, account string) {
+		c, _ := domain.NewPairingCode(domain.HashToken(raw), account, now)
+		if err := codes.Create(ctx, c, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	taken := func(raw string) bool {
+		_, err := codes.Take(ctx, domain.HashToken(raw), now)
+		return err == nil
+	}
+	create("a1", "anna")
+	create("b1", "ben")
+	if err := sessions.DeleteAllFor(ctx, "anna"); err != nil {
+		t.Fatal(err)
+	}
+	if taken("a1") || !taken("b1") {
+		t.Fatal("only the codes of the signed-out account must go")
+	}
+	create("a2", "anna")
+	if _, err := sessions.DeleteAllExcept(ctx, "anna", domain.HashToken("keep")); err != nil {
+		t.Fatal(err)
+	}
+	if taken("a2") {
+		t.Fatal("signing out other sessions must delete the codes")
+	}
+	create("b2", "ben")
+	if err := sessions.DeleteAll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if taken("b2") {
+		t.Fatal("ending all sessions must delete every code")
+	}
+}

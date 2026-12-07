@@ -17,8 +17,8 @@ export class OnboardingApi implements OnboardingGateway {
     await this.http.put<StatusDTO>('/api/onboarding', body);
   }
 
-  async setStep(step: string): Promise<void> {
-    const body: UpdateDTO = { completed: false, step };
+  async setStep(step: string, sampleLanguage?: string): Promise<void> {
+    const body: UpdateDTO = { completed: false, step, ...(sampleLanguage ? { sampleLanguage } : {}) };
     await this.http.put<StatusDTO>('/api/onboarding', body);
   }
 }

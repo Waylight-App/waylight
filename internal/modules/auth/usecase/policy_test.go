@@ -12,7 +12,14 @@ import (
 
 type fixedPolicy Policy
 
-func (f fixedPolicy) Policy(context.Context) Policy { return Policy(f) }
+func (f fixedPolicy) Policy(context.Context) (Policy, error) { return Policy(f), nil }
+
+// brokenPolicy is a source that cannot read the policy.
+type brokenPolicy struct{}
+
+func (brokenPolicy) Policy(context.Context) (Policy, error) {
+	return Policy{}, errors.New("database locked")
+}
 
 func withPolicy(e *env, p Policy) *Policies {
 	ps := &Policies{}
@@ -73,6 +80,11 @@ func TestPolicyRequiresASecondFactor(t *testing.T) {
 	if err := authz.Authorize(ctx, got.Principal, "POST", "/api/auth/totp/setup"); err != nil {
 		t.Fatalf("setup blocked: %v", err)
 	}
+	for _, path := range []string{"/api/auth/tokens", "/api/auth/kiosks"} {
+		if err := authz.Authorize(ctx, got.Principal, "POST", path); !errors.Is(err, domain.ErrSecondFactorRequired) {
+			t.Fatalf("%s reachable before the second factor: %v", path, err)
+		}
+	}
 }
 
 func TestPolicyLimitsMemberModules(t *testing.T) {
@@ -89,5 +101,23 @@ func TestPolicyLimitsMemberModules(t *testing.T) {
 	owner := kernel.Principal{AccountID: domain.OwnerID, Role: "owner"}
 	if err := authz.Authorize(ctx, owner, "GET", "/api/todos"); err != nil {
 		t.Fatalf("owner limited: %v", err)
+	}
+}
+
+func TestAnUnreadablePolicyRefusesInsteadOfDroppingTheRules(t *testing.T) {
+	e := newEnv().withAccount()
+	res, _ := NewLogin(e.deps).Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "ip"})
+	ps := withPolicy(e, Policy{})
+	ps.Set(brokenPolicy{})
+	if _, err := NewAuthenticateWithPolicies(e.sessions, e.accounts, nil, nil, e.clock, e.deps.TTL, ps, nil).
+		Execute(ctx, AuthenticateRequest{SessionToken: res.SessionToken}); err == nil {
+		t.Fatal("a session was accepted without the policy")
+	}
+	member := kernel.Principal{AccountID: "m1", Role: "member"}
+	if err := NewAuthorizerWithPolicies(nil, ps).Authorize(ctx, member, "GET", "/api/notes"); err == nil {
+		t.Fatal("a member request passed without the policy")
+	}
+	if _, err := e.deps.newPassword(ctx, "a-long-enough-password"); err == nil {
+		t.Fatal("a password was accepted without the policy")
 	}
 }

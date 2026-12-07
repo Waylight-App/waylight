@@ -70,7 +70,7 @@
   }
   h1 {
     margin: 0 0 var(--space-2);
-    font-size: var(--fs-md);
+    font-size: var(--fs-lg);
   }
   .logo {
     display: flex;

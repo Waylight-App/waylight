@@ -20,6 +20,8 @@ type TokenRepository interface {
 	UpdateUse(ctx context.Context, t domain.APIToken) error
 	// Delete returns domain.ErrTokenNotFound for unknown IDs.
 	Delete(ctx context.Context, id string) error
+	// DeleteAll removes every token, e.g. when the owner is reset.
+	DeleteAll(ctx context.Context) error
 }
 
 // TokenView describes a token without its secret.
@@ -143,11 +145,18 @@ func (uc *apiTokens) Authenticate(ctx context.Context, raw string, client domain
 		err = domain.ErrSessionInvalid
 	}
 	if errors.Is(err, domain.ErrSessionInvalid) || !strings.HasPrefix(raw, domain.APITokenPrefix) {
-		uc.deps.Events.loginFailed(ctx, domain.OwnerID, client, uc.deps.Limiter.RecordFailure(client.IP, now))
+		uc.deps.Events.loginFailed(ctx, domain.OwnerID, client, uc.deps.Limiter.RecordFailure(client.IP, "", now))
 		return kernel.Principal{}, domain.ErrSessionInvalid
 	}
 	if err != nil {
 		return kernel.Principal{}, fmt.Errorf("find token: %w", err)
+	}
+	// Tokens act as the owner; without an owner they are void, even if a
+	// reset left one behind.
+	if _, err := uc.deps.Accounts.Get(ctx, domain.OwnerID); errors.Is(err, domain.ErrAccountNotFound) {
+		return kernel.Principal{}, domain.ErrSessionInvalid
+	} else if err != nil {
+		return kernel.Principal{}, fmt.Errorf("load owner: %w", err)
 	}
 	if t.RecordUse(now, client.IP) {
 		if err := uc.tokens.UpdateUse(ctx, t); err != nil {

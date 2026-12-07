@@ -842,7 +842,9 @@
     top: calc(100% + var(--space-2));
     left: 0;
     right: 0;
-    z-index: 40;
+    /* Above the fixed bottom navigation on phones (z-index 40, #924):
+       an open panel covers it instead of being cut by it. */
+    z-index: 45;
     max-height: min(70vh, 34rem);
     overflow: auto;
     padding: var(--space-2);

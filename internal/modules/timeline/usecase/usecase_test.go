@@ -59,7 +59,7 @@ func TestTimeline(t *testing.T) {
 		nas.Healthy = healthy
 		uc.Observe(ctx, nas)
 	}
-	uc.Alert(ctx, kernel.Alert{Kind: "security", Title: "New sign-in", Body: "Firefox"})
+	uc.Alert(ctx, kernel.Alert{Kind: "security", Title: kernel.VerbatimText("New sign-in"), Body: kernel.VerbatimText("Firefox")})
 	all, _ := uc.List(ctx, Filter{})
 	if len(all) != 3 || all[0].Source != "security" || all[1].Message != "NAS is OK again" || all[2].Severity != domain.SeverityCritical {
 		t.Fatalf("%+v", all)
@@ -78,5 +78,18 @@ func TestTimeline(t *testing.T) {
 	_ = uc.Prune(ctx)
 	if all, _ := uc.List(ctx, Filter{}); len(all) != 0 {
 		t.Fatal("prune failed")
+	}
+}
+
+func TestAlertsInTheAccountLanguage(t *testing.T) {
+	ctx := context.Background()
+	repo := &memRepo{}
+	uc := NewTimeline(repo, &clock{t: time.Date(2026, 12, 5, 9, 0, 0, 0, time.UTC)}, &seq{})
+	uc.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText("Anna"), Body: kernel.NewAlertText("Birthday today.")})
+	uc.SetAlertLanguage(func(context.Context) string { return kernel.LanguageGerman })
+	uc.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText("Anna"), Body: kernel.NewAlertText("Birthday today.")})
+	all, _ := uc.List(ctx, Filter{})
+	if len(all) != 2 || all[1].Message != "Anna: Birthday today." || all[0].Message != "Anna: Hat heute Geburtstag." {
+		t.Fatalf("%+v", all)
 	}
 }

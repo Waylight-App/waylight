@@ -11,4 +11,9 @@
 export interface UpdateDTO {
   completed: boolean;
   step?: string;
+  /**
+   * SampleLanguage, when set, turns the untouched sample data into this
+   * language ("en" or "de") after the update (#925).
+   */
+  sampleLanguage?: string;
 }

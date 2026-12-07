@@ -233,7 +233,9 @@ func newHandler(a *app) http.Handler {
 	r := router.New(a.auth.Guard)
 	managed := managedSections(a.registry)
 	for _, m := range a.registry.All() {
-		var mr modules.Router = r
+		// The registry learns which module serves which API path, so the
+		// authorization rules keyed by module name find the right module.
+		mr := a.registry.RouteRecorder(r, m)
 		// The ee/ audit log (#303) sees every change to instance data and sharing.
 		if changeSink != nil {
 			mr = modules.ChangeRouter(mr, m, changeSink)

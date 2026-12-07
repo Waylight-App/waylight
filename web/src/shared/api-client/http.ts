@@ -31,7 +31,8 @@ export interface HttpClient {
   post<T>(path: string, body?: unknown): Promise<T>;
   put<T>(path: string, body?: unknown): Promise<T>;
   patch<T>(path: string, body?: unknown): Promise<T>;
-  delete<T = void>(path: string): Promise<T>;
+  /** DELETEs path; body is sent as JSON, e.g. a password confirming the removal. */
+  delete<T = void>(path: string, body?: unknown): Promise<T>;
   /** POSTs a raw text body such as an uploaded HTML file. */
   postText<T>(path: string, text: string, contentType: string): Promise<T>;
   /**
@@ -83,8 +84,8 @@ export class FetchHttpClient implements HttpClient {
   patch<T>(path: string, body?: unknown): Promise<T> {
     return this.request<T>('PATCH', path, body);
   }
-  delete<T = void>(path: string): Promise<T> {
-    return this.request<T>('DELETE', path);
+  delete<T = void>(path: string, body?: unknown): Promise<T> {
+    return this.request<T>('DELETE', path, body);
   }
   postText<T>(path: string, text: string, contentType: string): Promise<T> {
     return this.request<T>('POST', path, text, contentType);

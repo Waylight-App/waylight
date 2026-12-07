@@ -2,6 +2,7 @@
 
 /** English backend messages by kernel.MessageKey; translations live in i18n/locales/server-de/. */
 export const serverMessages = {
+  srv_d9f8bcb6e6fabf4f: "The language must be en or de.",
   srv_ebf9b10ecfebaca5: "The step is invalid.",
 } as const;
 

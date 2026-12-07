@@ -8,6 +8,7 @@ const sunny: TonightWeather = {
   condition: 'Clear',
   icon: 'clear-day',
   place: '',
+  timeZone: '',
   hours: [],
   days: [],
 };
@@ -42,35 +43,59 @@ describe('TonightUseCases.snapshot', () => {
 });
 
 describe('TonightUseCases.agenda', () => {
-  const agendaSource = (over: Partial<TonightAgendaSource>): TonightAgendaSource => ({
-    events: () => Promise.resolve([{ title: 'Dentist', start: new Date(0) }]),
-    todos: () => Promise.resolve([{ title: 'Taxes', due: '2026-12-03' }]),
-    wasteTomorrow: () => Promise.resolve(['Paper']),
-    servicesDown: () => Promise.resolve(['NAS']),
-    ...over,
+  const plans = {
+    events: [{ title: 'Dentist', start: new Date(0) }],
+    todos: [{ title: 'Taxes', due: '2026-12-03' }],
+    waste: [{ label: 'Paper', days: ['2026-12-03'] }],
+    servicesDown: ['NAS'],
+  };
+  const agendaSource = (
+    p: () => Promise<typeof plans> = () => Promise.resolve(plans),
+  ): TonightAgendaSource => ({
+    plans: p,
   });
 
   it('combines every source', async () => {
-    const health = { pollen: [{ label: 'Birch', level: 'high' as const }], uv: null };
-    const uc = new TonightUseCases(source({ health: () => Promise.resolve(health) }), agendaSource({}));
+    const health = {
+      pollen: [{ label: 'Birch', level: 'high' as const }],
+      pollenIssued: new Date(0),
+      uv: null,
+      uvIssued: null,
+    };
+    const uc = new TonightUseCases(source({ health: () => Promise.resolve(health) }), agendaSource());
     expect(await uc.agenda({})).toEqual({
       events: [{ title: 'Dentist', start: new Date(0) }],
       todos: [{ title: 'Taxes', due: '2026-12-03' }],
-      wasteTomorrow: ['Paper'],
+      waste: [{ label: 'Paper', days: ['2026-12-03'] }],
       servicesDown: ['NAS'],
       health,
     });
   });
 
-  it('leaves a failing source empty and keeps the others', async () => {
+  it('leaves a failing part empty and keeps the others', async () => {
     const uc = new TonightUseCases(
       source({ health: () => Promise.reject(new Error('dwd')) }),
-      agendaSource({ events: () => Promise.reject(new Error('caldav')) }),
+      agendaSource(() => Promise.reject(new Error('offline'))),
     );
-    const a = await uc.agenda({});
-    expect(a.events).toEqual([]);
-    expect(a.health).toEqual({ pollen: [], uv: null });
-    expect(a.servicesDown).toEqual(['NAS']);
+    expect(await uc.agenda({})).toEqual(emptyAgenda());
+    const healthy = new TonightUseCases(
+      source({ health: () => Promise.reject(new Error('dwd')) }),
+      agendaSource(),
+    );
+    expect((await healthy.agenda({})).servicesDown).toEqual(['NAS']);
+  });
+
+  it('does not ask for the agenda when the card has it switched off', async () => {
+    let asked = 0;
+    const uc = new TonightUseCases(
+      source({}),
+      agendaSource(() => {
+        asked++;
+        return Promise.resolve(plans);
+      }),
+    );
+    expect((await uc.agenda({ agenda: false })).events).toEqual([]);
+    expect(asked).toBe(0);
   });
 
   it('is empty without an agenda source', async () => {

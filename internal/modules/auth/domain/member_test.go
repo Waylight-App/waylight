@@ -7,7 +7,8 @@ import (
 )
 
 func TestMemberMayAccess(t *testing.T) {
-	kinds := map[string]string{"notes": KindPersonalContent, "appearance": KindPersonalSettings, "services": "instance", "weather": "instance"}
+	kinds := map[string]string{"notes": KindPersonalContent, "appearance": KindPersonalSettings, "services": "instance", "weather": "instance",
+		"countdown": KindPersonalContent, "setupsignin": KindPersonalSettings, "teamtabs": "instance", "backupmonitor": "instance"}
 	cases := []struct {
 		method, path string
 		want         bool
@@ -32,9 +33,20 @@ func TestMemberMayAccess(t *testing.T) {
 		{"POST", "/api/unknownmodule/x", false},
 		{"GET", "/healthz", false},
 		{"GET", "/api/", false},
+		// Modules whose routes do not start with their name: the backup
+		// checks stay admin-only, the rest follow their data kind.
+		{"GET", "/api/checks/sources", false},
+		{"GET", "/api/backup-status/sources", false},
+		{"GET", "/api/backup/compact", false},
+		{"POST", "/api/countdowns", true},
+		{"DELETE", "/api/countdowns/c1", true},
+		{"POST", "/api/setup/signin", true},
+		{"PUT", "/api/setup/paste/p1", true},
+		{"GET", "/api/team-tabs", true},
+		{"PUT", "/api/team-tabs/defaults/g1", false},
 	}
 	for _, c := range cases {
-		if got := MemberMayAccess(c.method, c.path, kinds); got != c.want {
+		if got := MemberMayAccess(c.method, c.path, moduleOf(c.path), kinds); got != c.want {
 			t.Errorf("%s %s: got %v", c.method, c.path, got)
 		}
 	}

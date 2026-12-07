@@ -96,9 +96,18 @@ type AccountRepository interface {
 	Create(ctx context.Context, a domain.Account) error
 	Update(ctx context.Context, a domain.Account) error
 	Delete(ctx context.Context, id string) error
+	// AcceptTOTPStep stores step as the last used TOTP step only if it is
+	// later than the stored one; otherwise it returns
+	// domain.ErrInvalidTOTPCode, so a code works once.
+	AcceptTOTPStep(ctx context.Context, accountID string, step int64) error
+	// ConsumeRecoveryCode deletes an unused recovery code; a code that is
+	// gone yields domain.ErrInvalidTOTPCode.
+	ConsumeRecoveryCode(ctx context.Context, accountID string, code domain.TokenHash) error
 }
 
-// SessionRepository persists sessions.
+// SessionRepository persists sessions. DeleteAll, DeleteAllFor and
+// DeleteAllExcept also delete the pending pairing and handover codes of the
+// accounts concerned, which could otherwise start new sessions.
 type SessionRepository interface {
 	Create(ctx context.Context, s domain.Session) error
 	// Find returns domain.ErrSessionNotFound for unknown hashes.
@@ -163,10 +172,23 @@ type TwoFactor interface {
 	Disable(ctx context.Context, req DisableTwoFactorRequest) error
 }
 
-// AttemptLimiter throttles repeated failed attempts per key (client IP).
+// AttemptLimiter throttles failed attempts per client (IP address).
+// Failures are kept per client and the account they targeted, so a success
+// clears only the failures against its own account; the client's lockout
+// backoff stays.
 type AttemptLimiter interface {
-	Allow(key string, now time.Time) bool
-	// RecordFailure reports whether this failure locked the client out.
-	RecordFailure(key string, now time.Time) bool
-	Reset(key string)
+	// Allow reports whether the client is not locked out. It suits checks
+	// of long random tokens that need no reservation.
+	Allow(client string, now time.Time) bool
+	// Begin reserves an attempt before a credential is checked. It reports
+	// false while the client is locked out or its pending attempts would
+	// use up the failures it has left. Every reservation ends with End.
+	Begin(client string, now time.Time) bool
+	// End releases a reservation made by Begin.
+	End(client string)
+	// RecordFailure counts a failure of the client against account ("" when
+	// none is known) and reports whether it locked the client out.
+	RecordFailure(client, account string, now time.Time) bool
+	// Succeeded clears the failures the client made against account.
+	Succeeded(client, account string)
 }

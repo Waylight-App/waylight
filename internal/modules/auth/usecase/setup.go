@@ -71,9 +71,10 @@ func NewSetupAccount(deps Deps, setup SetupTokenVerifier, observer SetupObserver
 // the network from claiming a freshly started instance.
 func (uc *setupAccount) Execute(ctx context.Context, req SetupRequest) (SessionResponse, error) {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(req.ClientKey, now) {
+	if !uc.deps.Limiter.Begin(req.ClientKey, now) {
 		return SessionResponse{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(req.ClientKey)
 	_, exists, err := loadAccount(ctx, uc.deps.Accounts)
 	if err != nil {
 		return SessionResponse{}, err
@@ -82,7 +83,7 @@ func (uc *setupAccount) Execute(ctx context.Context, req SetupRequest) (SessionR
 		return SessionResponse{}, domain.ErrAlreadySetUp
 	}
 	if !uc.setup.Verify(req.SetupToken) {
-		uc.deps.Limiter.RecordFailure(req.ClientKey, now)
+		uc.deps.Limiter.RecordFailure(req.ClientKey, domain.OwnerID, now)
 		return SessionResponse{}, domain.ErrInvalidSetupToken
 	}
 	password, err := uc.deps.newPassword(ctx, req.Password)
@@ -100,7 +101,7 @@ func (uc *setupAccount) Execute(ctx context.Context, req SetupRequest) (SessionR
 	if err := uc.deps.Accounts.Create(ctx, account); err != nil {
 		return SessionResponse{}, err
 	}
-	uc.deps.Limiter.Reset(req.ClientKey)
+	uc.deps.Limiter.Succeeded(req.ClientKey, domain.OwnerID)
 	uc.observer.AccountCreated(ctx, req.Profile)
 	client := domain.NewClient(req.UserAgent, req.ClientKey)
 	uc.deps.Events.loginSucceeded(ctx, domain.OwnerID, client, "setup")

@@ -68,6 +68,8 @@ type fixedScope map[string]bool
 
 func (f fixedScope) DataKinds() map[string]string { return nil }
 
+func (f fixedScope) ModuleOfPath(path string) string { return domain.ModuleOfPath(path) }
+
 func (f fixedScope) ReachForTabs(_ context.Context, _ []string) (domain.GuestReach, error) {
 	return domain.GuestReach{Modules: f}, nil
 }
@@ -83,5 +85,61 @@ func TestAuthorizer(t *testing.T) {
 	}
 	if err := a.Authorize(ctx, kernel.Principal{AccountID: "owner", Role: "owner"}, "DELETE", "/api/anything"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// routedScope serves modules whose routes do not start with their name, as
+// the composition root records them while registering the routes.
+type routedScope struct{ reach map[string]bool }
+
+func (routedScope) DataKinds() map[string]string {
+	return map[string]string{"backupmonitor": "instance", "countdown": domain.KindPersonalContent,
+		"setupsignin": domain.KindPersonalSettings, "teamtabs": "instance"}
+}
+
+func (r routedScope) ReachForTabs(context.Context, []string) (domain.GuestReach, error) {
+	return domain.GuestReach{Modules: r.reach}, nil
+}
+
+func (routedScope) ModuleOfPath(path string) string {
+	served := map[string]string{"checks": "backupmonitor", "backup-status": "backupmonitor",
+		"countdowns": "countdown", "setup": "setupsignin", "team-tabs": "teamtabs"}
+	if m, ok := served[domain.ModuleOfPath(path)]; ok {
+		return m
+	}
+	return domain.ModuleOfPath(path)
+}
+
+func TestAuthorizerResolvesModulesByRoute(t *testing.T) {
+	ps := &Policies{}
+	ps.Set(fixedPolicy{MemberModules: []string{"countdown", "setupsignin", "teamtabs", "backupmonitor"}})
+	a := NewAuthorizerWithPolicies(routedScope{reach: map[string]bool{"countdown": true, "teamtabs": true}}, ps)
+	member := kernel.Principal{AccountID: "m1", Role: "member"}
+	guest := kernel.Principal{AccountID: "g1", Role: "guest", Tabs: []string{"home"}}
+	for _, c := range []struct {
+		who          kernel.Principal
+		method, path string
+		allowed      bool
+	}{
+		{member, "GET", "/api/checks/sources", false},
+		{member, "GET", "/api/backup-status/sources", false},
+		{member, "POST", "/api/countdowns", true},
+		{member, "POST", "/api/setup/signin", true},
+		{member, "GET", "/api/team-tabs", true},
+		{member, "PUT", "/api/team-tabs/t1", false},
+		{guest, "GET", "/api/countdowns", true},
+		{guest, "GET", "/api/team-tabs", true},
+		{guest, "GET", "/api/checks/sources", false},
+		{guest, "POST", "/api/setup/signin", false},
+	} {
+		err := a.Authorize(ctx, c.who, c.method, c.path)
+		if (err == nil) != c.allowed {
+			t.Errorf("%s %s %s: %v", c.who.Role, c.method, c.path, err)
+		}
+	}
+	// The member policy is keyed by module name, not by the path.
+	ps.Set(fixedPolicy{MemberModules: []string{"notes"}})
+	if err := a.Authorize(ctx, member, "GET", "/api/countdowns"); !errors.Is(err, domain.ErrMemberNotAllowed) {
+		t.Fatalf("countdowns outside the policy: %v", err)
 	}
 }

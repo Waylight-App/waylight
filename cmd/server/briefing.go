@@ -103,9 +103,11 @@ func (r warningReader) WeatherWarnings(ctx context.Context, lat, lon float64) ([
 	levels := map[string]int{"minor": 1, "moderate": 2, "severe": 3, "extreme": 4}
 	out := make([]briefing.WarningFact, 0, len(ws))
 	for _, w := range ws {
-		headline := w.Headline
+		// The event name ("STARKWIND") is what the web app translates; the
+		// headline is the fallback for services without one.
+		headline := w.Event
 		if headline == "" {
-			headline = w.Event
+			headline = w.Headline
 		}
 		out = append(out, briefing.WarningFact{Headline: headline, Level: levels[string(w.Severity)], Expires: w.Expires})
 	}
@@ -202,5 +204,5 @@ type briefingPublisher struct{ sink kernel.AlertSink }
 
 // Publish implements briefing.Publisher.
 func (p briefingPublisher) Publish(ctx context.Context, title, body string, urgent bool) {
-	p.sink.Alert(ctx, kernel.Alert{Kind: "briefing", Title: title, Body: body, Urgent: urgent})
+	p.sink.Alert(ctx, kernel.Alert{Kind: "briefing", Title: kernel.VerbatimText(title), Body: kernel.VerbatimText(body), Urgent: urgent})
 }
