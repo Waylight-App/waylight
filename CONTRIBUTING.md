@@ -7,6 +7,9 @@ work is in the [roadmap](ROADMAP.md), and issues labelled
 [good first issue](https://github.com/Waylight-App/waylight/labels/good%20first%20issue)
 are a good place to start.
 
+Do not report security vulnerabilities in a public issue or pull request.
+[SECURITY.md](SECURITY.md) describes how to report them privately.
+
 ## Development setup (about 10 minutes)
 
 Requirements: Go (version in `go.mod`), Node.js 22 or newer, `make`, and
