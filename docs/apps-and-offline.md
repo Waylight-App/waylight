@@ -22,7 +22,8 @@ there is no offline mode. Put Waylight behind a
 Once installed, or once the page has been opened over HTTPS, Waylight
 keeps the app itself and the last loaded data of most widgets on the device.
 When the server cannot be reached, the dashboard still opens and shows that
-data, and each widget's status badge tells you how old it is.
+data, and each widget's status badge tells you how old it is. Data stored
+more than a day ago is no longer shown.
 
 To-dos are the exception that also works the other way: you can add, tick off
 and edit to-dos while offline. The changes are kept in the browser and sent
@@ -32,7 +33,8 @@ conflicting changes under *Resolve* and lets you decide.
 
 What is never stored on the device: the login, settings, exports, backups,
 logs and every request that changes data, apart from the to-do queue above.
-Signing out deletes the stored data.
+Signing out deletes the stored data, and so does the server's answer that
+the session has ended.
 
 ## Browser extension
 
