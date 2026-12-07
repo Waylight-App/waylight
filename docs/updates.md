@@ -20,10 +20,8 @@ sudo docker compose up -d
 is not tracked and stays as it is.
 
 **Image name.** Releases are published as `ghcr.io/waylight-app/waylight`.
-The previous name `ghcr.io/itadori26/waylight` stays as an alias: every
-release is pushed there too, with the same tags and the same digest, so an
-installation that still pulls the old name keeps updating. After `git pull`,
-`compose.yaml` uses the new name.
+The previous name `ghcr.io/itadori26/waylight` receives no new releases.
+After `git pull`, `compose.yaml` uses the new name.
 
 **Pin a version** by setting `WAYLIGHT_VERSION=1.2.3` in `.env` and
 running `sudo docker compose up -d`. You then update only when you change
