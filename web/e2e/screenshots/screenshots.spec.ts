@@ -11,6 +11,13 @@ const variants = [
   { name: 'mobile-dark', scheme: 'dark', viewport: { width: 390, height: 844 } },
 ] as const;
 
+/** The hour (UTC) the Home pictures show: the evening view, whenever they are taken. */
+const shownHour = 18;
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date(new Date().setUTCHours(shownHour, 0, 0, 0)));
+});
+
 async function openDashboard(page: Page) {
   await page.goto('/');
   // The demo opens on the sign-in page with its password shown (#539).
@@ -36,6 +43,8 @@ async function openDashboard(page: Page) {
 /** Waits until widgets have loaded their data. */
 async function settle(page: Page) {
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
+  // A pointer left over a widget would show its hover controls.
+  await page.mouse.move(0, 0);
   await page.waitForTimeout(1500);
 }
 
@@ -44,15 +53,14 @@ for (const v of variants) {
     await page.emulateMedia({ colorScheme: v.scheme, reducedMotion: 'reduce' });
     await page.setViewportSize(v.viewport);
     await openDashboard(page);
-    await page.screenshot({
-      path: `${outDir}/home-${v.name}.png`,
-      fullPage: v.name.startsWith('mobile') ? false : true,
-    });
+    await page.screenshot({ path: `${outDir}/home-${v.name}.png` });
     if (v.name.startsWith('desktop')) {
+      // The server widgets show ages of measurements, which need the real time.
+      await page.clock.setFixedTime(new Date());
       await page.getByRole('button', { name: 'Server', exact: true }).click();
       await expect(page.getByText(/CPU \(\d+ cores\)/).first()).toBeVisible({ timeout: 15_000 });
       await settle(page);
-      await page.screenshot({ path: `${outDir}/server-${v.name}.png`, fullPage: true });
+      await page.screenshot({ path: `${outDir}/server-${v.name}.png` });
       // Widget picker (#104).
       await account(page, 'Edit');
       await page.getByRole('button', { name: '+ Add widget' }).click();
@@ -82,7 +90,7 @@ test('dashboard dark amber', async ({ page }) => {
   await post(page, '/api/appearance/themes/amber-dark/apply');
   try {
     await openDashboard(page);
-    await page.screenshot({ path: `${outDir}/home-amber-dark-desktop.png`, fullPage: true });
+    await page.screenshot({ path: `${outDir}/home-amber-dark-desktop.png` });
   } finally {
     // Back to the default look, so the order of the tests does not matter.
     await post(page, '/api/appearance/themes/restore');
