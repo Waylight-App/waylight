@@ -29,7 +29,7 @@ dashboard, Waylight is not the right tool today; see the
 
 ## Is a Raspberry Pi fast enough?
 
-Yes. Waylight needs around 75 MB of memory and very little CPU. A
+Yes. Waylight needs less than 85 MB of memory when idle and very little CPU. A
 Raspberry Pi 3B runs it; a Pi 4 or 5 leaves plenty of room for other
 services. The [ready-made image](raspberry-pi.md) is the easiest way to set
 one up.
