@@ -3,6 +3,7 @@ package crypto
 import (
 	"bytes"
 	"errors"
+	"sync"
 	"testing"
 )
 
@@ -22,6 +23,25 @@ func TestArgon2idRoundTrip(t *testing.T) {
 	}
 	if _, err := h.Verify("x", "$bcrypt$foo"); !errors.Is(err, ErrMalformedHash) {
 		t.Fatalf("expected ErrMalformedHash, got %v", err)
+	}
+}
+
+func TestArgon2idBoundsConcurrentHashes(t *testing.T) {
+	h := NewArgon2id(fastParams)
+	hash, _ := h.Hash("pw")
+	var wg sync.WaitGroup
+	for range 4 * maxConcurrentHashes {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if ok, err := h.Verify("pw", hash); err != nil || !ok {
+				t.Error("parallel verify failed", err)
+			}
+		}()
+	}
+	wg.Wait()
+	if len(h.slots) != 0 {
+		t.Fatalf("%d slots still held", len(h.slots))
 	}
 }
 

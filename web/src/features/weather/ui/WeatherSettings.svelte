@@ -18,8 +18,8 @@
     weather: WeatherUseCases;
     config: Record<string, unknown>;
     onsave: (config: Record<string, unknown>) => Promise<void>;
-    /** The radar widget only needs a location. */
-    mode?: 'forecast' | 'radar';
+    /** The radar widget only needs a location; the Tonight card adds pollen and UV index. */
+    mode?: 'forecast' | 'radar' | 'tonight';
     /** Saved places to choose from (#591); omitted where there are none. */
     places?: SavedPlaces;
   }
@@ -33,6 +33,9 @@
   let placeId = $state(placeIdOf(config));
   let days = $state(initial?.days ?? 3);
   let showWarnings = $state(initial?.warnings ?? true);
+  // The Tonight card shows the agenda unless switched off (#941).
+  // svelte-ignore state_referenced_locally
+  let showAgenda = $state(config['agenda'] !== false);
   // Pollen and UV index (#56): off until a region or city is chosen.
   let showHealth = $state(Boolean(initial && (initial.pollenRegion > 0 || initial.uvCity !== '')));
   let pollenRegion = $state(initial?.pollenRegion ?? 0);
@@ -94,7 +97,16 @@
       ? { pollenRegion, uvCity, pollenTypes }
       : { pollenRegion: 0, uvCity: '', pollenTypes: [] };
     const place = placeId ? { placeId } : {};
-    onsave({ ...selected, ...place, label: label.trim(), days, warnings: showWarnings, ...health });
+    const agenda = mode === 'tonight' ? { agenda: showAgenda } : {};
+    onsave({
+      ...selected,
+      ...place,
+      label: label.trim(),
+      days,
+      warnings: showWarnings,
+      ...health,
+      ...agenda,
+    });
   }
 </script>
 
@@ -144,6 +156,11 @@
     ><input type="checkbox" bind:checked={showWarnings} />
     {t('weather.show_official_weather_warnings_dwd_germa')}</label
   >
+{/if}
+{#if mode === 'tonight'}
+  <label><input type="checkbox" bind:checked={showAgenda} /> {t('weather.tonight_show_agenda')}</label>
+{/if}
+{#if mode !== 'radar'}
   <label><input type="checkbox" bind:checked={showHealth} /> {t('weather.show_pollen_uv')}</label>
   {#if showHealth}
     <fieldset class="health">

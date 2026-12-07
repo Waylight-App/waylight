@@ -58,10 +58,12 @@ type DeviceResult struct {
 	Ticket  string
 }
 
-// deviceFlow is a running flow; link is the account that links, "" to sign in.
+// deviceFlow is a running flow; link is the account that links, "" to sign
+// in; client started it.
 type deviceFlow struct {
 	code      string
 	link      string
+	client    string
 	expires   time.Time
 	interval  time.Duration
 	nextPoll  time.Time
@@ -72,14 +74,24 @@ type deviceFlow struct {
 // maxDeviceFlows bounds the flows in memory, like the pending redirects.
 const maxDeviceFlows = 64
 
+// maxDeviceFlowsPerClient bounds the running flows of one client, so a single
+// client cannot use up maxDeviceFlows for everyone else.
+const maxDeviceFlowsPerClient = 4
+
 // BeginDevice starts a device flow: to link a sign-in to linkAccount, or to
-// sign in when linkAccount is "".
-func (uc *sso) BeginDevice(ctx context.Context, linkAccount string) (DeviceFlow, error) {
+// sign in when linkAccount is "". clientKey identifies the client for the
+// per-client limit.
+func (uc *sso) BeginDevice(ctx context.Context, linkAccount, clientKey string) (DeviceFlow, error) {
 	if uc.cfg.Device == nil || uc.deps.Identities == nil {
 		return DeviceFlow{}, domain.ErrSSOUnavailable
 	}
 	if linkAccount != "" && !uc.mayLink(ctx, linkAccount) {
 		return DeviceFlow{}, domain.ErrLinkNeedsLicence
+	}
+	// Checked before the provider is asked, so a refused client causes no
+	// requests to it; checked again below because the call takes time.
+	if !uc.deviceRoomFor(clientKey, uc.deps.Clock.Now()) {
+		return DeviceFlow{}, domain.ErrTooManyAttempts
 	}
 	start, err := uc.cfg.Device.StartDevice(ctx)
 	if err != nil {
@@ -90,20 +102,37 @@ func (uc *sso) BeginDevice(ctx context.Context, linkAccount string) (DeviceFlow,
 		return DeviceFlow{}, err
 	}
 	now := uc.deps.Clock.Now()
-	f := deviceFlow{code: start.DeviceCode, link: linkAccount, expires: now.Add(start.ExpiresIn), interval: start.Interval,
+	f := deviceFlow{code: start.DeviceCode, link: linkAccount, client: clientKey, expires: now.Add(start.ExpiresIn), interval: start.Interval,
 		nextPoll: now.Add(start.Interval), userCode: start.UserCode, verifyURI: start.VerificationURI}
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
-	for k, d := range uc.devices {
-		if now.After(d.expires) {
-			delete(uc.devices, k)
-		}
-	}
-	if len(uc.devices) >= maxDeviceFlows {
+	if !uc.deviceRoomLocked(clientKey, now) {
 		return DeviceFlow{}, domain.ErrTooManyAttempts
 	}
 	uc.devices[id] = f
 	return DeviceFlow{ID: id, UserCode: f.userCode, VerificationURI: f.verifyURI, ExpiresAt: f.expires, Interval: f.interval}, nil
+}
+
+// deviceRoomFor reports whether clientKey may start another device flow.
+func (uc *sso) deviceRoomFor(clientKey string, now time.Time) bool {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+	return uc.deviceRoomLocked(clientKey, now)
+}
+
+// deviceRoomLocked drops expired flows and checks the global and the
+// per-client limit; callers hold mu.
+func (uc *sso) deviceRoomLocked(clientKey string, now time.Time) bool {
+	mine := 0
+	for k, d := range uc.devices {
+		switch {
+		case now.After(d.expires):
+			delete(uc.devices, k)
+		case d.client == clientKey:
+			mine++
+		}
+	}
+	return len(uc.devices) < maxDeviceFlows && mine < maxDeviceFlowsPerClient
 }
 
 // PollDevice asks the provider about a flow. A poll before the interval has

@@ -99,7 +99,7 @@ func TestRecurringTodosAndReminders(t *testing.T) {
 	}
 
 	// 19:00 local has passed: the reminder is sent once.
-	if n, err := NewSendDueReminders(d).Execute(ctx); err != nil || n != 1 || alerts.got[0].Kind != "reminder" || alerts.got[0].Title != "Bins out" {
+	if n, err := NewSendDueReminders(d).Execute(ctx); err != nil || n != 1 || alerts.got[0].Kind != "reminder" || kernel.RenderAlertText(alerts.got[0].Title, "") != "Bins out" {
 		t.Fatalf("reminders %d %v %+v", n, err, alerts.got)
 	}
 	if n, _ := NewSendDueReminders(d).Execute(ctx); n != 0 {

@@ -160,7 +160,7 @@ func (uc *offsite) Upload(ctx context.Context, name string) error {
 		return fmt.Errorf("load off-site settings: %w", err)
 	}
 	if err := uc.upload(ctx, s, name); err != nil {
-		uc.alerts.Alert(ctx, kernel.Alert{Kind: "backup", Title: "Off-site backup failed", Body: err.Error(), Urgent: true})
+		uc.alerts.Alert(ctx, kernel.Alert{Kind: "backup", Title: kernel.NewAlertText("Off-site backup failed"), Body: kernel.VerbatimText(err.Error()), Urgent: true})
 		return err
 	}
 	return nil

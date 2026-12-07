@@ -28,7 +28,9 @@ type PasswordReset interface {
 	Available(ctx context.Context) bool
 	// MyEmail and SetMyEmail are the signed-in account's own address.
 	MyEmail(ctx context.Context) (string, error)
-	SetMyEmail(ctx context.Context, email string) (string, error)
+	// SetMyEmail requires the current password: the address receives
+	// reset links, so whoever sets it could take the account over.
+	SetMyEmail(ctx context.Context, req SetEmailRequest) (string, error)
 	// Request sends a reset link if the name belongs to a member or guest
 	// with an address. It answers the same in every case, so it does not
 	// reveal which accounts exist or have an address.
@@ -44,17 +46,21 @@ type passwordReset struct {
 	// header of the request is never used: an attacker could set it and
 	// receive the victim's reset link (reset poisoning).
 	publicURL *url.URL
+	// requests throttles reset requests per client. It is not the login
+	// limiter, so asking for links cannot lock anyone out of signing in.
+	requests AttemptLimiter
 	// send runs the delivery; tests replace it to run synchronously.
 	send func(func())
 }
 
 // NewPasswordReset returns the self-service reset; mailer or publicURL nil
-// switches it off.
-func NewPasswordReset(deps Deps, links AccountLinkRepository, emails EmailRepository, mailer kernel.Mailer, publicURL *url.URL) PasswordReset {
+// switches it off. requests is the limiter of reset requests.
+func NewPasswordReset(deps Deps, links AccountLinkRepository, emails EmailRepository, mailer kernel.Mailer, publicURL *url.URL,
+	requests AttemptLimiter) PasswordReset {
 	if mailer == nil {
 		mailer = kernel.NoMailer{}
 	}
-	return &passwordReset{deps: deps, links: links, emails: emails, mailer: mailer, publicURL: publicURL, send: func(f func()) { go f() }}
+	return &passwordReset{deps: deps, links: links, emails: emails, mailer: mailer, publicURL: publicURL, requests: requests, send: func(f func()) { go f() }}
 }
 
 func (uc *passwordReset) Available(ctx context.Context) bool {
@@ -85,13 +91,16 @@ func (uc *passwordReset) MyEmail(ctx context.Context) (string, error) {
 	return uc.emails.Get(ctx, id)
 }
 
-func (uc *passwordReset) SetMyEmail(ctx context.Context, raw string) (string, error) {
+func (uc *passwordReset) SetMyEmail(ctx context.Context, req SetEmailRequest) (string, error) {
 	id, err := self(ctx)
 	if err != nil {
 		return "", err
 	}
-	email, err := domain.NormaliseEmail(raw)
+	email, err := domain.NormaliseEmail(req.Email)
 	if err != nil {
+		return "", err
+	}
+	if err := uc.deps.confirmPassword(ctx, id, req.Password, req.ClientKey); err != nil {
 		return "", err
 	}
 	if err := uc.emails.Set(ctx, id, email); err != nil {
@@ -104,12 +113,13 @@ func (uc *passwordReset) SetMyEmail(ctx context.Context, raw string) (string, er
 
 func (uc *passwordReset) Request(ctx context.Context, name, clientKey string) error {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(clientKey, now) {
+	if !uc.requests.Begin(clientKey, now) {
 		return domain.ErrTooManyAttempts
 	}
+	defer uc.requests.End(clientKey)
 	// Every request counts against the client, found or not, so the
 	// endpoint cannot be used to send mail in bulk.
-	uc.deps.Limiter.RecordFailure(clientKey, now)
+	uc.requests.RecordFailure(clientKey, "", now)
 	if !uc.Available(ctx) {
 		return domain.ErrResetUnavailable
 	}

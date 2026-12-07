@@ -18,6 +18,8 @@ import type {
 } from '../../domain/weather';
 import type { WeatherGateway } from '../../usecase/weatherUseCases';
 
+const optionalDate = (s: string | null | undefined) => (s ? new Date(s) : null);
+
 /** WeatherGateway backed by the REST API. */
 export class WeatherApi implements WeatherGateway {
   constructor(private readonly http: HttpClient) {}
@@ -32,6 +34,7 @@ export class WeatherApi implements WeatherGateway {
       windDirection: typeof dto.windDirection === 'number' ? dto.windDirection : null,
       code: dto.weatherCode,
       isDay: dto.isDay,
+      timeZone: dto.timezone,
       hours: dto.hours.map((h) => ({
         time: new Date(h.time),
         temperature: h.temperature,
@@ -83,7 +86,11 @@ export class WeatherApi implements WeatherGateway {
     const d = await this.http.get<HealthDTO>(`/api/weather/health?${q}`);
     return {
       pollen: d.pollen
-        ? { regionName: d.pollen.region.name, days: d.pollen.days.map((x) => ({ ...x }) as PollenDay) }
+        ? {
+            regionName: d.pollen.region.name,
+            days: d.pollen.days.map((x) => ({ ...x }) as PollenDay),
+            updatedAt: optionalDate(d.pollen.updatedAt),
+          }
         : null,
       uv: d.uv
         ? {
@@ -92,6 +99,7 @@ export class WeatherApi implements WeatherGateway {
             tomorrow: d.uv.tomorrow,
             todayLevel: d.uv.todayLevel as UVLevel,
             tomorrowLevel: d.uv.tomorrowLevel as UVLevel,
+            updatedAt: optionalDate(d.uv.updatedAt),
           }
         : null,
     };

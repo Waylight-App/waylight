@@ -4,7 +4,7 @@ import { extractDue } from './dates';
 export type QuickCommand =
   | { kind: 'todo'; title: string; due: string }
   | { kind: 'note'; title: string }
-  | { kind: 'bookmark'; url: string; title: string }
+  | { kind: 'bookmark'; url: string; title: string; folderId?: string }
   | { kind: 'restart'; target: string }
   | { kind: 'wake'; target: string };
 

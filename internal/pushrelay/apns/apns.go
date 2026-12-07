@@ -8,6 +8,7 @@ import (
 	"crypto"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -102,7 +103,13 @@ func (s *Sender) Send(ctx context.Context, token string, payload []byte) error {
 	req.Header.Set("apns-priority", "10")
 	res, err := s.client.Do(req)
 	if err != nil {
-		return err
+		// The request URL holds the device token, which must never reach
+		// the log (ADR 0025), so only the cause is kept.
+		var uerr *url.Error
+		if errors.As(err, &uerr) {
+			err = uerr.Err
+		}
+		return fmt.Errorf("apns: %w", err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusOK {

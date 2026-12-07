@@ -15,7 +15,8 @@ export function captureCommand(f: CaptureForm, today: Date): QuickCommand | null
     case 'bookmark': {
       const url = normaliseUrl(f.url);
       if (!url) return null;
-      return { kind: 'bookmark', url, title: title || new URL(url).hostname };
+      const bookmark = { kind: 'bookmark' as const, url, title: title || new URL(url).hostname };
+      return f.folderId ? { ...bookmark, folderId: f.folderId } : bookmark;
     }
     case 'todo': {
       if (!title) return null;

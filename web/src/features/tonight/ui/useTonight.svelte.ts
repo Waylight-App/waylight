@@ -1,6 +1,7 @@
 import { SvelteDate } from 'svelte/reactivity';
 import { errorMessage } from '../../../shared/api-client/http';
 import { usePolling } from '../../../shared/refresh';
+import { emptyAgenda, type TonightAgenda } from '../domain/outlook';
 import type { TonightWarning, TonightWeather } from '../domain/tonight';
 import type { TonightUseCases } from '../usecase/tonightUseCases';
 
@@ -12,13 +13,18 @@ const TICK_MS = 10_000;
 /**
  * Loads the weather and warnings for the card and keeps the time current.
  * Call it while the component initialises; both the full and the compact
- * view use it, so they load the same data the same way.
+ * view use it, so they load the same data the same way. Only the full view
+ * asks for the agenda of the outlook.
  */
-export function useTonight(source: () => { tonight: TonightUseCases; config: Record<string, unknown> }) {
+export function useTonight(
+  source: () => { tonight: TonightUseCases; config: Record<string, unknown> },
+  withAgenda = false,
+) {
   const poll = usePolling();
   const now = new SvelteDate();
   let weather = $state<TonightWeather | null>(null);
   let warnings = $state<TonightWarning[]>([]);
+  let agenda = $state<TonightAgenda>(emptyAgenda());
   let loaded = $state(false);
   let error = $state('');
 
@@ -52,7 +58,22 @@ export function useTonight(source: () => { tonight: TonightUseCases; config: Rec
     );
   });
 
+  $effect(() => {
+    if (!withAgenda) return;
+    const { tonight, config } = source();
+    return poll(
+      () =>
+        tonight.agenda(config).then((a) => {
+          agenda = a;
+        }),
+      POLL_MS,
+    );
+  });
+
   return {
+    get agenda() {
+      return agenda;
+    },
     get now() {
       return now;
     },

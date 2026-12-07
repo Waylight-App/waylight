@@ -31,9 +31,13 @@ type AccountCounter interface {
 }
 
 // Licensing is what ee/ features ask (input port): how far may a feature be
-// used right now. It never fails; anything unexpected means LevelNone.
+// used right now. Level never fails; anything unexpected means LevelNone,
+// which hides a feature. CheckLevel reports a failure to read the key or to
+// count the accounts instead, for features whose absence weakens security
+// rules and that must therefore fail closed.
 type Licensing interface {
 	Level(ctx context.Context, feature string) domain.Level
+	CheckLevel(ctx context.Context, feature string) (domain.Level, error)
 }
 
 // Errors of the settings use cases.
@@ -134,15 +138,28 @@ func (s *Service) forget() {
 
 // Level implements Licensing.
 func (s *Service) Level(ctx context.Context, feature string) domain.Level {
+	// Level means LevelNone on any failure; CheckLevel returns LevelNone then.
+	level, _ := s.CheckLevel(ctx, feature)
+	return level
+}
+
+// CheckLevel implements Licensing. No key and an invalid key are no licence,
+// not a failure: they do not go away by trying again.
+func (s *Service) CheckLevel(ctx context.Context, feature string) (domain.Level, error) {
 	l, _, err := s.current(ctx)
-	if err != nil || l == nil {
-		return domain.LevelNone
+	switch {
+	case errors.Is(err, domain.ErrMalformed), errors.Is(err, domain.ErrSignature):
+		return domain.LevelNone, nil
+	case err != nil:
+		return domain.LevelNone, err
+	case l == nil:
+		return domain.LevelNone, nil
 	}
 	accounts, err := s.d.Accounts.CountLicensedAccounts(ctx)
 	if err != nil {
-		return domain.LevelNone
+		return domain.LevelNone, fmt.Errorf("count accounts: %w", err)
 	}
-	return domain.LevelOf(l, domain.Evaluate(l, s.d.Clock.Now(), accounts), feature)
+	return domain.LevelOf(l, domain.Evaluate(l, s.d.Clock.Now(), accounts), feature), nil
 }
 
 // Levels returns the level of every known feature, for the interface.

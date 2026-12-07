@@ -57,7 +57,7 @@ func (a *Account) ConfirmTOTP(step int64, recoveryCodes []string) error {
 	}
 	a.totp = TOTP{Secret: a.totp.PendingSecret, LastStep: step}
 	for _, c := range recoveryCodes {
-		a.totp.RecoveryCodes = append(a.totp.RecoveryCodes, hashRecoveryCode(c))
+		a.totp.RecoveryCodes = append(a.totp.RecoveryCodes, HashRecoveryCode(c))
 	}
 	return nil
 }
@@ -73,7 +73,7 @@ func (a *Account) AcceptStep(step int64) error {
 
 // UseRecoveryCode consumes a recovery code; each code works once.
 func (a *Account) UseRecoveryCode(code string) error {
-	h := hashRecoveryCode(code)
+	h := HashRecoveryCode(code)
 	i := slices.Index(a.totp.RecoveryCodes, h)
 	if i < 0 {
 		return ErrInvalidTOTPCode
@@ -82,33 +82,48 @@ func (a *Account) UseRecoveryCode(code string) error {
 	return nil
 }
 
-// DisableTOTP removes the second factor.
-func (a *Account) DisableTOTP() error {
+// DisableTOTP removes the TOTP secret. keepRecoveryCodes keeps the unused
+// recovery codes, for an account whose passkeys remain a second factor:
+// the codes are its way in when no passkey is at hand.
+func (a *Account) DisableTOTP(keepRecoveryCodes bool) error {
 	if !a.TOTPEnabled() {
 		return ErrTOTPNotEnabled
 	}
+	codes := a.totp.RecoveryCodes
 	a.totp = TOTP{}
+	if keepRecoveryCodes {
+		a.totp.RecoveryCodes = codes
+	}
 	return nil
 }
+
+// Lengths of a normalised recovery code: codes issued today have 16
+// characters; codes issued before keep working with 8.
+const (
+	recoveryCodeLength       = 16
+	legacyRecoveryCodeLength = 8
+)
 
 // IsRecoveryCodeFormat reports whether input looks like a recovery code
 // rather than a 6-digit TOTP code.
 func IsRecoveryCodeFormat(input string) bool {
-	return len(normaliseRecoveryCode(input)) == 8
+	n := len(normaliseRecoveryCode(input))
+	return n == recoveryCodeLength || n == legacyRecoveryCodeLength
 }
 
 func normaliseRecoveryCode(code string) string {
 	return strings.ToLower(strings.NewReplacer("-", "", " ", "").Replace(strings.TrimSpace(code)))
 }
 
-func hashRecoveryCode(code string) TokenHash { return HashToken(normaliseRecoveryCode(code)) }
+// HashRecoveryCode returns the stored form of a recovery code.
+func HashRecoveryCode(code string) TokenHash { return HashToken(normaliseRecoveryCode(code)) }
 
 // IssueRecoveryCodes replaces the recovery codes, e.g. when the first
 // passkey is registered on an account without TOTP.
 func (a *Account) IssueRecoveryCodes(codes []string) {
 	a.totp.RecoveryCodes = nil
 	for _, c := range codes {
-		a.totp.RecoveryCodes = append(a.totp.RecoveryCodes, hashRecoveryCode(c))
+		a.totp.RecoveryCodes = append(a.totp.RecoveryCodes, HashRecoveryCode(c))
 	}
 }
 

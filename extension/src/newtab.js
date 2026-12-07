@@ -1,14 +1,13 @@
 import { dashboardUrl, healthUrl } from './url.js';
-import { loadBase, loadMode, saveMode } from './storage.js';
+import { loadBase, loadMode } from './storage.js';
 import { LOCAL_APP, startTarget } from './start.js';
 
 // The new tab: the dashboard on the user's server, the bundled app in local
-// mode (ADR 0019), or a choice between the two. The health check is a
+// mode (ADR 0019), or the setup page that explains both. The health check is a
 // no-cors request, so the extension needs no host permission; an opaque
 // answer is enough to know the server is there.
 const message = document.getElementById('message');
 const retry = document.getElementById('retry');
-const choose = document.getElementById('choose');
 
 function show(text) {
   message.textContent = text;
@@ -23,8 +22,7 @@ async function go() {
     return;
   }
   if (target === 'choose') {
-    show('Use Waylight right here in your browser, or connect it to your own server.');
-    choose.hidden = false;
+    location.replace('options.html');
     return;
   }
   try {
@@ -40,14 +38,4 @@ async function go() {
 }
 
 retry.addEventListener('click', () => location.reload());
-document.getElementById('local').addEventListener('click', async () => {
-  await saveMode('local');
-  location.replace(LOCAL_APP);
-});
-for (const id of ['options', 'server']) {
-  document.getElementById(id).addEventListener('click', (e) => {
-    e.preventDefault();
-    (globalThis.browser ?? globalThis.chrome).runtime.openOptionsPage();
-  });
-}
 go();

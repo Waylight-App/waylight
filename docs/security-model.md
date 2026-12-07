@@ -16,8 +16,9 @@ component can and cannot do.
   logged so the list can be tuned. Do not forward the port on your router;
   use a VPN such as WireGuard for remote access.
 - **Sign-in.** Passwords are hashed with Argon2id. Sign-ins are limited to
-  five attempts per 15 minutes per address, with a growing lockout after
-  that. Two-factor authentication uses TOTP (RFC 6238) with ten one-time
+  five attempts per 15 minutes per address (IPv6 per /64 network), with a
+  growing lockout after that; only two password checks run at a time.
+  Reset-link requests have their own limit. Two-factor authentication uses TOTP (RFC 6238) with ten one-time
   recovery codes; the TOTP secret is encrypted at rest, recovery codes are
   stored hashed and cannot be reused. Passkeys work as a second factor
   behind HTTPS.

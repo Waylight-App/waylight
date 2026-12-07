@@ -31,8 +31,10 @@ func init() {
 			c.do(http.MethodPost, "/api/birthdays", obj{"name": "Anna", "month": 2, "day": 30}, http.StatusUnprocessableEntity)
 			c.do(http.MethodPost, "/api/birthdays", obj{"name": "Anna", "month": 2, "day": 29, "year": 1992}, http.StatusCreated)
 
-			// vCard import: Anna is already there, Bernd is new.
-			vcf := "BEGIN:VCARD\r\nFN:Anna\r\nBDAY:1992-02-29\r\nEND:VCARD\r\nBEGIN:VCARD\r\nFN:Bernd\r\nBDAY:--12-01\r\nEND:VCARD\r\n"
+			// vCard import: Anna is already there, Bernd is new. His birthday lies
+			// ahead of today's so the CardDAV contact stays first in the list.
+			bernd := time.Now().AddDate(0, 0, 10).Format("01-02")
+			vcf := "BEGIN:VCARD\r\nFN:Anna\r\nBDAY:1992-02-29\r\nEND:VCARD\r\nBEGIN:VCARD\r\nFN:Bernd\r\nBDAY:--" + bernd + "\r\nEND:VCARD\r\n"
 			req, _ := http.NewRequestWithContext(context.Background(), http.MethodPost, c.base+"/api/birthdays/import", bytes.NewBufferString(vcf))
 			req.Header.Set("Content-Type", "text/vcard")
 			req.Header.Set("X-CSRF-Token", c.csrf)

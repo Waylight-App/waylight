@@ -57,9 +57,10 @@ It works in Chrome, Edge and Firefox:
    - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose *Load
      Temporary Add-on* and select `manifest.json`; Firefox removes temporary
      add-ons on restart.
-3. Open a new tab and choose *Use without a server* or *Connect my server*.
-   For a server, enter the address of your dashboard in the options, for
-   example `http://homeserver:8090`.
+3. Open a new tab. The setup page offers two ways to start: *Start in this
+   browser*, or enter the address of your dashboard, for example
+   `http://homeserver:8090`, and choose *Connect*. The same page opens later
+   from the extension's options.
 
 ### Without a server
 
@@ -73,7 +74,7 @@ is lost when you remove the extension.
 To move to a server later, open the extension's options, choose *Download my
 data*, and import the file on the server under *Settings → Transfer*. The
 import replaces the server's dashboard and appearance with what you made in
-the browser. Then switch the options to *With my Waylight server*.
+the browser. Then enter the server's address in the options and choose *Connect*.
 
 The extension asks for three permissions: `storage` for the address and the mode,
 `contextMenus` for the menu entry and `activeTab` to read the URL and title
@@ -81,7 +82,9 @@ of the tab you save, only at the moment you click. It has no access to other
 sites, injects no scripts into pages and sends nothing to anyone but your own
 dashboard ([privacy of the extension](extension-privacy.md)). Its only
 request of its own checks whether your dashboard is reachable; if it is
-not, the new tab says so.
+not, the new tab says so. The extension declares its own content security
+policy so that Firefox does not rewrite this check to https for a server
+that only speaks http.
 
 Chrome keeps the cursor in the address bar on a new tab. Click into the page
 or press `/` to search there.

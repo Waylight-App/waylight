@@ -206,6 +206,7 @@ func New(cfg Config, d Deps) (*Module, error) {
 			d.Log.Warn("auth: remove the linked sign-ins of a deleted account", "err", err)
 		}
 	})
+	apiTokens := gateway.NewTokenRepository(d.DB)
 	sso := newSSO(deps, cfg.SSO)
 	accountLinks := usecase.NewAccountLinks(deps, gateway.NewAccountLinkRepository(d.DB))
 	if sso != nil {
@@ -226,8 +227,8 @@ func New(cfg Config, d Deps) (*Module, error) {
 		Kiosks:       kiosks,
 		AccountLinks: accountLinks,
 		PasswordReset: usecase.NewPasswordReset(deps, gateway.NewAccountLinkRepository(d.DB), gateway.NewEmailRepository(d.DB),
-			d.Mailer, cfg.PublicURL),
-		APITokens:      usecase.NewAPITokens(deps, gateway.NewTokenRepository(d.DB)),
+			d.Mailer, cfg.PublicURL, gateway.NewAttemptLimiter(domain.DefaultLoginThrottle)),
+		APITokens:      usecase.NewAPITokens(deps, apiTokens),
 		AppSessions:    usecase.NewAppSessions(deps, gateway.NewPairingCodeRepository(d.DB)),
 		SSO:            sso,
 		Passkeys:       usecase.NewPasskeys(deps),
@@ -242,7 +243,7 @@ func New(cfg Config, d Deps) (*Module, error) {
 			WithProxyAuth(controller.ProxyAuth{Header: cfg.SSO.ProxyHeader, Proxies: cfg.SSO.TrustedProxies}),
 		status:       status,
 		purge:        usecase.NewPurgeExpiredSessions(sessions, d.Clock),
-		reset:        usecase.NewResetAccount(accounts, sessions),
+		reset:        usecase.NewResetAccount(deps, apiTokens),
 		security:     securityLog,
 		kiosks:       kiosks,
 		confirm:      usecase.NewConfirmIdentity(deps),

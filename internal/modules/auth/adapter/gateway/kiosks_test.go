@@ -72,6 +72,16 @@ func TestKioskRepository(t *testing.T) {
 	if got, _ := r.Get(ctx, "k1"); !got.LastUsedAt.Equal(now) || got.LastUsedIP != "192.168.1.5" {
 		t.Fatalf("%+v", got)
 	}
+	later := now.Add(time.Hour)
+	if err := r.RecordUse(ctx, "k1", domain.HashToken("secret"), later, "192.168.1.6"); !errors.Is(err, domain.ErrKioskNotFound) {
+		t.Fatalf("use of a replaced link: %v", err)
+	}
+	if err := r.RecordUse(ctx, "k1", domain.HashToken("new"), later, "192.168.1.6"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := r.Get(ctx, "k1"); !got.LastUsedAt.Equal(later) || got.LastUsedIP != "192.168.1.6" || got.TokenHash != domain.HashToken("new") || got.Options != k.Options {
+		t.Fatalf("%+v", got)
+	}
 	_ = r.Delete(ctx, "k1")
 	if _, err := r.Get(ctx, "k1"); !errors.Is(err, domain.ErrKioskNotFound) {
 		t.Fatal(err)

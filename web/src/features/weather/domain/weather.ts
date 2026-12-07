@@ -43,8 +43,16 @@ export interface PollenDay {
 
 /** Pollen and UV index of a widget; a part is null when not configured or unknown. */
 export interface HealthReport {
-  pollen: { regionName: string; days: PollenDay[] } | null;
-  uv: { city: string; today: number; tomorrow: number; todayLevel: UVLevel; tomorrowLevel: UVLevel } | null;
+  /** updatedAt is when the feed was issued; its today and tomorrow count from that day. */
+  pollen: { regionName: string; days: PollenDay[]; updatedAt: Date | null } | null;
+  uv: {
+    city: string;
+    today: number;
+    tomorrow: number;
+    todayLevel: UVLevel;
+    tomorrowLevel: UVLevel;
+    updatedAt: Date | null;
+  } | null;
 }
 
 /** Selectable DWD pollen regions and UV cities. */
@@ -104,6 +112,8 @@ export interface Forecast {
   windDirection: number | null;
   code: number;
   isDay: boolean;
+  /** IANA time zone of the place; empty when the source has none. */
+  timeZone: string;
   /** The next hours, starting with the current one. */
   hours: ForecastHour[];
   /** Null when no precipitation is due. */
@@ -263,6 +273,23 @@ const conditions: Record<number, Condition> = {
   96: { label: 'weather.cond.thunderstorm_with_hail', icon: 'thunder' },
   99: { label: 'weather.cond.thunderstorm_with_hail', icon: 'thunder' },
 };
+
+/** WMO codes of freezing drizzle and freezing rain. */
+const FREEZING_CODES: ReadonlySet<number> = new Set([56, 57, 66, 67]);
+/** WMO codes of a clear and a mainly clear sky. */
+const CLEAR_CODES: ReadonlySet<number> = new Set([0, 1]);
+
+/** Whether a WMO code is freezing drizzle or freezing rain. */
+export const isFreezing = (code: number): boolean => FREEZING_CODES.has(code);
+
+/** WMO codes of snowfall; mirrors isSnow on the server. */
+const SNOW_CODES: ReadonlySet<number> = new Set([71, 73, 75, 77, 85, 86]);
+
+/** Whether a WMO code is snowfall. */
+export const isSnow = (code: number): boolean => SNOW_CODES.has(code);
+
+/** Whether a WMO code means a clear or mainly clear sky. */
+export const isClearSky = (code: number): boolean => CLEAR_CODES.has(code);
 
 /** Night versions of the icons that show the sun. */
 const atNight: Partial<Record<WeatherIcon, WeatherIcon>> = {

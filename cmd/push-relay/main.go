@@ -78,6 +78,8 @@ func run(ctx context.Context, log *slog.Logger) error {
 			Mailbox: st,
 			Hub:     hub,
 			Gate:    &stream.Gate{MaxPerClient: 20, MaxTotal: 20000},
+			// Room for the stream requests of two minutes at a high rate.
+			Replays: &stream.Replays{Max: 100000},
 			// Reconnects back off on the device; this only stops floods.
 			Opens: &pushrelay.Window{Max: 600, Period: time.Hour},
 		},

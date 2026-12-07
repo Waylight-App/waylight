@@ -15,7 +15,8 @@ you can:
   get ten recovery codes, each usable once instead of a code. Download them
   and keep them outside Waylight;
 - add passkeys as a second factor, if Waylight runs behind HTTPS with
-  `PUBLIC_URL` set (see [reverse proxy](reverse-proxy.md#passkeys));
+  `PUBLIC_URL` set (see [reverse proxy](reverse-proxy.md#passkeys)).
+  Removing one asks for your current password;
 - see every signed-in session with its device and last use, and sign out a
   single session or all others;
 
@@ -25,7 +26,8 @@ from a new device and a lockout are also pushed to your phone.
 
 After five failed sign-ins from one address within 15 minutes, further
 attempts from that address are refused for a while, and the wait grows with
-every new failure.
+every new failure. IPv6 addresses count per /64 network. A successful
+sign-in clears only the failures against the account that signed in.
 
 If you already run an identity provider such as Authelia, Authentik, Keycloak
 or Pocket ID, the owner can sign in through it instead. See
@@ -59,6 +61,11 @@ Two details are worth knowing:
 - A guest sees the data of every widget on a shared tab. If a tab holds your
   calendar, the guest sees your appointments. Build a separate tab for
   guests rather than sharing your personal one.
+- The Tonight card shows appointments, to-dos, waste collection and
+  services that are down in its outlook, also on guest and kiosk displays.
+  Switch *Show appointments, to-dos, waste collection and services* off in
+  the card's settings to keep them off a shared tab; the card then shows
+  weather lines only and the server refuses that data to the guest.
 - The server enforces the read-only rule centrally, for every request, not
   only by hiding buttons. New features are closed to guests until they are
   explicitly allowed. [ADR 0012](adr/0012-owner-and-guest-roles.md) has the
@@ -206,7 +213,9 @@ The link does not sign anyone in. After setting the password, the person
 signs in normally, including the second factor if one is set up.
 
 **Reset by e-mail:** members and guests can store an e-mail address under
-*Settings → Account → E-mail for password reset*. On the sign-in page,
+*Settings → Account → E-mail for password reset*; changing it asks for the
+current password, unless the account has only ever signed in through the
+identity provider. On the sign-in page,
 *Sign in as guest or member → Forgot your password?* then sends a reset link
 to that address. This needs two things on the instance:
 

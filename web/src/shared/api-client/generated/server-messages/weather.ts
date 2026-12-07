@@ -16,7 +16,7 @@ export const serverMessages = {
   srv_9f8d7b03da2db18b: "Light rain",
   srv_fd8baefca48339ea: "Light snow",
   srv_5ae1ab5870ccaffa: "Mainly clear",
-  srv_86d4e80701f9be1d: "One card with the time, the date, the current weather, the active weather warning and the next four days.",
+  srv_224c5cce81edf6a3: "One card with the time, the date, the current weather, the active weather warning and the next four days, plus a short outlook on tonight and tomorrow morning.",
   srv_25ba727a1f2b2d3d: "Open the widget settings and pick a saved place or search for one. No account or key is needed.",
   srv_be0f83762b83b0e6: "Open the widget settings and pick a saved place or search for one. Small and strip tiles show the time, the temperature and a dot for a warning.",
   srv_7b93225b8681a679: "Open the widget settings and pick the place the map should centre on.",

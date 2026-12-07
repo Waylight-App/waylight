@@ -23,6 +23,7 @@ type Module struct {
 	modules.Transferable
 	handlers  *controller.Handlers
 	seed      usecase.SeedSampleData
+	localize  usecase.LocalizeSampleData
 	reminders usecase.SendDueReminders
 	list      usecase.ListTodos
 	clock     kernel.Clock
@@ -42,6 +43,11 @@ func (m *Module) Jobs() []modules.Job {
 // SeedSampleData implements modules.Seeder.
 func (m *Module) SeedSampleData(ctx context.Context) error { return m.seed.Execute(ctx) }
 
+// LocalizeSampleData implements modules.SampleLocalizer (#925).
+func (m *Module) LocalizeSampleData(ctx context.Context, language string) error {
+	return m.localize.Execute(ctx, language)
+}
+
 // New builds the to-do module. Reminders are delivered to alerts (the
 // notifications module, kind "reminder") in the server's time zone.
 // External lists (#169) use client for CalDAV and cipher for their
@@ -54,7 +60,7 @@ func New(db *sql.DB, clock kernel.Clock, ids kernel.IDGenerator, alerts kernel.A
 		Sources: gateway.NewSourceRepository(db, cipher), OAuth: newOAuthPort(client, publicURL, clock.Now)}
 	d.Providers = gateway.NewProviders(client, usecase.NewTokenSource(d))
 	list := usecase.NewListTodos(d)
-	return &Module{Transferable: modules.Transferable{DB: db, Tables: gateway.TransferTables}, seed: usecase.NewSeedSampleData(d), seedDemo: func(ctx context.Context) error { return usecase.SeedDemo(ctx, d) },
+	return &Module{Transferable: modules.Transferable{DB: db, Tables: gateway.TransferTables}, seed: usecase.NewSeedSampleData(d), localize: usecase.NewLocalizeSampleData(d), seedDemo: func(ctx context.Context) error { return usecase.SeedDemo(ctx, d) },
 		reminders: usecase.NewSendDueReminders(d), list: list, clock: clock, handlers: controller.NewHandlers(controller.UseCases{
 			List: list, Create: usecase.NewCreateTodo(d), Update: usecase.NewUpdateTodo(d),
 			Delete: usecase.NewDeleteTodo(d), ClearCompleted: usecase.NewClearCompleted(d), Sources: usecase.NewSources(d),

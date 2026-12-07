@@ -63,6 +63,18 @@ func New(db *sql.DB, clock kernel.Clock, ids kernel.IDGenerator) *Module {
 // Preset is an organisation's colour scheme; see usecase.Preset.
 type Preset = usecase.Preset
 
+// Language returns the owner's interface language ("de", "en" or empty for
+// the browser's), which alerts are written in (#928). Alerts are for the
+// instance, so the account of the request that caused one does not count:
+// without a principal the settings of the owner apply.
+func (m *Module) Language(context.Context) string {
+	a, err := m.get.Execute(context.Background())
+	if err != nil {
+		return ""
+	}
+	return a.Language
+}
+
 // SetPresetSource sets where the organisation's colour scheme comes from
 // (the branding, #305); without it every account keeps its own.
 func (m *Module) SetPresetSource(src func(ctx context.Context) (Preset, bool)) {
