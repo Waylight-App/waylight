@@ -31,9 +31,11 @@ func TestAgendaKeepsOnlyTheNextDays(t *testing.T) {
 	date := func(d int) time.Time { return time.Date(2026, 12, d, 0, 0, 0, 0, time.UTC) }
 	src := fakeAgendaSource{
 		events: []domain.AgendaEvent{
-			{Title: "past", Start: now.Add(-time.Hour)},
-			{Title: "dentist", Start: now.Add(13 * time.Hour)},
-			{Title: "next week", Start: now.Add(7 * 24 * time.Hour)},
+			{Title: "past", Start: now.Add(-time.Hour), End: now},
+			{Title: "running", Start: now.Add(-time.Hour), End: now.Add(time.Hour)},
+			{Title: "holiday", Start: date(2), End: date(3), AllDay: true},
+			{Title: "dentist", Start: now.Add(13 * time.Hour), End: now.Add(14 * time.Hour)},
+			{Title: "next week", Start: now.Add(7 * 24 * time.Hour), End: now.Add(8 * 24 * time.Hour)},
 		},
 		todos: []domain.AgendaTodo{{Title: "old", Due: date(1)}, {Title: "taxes", Due: date(3)}, {Title: "later", Due: date(20)}},
 		collections: []domain.AgendaCollection{
@@ -43,7 +45,7 @@ func TestAgendaKeepsOnlyTheNextDays(t *testing.T) {
 		down: []string{"NAS"},
 	}
 	a := NewAgenda(func() AgendaSource { return src }, &stepClock{now: now}).Agenda(context.Background())
-	if len(a.Events) != 1 || a.Events[0].Title != "dentist" {
+	if len(a.Events) != 3 || a.Events[0].Title != "running" || a.Events[2].Title != "dentist" || a.CalendarMissing {
 		t.Fatalf("events = %+v", a.Events)
 	}
 	if len(a.Todos) != 1 || a.Todos[0].Title != "taxes" {
@@ -61,6 +63,14 @@ func TestAgendaLeavesAFailingPartEmpty(t *testing.T) {
 	src := fakeAgendaSource{eventsErr: errors.New("caldav down"), down: []string{"NAS"}}
 	a := NewAgenda(func() AgendaSource { return src }, &stepClock{now: time.Now()}).Agenda(context.Background())
 	if a.Events != nil || len(a.ServicesDown) != 1 {
+		t.Fatalf("agenda = %+v", a)
+	}
+}
+
+func TestAgendaReportsAMissingCalendar(t *testing.T) {
+	src := fakeAgendaSource{eventsErr: domain.ErrNoCalendar}
+	a := NewAgenda(func() AgendaSource { return src }, &stepClock{now: time.Now()}).Agenda(context.Background())
+	if !a.CalendarMissing || a.Events != nil {
 		t.Fatalf("agenda = %+v", a)
 	}
 }

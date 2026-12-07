@@ -12,6 +12,8 @@
   import { type OutlookLine, outlook } from '../domain/outlook';
   import type { TonightUseCases } from '../usecase/tonightUseCases';
   import { useTonight } from './useTonight.svelte';
+  import { appointmentText } from './appointmentText';
+  import { useOpenSettings } from '../../../shared/ui/settingsLink';
   import WidgetHeader from '../../../shared/ui/WidgetHeader.svelte';
   import Icon from '../../../shared/ui/icons/Icon.svelte';
   import { warningLabel } from '../../../shared/weather/warningLabel';
@@ -26,6 +28,7 @@
   }
   let { tonight, config, icon }: Props = $props();
 
+  const openSettings = useOpenSettings();
   const cfg = $derived(parseTonightConfig(config));
   const data = useTonight(() => ({ tonight, config }), true);
   const warning = $derived(worstWarning(data.warnings));
@@ -55,23 +58,18 @@
           ? { icon: 'snowflake', text: t('tonight.evening_snow', wet) }
           : { icon: 'rain', text: t('tonight.evening_rain', wet) };
       }
-      case 'events': {
-        const text = t('tonight.event', { time: time(l.first.start), title: l.first.title });
-        return {
-          icon: 'calendar',
-          text: l.more > 0 ? `${text} · ${t('tonight.more_warnings', { n: l.more })}` : text,
-        };
+      case 'event': {
+        const text = appointmentText(l.event, l.tomorrow, time);
+        const parts = [text];
+        if (l.wakeAt) parts.push(t('tonight.wake_up', { time: time(l.wakeAt) }));
+        if (l.more > 0) parts.push(t('tonight.more_warnings', { n: l.more }));
+        return { icon: l.wakeAt ? 'bell' : 'calendar', text: parts.join(' · ') };
       }
+      case 'connect_calendar':
+        return { icon: 'calendar', text: t('tonight.connect_calendar') };
       case 'morning': {
         const key = l.ice ? 'tonight.morning_ice' : l.frost ? 'tonight.morning_frost' : 'tonight.morning';
         return { icon: l.ice || l.frost ? 'snowflake' : 'sun', text: t(key, { t: degrees(l.min) }) };
-      }
-      case 'first_event': {
-        const text = t('tonight.first_event', { time: time(l.event.start), title: l.event.title });
-        return {
-          icon: 'bell',
-          text: l.wakeAt ? `${text} · ${t('tonight.wake_up', { time: time(l.wakeAt) })}` : text,
-        };
       }
       case 'waste':
         return { icon: 'trash', text: t('tonight.waste', { labels: list(l.labels) }) };
@@ -142,11 +140,17 @@
     <div class="outlook-box">
       <!-- Lines come by priority; those that do not fit wrap into a hidden column. -->
       <ul class="outlook" aria-label={t('tonight.outlook')}>
-        {#each lines as l (l.kind)}
+        {#each lines as l, i (l.kind === 'event' ? `event-${i}` : l.kind)}
           {@const d = describeLine(l)}
           <li data-kind={l.kind}>
             <span class="muted line-icon"><Icon name={d.icon} size={16} /></span>
-            <span class="text">{d.text}</span>
+            {#if l.kind === 'connect_calendar' && openSettings}
+              <button type="button" class="text connect" onclick={() => openSettings('calendar')}>
+                {d.text}
+              </button>
+            {:else}
+              <span class="text">{d.text}</span>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -286,6 +290,16 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .connect {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-lit-accent);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .days {
     list-style: none;

@@ -6,10 +6,13 @@ import (
 	"waylight/internal/modules/weather/domain"
 )
 
-// AgendaEventDTO is a timed appointment.
+// AgendaEventDTO is an appointment: RFC 3339 instants, or dates (YYYY-MM-DD,
+// end exclusive) for all-day events.
 type AgendaEventDTO struct {
-	Title string    `json:"title"`
-	Start time.Time `json:"start"`
+	Title  string `json:"title"`
+	Start  string `json:"start"`
+	End    string `json:"end"`
+	AllDay bool   `json:"allDay"`
 }
 
 // AgendaTodoDTO is an open to-do; due is a calendar day (YYYY-MM-DD).
@@ -26,22 +29,29 @@ type AgendaCollectionDTO struct {
 
 // AgendaDTO is returned by GET /api/weather/tonight/agenda (#941).
 type AgendaDTO struct {
-	Events       []AgendaEventDTO      `json:"events"`
-	Todos        []AgendaTodoDTO       `json:"todos"`
-	Collections  []AgendaCollectionDTO `json:"collections"`
-	ServicesDown []string              `json:"servicesDown"`
+	CalendarMissing bool                  `json:"calendarMissing"`
+	Events          []AgendaEventDTO      `json:"events"`
+	Todos           []AgendaTodoDTO       `json:"todos"`
+	Collections     []AgendaCollectionDTO `json:"collections"`
+	ServicesDown    []string              `json:"servicesDown"`
 }
 
 // Agenda maps the outlook's agenda; empty parts are empty lists, not null.
 func Agenda(a domain.Agenda) AgendaDTO {
 	dto := AgendaDTO{
-		Events:       make([]AgendaEventDTO, 0, len(a.Events)),
-		Todos:        make([]AgendaTodoDTO, 0, len(a.Todos)),
-		Collections:  make([]AgendaCollectionDTO, 0, len(a.Collections)),
-		ServicesDown: append([]string{}, a.ServicesDown...),
+		CalendarMissing: a.CalendarMissing,
+		Events:          make([]AgendaEventDTO, 0, len(a.Events)),
+		Todos:           make([]AgendaTodoDTO, 0, len(a.Todos)),
+		Collections:     make([]AgendaCollectionDTO, 0, len(a.Collections)),
+		ServicesDown:    append([]string{}, a.ServicesDown...),
 	}
 	for _, e := range a.Events {
-		dto.Events = append(dto.Events, AgendaEventDTO{Title: e.Title, Start: e.Start})
+		layout := time.RFC3339
+		if e.AllDay {
+			layout = time.DateOnly
+		}
+		dto.Events = append(dto.Events, AgendaEventDTO{Title: e.Title,
+			Start: e.Start.Format(layout), End: e.End.Format(layout), AllDay: e.AllDay})
 	}
 	for _, t := range a.Todos {
 		dto.Todos = append(dto.Todos, AgendaTodoDTO{Title: t.Title, Due: t.Due.Format(time.DateOnly)})

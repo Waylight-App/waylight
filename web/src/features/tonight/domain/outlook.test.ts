@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, emptyAgenda, moonPhase, type OutlookLine, outlook, WAKE_LEAD_MINUTES } from './outlook';
+import {
+  addDays,
+  emptyAgenda,
+  MAX_EVENTS_PER_DAY,
+  type TonightEvent,
+  moonPhase,
+  type OutlookLine,
+  outlook,
+  WAKE_LEAD_MINUTES,
+} from './outlook';
 import type { TonightConfig, TonightHour, TonightWeather } from './tonight';
 
 const cfg: TonightConfig = { timeZone: 'UTC', hour12: false };
@@ -122,36 +131,83 @@ describe('outlook', () => {
     expect(find(outlook(w('Asia/Tokyo'), emptyAgenda(), now, cfg), 'evening')).toBeUndefined();
   });
 
-  it('suggests a wake-up time before the first appointment tomorrow', () => {
-    const dentist = { title: 'Dentist', start: at(3, 8, 30) };
-    const agenda = { ...emptyAgenda(), events: [{ title: 'Later', start: at(3, 14) }, dentist] };
-    expect(find(outlook(null, agenda, now, cfg), 'first_event')).toEqual({
-      kind: 'first_event',
-      event: dentist,
-      wakeAt: new Date(dentist.start.getTime() - WAKE_LEAD_MINUTES * 60_000),
-    });
+  const event = (title: string, start: Date, minutes = 60): TonightEvent => ({
+    title,
+    start,
+    end: new Date(start.getTime() + minutes * 60_000),
+  });
+  const allDay = (title: string, from: string, until: string): TonightEvent => ({
+    title,
+    start: new Date(`${from}T00:00:00Z`),
+    end: new Date(`${until}T00:00:00Z`),
+    days: { from, until },
+  });
+  const listed = (lines: OutlookLine[]) =>
+    lines.filter((l) => l.kind === 'event').map((l) => [l.event.title, l.tomorrow]);
+  const withEvents = (...events: TonightEvent[]) => ({ ...emptyAgenda(), events });
+
+  it('lists the appointments of today and tomorrow, all-day ones first', () => {
+    const agenda = withEvents(
+      event('Later', at(3, 14)),
+      event('Training', at(2, 20)),
+      event('Over', at(2, 8)),
+      event('Running', at(2, 19), 120),
+      allDay('Holiday', '2026-12-02', '2026-12-04'),
+      allDay('Fair', '2026-12-03', '2026-12-04'),
+      event('Next week', at(9, 10)),
+    );
+    expect(listed(outlook(null, agenda, now, cfg))).toEqual([
+      ['Holiday', false],
+      ['Running', false],
+      ['Training', false],
+      ['Fair', true],
+      ['Later', true],
+    ]);
+  });
+
+  it('counts the appointments of a day that are not listed', () => {
+    const agenda = withEvents(...[8, 9, 10, 11, 12].map((h) => event(`At ${h}`, at(3, h))));
+    const lines = outlook(null, agenda, now, cfg).filter((l) => l.kind === 'event');
+    expect(lines.map((l) => l.more)).toEqual([0, 0, 5 - MAX_EVENTS_PER_DAY]);
+  });
+
+  it('suggests a wake-up time before the first timed appointment tomorrow', () => {
+    const dentist = event('Dentist', at(3, 8, 30));
+    const agenda = withEvents(event('Later', at(3, 14)), dentist, allDay('Fair', '2026-12-03', '2026-12-04'));
+    const lines = outlook(null, agenda, now, cfg).filter((l) => l.kind === 'event');
+    expect(lines.map((l) => l.wakeAt)).toEqual([
+      null,
+      new Date(dentist.start.getTime() - WAKE_LEAD_MINUTES * 60_000),
+      null,
+    ]);
   });
 
   it('suggests no wake-up time for an appointment in the afternoon or evening', () => {
-    const agenda = { ...emptyAgenda(), events: [{ title: 'Dinner', start: at(3, 19) }] };
-    expect(find(outlook(null, agenda, now, cfg), 'first_event')?.wakeAt).toBeNull();
+    const agenda = withEvents(event('Dinner', at(3, 19)));
+    expect(find(outlook(null, agenda, now, cfg), 'event')?.wakeAt).toBeNull();
   });
 
   it('counts appointments before the morning as tonight', () => {
-    const agenda = { ...emptyAgenda(), events: [{ title: 'Night shift', start: at(3, 0, 15) }] };
-    const lines = outlook(null, agenda, now, cfg);
-    expect(find(lines, 'events')?.first.title).toBe('Night shift');
-    expect(find(lines, 'first_event')).toBeUndefined();
+    const agenda = withEvents(event('Night shift', at(3, 0, 15)));
+    expect(listed(outlook(null, agenda, now, cfg))).toEqual([['Night shift', false]]);
+  });
+
+  it('offers to connect a calendar when none is connected', () => {
+    const lines = outlook(null, { ...emptyAgenda(), calendarMissing: true }, now, cfg);
+    expect(find(lines, 'connect_calendar')).toBeDefined();
+    expect(find(outlook(null, emptyAgenda(), now, cfg), 'connect_calendar')).toBeUndefined();
   });
 
   it('keeps the coming morning as tomorrow after midnight', () => {
     const late = at(3, 0, 30);
-    const dentist = { title: 'Dentist', start: at(3, 8, 30) };
-    const agenda = { ...emptyAgenda(), events: [dentist], todos: [{ title: 'Taxes', due: '2026-12-03' }] };
+    const agenda = {
+      ...emptyAgenda(),
+      events: [event('Dentist', at(3, 8, 30))],
+      todos: [{ title: 'Taxes', due: '2026-12-03' }],
+    };
     const w = weather({ hours: hours((d, h) => ({ temperature: d === 3 && h === 7 ? -2 : 3 })) });
     const lines = outlook(w, agenda, late, cfg);
-    expect(find(lines, 'first_event')?.wakeAt).toEqual(at(3, 7));
-    expect(find(lines, 'events')).toBeUndefined();
+    expect(find(lines, 'event')).toMatchObject({ tomorrow: true, wakeAt: at(3, 7) });
     expect(find(lines, 'morning')).toMatchObject({ min: -2, frost: true });
     expect(find(lines, 'todos')?.titles).toEqual(['Taxes']);
   });
@@ -195,18 +251,18 @@ describe('outlook', () => {
       ...emptyAgenda(),
       servicesDown: ['NAS'],
       waste: [{ label: 'Paper', days: ['2026-12-03'] }],
-      events: [{ title: 'Training', start: at(2, 20) }],
+      events: [event('Training', at(2, 20))],
     };
     const kinds = outlook(weather(), agenda, now, cfg).map((l) => l.kind);
-    expect(kinds).toEqual(['services', 'evening', 'events', 'morning', 'waste', 'moon']);
+    expect(kinds).toEqual(['services', 'evening', 'event', 'morning', 'waste', 'moon']);
   });
 
   it('uses the configured time zone for today and tomorrow', () => {
     // 21:30 UTC is 06:30 in Tokyo: dinner at 10:00 UTC is tonight there, tomorrow in UTC.
-    const agenda = { ...emptyAgenda(), events: [{ title: 'Dinner', start: at(3, 10) }] };
-    expect(find(outlook(null, agenda, at(2, 21, 30), cfg), 'first_event')).toBeDefined();
+    const agenda = withEvents(event('Dinner', at(3, 10)));
+    expect(listed(outlook(null, agenda, at(2, 21, 30), cfg))).toEqual([['Dinner', true]]);
     const tokyo = { ...cfg, timeZone: 'Asia/Tokyo' };
-    expect(find(outlook(null, agenda, at(2, 21, 30), tokyo), 'events')?.first.title).toBe('Dinner');
+    expect(listed(outlook(null, agenda, at(2, 21, 30), tokyo))).toEqual([['Dinner', false]]);
   });
 
   it('finds tomorrow on both daylight-saving nights', () => {

@@ -57,7 +57,7 @@ paths:
       tags: [weather]
       summary: What the outlook of the Tonight card shows from other modules, for the next three days (#941)
       description: >
-        Timed appointments, open to-dos with a due date, waste collections and services that are down.
+        Appointments that have not ended (all-day ones with dates, end exclusive), open to-dos with a due date, waste collections and services that are down.
         A part is empty when its module is off or the caller may not read it. Guests and kiosk displays
         reach it only while a Tonight card with the agenda switched on ("agenda" not false) is on their tabs.
       responses:
@@ -68,9 +68,18 @@ paths:
               schema:
                 type: object
                 properties:
+                  calendarMissing:
+                    type: boolean
+                    description: No calendar is connected and the caller could connect one.
                   events:
                     type: array
-                    items: { type: object, properties: { title: { type: string }, start: { type: string, format: date-time } } }
+                    items:
+                      type: object
+                      properties:
+                        title: { type: string }
+                        start: { type: string, description: "RFC 3339, or YYYY-MM-DD when allDay" }
+                        end: { type: string, description: "RFC 3339, or YYYY-MM-DD (exclusive) when allDay" }
+                        allDay: { type: boolean }
                   todos:
                     type: array
                     items: { type: object, properties: { title: { type: string }, due: { type: string, format: date } } }

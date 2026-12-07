@@ -18,8 +18,8 @@ export const ICE_MAX_TEMP = 1;
 export const WET_PROBABILITY = 50;
 /** ... or from this amount of precipitation (mm), the server's rain notice rule. */
 export const WET_MM = 0.2;
-/** Appointments named in the "tonight" line; the rest are counted. */
-export const MAX_EVENTS_TONIGHT = 1;
+/** Appointments listed per day; the rest are counted on the last line. */
+export const MAX_EVENTS_PER_DAY = 3;
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -42,10 +42,13 @@ export const MOON_PHASES = [
 ] as const;
 export type MoonPhase = (typeof MOON_PHASES)[number];
 
-/** A timed appointment. */
+/** An appointment of the calendar. */
 export interface TonightEvent {
   title: string;
   start: Date;
+  end: Date;
+  /** The calendar days of an all-day event (YYYY-MM-DD, until exclusive). */
+  days?: { from: string; until: string };
 }
 
 /** An open to-do with a due date (YYYY-MM-DD). */
@@ -81,7 +84,9 @@ export interface TonightWaste {
 
 /** What the other features add to the card; every part is empty when its source is off or failed. */
 export interface TonightAgenda {
-  /** Timed appointments of today and tomorrow. */
+  /** Whether the account could connect a calendar and has none. */
+  calendarMissing: boolean;
+  /** Appointments of today and tomorrow. */
   events: TonightEvent[];
   todos: TonightTodo[];
   waste: TonightWaste[];
@@ -91,6 +96,7 @@ export interface TonightAgenda {
 }
 
 export const emptyAgenda = (): TonightAgenda => ({
+  calendarMissing: false,
   events: [],
   todos: [],
   waste: [],
@@ -98,13 +104,24 @@ export const emptyAgenda = (): TonightAgenda => ({
   health: { pollen: [], pollenIssued: null, uv: null, uvIssued: null },
 });
 
+/** One appointment of today or tomorrow. */
+export interface AppointmentLine {
+  kind: 'event';
+  event: TonightEvent;
+  tomorrow: boolean;
+  /** Set on tomorrow's first appointment when it is a morning one. */
+  wakeAt: Date | null;
+  /** Appointments of the same day that are not listed. */
+  more: number;
+}
+
 /** One line of the outlook; the card words it. */
 export type OutlookLine =
   | { kind: 'services'; names: string[] }
   | { kind: 'evening'; from: number; to: number; rainFrom: Date | null; snow: boolean }
-  | { kind: 'events'; first: TonightEvent; more: number }
+  | AppointmentLine
+  | { kind: 'connect_calendar' }
   | { kind: 'morning'; min: number; frost: boolean; ice: boolean }
-  | { kind: 'first_event'; event: TonightEvent; wakeAt: Date | null }
   | { kind: 'waste'; labels: string[] }
   | { kind: 'todos'; titles: string[] }
   | { kind: 'pollen'; items: TonightHealth['pollen'] }
@@ -213,28 +230,55 @@ function weatherLines(w: TonightWeather, now: Date, zone: string): OutlookLine[]
 const issuedToday = (issued: Date | null, today: string, zone: string) =>
   issued !== null && dayKey(issued, zone) === today;
 
+/**
+ * The appointments of today and tomorrow that have not ended, all-day ones
+ * first. Appointments of the night before the morning window belong to today.
+ */
+export function appointments(events: readonly TonightEvent[], now: Date, zone: string) {
+  const today = eveningDay(now, zone);
+  const tomorrow = addDays(today, 1);
+  const sorted = [...events]
+    .filter((e) => e.days || e.end > now)
+    .sort((x, y) => Number(!x.days) - Number(!y.days) || x.start.getTime() - y.start.getTime());
+  const covers = (e: TonightEvent, day: string) => !!e.days && e.days.from <= day && day < e.days.until;
+  const isNight = (e: TonightEvent) =>
+    dayKey(e.start, zone) === tomorrow && hourOf(e.start, zone) < MORNING_START_HOUR;
+  return {
+    today: sorted.filter((e) => (e.days ? covers(e, today) : dayKey(e.start, zone) <= today || isNight(e))),
+    // An all-day event that runs on from today is listed once, under today.
+    tomorrow: sorted.filter((e) =>
+      e.days ? covers(e, tomorrow) && !covers(e, today) : dayKey(e.start, zone) === tomorrow && !isNight(e),
+    ),
+  };
+}
+
+/** The lines of one day's appointments, capped at MAX_EVENTS_PER_DAY. */
+function appointmentLines(events: TonightEvent[], tomorrow: boolean): AppointmentLine[] {
+  const shown = events.slice(0, MAX_EVENTS_PER_DAY);
+  return shown.map((event, i) => ({
+    kind: 'event',
+    event,
+    tomorrow,
+    wakeAt: null,
+    more: i === shown.length - 1 ? events.length - shown.length : 0,
+  }));
+}
+
+/** When to get up for tomorrow's first appointment; null unless it is a morning one still ahead. */
+function wakeUpFor(event: TonightEvent, now: Date, zone: string): Date | null {
+  const wakeAt = new Date(event.start.getTime() - WAKE_LEAD_MINUTES * MINUTE_MS);
+  return hourOf(event.start, zone) < WAKE_LATEST_HOUR && wakeAt > now ? wakeAt : null;
+}
+
 function agendaLines(a: TonightAgenda, now: Date, zone: string): OutlookLine[] {
   const today = eveningDay(now, zone);
   const tomorrow = addDays(today, 1);
   const lines: OutlookLine[] = [];
-  const events = [...a.events].sort((x, y) => x.start.getTime() - y.start.getTime());
-  const isNight = (e: TonightEvent) =>
-    dayKey(e.start, zone) === tomorrow && hourOf(e.start, zone) < MORNING_START_HOUR;
-
-  const tonight = events.filter((e) => e.start > now && (dayKey(e.start, zone) === today || isNight(e)));
-  const next = tonight[0];
-  if (next) lines.push({ kind: 'events', first: next, more: tonight.length - MAX_EVENTS_TONIGHT });
-
-  const firstTomorrow = events.find((e) => dayKey(e.start, zone) === tomorrow && !isNight(e));
-  if (firstTomorrow) {
-    const wakeAt = new Date(firstTomorrow.start.getTime() - WAKE_LEAD_MINUTES * MINUTE_MS);
-    const morning = hourOf(firstTomorrow.start, zone) < WAKE_LATEST_HOUR;
-    lines.push({
-      kind: 'first_event',
-      event: firstTomorrow,
-      wakeAt: morning && wakeAt > now ? wakeAt : null,
-    });
-  }
+  const days = appointments(a.events, now, zone);
+  const next = appointmentLines(days.tomorrow, true);
+  const firstTimed = next.find((l) => !l.event.days);
+  if (firstTimed) firstTimed.wakeAt = wakeUpFor(firstTimed.event, now, zone);
+  lines.push(...appointmentLines(days.today, false), ...next);
 
   const waste = a.waste.filter((w) => w.days.includes(tomorrow)).map((w) => w.label);
   if (waste.length) lines.push({ kind: 'waste', labels: waste });
@@ -266,8 +310,15 @@ export function outlook(
   const evening = sky.filter((l) => l.kind === 'evening');
   const morning = sky.filter((l) => l.kind === 'morning');
   const plans = agendaLines(agenda, now, cfg.timeZone);
-  const tonightPlans = plans.filter((l) => l.kind === 'events');
-  lines.push(...evening, ...tonightPlans, ...morning, ...plans.filter((l) => l.kind !== 'events'));
+  const isToday = (l: OutlookLine) => l.kind === 'event' && !l.tomorrow;
+  const connect: OutlookLine[] = agenda.calendarMissing ? [{ kind: 'connect_calendar' }] : [];
+  lines.push(
+    ...evening,
+    ...connect,
+    ...plans.filter(isToday),
+    ...morning,
+    ...plans.filter((l) => !isToday(l)),
+  );
 
   if (weather) {
     const today = dayKey(now, placeZone);
