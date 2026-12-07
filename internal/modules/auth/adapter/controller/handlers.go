@@ -211,7 +211,8 @@ func (h *Handlers) ChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := h.uc.ChangePassword.Execute(r.Context(), usecase.ChangePasswordRequest{
-		CurrentPassword: dto.CurrentPassword, NewPassword: dto.NewPassword, ClientKey: clientKey(r), UserAgent: r.UserAgent(),
+		CurrentPassword: dto.CurrentPassword, NewPassword: dto.NewPassword, SessionToken: h.sessionToken(r),
+		ClientKey: clientKey(r), UserAgent: r.UserAgent(),
 	})
 	h.respondWithSession(w, r, res, err)
 }
@@ -302,7 +303,10 @@ func (h *Handlers) respondWithSession(w http.ResponseWriter, r *http.Request, re
 		httpapi.WriteDomainError(w, r, err)
 		return
 	}
-	h.cookies.set(w, res.SessionToken, res.ExpiresAt)
+	// An app keeping its session gets no token, and so no cookie either.
+	if res.SessionToken != "" {
+		h.cookies.set(w, res.SessionToken, res.ExpiresAt)
+	}
 	httpapi.WriteJSON(w, http.StatusOK, presenter.Session(res))
 }
 

@@ -107,6 +107,13 @@ func (s Session) RefreshedAt() time.Time { return s.refreshedAt }
 // IsExpired reports whether the session is no longer valid at now.
 func (s Session) IsExpired(now time.Time) bool { return !now.Before(s.expiresAt) }
 
+// Outlived reports whether the session is older than maxAge, which a policy
+// sets for how long a sign-in lasts however often it is used (#304); zero
+// means no limit.
+func (s Session) Outlived(now time.Time, maxAge time.Duration) bool {
+	return maxAge > 0 && !now.Before(s.createdAt.Add(maxAge))
+}
+
 // Refresh extends the expiry to now+ttl if the last extension is older than
 // the refresh interval. It reports whether the session changed.
 func (s *Session) Refresh(now time.Time, ttl time.Duration) bool {
