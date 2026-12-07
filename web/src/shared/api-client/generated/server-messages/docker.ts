@@ -12,6 +12,7 @@ export const serverMessages = {
   srv_1120b37481579f63: "The Docker API is not reachable. Does the socket proxy allow IMAGES=1?",
   srv_0e68c0f80b18e068: "The containers on your server and whether they are running and healthy.",
   srv_c9b09323ab5702c6: "The image update check is disabled. Enable it in Settings → Docker updates.",
+  srv_26647c4f46fada36: "{count} need attention",
   srv_da9839ea10b35eed: "{count} stopped",
   srv_2a91fd7383166bf0: "{count} unhealthy",
   srv_19f48a82e61c671a: "{running} of {total} running",

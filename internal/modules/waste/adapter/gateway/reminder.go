@@ -28,11 +28,11 @@ func (r *ReminderRepository) LoadReminder(ctx context.Context) (domain.Reminder,
 	if err != nil {
 		return domain.Reminder{}, time.Time{}, fmt.Errorf("select reminder: %w", err)
 	}
-	sentFor, _ := time.Parse(time.DateOnly, sent) // empty until the first reminder
-	return rem, sentFor, nil
+	checkedFor, _ := time.Parse(time.DateOnly, sent) // empty until the first check
+	return rem, checkedFor, nil
 }
 
-// SaveReminder implements usecase.ReminderRepository; the sent day stays.
+// SaveReminder implements usecase.ReminderRepository; the checked day stays.
 func (r *ReminderRepository) SaveReminder(ctx context.Context, rem domain.Reminder) error {
 	_, err := r.db.ExecContext(ctx, `INSERT INTO waste_reminder (id, enabled, minute) VALUES (1, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled, minute = excluded.minute`, rem.Enabled, rem.Minute)
@@ -42,12 +42,12 @@ func (r *ReminderRepository) SaveReminder(ctx context.Context, rem domain.Remind
 	return nil
 }
 
-// MarkReminderSent implements usecase.ReminderRepository.
-func (r *ReminderRepository) MarkReminderSent(ctx context.Context, day time.Time) error {
+// MarkReminderChecked implements usecase.ReminderRepository.
+func (r *ReminderRepository) MarkReminderChecked(ctx context.Context, day time.Time) error {
 	_, err := r.db.ExecContext(ctx, `INSERT INTO waste_reminder (id, sent_for) VALUES (1, ?)
 		ON CONFLICT (id) DO UPDATE SET sent_for = excluded.sent_for`, day.Format(time.DateOnly))
 	if err != nil {
-		return fmt.Errorf("mark reminder sent: %w", err)
+		return fmt.Errorf("mark reminder checked: %w", err)
 	}
 	return nil
 }

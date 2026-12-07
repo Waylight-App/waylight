@@ -36,16 +36,16 @@ func (r Reminder) At() string { return fmt.Sprintf("%02d:%02d", r.Minute/60, r.M
 
 // Due returns the collection day (tomorrow, as Date) a reminder is due for
 // at now (in the user's time zone): once the time has passed, and not yet
-// sent for that day. A server that was down at the time sends it later
+// checked for that day. A server that was down at the time sends it later
 // that evening.
-func (r Reminder) Due(now, sentFor time.Time) (time.Time, bool) {
+func (r Reminder) Due(now, checkedFor time.Time) (time.Time, bool) {
 	if !r.Enabled {
 		return time.Time{}, false
 	}
 	y, m, d := now.Date()
 	fire := time.Date(y, m, d, r.Minute/60, r.Minute%60, 0, 0, now.Location())
 	tomorrow := Date(now.AddDate(0, 0, 1))
-	if now.Before(fire) || !sentFor.Before(tomorrow) {
+	if now.Before(fire) || !checkedFor.Before(tomorrow) {
 		return time.Time{}, false
 	}
 	return tomorrow, true

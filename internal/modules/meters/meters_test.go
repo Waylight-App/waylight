@@ -69,14 +69,11 @@ func TestReadingRules(t *testing.T) {
 			t.Errorf("%+v: %v", c.in, err)
 		}
 	}
-	if err := m.uc.DeleteReading(ben, v.ID, "2026-11-01"); !errors.Is(err, kernel.ErrNotOwner) {
-		t.Fatalf("ben removed a reading: %v", err)
-	}
 	d, err := m.uc.Detail(ben, v.ID, 0)
 	if err != nil || len(d.Readings) != 2 || d.Readings[0].Value != 130 || d.Last.Value != 130 || d.Consumption.Year != 2026 || d.Mine {
 		t.Fatalf("%+v %v", d, err)
 	}
-	if err := m.uc.DeleteReading(anna, v.ID, "2026-11-01"); err != nil {
+	if err := m.uc.DeleteReading(ben, v.ID, "2026-11-01"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := m.uc.Update(ben, v.ID, domain.Input{Name: "x", Kind: "gas", Unit: "m³"}, ""); !errors.Is(err, kernel.ErrNotOwner) {

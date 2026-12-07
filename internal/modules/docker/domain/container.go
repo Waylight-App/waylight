@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"cmp"
 	"regexp"
 	"slices"
 	"strconv"
@@ -69,10 +70,19 @@ func (c Container) ExitCode() (code int, ok bool) {
 	return code, err == nil
 }
 
+// Exit codes of a process ended by a stop signal (128 + signal number).
+// "docker stop" ends a container with SIGTERM, and with SIGKILL when it
+// does not react in time.
+const (
+	exitSIGKILL = 137
+	exitSIGTERM = 143
+)
+
 // NeedsAttention reports whether the container failed: unhealthy,
-// restarting, dead, or exited with a non-zero code. A one-off container
-// that finished cleanly (Exited (0)) or one that was only created is no
-// incident (#313); the dashboard still lists it as stopped.
+// restarting, dead, or exited with an error. A one-off container that
+// finished cleanly (Exited (0)) or one that was only created is no
+// incident (#313), and neither is one that a stop signal ended and no
+// restart policy brought back: it was stopped on purpose.
 func (c Container) NeedsAttention() bool {
 	switch c.State {
 	case "running":
@@ -81,7 +91,7 @@ func (c Container) NeedsAttention() bool {
 		return true
 	case "exited":
 		code, ok := c.ExitCode()
-		return !ok || code != 0
+		return !ok || (code != 0 && code != exitSIGKILL && code != exitSIGTERM)
 	}
 	return false // created, paused, removing
 }
@@ -89,6 +99,8 @@ func (c Container) NeedsAttention() bool {
 // Summary counts containers by condition.
 type Summary struct {
 	Total, Running, Stopped, Unhealthy int
+	// Failed counts the containers needing attention that do not run.
+	Failed int
 }
 
 // Summarise counts the containers.
@@ -103,20 +115,28 @@ func Summarise(cs []Container) Summary {
 			s.Running++
 		default:
 			s.Stopped++
+			if c.NeedsAttention() {
+				s.Failed++
+			}
 		}
 	}
 	return s
 }
 
-// SortForDisplay puts containers needing attention first, then sorts by name.
+// SortForDisplay puts containers needing attention first, then the running
+// ones, then the rest, each group by name.
 func SortForDisplay(cs []Container) {
 	slices.SortStableFunc(cs, func(a, b Container) int {
-		if a.NeedsAttention() != b.NeedsAttention() {
-			if a.NeedsAttention() {
-				return -1
-			}
-			return 1
-		}
-		return strings.Compare(a.Name, b.Name)
+		return cmp.Or(cmp.Compare(a.displayRank(), b.displayRank()), strings.Compare(a.Name, b.Name))
 	})
+}
+
+func (c Container) displayRank() int {
+	switch {
+	case c.NeedsAttention():
+		return 0
+	case c.State == "running":
+		return 1
+	}
+	return 2
 }

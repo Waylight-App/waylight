@@ -15,6 +15,7 @@ const c = (name: string, state: string, health: Container['health'] = 'none', pr
   state,
   status: '',
   health,
+  needsAttention: health === 'unhealthy' || state === 'restarting',
   project,
 });
 
@@ -29,7 +30,7 @@ describe('docker domain', () => {
   it('filters by project and problems', () => {
     const list = [
       c('a', 'running', 'none', 'x'),
-      c('b', 'exited', 'none', 'x'),
+      { ...c('b', 'exited', 'none', 'x'), needsAttention: true },
       c('c', 'exited', 'none', 'y'),
     ];
     expect(
@@ -75,6 +76,6 @@ describe('stopped only (#119)', () => {
   it('combines with the other options', () => {
     expect(names({ ...off, stoppedOnly: true, project: 'x' })).toEqual(['made']);
     // An unhealthy container runs, so it is not stopped even though it needs attention.
-    expect(names({ ...off, stoppedOnly: true, problemsOnly: true })).toEqual(['done', 'loop', 'made']);
+    expect(names({ ...off, stoppedOnly: true, problemsOnly: true })).toEqual(['loop']);
   });
 });

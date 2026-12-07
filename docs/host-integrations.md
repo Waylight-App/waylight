@@ -94,6 +94,18 @@ lets them do what every LAN device can do anyway: wake a computer.
 The target computer must have Wake-on-LAN enabled in its firmware and its
 network driver.
 
+## Docker containers
+
+The Docker widget lists the containers that need attention first: unhealthy,
+restarting and dead ones, and those that exited with an error. Running
+containers follow, then the stopped ones.
+
+A container ended by a stop signal (exit code 137 or 143), as `docker stop`
+does, counts as stopped on purpose unless its restart policy brings it back.
+It neither needs attention nor triggers a notification. A container without
+a restart policy that the system kills for using too much memory also exits
+with 137 and is treated the same way.
+
 ## Docker actions
 
 **Why an extra step:** write access to Docker amounts to root access on the

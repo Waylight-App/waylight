@@ -21,6 +21,10 @@ const info = "waylight-push-v1"
 // 4 KB including its own fields, and the stream uses the same bound.
 const MaxPayload = 3000
 
+// Overhead is how much Seal adds to the plaintext: version, ephemeral
+// public key, nonce and authentication tag.
+const Overhead = 1 + 32 + 12 + 16
+
 // ErrPayload means a sealed payload cannot be opened.
 var ErrPayload = errors.New("pushproto: cannot open payload")
 

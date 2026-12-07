@@ -62,7 +62,7 @@ paths:
   /api/meters/{id}/readings/{day}:
     delete:
       tags: [meters]
-      summary: Remove the reading of a day (meter creator only)
+      summary: Remove the reading of a day (everyone who sees the meter)
       security: [{ session: [], csrf: [] }]
       parameters:
         - { $ref: "#/components/parameters/id" }

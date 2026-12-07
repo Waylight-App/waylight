@@ -17,7 +17,7 @@ func TestReminderRepository(t *testing.T) {
 		t.Fatalf("default: %+v %v %v", r, sent, err)
 	}
 	day := time.Date(2026, 11, 12, 0, 0, 0, 0, time.UTC)
-	if err := repo.MarkReminderSent(ctx, day); err != nil {
+	if err := repo.MarkReminderChecked(ctx, day); err != nil {
 		t.Fatal(err)
 	}
 	if err := repo.SaveReminder(ctx, domain.Reminder{Enabled: true, Minute: 18 * 60}); err != nil {

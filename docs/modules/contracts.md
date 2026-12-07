@@ -31,9 +31,11 @@ instance, with the deadline, the end of the term and what happens otherwise.
 Changing the term or the notice period moves the deadline, which then gets a
 reminder of its own.
 
-Reminders cover the contracts the admin sees: their own and those shared
-with them. Members' private contracts are never sent to the instance's
-channels.
+Every contract gets its reminder, private ones included. There are no
+channels per account yet, so reminders go to the instance's notifications.
+For a contract the admin cannot see, the reminder says "A private contract"
+with the dates, without the name. Reminders of contracts that are not shared
+with everyone stay out of the timeline, which every account can read.
 
 ## Who sees what
 

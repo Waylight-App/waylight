@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/text/unicode/norm"
 )
@@ -110,7 +111,8 @@ func shorten(s string) string {
 	}
 	cut := strings.LastIndex(s[:maxSummary], " ")
 	if cut < 0 {
-		cut = maxSummary
+		for cut = maxSummary; !utf8.RuneStart(s[cut]); cut-- {
+		}
 	}
 	return s[:cut] + " …"
 }
