@@ -252,9 +252,12 @@ export function appointments(events: readonly TonightEvent[], now: Date, zone: s
   };
 }
 
-/** The lines of one day's appointments, capped at MAX_EVENTS_PER_DAY. */
+/** The lines of one day's appointments, capped at MAX_EVENTS_PER_DAY with room for a timed one. */
 function appointmentLines(events: TonightEvent[], tomorrow: boolean): AppointmentLine[] {
   const shown = events.slice(0, MAX_EVENTS_PER_DAY);
+  // All-day events sort first, so they must not push every timed one off the list.
+  const timed = events.find((e) => !e.days);
+  if (timed && !shown.includes(timed)) shown[shown.length - 1] = timed;
   return shown.map((event, i) => ({
     kind: 'event',
     event,

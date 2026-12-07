@@ -171,6 +171,14 @@ describe('outlook', () => {
     expect(lines.map((l) => l.more)).toEqual([0, 0, 5 - MAX_EVENTS_PER_DAY]);
   });
 
+  it('keeps a timed appointment visible behind many all-day ones', () => {
+    const fairs = ['A', 'B', 'C'].map((n) => allDay(n, '2026-12-03', '2026-12-04'));
+    const agenda = withEvents(...fairs, event('Dentist', at(3, 8, 30)));
+    const lines = outlook(null, agenda, now, cfg).filter((l) => l.kind === 'event');
+    expect(lines.map((l) => l.event.title)).toEqual(['A', 'B', 'Dentist']);
+    expect(lines[2]).toMatchObject({ wakeAt: at(3, 7), more: 1 });
+  });
+
   it('suggests a wake-up time before the first timed appointment tomorrow', () => {
     const dentist = event('Dentist', at(3, 8, 30));
     const agenda = withEvents(event('Later', at(3, 14)), dentist, allDay('Fair', '2026-12-03', '2026-12-04'));
