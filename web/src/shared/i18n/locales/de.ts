@@ -593,6 +593,7 @@ export const de: Record<BaseMessageKey, string> = {
   'services.no_services_yet_add_them_under':
     'Noch keine Dienste. Füge sie unter Einstellungen → Dienste hinzu.',
   'services.latency_caption': 'Antwortzeit, 24 h',
+  'services.latency_window': '24 h',
   'services.latency_ms': '{value} ms',
   'services.latency_down': 'Ausgefallen',
   'services.latency_summary':
