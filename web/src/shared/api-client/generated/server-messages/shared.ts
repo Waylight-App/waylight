@@ -45,6 +45,7 @@ export const serverMessages = {
   srv_0d59baf576015864: "The server answered, but the path was not found. Check the address.",
   srv_71b0db214ed1ca3d: "The server could not be reached. Check the address and port.",
   srv_5cd46d3ed824e037: "The server did not answer in time.",
+  srv_590f9b4746841b17: "The server is busy. Please try again in a moment.",
   srv_d6ecea29338eeff4: "The server rejected the login. Check user name, password or token.",
   srv_cc10ad5b6bd86945: "The server sent an unexpected answer.",
   srv_d4a77dfc8f36f361: "The service does not answer.",
