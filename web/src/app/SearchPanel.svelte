@@ -939,6 +939,9 @@
   }
   .sr-only {
     position: absolute;
+    /* Out of the flow at the top, so it never makes the panel scroll. */
+    top: 0;
+    margin: 0;
     width: 1px;
     height: 1px;
     overflow: hidden;
