@@ -52,6 +52,37 @@ paths:
                   regions: { type: array, items: { type: object, properties: { id: { type: integer }, name: { type: string } } } }
                   cities: { type: array, items: { type: string } }
         "503": { description: DWD not reachable and nothing cached }
+  /api/weather/tonight/agenda:
+    get:
+      tags: [weather]
+      summary: What the outlook of the Tonight card shows from other modules, for the next three days (#941)
+      description: >
+        Timed appointments, open to-dos with a due date, waste collections and services that are down.
+        A part is empty when its module is off or the caller may not read it. Guests and kiosk displays
+        reach it only while a Tonight card with the agenda switched on ("agenda" not false) is on their tabs.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items: { type: object, properties: { title: { type: string }, start: { type: string, format: date-time } } }
+                  todos:
+                    type: array
+                    items: { type: object, properties: { title: { type: string }, due: { type: string, format: date } } }
+                  collections:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        label: { type: string }
+                        days: { type: array, items: { type: string, format: date } }
+                  servicesDown: { type: array, items: { type: string } }
+        "403": { description: "Guest or kiosk display without a Tonight card that shows the agenda" }
   /api/weather/health:
     get:
       tags: [weather]

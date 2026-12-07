@@ -43,7 +43,8 @@ func TestProvisioningURIAndRecoveryCode(t *testing.T) {
 		t.Fatalf("unexpected uri %s", uri)
 	}
 	code, err := otp.NewRecoveryCode()
-	if err != nil || len(code) != 9 || code[4] != '-' {
+	groups := strings.Split(code, "-")
+	if err != nil || len(groups) != 4 || len(strings.Join(groups, "")) != 16 {
 		t.Fatalf("unexpected recovery code %q", code)
 	}
 }

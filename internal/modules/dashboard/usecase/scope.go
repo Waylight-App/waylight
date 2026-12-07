@@ -14,6 +14,10 @@ import (
 // auth module uses it to decide what a guest may read (input port).
 type TabScope interface {
 	WidgetKindsOnTabs(ctx context.Context, tabIDs []string) ([]string, error)
+	// WidgetConfigsOnTabs returns the settings (JSON) of the widgets of kind
+	// on the given tabs, so a widget's options can widen what a guest may
+	// read (#941).
+	WidgetConfigsOnTabs(ctx context.Context, tabIDs []string, kind string) ([]string, error)
 	// TabIDs lists every tab in display order (the display of an appliance
 	// shows them all, #140).
 	TabIDs(ctx context.Context) ([]string, error)
@@ -60,6 +64,21 @@ func (uc *tabScope) WidgetKindsOnTabs(ctx context.Context, tabIDs []string) ([]s
 	}
 	slices.Sort(kinds)
 	return kinds, nil
+}
+
+// WidgetConfigsOnTabs implements TabScope.
+func (uc *tabScope) WidgetConfigsOnTabs(ctx context.Context, tabIDs []string, kind string) ([]string, error) {
+	widgets, err := uc.deps.Widgets.ListWidgets(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list widgets: %w", err)
+	}
+	var configs []string
+	for _, w := range widgets {
+		if w.Kind() == kind && slices.Contains(tabIDs, w.TabID()) {
+			configs = append(configs, w.Config())
+		}
+	}
+	return configs, nil
 }
 
 // TabIDs implements TabScope: the admin's tabs, which the display of an

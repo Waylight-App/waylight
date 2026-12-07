@@ -25,10 +25,11 @@ test('the extension works without a server and exports what was added (#291)', a
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
     const id = new URL(worker.url()).host;
 
-    // A fresh install offers the choice instead of asking for an address.
+    // A fresh install opens the setup page instead of asking for an address.
     const page = await context.newPage();
     await page.goto(`chrome-extension://${id}/newtab.html`);
-    await page.getByRole('button', { name: 'Use without a server' }).click();
+    await expect(page.getByRole('heading', { name: 'How do you want to start?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Start in this browser' }).click();
 
     // The bundled app starts with the Home tab, without sign-in.
     await expect(page.getByTestId('dashboard')).toBeVisible();

@@ -65,7 +65,10 @@ export function takeSetupTurn(ready: () => boolean, open: () => void): () => voi
   const kind = getContext<(() => string | undefined) | undefined>(kindKey);
   let mine = false;
   $effect(() => {
-    if (!mine && ready() && kind?.() === setupWalk.current) {
+    // Only during a walk: outside one, current and a missing kind are both
+    // undefined, and the setup would open on its own and reopen after every
+    // close, e.g. in the detail panel (#943).
+    if (!mine && setupWalk.active && ready() && kind?.() === setupWalk.current) {
       mine = true;
       open();
     }

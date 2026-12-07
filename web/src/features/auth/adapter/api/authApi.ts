@@ -39,6 +39,7 @@ import type {
 } from '../../../../shared/api-client/generated/auth';
 import type {
   ChangePasswordRequestDTO,
+  DeletePasskeyDTO,
   DisableTwoFactorDTO,
   GuestRequestDTO,
   GroupRequestDTO,
@@ -57,6 +58,7 @@ import type {
   KioskRequestDTO,
   LinkTokenDTO,
   PasswordResetRequestDTO,
+  SetEmailDTO,
 } from '../../../../shared/api-client/generated/auth-requests';
 import type { ApiToken } from '../../domain/apiToken';
 import type {
@@ -196,8 +198,9 @@ export class AuthApi implements AuthGateway {
     );
   }
 
-  deletePasskey(id: string): Promise<void> {
-    return this.http.delete(`/api/auth/passkeys/${encodeURIComponent(id)}`);
+  deletePasskey(id: string, password: string): Promise<void> {
+    const body: DeletePasskeyDTO = { password };
+    return this.http.delete(`/api/auth/passkeys/${encodeURIComponent(id)}`, body);
   }
 
   async linkedSignIns(): Promise<LinkedSignIn[]> {
@@ -342,8 +345,8 @@ export class AuthApi implements AuthGateway {
   async myEmail(): Promise<string> {
     return (await this.http.get<EmailDTO>('/api/auth/email')).email;
   }
-  async setMyEmail(email: string): Promise<string> {
-    const body: EmailDTO = { email };
+  async setMyEmail(email: string, password: string): Promise<string> {
+    const body: SetEmailDTO = { email, password };
     return (await this.http.put<EmailDTO>('/api/auth/email', body)).email;
   }
   async inspectLink(token: string): Promise<LinkInfo> {

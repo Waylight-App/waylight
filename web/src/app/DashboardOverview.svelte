@@ -51,16 +51,32 @@
   const poll = usePolling();
   $effect(() => poll(load, COMPACT_REFRESH_MS));
 
+  const items = $derived(
+    sources.flatMap((s) => {
+      const state = states[s.module];
+      return state ? [{ module: s.module, title: s.title, state }] : [];
+    }),
+  );
+  // The summary only speaks up when something needs attention (#846). One
+  // status widget needs no summary; two or more fold into one line.
+  const shown = $derived(
+    sources.length > 1 && items.some((i) => i.state.level === 'attention' || i.state.level === 'problem'),
+  );
+
   // The shell keeps the attention list fresh; it stays empty where the list
   // is not offered (guests, kiosk displays, local mode).
+  // While the summary is shown it already names the status widgets that need
+  // attention, so the attention line keeps only the account's list.
   const entries = $derived.by(() => {
-    const fromWidgets = sources.flatMap((s) => {
-      const state = states[s.module];
-      if (!state) return [];
-      const text = compactText(state.title) + (state.detail ? ` · ${compactText(state.detail)}` : '');
-      const entry = sourceEntry(s, { level: state.level, text });
-      return entry ? [entry] : [];
-    });
+    const fromWidgets = shown
+      ? []
+      : sources.flatMap((s) => {
+          const state = states[s.module];
+          if (!state) return [];
+          const text = compactText(state.title) + (state.detail ? ` · ${compactText(state.detail)}` : '');
+          const entry = sourceEntry(s, { level: state.level, text });
+          return entry ? [entry] : [];
+        });
     const listed = listedEntries(
       attention.items.map((i) => ({
         id: i.id,
@@ -75,17 +91,6 @@
     return byUrgency([...fromWidgets, ...listed]);
   });
 
-  const items = $derived(
-    sources.flatMap((s) => {
-      const state = states[s.module];
-      return state ? [{ module: s.module, title: s.title, state }] : [];
-    }),
-  );
-  // The summary only speaks up when something needs attention (#846). One
-  // status widget needs no summary; two or more fold into one line.
-  const shown = $derived(
-    sources.length > 1 && items.some((i) => i.state.level === 'attention' || i.state.level === 'problem'),
-  );
   // Until the first answer the fold stays as chosen, so a folded tab with a
   // failure does not flash its widgets; a known healthy tab shows them, as
   // there is no summary to unfold them from.

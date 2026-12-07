@@ -46,6 +46,18 @@ type DisableTwoFactorDTO struct {
 	Code     string `json:"code"`
 }
 
+// SetEmailDTO is the body of PUT /api/auth/email: the address ("" removes
+// it) and the current password.
+type SetEmailDTO struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+// DeletePasskeyDTO is the body of DELETE /api/auth/passkeys/{id}.
+type DeletePasskeyDTO struct {
+	Password string `json:"password"`
+}
+
 // ChangePasswordRequestDTO is the body of PUT /api/auth/password.
 type ChangePasswordRequestDTO struct {
 	CurrentPassword string `json:"currentPassword"`

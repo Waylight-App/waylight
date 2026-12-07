@@ -44,6 +44,24 @@ func (m *memTokens) Delete(_ context.Context, id string) error {
 	return domain.ErrTokenNotFound
 }
 
+func (m *memTokens) DeleteAll(context.Context) error {
+	m.list = nil
+	return nil
+}
+
+func TestAPITokensNeedTheOwner(t *testing.T) {
+	e := newEnv().withAccount()
+	uc := NewAPITokens(e.deps, &memTokens{})
+	created, err := uc.Create(ctx, NewTokenRequest{Name: "Shortcuts", Scopes: []string{"todos:write"}, ExpiresInDays: 7})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.accounts.account = nil
+	if _, err := uc.Authenticate(ctx, created.Token, domain.Client{IP: "10.0.0.5"}); !errors.Is(err, domain.ErrSessionInvalid) {
+		t.Fatalf("token of a deleted owner accepted: %v", err)
+	}
+}
+
 func TestAPITokens(t *testing.T) {
 	e := newEnv().withAccount()
 	repo := &memTokens{}

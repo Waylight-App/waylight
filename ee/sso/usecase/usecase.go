@@ -117,6 +117,28 @@ func (r *Resolver) Resolve(ctx context.Context, id domain.Identity) (string, err
 	return accountID, nil
 }
 
+// Recheck applies the provider's current answer to a linked sign-in (#527)
+// of accountID, as Resolve does for an unlinked one: a member the provider
+// provisioned is locked out once the policy no longer lets the identity in,
+// and otherwise has its groups and admin role synced. Accounts the provider
+// did not provision are left alone, and so is everything without a licence,
+// where the auth module refuses linked sign-ins of members itself.
+func (r *Resolver) Recheck(ctx context.Context, id domain.Identity, accountID string) error {
+	level := r.d.Licensing.Level(ctx, licence.FeatureSSO)
+	if level == licence.LevelNone {
+		return nil
+	}
+	link, found, err := r.d.Links.Get(ctx, id.Subject)
+	if err != nil {
+		return fmt.Errorf("load link: %w", err)
+	}
+	if !found || link.AccountID != accountID {
+		return nil
+	}
+	_, err = r.existing(ctx, link, id, r.d.Policy.Allows(id), level)
+	return err
+}
+
 func (r *Resolver) existing(ctx context.Context, link Link, id domain.Identity, allowed bool, level licence.Level) (string, error) {
 	if !allowed {
 		// The provider no longer lets the person in: lock them out, which also

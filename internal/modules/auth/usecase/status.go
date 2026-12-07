@@ -48,9 +48,15 @@ func (uc *getStatus) Execute(ctx context.Context, req StatusRequest) (StatusResp
 		return StatusResponse{}, nil //nolint:nilerr // a session of a removed or disabled account is simply not signed in
 	}
 	res := StatusResponse{Authenticated: true, CSRFToken: s.CSRFToken(), Role: string(a.Role()), Username: a.Name()}
-	if uc.check != nil && uc.check.policies.Current(ctx).RequireSecondFactor && a.Role() != domain.RoleKiosk {
-		if res.SecondFactorRequired, err = uc.check.secondFactorMissing(ctx, a); err != nil {
+	if uc.check != nil && a.Role() != domain.RoleKiosk {
+		policy, err := uc.check.policies.Current(ctx)
+		if err != nil {
 			return StatusResponse{}, err
+		}
+		if policy.RequireSecondFactor {
+			if res.SecondFactorRequired, err = uc.check.secondFactorMissing(ctx, a); err != nil {
+				return StatusResponse{}, err
+			}
 		}
 	}
 	return res, nil

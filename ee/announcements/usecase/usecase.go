@@ -352,7 +352,7 @@ func (s *Service) notify(ctx context.Context, a domain.Announcement) {
 	if r := []rune(body); len(r) > 280 {
 		body = string(r[:279]) + "…"
 	}
-	s.d.Alerts.Alert(ctx, kernel.Alert{Kind: "announcement", Title: "📣 " + a.Title, Body: body})
+	s.d.Alerts.Alert(ctx, kernel.Alert{Kind: "announcement", Title: kernel.VerbatimText("📣 " + a.Title), Body: kernel.VerbatimText(body)})
 }
 
 func (s *Service) audit(ctx context.Context, action, id string) {

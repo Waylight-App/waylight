@@ -213,15 +213,16 @@ func (uc *accountLinks) CreateResetLink(ctx context.Context, accountID string) (
 // client like failed logins.
 func (uc *accountLinks) find(ctx context.Context, token, clientKey string) (domain.AccountLink, error) {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(clientKey, now) {
+	if !uc.deps.Limiter.Begin(clientKey, now) {
 		return domain.AccountLink{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(clientKey)
 	l, err := uc.repo.FindByTokenHash(ctx, domain.HashToken(token))
 	if err == nil && l.Expired(now) {
 		err = domain.ErrInvalidAccountLink
 	}
 	if errors.Is(err, domain.ErrInvalidAccountLink) {
-		uc.deps.Limiter.RecordFailure(clientKey, now)
+		uc.deps.Limiter.RecordFailure(clientKey, "", now)
 	}
 	return l, err
 }
@@ -259,7 +260,7 @@ func (uc *accountLinks) Accept(ctx context.Context, req AcceptLinkRequest) (Link
 	if err != nil {
 		return LinkInfo{}, err
 	}
-	uc.deps.Limiter.Reset(req.ClientKey)
+	uc.deps.Limiter.Succeeded(req.ClientKey, l.AccountID)
 	return LinkInfo{Purpose: l.Purpose, Name: l.Name}, nil
 }
 

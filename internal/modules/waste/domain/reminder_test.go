@@ -3,6 +3,8 @@ package domain
 import (
 	"testing"
 	"time"
+
+	"waylight/internal/shared/kernel"
 )
 
 func TestNewReminder(t *testing.T) {
@@ -50,7 +52,7 @@ func TestReminderText(t *testing.T) {
 		{Style: Style{Label: "Organic"}, Dates: []time.Time{day.AddDate(0, 0, 1)}},
 	}
 	title, body, ok := ReminderText(types, day)
-	if !ok || title != "Tomorrow: Yellow bag, Paper" || body == "" {
+	if !ok || kernel.RenderAlertText(title, "") != "Tomorrow: Yellow bag, Paper" || body.Template == "" {
 		t.Fatalf("%q %q %v", title, body, ok)
 	}
 	if _, _, ok := ReminderText(types, day.AddDate(0, 0, 2)); ok {

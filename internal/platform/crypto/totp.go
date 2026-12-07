@@ -19,8 +19,11 @@ const (
 	totpDigits      = 6
 	totpSecretBytes = 20
 	// totpSkew accepts the previous and next code to tolerate clock drift.
-	totpSkew          = 1
-	recoveryCodeBytes = 5
+	totpSkew = 1
+	// recoveryCodeBytes gives recovery codes 80 bits of entropy.
+	recoveryCodeBytes = 10
+	// recoveryCodeGroup is the length of the dash-separated groups.
+	recoveryCodeGroup = 4
 )
 
 var b32 = base32.StdEncoding.WithPadding(base32.NoPadding)
@@ -78,14 +81,18 @@ func (TOTP) Code(secret string, now time.Time) (string, error) {
 	return hotp(key, now.Unix()/totpPeriod), nil
 }
 
-// NewRecoveryCode returns a random code like "k3x9-q2m7".
+// NewRecoveryCode returns a random code like "k3x9-q2m7-a4bc-d5ef".
 func (TOTP) NewRecoveryCode() (string, error) {
 	b := make([]byte, recoveryCodeBytes)
 	if _, err := rand.Read(b); err != nil {
 		return "", fmt.Errorf("generate recovery code: %w", err)
 	}
 	s := strings.ToLower(b32.EncodeToString(b))
-	return s[:4] + "-" + s[4:], nil
+	groups := make([]string, 0, len(s)/recoveryCodeGroup)
+	for i := 0; i < len(s); i += recoveryCodeGroup {
+		groups = append(groups, s[i:min(i+recoveryCodeGroup, len(s))])
+	}
+	return strings.Join(groups, "-"), nil
 }
 
 func hotp(key []byte, counter int64) string {

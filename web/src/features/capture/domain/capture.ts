@@ -44,6 +44,8 @@ export interface CaptureForm {
   title: string;
   url: string;
   text: string;
+  /** Bookmark folder; '' saves without a folder. */
+  folderId: string;
 }
 
 /** The prefilled form for what was shared. */
@@ -54,7 +56,17 @@ export function initialForm(s: Shared): CaptureForm {
     url: s.url,
     title: s.title || (target === 'note' ? '' : s.text),
     text: target === 'note' ? s.text : '',
+    folderId: '',
   };
+}
+
+/** The host shown in the page preview ("example.com"), '' without a valid link. */
+export function pageHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
 }
 
 /** The bookmarklet that opens /capture of this server with the current page. */

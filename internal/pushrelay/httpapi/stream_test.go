@@ -41,7 +41,7 @@ func relayServer(t *testing.T) (*httptest.Server, *store.Store) {
 	h := &Handler{
 		Relay: relay, ClientIP: func(*http.Request) string { return "ip" }, Now: time.Now,
 		Log:     slog.New(slog.NewTextHandler(io.Discard, nil)),
-		Streams: &Streams{Mailbox: st, Hub: hub, Gate: &stream.Gate{MaxPerClient: 2, MaxTotal: 10}, Opens: win()},
+		Streams: &Streams{Mailbox: st, Hub: hub, Gate: &stream.Gate{MaxPerClient: 2, MaxTotal: 10}, Replays: &stream.Replays{Max: 100}, Opens: win()},
 	}
 	srv := httptest.NewServer(h.Routes())
 	t.Cleanup(srv.Close)
@@ -151,6 +151,47 @@ func TestStreamRefusesBadSignatures(t *testing.T) {
 	_ = res.Body.Close()
 	if res.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("status %d", res.StatusCode)
+	}
+}
+
+func TestStreamRefusesReplayedHeader(t *testing.T) {
+	srv, _ := relayServer(t)
+	device, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	auth, _ := stream.Authorization(device, time.Now())
+	codes := make([]int, 2)
+	for i := range codes {
+		ctx, cancel := context.WithCancel(context.Background())
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, srv.URL+"/v1/stream", nil)
+		req.Header.Set("Authorization", auth)
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			cancel()
+			t.Fatal(err)
+		}
+		codes[i] = res.StatusCode
+		cancel()
+		_ = res.Body.Close()
+	}
+	if codes[0] != http.StatusOK || codes[1] != http.StatusUnauthorized {
+		t.Fatalf("statuses %v", codes)
+	}
+}
+
+func TestStreamAckAheadKeepsUnsent(t *testing.T) {
+	srv, st := relayServer(t)
+	device, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	spki, _ := x509.MarshalPKIXPublicKey(&device.PublicKey)
+	token := stream.DeviceID(spki)
+	if _, err := st.Put(context.Background(), token, []byte("waiting"), time.Now(), stream.MaxPerDevice); err != nil {
+		t.Fatal(err)
+	}
+	// An ID far beyond anything sent deletes nothing.
+	_, closeAhead := openStream(t, srv, device, "999999")
+	closeAhead()
+	r, closeStream := openStream(t, srv, device, "")
+	defer closeStream()
+	if _, data := nextEvent(t, r); data != base64.StdEncoding.EncodeToString([]byte("waiting")) {
+		t.Fatalf("data = %q", data)
 	}
 }
 

@@ -14,6 +14,12 @@ import (
 // maxKeyBytes bounds the decoded key length of a stored hash.
 const maxKeyBytes = 1024
 
+// maxConcurrentHashes bounds the Argon2id computations running at once on
+// the instance. Each takes the configured memory (64 MiB by default), so
+// a burst of sign-ins could otherwise exhaust a small server; further
+// requests wait for a free slot.
+const maxConcurrentHashes = 2
+
 // ErrMalformedHash reports a stored hash that cannot be parsed.
 var ErrMalformedHash = errors.New("malformed argon2id hash")
 
@@ -33,10 +39,21 @@ var DefaultArgon2idParams = Argon2idParams{MemoryKiB: 64 * 1024, Iterations: 3, 
 // Argon2id hashes and verifies passwords in the PHC string format.
 type Argon2id struct {
 	params Argon2idParams
+	// slots is a semaphore of maxConcurrentHashes.
+	slots chan struct{}
 }
 
 // NewArgon2id returns a hasher using params.
-func NewArgon2id(params Argon2idParams) *Argon2id { return &Argon2id{params: params} }
+func NewArgon2id(params Argon2idParams) *Argon2id {
+	return &Argon2id{params: params, slots: make(chan struct{}, maxConcurrentHashes)}
+}
+
+// key derives an Argon2id key while holding a slot of the semaphore.
+func (a *Argon2id) key(password, salt []byte, p Argon2idParams, keyBytes uint32) []byte {
+	a.slots <- struct{}{}
+	defer func() { <-a.slots }()
+	return argon2.IDKey(password, salt, p.Iterations, p.MemoryKiB, p.Parallelism, keyBytes)
+}
 
 // Hash returns the PHC-encoded Argon2id hash of password.
 func (a *Argon2id) Hash(password string) (string, error) {
@@ -45,7 +62,7 @@ func (a *Argon2id) Hash(password string) (string, error) {
 		return "", fmt.Errorf("generate salt: %w", err)
 	}
 	p := a.params
-	key := argon2.IDKey([]byte(password), salt, p.Iterations, p.MemoryKiB, p.Parallelism, p.KeyBytes)
+	key := a.key([]byte(password), salt, p, p.KeyBytes)
 	b64 := base64.RawStdEncoding
 	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
 		argon2.Version, p.MemoryKiB, p.Iterations, p.Parallelism, b64.EncodeToString(salt), b64.EncodeToString(key)), nil
@@ -74,6 +91,6 @@ func (a *Argon2id) Verify(password, encoded string) (bool, error) {
 	if err != nil || len(want) == 0 || len(want) > maxKeyBytes {
 		return false, ErrMalformedHash
 	}
-	got := argon2.IDKey([]byte(password), salt, p.Iterations, p.MemoryKiB, p.Parallelism, uint32(len(want))) //nolint:gosec // bounded by maxKeyBytes above
+	got := a.key([]byte(password), salt, p, uint32(len(want))) //nolint:gosec // bounded by maxKeyBytes above
 	return subtle.ConstantTimeCompare(got, want) == 1, nil
 }

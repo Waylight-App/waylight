@@ -69,6 +69,26 @@ func TestGuestAccess(t *testing.T) {
 	owner.do(http.MethodPost, "/api/dashboard/tabs/"+home+"/widgets", obj{"kind": "fritzbox-calls", "x": 4, "y": 20, "w": 4, "h": 3}, http.StatusCreated)
 	g.do(http.MethodGet, "/api/fritzbox/calls", nil, http.StatusNotFound)
 
+	// The Tonight card opens its outlook's agenda for the guest until its
+	// owner switches the agenda off (#941).
+	owner.do(http.MethodPost, "/api/dashboard/tabs/"+home+"/widgets", obj{"kind": "tonight", "x": 0, "y": 30, "w": 6, "h": 4}, http.StatusCreated)
+	g.do(http.MethodGet, "/api/weather/tonight/agenda", nil, http.StatusOK)
+	var withTonight struct {
+		Tabs []struct {
+			ID      string `json:"id"`
+			Widgets []obj  `json:"widgets"`
+		} `json:"tabs"`
+	}
+	owner.json(http.MethodGet, "/api/dashboard", nil, http.StatusOK, &withTonight)
+	for _, tab := range withTonight.Tabs {
+		for _, w := range tab.Widgets {
+			if tab.ID == home && w["kind"] == "tonight" {
+				owner.do(http.MethodPatch, "/api/dashboard/widgets/"+w["id"].(string), obj{"config": obj{"agenda": false}}, http.StatusOK)
+			}
+		}
+	}
+	g.do(http.MethodGet, "/api/weather/tonight/agenda", nil, http.StatusForbidden)
+
 	// Writes: always denied, including widget actions and dashboard edits.
 	g.do(http.MethodPost, "/api/notes", obj{"title": "x"}, http.StatusForbidden)
 	g.do(http.MethodPost, "/api/todos", obj{"title": "x"}, http.StatusForbidden)

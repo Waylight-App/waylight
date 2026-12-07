@@ -122,6 +122,12 @@ A change of state is only reported after two checks in a row agree, so a
 single slow answer does not wake you up. After a restart, the first check
 only records the current state.
 
+Reminders (to-dos, birthdays, contracts, waste collection), sign-in and
+backup alerts are written in the interface language of the owner account,
+English or German, in the push message and in the timeline. With the
+browser's language chosen they are English. Messages about state changes
+and the daily briefing are English for now.
+
 ## Importance, quiet hours and maintenance
 
 Every type of message has an importance: info, warning or critical. Each

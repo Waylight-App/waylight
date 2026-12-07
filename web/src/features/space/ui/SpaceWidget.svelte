@@ -152,8 +152,8 @@
     background: var(--color-surface-2);
   }
   .status.good {
-    color: #2e7d32;
-    background: color-mix(in srgb, #4caf50 18%, transparent);
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 15%, transparent);
   }
   .status.bad {
     color: var(--color-danger);

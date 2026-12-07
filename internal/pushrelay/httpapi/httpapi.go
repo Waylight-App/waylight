@@ -87,9 +87,12 @@ func (h *Handler) serve(r *http.Request) int {
 	case errors.Is(err, pushrelay.ErrRateLimited):
 		return http.StatusTooManyRequests
 	case errors.Is(err, pushrelay.ErrUnregistered):
+		if errors.Is(err, pushrelay.ErrStore) {
+			h.Log.Warn("dropping binding failed", "error", err)
+		}
 		return http.StatusGone
 	default:
-		h.Log.Warn("push failed", "error", errors.Unwrap(err))
+		h.Log.Warn("push failed", "error", err)
 		return http.StatusBadGateway
 	}
 }

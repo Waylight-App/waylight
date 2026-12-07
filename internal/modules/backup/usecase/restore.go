@@ -183,9 +183,9 @@ func (uc *restorer) Restore(ctx context.Context, req RestoreRequest) (RestoreRes
 		return RestoreResult{}, fmt.Errorf("schedule restore: %w", err)
 	}
 	scheduled = true
-	uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "security", Title: "Database restore started",
-		Body: "Waylight restarts with a restored backup. The state before is kept as the backup " + safety.Name +
-			" and as waylight.db.before-restore.", Urgent: true})
+	uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "security", Title: kernel.NewAlertText("Database restore started"),
+		Body: kernel.NewAlertText("Waylight restarts with a restored backup. The state before is kept as the backup {name} and as waylight.db.before-restore.",
+			"name", safety.Name), Urgent: true})
 	uc.d.Restart()
 	return RestoreResult{SafetyCopy: safety}, nil
 }

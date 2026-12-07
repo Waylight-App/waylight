@@ -44,7 +44,7 @@ func (h *Handlers) BeginIdentityLink(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteDomainError(w, r, kernel.ErrForbidden)
 		return
 	}
-	url, state, err := h.uc.SSO.BeginLink(r.Context(), account)
+	url, state, err := h.uc.SSO.BeginLink(r.Context(), account, clientKey(r))
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return
@@ -120,7 +120,7 @@ func (h *Handlers) startDevice(w http.ResponseWriter, r *http.Request, account s
 		httpapi.WriteDomainError(w, r, domain.ErrSSOUnavailable)
 		return
 	}
-	f, err := h.uc.SSO.BeginDevice(r.Context(), account)
+	f, err := h.uc.SSO.BeginDevice(r.Context(), account, clientKey(r))
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return

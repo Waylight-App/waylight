@@ -126,6 +126,15 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 	// to them, or to a sink that discards them when the module is disabled.
 	// The timeline records the same observations and alerts (#74).
 	sinks := observationFanOut{}
+	// Alerts are written in the instance's language (#928); the appearance
+	// module that stores it is built further down.
+	var appearanceModule *appearance.Module
+	alertLanguage := func(ctx context.Context) string {
+		if appearanceModule == nil {
+			return ""
+		}
+		return appearanceModule.Language(ctx)
+	}
 	var maintenance maintenanceReader
 	var notifier kernel.AlertSink
 	var notificationsModule *notifications.Module
@@ -134,6 +143,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 			notifications.Push{RelayURL: cfg.PushRelayURL, Sessions: authModule})
 		notifier, notificationsModule = n, n
 		n.SetInstanceName(instanceName)
+		n.SetAlertLanguage(alertLanguage)
 		registry.Register(n)
 		sinks = append(sinks, n)
 		alerts.targets = append(alerts.targets, n)
@@ -142,6 +152,7 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 	}
 	if cfg.ModuleEnabled("timeline") {
 		tl := timeline.New(db, clk, ids)
+		tl.SetAlertLanguage(alertLanguage)
 		registry.Register(tl)
 		sinks = append(sinks, tl)
 		alerts.targets = append(alerts.targets, tl)
@@ -179,9 +190,10 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		name  string
 		build func() modules.Module
 	}{
-		{"onboarding", func() modules.Module { return onboarding.New(db, clk) }},
+		{"onboarding", func() modules.Module { return onboarding.New(db, clk, sampleLocalizer(cfg, log, registry)) }},
 		{"appearance", func() modules.Module {
 			m := appearance.New(db, clk, ids)
+			appearanceModule = m
 			m.SetPresetSource(appearancePreset)
 			if err := m.SetDefaultTheme(cfg.DefaultTheme); err != nil {
 				log.Warn("DEFAULT_THEME is not a built-in theme, the built-in look stays", "theme", cfg.DefaultTheme, "err", err)
@@ -294,6 +306,8 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		}
 		registry.Register(briefing.New(db, clk, bc))
 	}
+
+	useTonightAgenda(registry, authModule.MayRead)
 
 	kinds := append(append([]string{}, frontendOnlyWidgetKinds...), registry.WidgetKinds()...)
 	sample := dashboard.SampleWeather{Label: cfg.SampleWeather.Name, Lat: cfg.SampleWeather.Lat, Lon: cfg.SampleWeather.Lon}
@@ -414,6 +428,30 @@ func seedSampleData(ctx context.Context, cfg config.Config, log *slog.Logger, re
 	log.InfoContext(ctx, "sample data created", "modules", len(registry.Seeders()))
 }
 
+// sampleLocalizer turns the untouched sample data of every module into the
+// language the setup wizard ended in (#925); nil without sample data and on
+// the public demo, whose visitors share one set of sample data. Like the
+// seeding it is best effort: entries the account may not change (another
+// account's samples) are logged and skipped, the wizard finishes anyway.
+func sampleLocalizer(cfg config.Config, log *slog.Logger, registry *modules.Registry) func(ctx context.Context, language string) error {
+	if !cfg.SampleData || cfg.DemoMode {
+		return nil
+	}
+	return func(ctx context.Context, language string) error {
+		managed := managedSections(registry)
+		for _, m := range registry.All() {
+			l, ok := m.(modules.SampleLocalizer)
+			if !ok || managed[m.Name()] {
+				continue
+			}
+			if err := l.LocalizeSampleData(ctx, language); err != nil {
+				log.WarnContext(ctx, "could not localize sample data", "module", m.Name(), "err", err)
+			}
+		}
+		return nil
+	}
+}
+
 // secretStore encrypts credentials before modules store them.
 type secretStore interface {
 	Encrypt(plaintext string) (string, error)
@@ -527,6 +565,9 @@ func (f observationFanOut) Observe(ctx context.Context, o kernel.Observation) {
 	}
 }
 
+// tonightKind is the widget kind of the Tonight card.
+const tonightKind = "tonight"
+
 // guestScope implements the auth module's GuestScope port: the modules a
 // guest may read are those whose widgets are on the guest's tabs; routes a
 // module reserves for a widget kind stay closed without it (#168).
@@ -560,6 +601,19 @@ func (g *guestScope) ReachForTabs(ctx context.Context, tabs []string) (authdomai
 			}
 		}
 	}
+	// The outlook's agenda shows appointments and to-dos, so it opens only
+	// for a Tonight card whose owner left it switched on (#941).
+	shown := false
+	if g.dashboard != nil && slices.Contains(kinds, tonightKind) {
+		configs, err := g.dashboard.WidgetConfigsOnTabs(ctx, tabs, tonightKind)
+		if err != nil {
+			return authdomain.GuestReach{}, err
+		}
+		shown = slices.ContainsFunc(configs, weather.TonightShowsAgenda)
+	}
+	if !shown {
+		reach.Closed = append(reach.Closed, weather.TonightAgendaRoute)
+	}
 	slices.Sort(reach.Closed) // map order is random; keep it stable
 	return reach, nil
 }
@@ -573,6 +627,11 @@ func (g *guestScope) DataKinds() map[string]string {
 	}
 	return out
 }
+
+// ModuleOfPath implements auth's usecase.GuestScope: the module that
+// registered the path's routes, whose name keys the data kinds, the guest
+// reach and the member policies.
+func (g *guestScope) ModuleOfPath(path string) string { return g.registry.ModuleOfPath(path) }
 
 // ssoConfig builds the single sign-on settings of the auth module.
 func ssoConfig(cfg config.Config, client *http.Client, clk clock.System) auth.SSOConfig {

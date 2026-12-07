@@ -28,6 +28,8 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_2ad35206dae11b67: 'Jeder Dienstname darf in der Datei nur einmal vorkommen.',
   // No services yet
   srv_e40289b4499ed164: 'Noch keine Dienste',
+  // Example services only
+  srv_471bf850e6b838df: 'Nur Beispieldienste',
   // {count} services down
   srv_ac66b193c5335c18: '{count} Dienste ausgefallen',
   // {name} is down

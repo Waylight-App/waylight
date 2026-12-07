@@ -11,8 +11,11 @@ export interface OnboardingStatus {
 export interface OnboardingGateway {
   status(): Promise<OnboardingStatus>;
   setCompleted(completed: boolean): Promise<void>;
-  /** Stores the wizard step and makes the tour pending. */
-  setStep(step: string): Promise<void>;
+  /**
+   * Stores the wizard step and makes the tour pending; with sampleLanguage
+   * the untouched sample data follows that language first (#925).
+   */
+  setStep(step: string, sampleLanguage?: string): Promise<void>;
 }
 
 /** Application logic of the onboarding: the wizard, then the guided tour. */
@@ -29,9 +32,12 @@ export class OnboardingUseCases {
     return this.gateway.setStep(step);
   }
 
-  /** The wizard is finished or skipped; the tour is next. */
-  finishWizard(): Promise<void> {
-    return this.gateway.setStep(WIZARD_FINISHED);
+  /**
+   * The wizard is finished or skipped; the tour is next. The sample data
+   * takes the language the wizard ended in (#925).
+   */
+  finishWizard(language: string): Promise<void> {
+    return this.gateway.setStep(WIZARD_FINISHED, language);
   }
 
   /** Marks the tour as done (finished or skipped). */

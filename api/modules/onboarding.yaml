@@ -125,9 +125,10 @@ paths:
   /api/auth/passkeys/{id}:
     delete:
       tags: [auth]
-      summary: Remove a passkey of the signed-in account
+      summary: Remove a passkey of the signed-in account; requires the current password
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
-      responses: { "204": { description: Removed } }
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { password: { type: string } } } } } }
+      responses: { "204": { description: Removed }, "401": { description: Wrong password } }
   /api/auth/passkeys/login:
     post:
       tags: [auth]
@@ -210,4 +211,4 @@ schemas:
       lastSeenAt: { type: string, format: date-time }
       expiresAt: { type: string, format: date-time }
       current: { type: boolean }
-  Onboarding: { type: object, required: [completed], properties: { completed: { type: boolean }, step: { type: string, description: Onboarding wizard step the account stopped at; empty before it started } } }
+  Onboarding: { type: object, required: [completed], properties: { completed: { type: boolean }, step: { type: string, description: Onboarding wizard step the account stopped at; empty before it started }, sampleLanguage: { type: string, enum: [en, de], description: 'Request only (#925): turns the untouched sample data into this language after the update' } } }

@@ -58,7 +58,11 @@ func TestMailbox(t *testing.T) {
 	if err != nil || len(events) != 3 || events[0].Payload[0] != 1 {
 		t.Fatalf("only the newest three are kept: %+v, %v", events, err)
 	}
-	if err := s.Ack(ctx, "dev", events[1].ID); err != nil {
+	// Only sent messages can be acknowledged, whatever ID the ack names.
+	if err := s.Sent(ctx, "dev", events[1].ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Ack(ctx, "dev", events[2].ID+1000); err != nil {
 		t.Fatal(err)
 	}
 	rest, _ := s.After(ctx, "dev", 0)

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"testing"
+	"time"
 
 	"waylight/internal/modules/auth/domain"
 )
@@ -189,8 +190,17 @@ func TestProvisioningTakesBackOnlyTheAdminRoleItGave(t *testing.T) {
 	if changed, _ := p.SetAdmin(ctx, id, false, domain.RoleSourceDirectory); changed {
 		t.Fatal("another source took the role back")
 	}
+	// Open browser and app sessions of the admin end with the role.
+	now := e.clock.Now()
+	web, _ := domain.NewSession(id, domain.HashToken("web"), "p1", "c1", domain.Client{}, now, time.Hour)
+	app, _ := domain.NewAppSession(id, domain.HashToken("app"), "p2", "c2", domain.Client{}, "phone", now)
+	_ = e.sessions.Create(ctx, web)
+	_ = e.sessions.Create(ctx, app)
 	if changed, _ := p.SetAdmin(ctx, id, false, domain.RoleSourceSSO); !changed {
 		t.Fatal("single sign-on could not take back its own grant")
+	}
+	if left, _ := e.sessions.ListActive(ctx, id, now); len(left) != 0 {
+		t.Fatalf("sessions survived the demotion: %d", len(left))
 	}
 	// Made admin by hand: no provider takes it back.
 	a, _ := e.accounts.Get(ctx, id)

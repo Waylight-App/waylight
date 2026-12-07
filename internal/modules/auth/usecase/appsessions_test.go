@@ -87,8 +87,8 @@ func TestPairingCodeIsRedeemedOnce(t *testing.T) {
 	if _, err := uc.Create(context.Background(), req); !errors.Is(err, domain.ErrInvalidPairingCode) {
 		t.Fatalf("second redemption: %v", err)
 	}
-	if e.limiter.failures["ip"] != 1 {
-		t.Fatalf("failed redemption not counted: %d", e.limiter.failures["ip"])
+	if e.limiter.total("ip") != 1 {
+		t.Fatalf("failed redemption not counted: %d", e.limiter.total("ip"))
 	}
 }
 

@@ -3,6 +3,7 @@ package pushrelay
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -28,6 +29,11 @@ func (m memBindings) Bind(_ context.Context, h TokenHash, key string, _ time.Tim
 }
 
 func (m memBindings) Delete(_ context.Context, h TokenHash) error { delete(m, h); return nil }
+
+// brokenDelete fails to drop bindings.
+type brokenDelete struct{ memBindings }
+
+func (brokenDelete) Delete(context.Context, TokenHash) error { return errors.New("disk full") }
 
 func newRelay(s Sender, b Bindings, max int) *Relay {
 	w := func() *Window { return &Window{Max: max, Period: time.Hour} }
@@ -69,8 +75,31 @@ func TestSendUnregisteredDropsBinding(t *testing.T) {
 		t.Fatal(err, len(b))
 	}
 	s.err = errors.New("timeout")
-	if err := r.Send(ctx, "a", "ip", Message{Platform: SSE, Token: "tok", Payload: []byte{1}}); !errors.Is(err, ErrUpstream) {
+	if err := r.Send(ctx, "a", "ip", Message{Platform: SSE, Token: "tok", Payload: []byte{1}}); !errors.Is(err, ErrUpstream) || !strings.Contains(err.Error(), "timeout") {
 		t.Fatal(err)
+	}
+
+	// A failed delete is reported along with the unregistered token.
+	s.err = ErrUnregistered
+	r = newRelay(s, brokenDelete{memBindings{}}, 10)
+	err := r.Send(ctx, "a", "ip", Message{Platform: SSE, Token: "tok", Payload: []byte{1}})
+	if !errors.Is(err, ErrUnregistered) || !errors.Is(err, ErrStore) || !strings.Contains(err.Error(), "disk full") {
+		t.Fatal(err)
+	}
+}
+
+func TestForeignInstanceDoesNotUseTokenLimit(t *testing.T) {
+	s, b := &fakeSender{}, memBindings{}
+	r := newRelay(s, b, 2)
+	msg := Message{Platform: SSE, Token: "tok", Payload: []byte{1}}
+	if err := r.Send(context.Background(), "a", "ip-a", msg); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Send(context.Background(), "b", "ip-b", msg); !errors.Is(err, ErrForeignToken) {
+		t.Fatal(err)
+	}
+	if err := r.Send(context.Background(), "a", "ip-a", msg); err != nil {
+		t.Fatal("the bound instance keeps its token limit:", err)
 	}
 }
 

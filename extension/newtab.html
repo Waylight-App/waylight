@@ -6,17 +6,13 @@
     <title>New tab</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body class="newtab">
     <main>
       <img src="icons/icon-192.png" alt="" width="64" height="64" />
       <p id="message" role="status">Opening Waylight…</p>
-      <p id="choose" class="choose" hidden>
-        <button id="local" type="button">Use without a server</button>
-        <button id="server" type="button">Connect my server</button>
-      </p>
       <p class="links">
-        <button id="retry" type="button" hidden>Try again</button>
-        <a id="options" href="options.html">Options</a>
+        <button id="retry" class="btn btn-primary" type="button" hidden>Try again</button>
+        <a id="options" class="btn" href="options.html">Options</a>
       </p>
     </main>
     <script type="module" src="src/newtab.js"></script>

@@ -180,6 +180,12 @@ func (m *Module) WidgetKindsOnTabs(ctx context.Context, tabIDs []string) ([]stri
 	return m.scope.WidgetKindsOnTabs(ctx, tabIDs)
 }
 
+// WidgetConfigsOnTabs returns the settings of the widgets of kind on the
+// given tabs (used to scope guest accounts, #941).
+func (m *Module) WidgetConfigsOnTabs(ctx context.Context, tabIDs []string, kind string) ([]string, error) {
+	return m.scope.WidgetConfigsOnTabs(ctx, tabIDs, kind)
+}
+
 // WidgetConfig returns the settings of the account's first widget of kind
 // (the smart search reads the transit stop from it, ADR 0026); nil when
 // there is none or the settings are no JSON object.
