@@ -49,6 +49,7 @@ type Accounts interface {
 	SetDisabled(ctx context.Context, accountID string, disabled bool) error
 	// SetAdmin grants or takes back the admin role the provider gave (#434).
 	SetAdmin(ctx context.Context, accountID string, admin bool, source string) (bool, error)
+	DeleteMember(ctx context.Context, accountID string) error
 }
 
 // Licensing tells how far directory sync may be used (output port).
@@ -132,12 +133,25 @@ func (a *Authenticator) Authenticate(ctx context.Context, name, password string)
 	if level != licence.LevelFull {
 		return "", ErrRefused
 	}
+	link, err = a.provision(ctx, name)
+	if err != nil {
+		return "", err
+	}
+	return link.AccountID, a.sync(ctx, &link, user)
+}
+
+// provision creates the member and stores its link at once, so a later
+// failure never leaves a member the next sign-in would not find again.
+func (a *Authenticator) provision(ctx context.Context, name string) (Link, error) {
 	accountID, err := a.d.Accounts.CreateMember(ctx, name)
 	if err != nil {
-		return "", fmt.Errorf("create member: %w", err)
+		return Link{}, fmt.Errorf("create member: %w", err)
 	}
-	link = Link{Name: name, AccountID: accountID}
-	return accountID, a.sync(ctx, &link, user)
+	link := Link{Name: name, AccountID: accountID}
+	if err := a.d.Links.Save(ctx, link); err != nil {
+		return Link{}, errors.Join(fmt.Errorf("save link: %w", err), a.d.Accounts.DeleteMember(context.WithoutCancel(ctx), accountID))
+	}
+	return link, nil
 }
 
 func (a *Authenticator) lockOut(ctx context.Context, link Link, level licence.Level) error {

@@ -280,8 +280,16 @@ func (r *AccountRepository) ConsumeRecoveryCode(ctx context.Context, accountID s
 
 // Delete implements usecase.AccountRepository; the second factor goes with it.
 func (r *AccountRepository) Delete(ctx context.Context, id string) error {
-	if _, err := r.db.ExecContext(ctx, `DELETE FROM auth_recovery_codes WHERE account_id = ?`, id); err != nil {
-		return fmt.Errorf("delete recovery codes: %w", err)
+	// The account goes last, so a failed deletion can be repeated.
+	for _, query := range []string{
+		`DELETE FROM auth_recovery_codes WHERE account_id = ?`,
+		`DELETE FROM auth_account_emails WHERE account_id = ?`,
+		`DELETE FROM auth_preferences WHERE account_id = ?`,
+		`DELETE FROM auth_account_links WHERE account_id = ?`,
+	} {
+		if _, err := r.db.ExecContext(ctx, query, id); err != nil {
+			return fmt.Errorf("delete account data: %w", err)
+		}
 	}
 	if _, err := r.db.ExecContext(ctx, `DELETE FROM auth_accounts WHERE id = ?`, id); err != nil {
 		return fmt.Errorf("delete account: %w", err)

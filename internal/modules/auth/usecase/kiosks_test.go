@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -154,5 +155,53 @@ func TestDeviceKiosk(t *testing.T) {
 	}
 	if err := kiosks.RemoveDevice(ctx); err != nil {
 		t.Fatal("removing twice is fine", err)
+	}
+}
+
+func TestDeviceKioskLinkAppliesTabsAndEnables(t *testing.T) {
+	e := newEnv().withAccount()
+	kiosks := NewKiosks(e.deps, &memKiosks{m: map[string]domain.Kiosk{}})
+	if _, err := kiosks.DeviceLink(ctx, []string{"home"}); err != nil {
+		t.Fatal(err)
+	}
+	list, _ := kiosks.List(ctx)
+	if _, err := kiosks.Update(ctx, list[0].ID, KioskInput{Tabs: []string{"home"}, Disabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	token, err := kiosks.DeviceLink(ctx, []string{"home", "server"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, _ = kiosks.List(ctx)
+	if list[0].Disabled || !slices.Equal(list[0].Tabs, []string{"home", "server"}) {
+		t.Fatalf("%+v", list[0])
+	}
+	if _, err := kiosks.Login(ctx, token, "127.0.0.1", "cage"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDeletingAKioskRunsTheHooks(t *testing.T) {
+	e := newEnv().withAccount()
+	var deleted []string
+	e.deps.Hooks = &AccountHooks{}
+	e.deps.Hooks.OnDeleted(func(_ context.Context, id string) { deleted = append(deleted, id) })
+	kiosks := NewKiosks(e.deps, &memKiosks{m: map[string]domain.Kiosk{}})
+	k, _, err := kiosks.Create(ctx, KioskInput{Name: "flur", Tabs: []string{"home"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := kiosks.Delete(ctx, k.ID); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(deleted, []string{k.ID}) {
+		t.Fatalf("hooks saw %v", deleted)
+	}
+	deleted = nil
+	if _, err := kiosks.DeviceLink(ctx, []string{"home"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := kiosks.RemoveDevice(ctx); err != nil || len(deleted) != 1 {
+		t.Fatal(err, deleted)
 	}
 }

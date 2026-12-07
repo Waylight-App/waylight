@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -214,5 +216,28 @@ func TestProvisioningTakesBackOnlyTheAdminRoleItGave(t *testing.T) {
 	}
 	if _, err := p.SetAdmin(ctx, id, true, "elsewhere"); err == nil {
 		t.Fatal("unknown source accepted")
+	}
+}
+
+// A provider's group names are not under the instance's control, so none of
+// them may fail the sync.
+func TestProvisioningSkipsInvalidAndSurplusGroups(t *testing.T) {
+	_, groups, p := provisioningEnv(t)
+	id, _ := p.CreateMember(ctx, "anna")
+	if err := p.UpdateGroups(ctx, id, []string{strings.Repeat("x", 41), "Office"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := groupNamesOf(groups, id); !slices.Equal(got, []string{"Office"}) {
+		t.Fatalf("groups %v", got)
+	}
+	many := make([]string, domain.MaxGroups+5)
+	for i := range many {
+		many[i] = "group-" + strconv.Itoa(i)
+	}
+	if err := p.UpdateGroups(ctx, id, many, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(groups.groups) != domain.MaxGroups {
+		t.Fatalf("created %d groups", len(groups.groups))
 	}
 }

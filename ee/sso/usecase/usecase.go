@@ -45,6 +45,7 @@ type Accounts interface {
 	SetDisabled(ctx context.Context, accountID string, disabled bool) error
 	// SetAdmin grants or takes back the admin role the provider gave (#434).
 	SetAdmin(ctx context.Context, accountID string, admin bool, source string) (bool, error)
+	DeleteMember(ctx context.Context, accountID string) error
 }
 
 // Licensing tells how far single sign-on may be used (output port).
@@ -106,15 +107,28 @@ func (r *Resolver) Resolve(ctx context.Context, id domain.Identity) (string, err
 	if !allowed || level != licence.LevelFull {
 		return "", ErrNotAllowed
 	}
-	accountID, err := r.d.Accounts.CreateMember(ctx, id.AccountName())
+	link, err = r.provision(ctx, id)
 	if err != nil {
-		return "", fmt.Errorf("create member: %w", err)
+		return "", err
 	}
-	link = Link{Subject: id.Subject, AccountID: accountID}
 	if err := r.sync(ctx, &link, id); err != nil {
 		return "", err
 	}
-	return accountID, nil
+	return link.AccountID, nil
+}
+
+// provision creates the member and stores its link at once, so a later
+// failure never leaves a member the next sign-in would not find again.
+func (r *Resolver) provision(ctx context.Context, id domain.Identity) (Link, error) {
+	accountID, err := r.d.Accounts.CreateMember(ctx, id.AccountName())
+	if err != nil {
+		return Link{}, fmt.Errorf("create member: %w", err)
+	}
+	link := Link{Subject: id.Subject, AccountID: accountID}
+	if err := r.d.Links.Save(ctx, link); err != nil {
+		return Link{}, errors.Join(fmt.Errorf("save link: %w", err), r.d.Accounts.DeleteMember(context.WithoutCancel(ctx), accountID))
+	}
+	return link, nil
 }
 
 // Recheck applies the provider's current answer to a linked sign-in (#527)

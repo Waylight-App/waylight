@@ -79,6 +79,11 @@ func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []
 	return nil
 }
 
+func (f *fakeAccounts) DeleteMember(_ context.Context, id string) error {
+	delete(f.members, id)
+	return nil
+}
+
 func (f *fakeAccounts) SetDisabled(_ context.Context, id string, d bool) error {
 	m, err := f.get(id)
 	if err != nil {
@@ -236,5 +241,35 @@ func TestRecheckAppliesTheProviderToALinkedSignIn(t *testing.T) {
 	}
 	if len(accounts.members) != 1 {
 		t.Fatalf("recheck created members: %+v", accounts.members)
+	}
+}
+
+// failingSync is an account store whose group sync fails.
+type failingSync struct{ *fakeAccounts }
+
+func (failingSync) UpdateGroups(context.Context, string, []string, []string) error {
+	return errors.New("database locked")
+}
+
+// unsavable is a link store that cannot write.
+type unsavable struct{ memLinks }
+
+func (unsavable) Save(context.Context, Link) error { return errors.New("database locked") }
+
+func TestAFailedFirstSignInLeavesNoMemberWithoutALink(t *testing.T) {
+	r, accounts, links, lvl := setup()
+	broken := New(Deps{Links: links, Accounts: failingSync{accounts}, Licensing: lvl, Policy: r.d.Policy})
+	if _, err := broken.Resolve(ctx, anna("Office")); err == nil {
+		t.Fatal("sync should fail")
+	}
+	id, err := r.Resolve(ctx, anna("Office"))
+	if err != nil || len(accounts.members) != 1 || links["anna-sub"].AccountID != id {
+		t.Fatalf("%q %v %+v", id, err, accounts.members)
+	}
+
+	other := &fakeAccounts{members: map[string]*member{}}
+	broken = New(Deps{Links: unsavable{memLinks{}}, Accounts: other, Licensing: lvl, Policy: r.d.Policy})
+	if _, err := broken.Resolve(ctx, anna()); err == nil || len(other.members) != 0 {
+		t.Fatalf("member without a link: %v %+v", err, other.members)
 	}
 }

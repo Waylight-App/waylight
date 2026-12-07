@@ -60,7 +60,8 @@ type Kiosks interface {
 	// Options are the display options of the signed-in kiosk.
 	Options(ctx context.Context) (domain.KioskOptions, error)
 	// DeviceLink creates or renews the loopback-only kiosk of an appliance's
-	// own display with the given tabs and returns its token (#140). It is
+	// own display with the given tabs, enables it and returns its token
+	// (#140). It is
 	// called by the system (composition root), not over HTTP.
 	DeviceLink(ctx context.Context, tabs []string) (string, error)
 	// RemoveDevice deletes that kiosk; no error when there is none.
@@ -227,6 +228,7 @@ func (uc *kiosks) Delete(ctx context.Context, id string) error {
 	if err := uc.deps.Accounts.Delete(ctx, a.ID()); err != nil {
 		return err
 	}
+	uc.deps.Hooks.accountDeleted(ctx, a.ID())
 	uc.deps.Events.record(ctx, domain.EventGuestChanged, a.ID(), domain.Client{}, "kiosk deleted "+a.Name())
 	return nil
 }
@@ -308,6 +310,12 @@ func (uc *kiosks) DeviceLink(ctx context.Context, tabs []string) (string, error)
 			return "", err
 		}
 	} else {
+		if err := a.SetGuestAccess(tabs, false, uc.deps.Clock.Now()); err != nil {
+			return "", err
+		}
+		if err := uc.deps.Accounts.Update(ctx, a); err != nil {
+			return "", fmt.Errorf("update kiosk: %w", err)
+		}
 		if old, err := uc.repo.Get(ctx, a.ID()); err == nil {
 			k.Options, k.LastUsedAt, k.LastUsedIP = old.Options, old.LastUsedAt, old.LastUsedIP
 		}
@@ -337,6 +345,7 @@ func (uc *kiosks) RemoveDevice(ctx context.Context) error {
 	if err := uc.deps.Accounts.Delete(ctx, a.ID()); err != nil {
 		return err
 	}
+	uc.deps.Hooks.accountDeleted(ctx, a.ID())
 	uc.deps.Events.record(ctx, domain.EventGuestChanged, a.ID(), domain.Client{}, "display of this device removed")
 	return nil
 }

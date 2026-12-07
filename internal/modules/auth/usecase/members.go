@@ -165,10 +165,12 @@ func (uc *members) Update(ctx context.Context, req UpdateMemberRequest) (MemberV
 		if err := m.ChangePasswordHash(hash, now); err != nil {
 			return MemberView{}, err
 		}
-		uc.deps.passwordSet(ctx, m.ID())
 	}
 	if err := uc.deps.Accounts.Update(ctx, m); err != nil {
 		return MemberView{}, fmt.Errorf("update member: %w", err)
+	}
+	if req.Password != "" {
+		uc.deps.passwordSet(ctx, m.ID())
 	}
 	// A demoted admin's sessions end too, so no open tab keeps admin pages.
 	if req.Disabled || req.Password != "" || (roleChanged && req.Role == string(domain.RoleMember)) {

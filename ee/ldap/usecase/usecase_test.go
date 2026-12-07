@@ -88,6 +88,11 @@ func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []
 	return nil
 }
 
+func (f *fakeAccounts) DeleteMember(_ context.Context, id string) error {
+	delete(f.members, id)
+	return nil
+}
+
 func (f *fakeAccounts) SetDisabled(_ context.Context, id string, d bool) error {
 	m, ok := f.members[id]
 	if !ok {
@@ -233,5 +238,18 @@ func TestDirectoryAdminGroupByDNOrName(t *testing.T) {
 	dir.users["anna"] = domain.User{DN: annaDN}
 	if _, err := a.Authenticate(ctx, "anna", "anna-pw"); err != nil || accounts.members[id].admin {
 		t.Fatalf("after leaving IT: %v %+v", err, accounts.members[id])
+	}
+}
+
+// unsavable is a link store that cannot write.
+type unsavable struct{ memLinks }
+
+func (unsavable) Save(context.Context, Link) error { return errors.New("database locked") }
+
+func TestAMemberWhoseLinkCannotBeSavedIsRemoved(t *testing.T) {
+	a, dir, accounts, links, lvl := setup()
+	broken := New(Deps{Directory: dir, Links: unsavable{links}, Accounts: accounts, Licensing: lvl, Policy: a.d.Policy})
+	if _, err := broken.Authenticate(ctx, "anna", "anna-pw"); err == nil || len(accounts.members) != 0 {
+		t.Fatalf("member without a link: %v %+v", err, accounts.members)
 	}
 }

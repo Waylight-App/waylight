@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"waylight/internal/modules/auth/domain"
+	"waylight/internal/shared/kernel"
 )
 
 // Provisioning manages member accounts on behalf of an identity provider
@@ -22,7 +23,9 @@ type Provisioning interface {
 	// its password is random and never shown. A taken name gets a number.
 	CreateMember(ctx context.Context, name string) (accountID string, err error)
 	// UpdateGroups adds the member to the named groups (creating missing
-	// ones) and removes them from the named groups to leave.
+	// ones) and removes them from the named groups to leave. A missing group
+	// whose name is invalid, or that would exceed domain.MaxGroups, is
+	// skipped: the provider's groups must not stop a sign-in.
 	UpdateGroups(ctx context.Context, accountID string, join, leave []string) error
 	// SetDisabled locks a member out or lets them in again.
 	SetDisabled(ctx context.Context, accountID string, disabled bool) error
@@ -174,7 +177,13 @@ func (uc provisioning) UpdateGroups(ctx context.Context, accountID string, join,
 	for _, name := range join {
 		g, ok := byName[strings.ToLower(name)]
 		if !ok {
+			if len(byName) >= domain.MaxGroups {
+				continue
+			}
 			created, err := domain.NewGroup(uc.deps.IDs.NewID(), name, []string{accountID}, uc.deps.Clock.Now())
+			if errors.Is(err, kernel.ErrInvalid) {
+				continue
+			}
 			if err != nil {
 				return err
 			}

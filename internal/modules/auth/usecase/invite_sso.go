@@ -15,8 +15,10 @@ type InviteSignUp interface {
 	// person is sent to the provider.
 	CheckInvite(ctx context.Context, token, clientKey string) error
 	// CreateFromInvite creates the invited account with a password nobody
-	// knows and consumes the invitation.
-	CreateFromInvite(ctx context.Context, token, clientKey string, client domain.Client) (domain.Account, error)
+	// knows, links identity to it and consumes the invitation. Either all of
+	// it happens or none; domain.ErrIdentityTaken when the identity is linked
+	// already.
+	CreateFromInvite(ctx context.Context, token, clientKey string, client domain.Client, identity domain.IdentityLink) (domain.Account, error)
 }
 
 // CheckInvite implements InviteSignUp.
@@ -32,7 +34,7 @@ func (uc *accountLinks) CheckInvite(ctx context.Context, token, clientKey string
 }
 
 // CreateFromInvite implements InviteSignUp.
-func (uc *accountLinks) CreateFromInvite(ctx context.Context, token, clientKey string, client domain.Client) (domain.Account, error) {
+func (uc *accountLinks) CreateFromInvite(ctx context.Context, token, clientKey string, client domain.Client, identity domain.IdentityLink) (domain.Account, error) {
 	l, err := uc.find(ctx, token, clientKey)
 	if err != nil {
 		return domain.Account{}, err
@@ -50,7 +52,7 @@ func (uc *accountLinks) CreateFromInvite(ctx context.Context, token, clientKey s
 	if err != nil {
 		return domain.Account{}, fmt.Errorf("hash password: %w", err)
 	}
-	a, err := uc.inviteAccount(ctx, l, hash)
+	a, err := uc.inviteAccount(ctx, l, hash, &identity)
 	if err != nil {
 		return domain.Account{}, err
 	}
