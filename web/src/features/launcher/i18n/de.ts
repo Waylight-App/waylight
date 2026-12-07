@@ -26,6 +26,8 @@ export const de: Record<keyof typeof en, string> = {
   'launcher.some_offline': '{n} offline',
   'launcher.no_services_yet': 'Noch keine Dienste',
   'launcher.add_one': 'Hinzufügen',
+  'launcher.examples_only': 'Nur Beispieldienste',
+  'launcher.add_own': 'Eigene hinzufügen',
   'launcher.add_service': 'Dienst hinzufügen',
   'launcher.status_title': 'Dienststatus',
   'launcher.status_down': 'Ausgefallen',

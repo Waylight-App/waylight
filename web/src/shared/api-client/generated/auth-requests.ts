@@ -66,6 +66,20 @@ export interface DisableTwoFactorDTO {
   code: string;
 }
 /**
+ * SetEmailDTO is the body of PUT /api/auth/email: the address ("" removes
+ * it) and the current password.
+ */
+export interface SetEmailDTO {
+  email: string;
+  password: string;
+}
+/**
+ * DeletePasskeyDTO is the body of DELETE /api/auth/passkeys/{id}.
+ */
+export interface DeletePasskeyDTO {
+  password: string;
+}
+/**
  * ChangePasswordRequestDTO is the body of PUT /api/auth/password.
  */
 export interface ChangePasswordRequestDTO {

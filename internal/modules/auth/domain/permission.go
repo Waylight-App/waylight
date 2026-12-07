@@ -26,11 +26,12 @@ type GuestReach struct {
 	Closed []string
 }
 
-// GuestMayAccess decides whether a guest may call method on path. The
-// modules of reach have their read endpoints allowed, except settings and the
-// closed prefixes. Everything else is denied — the rule is an allow-list, so
-// new endpoints are closed for guests by default.
-func GuestMayAccess(method, path string, reach GuestReach) bool {
+// GuestMayAccess decides whether a guest may call method on path, which
+// module serves (see ModuleOfPath). The modules of reach have their read
+// endpoints allowed, except settings and the closed prefixes. Everything else
+// is denied — the rule is an allow-list, so new endpoints are closed for
+// guests by default.
+func GuestMayAccess(method, path, module string, reach GuestReach) bool {
 	for _, p := range guestSelfService {
 		if path == p || strings.HasPrefix(path, p+"/") {
 			return true
@@ -52,15 +53,14 @@ func GuestMayAccess(method, path string, reach GuestReach) bool {
 			return false
 		}
 	}
-	parts := strings.SplitN(strings.TrimPrefix(path, "/api/"), "/", 2)
-	if !strings.HasPrefix(path, "/api/") || parts[0] == "" {
+	if !strings.HasPrefix(path, "/api/") || module == "" {
 		return false
 	}
-	switch parts[0] {
-	case "auth", "dashboard", "transfer", "backups", "backup", "notifications", "backupmonitor":
+	switch module {
+	case "auth", "dashboard", "transfer", "backup", "notifications", "backupmonitor":
 		return false
 	}
-	return reach.Modules[parts[0]]
+	return reach.Modules[module]
 }
 
 // Data kinds of modules as the composition root reports them (ADR 0018). The
@@ -71,14 +71,15 @@ const (
 	KindPersonalSettings = "personal-settings"
 )
 
-// adminOnly are the API prefixes a member may not use at all, not even to
-// read: account management, the instance export and backups, notification
-// channels (they hold webhook secrets) and the device of a Pi appliance.
-var adminOnly = []string{"auth", "transfer", "backups", "backup", "backupmonitor", "notifications", "device", "docker", "system"}
+// adminOnly are the modules a member may not use at all, not even to read:
+// account management, the instance export and backups, the backup checks,
+// notification channels (they hold webhook secrets) and the device of a Pi
+// appliance.
+var adminOnly = []string{"auth", "transfer", "backup", "backupmonitor", "notifications", "device", "docker", "system"}
 
-// MemberMayAccess decides whether a member may call method on path (#294).
-// kinds maps module names (the first path segment after /api/) to their data
-// kind. A member
+// MemberMayAccess decides whether a member may call method on path (#294),
+// which module serves (see ModuleOfPath). kinds maps module names to their
+// data kind. A member
 //
 //   - uses the self-service endpoints of its own account like a guest,
 //   - reads every module except the admin-only ones and settings pages of
@@ -87,7 +88,7 @@ var adminOnly = []string{"auth", "transfer", "backups", "backup", "backupmonitor
 //
 // Everything else is denied, so a new module without a kind stays closed for
 // writes by members.
-func MemberMayAccess(method, path string, kinds map[string]string) bool {
+func MemberMayAccess(method, path, module string, kinds map[string]string) bool {
 	for _, p := range guestSelfService {
 		if path == p || strings.HasPrefix(path, p+"/") {
 			return true
@@ -99,7 +100,6 @@ func MemberMayAccess(method, path string, kinds map[string]string) bool {
 	if !strings.HasPrefix(path, "/api/") {
 		return false
 	}
-	module, _, _ := strings.Cut(strings.TrimPrefix(path, "/api/"), "/")
 	if module == "" || slices.Contains(adminOnly, module) {
 		return false
 	}
@@ -111,22 +111,41 @@ func MemberMayAccess(method, path string, kinds map[string]string) bool {
 	return personal
 }
 
-// ModuleOfPath is the module an API path belongs to: "/api/notes/1" → "notes".
+// ModuleOfPath is the module an API path belongs to when no registered
+// routes say otherwise: its first segment, "/api/notes/1" → "notes". The
+// composition root knows the modules whose routes start differently
+// (countdown serves /api/countdowns) and resolves those through GuestScope.
 func ModuleOfPath(path string) string {
 	module, _, _ := strings.Cut(strings.TrimPrefix(path, "/api/"), "/")
 	return module
 }
 
+// secondFactorSetup are the routes an account may call while it still has to
+// set up a second factor, as "METHOD path": the sign-in status, signing out,
+// setting up TOTP or a passkey, and what the interface needs to draw the
+// setup page. Everything else waits until the account is protected, so a
+// password alone cannot create tokens, kiosks or invitations.
+var secondFactorSetup = []string{
+	"GET /api/auth/status",
+	"POST /api/auth/logout",
+	"GET /api/auth/totp",
+	"POST /api/auth/totp/setup",
+	"POST /api/auth/totp/confirm",
+	"GET /api/auth/passkeys",
+	"POST /api/auth/passkeys/register/begin",
+	"POST /api/auth/passkeys/register/finish",
+	"GET /api/modules",
+	"GET /api/appearance",
+}
+
 // SecondFactorSetupPath reports what an account may reach while an admin
-// policy requires a second factor it has not set up yet (#304): its own
-// account endpoints (status, two-factor and passkey setup, sign-out) and what
-// the interface needs to show the setup page.
+// policy requires a second factor it has not set up yet (#304); see
+// secondFactorSetup. HEAD counts as GET.
 func SecondFactorSetupPath(method, path string) bool {
-	if strings.HasPrefix(path, "/api/auth/") {
-		return true
+	if method == "HEAD" {
+		method = "GET"
 	}
-	read := method == "GET" || method == "HEAD"
-	return read && (path == "/api/modules" || path == "/api/appearance")
+	return slices.Contains(secondFactorSetup, method+" "+path)
 }
 
 // ownerOnlyPrefixes are the routes only the owner may use, also against

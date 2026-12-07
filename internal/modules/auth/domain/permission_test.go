@@ -2,8 +2,22 @@ package domain
 
 import "testing"
 
+// servedBy mirrors the composition root's route record for the modules whose
+// paths do not start with their name; every other path falls back to
+// ModuleOfPath.
+var servedBy = map[string]string{"backups": "backup", "checks": "backupmonitor", "backup-status": "backupmonitor",
+	"countdowns": "countdown", "setup": "setupsignin", "team-tabs": "teamtabs"}
+
+func moduleOf(path string) string {
+	if m, ok := servedBy[ModuleOfPath(path)]; ok {
+		return m
+	}
+	return ModuleOfPath(path)
+}
+
 func TestGuestMayAccess(t *testing.T) {
-	reach := GuestReach{Modules: map[string]bool{"notes": true, "weather": true, "fritzbox": true, "backup": true},
+	reach := GuestReach{Modules: map[string]bool{"notes": true, "weather": true, "fritzbox": true, "backup": true,
+		"backupmonitor": true, "countdown": true, "setupsignin": true, "teamtabs": true},
 		Closed: []string{"/api/fritzbox/calls"}}
 	cases := []struct {
 		method, path string
@@ -43,9 +57,17 @@ func TestGuestMayAccess(t *testing.T) {
 		{"GET", "/api/search/settings", false},
 		{"PUT", "/api/search/bar", false},
 		{"POST", "/api/search/shortcuts", false},
+		// Modules whose routes do not start with their name.
+		{"GET", "/api/countdowns", true},
+		{"POST", "/api/countdowns", false},
+		{"GET", "/api/team-tabs", true},
+		{"GET", "/api/checks/sources", false},
+		{"GET", "/api/backup-status/sources", false},
+		{"GET", "/api/setup/paste/x", true},
+		{"POST", "/api/setup/signin", false},
 	}
 	for _, c := range cases {
-		if got := GuestMayAccess(c.method, c.path, reach); got != c.want {
+		if got := GuestMayAccess(c.method, c.path, moduleOf(c.path), reach); got != c.want {
 			t.Errorf("%s %s: %v, want %v", c.method, c.path, got, c.want)
 		}
 	}
@@ -63,6 +85,34 @@ func TestOwnerOnlyPath(t *testing.T) {
 	} {
 		if got := OwnerOnlyPath(path); got != want {
 			t.Errorf("%s: %v, want %v", path, got, want)
+		}
+	}
+}
+
+func TestSecondFactorSetupPath(t *testing.T) {
+	for _, c := range []struct {
+		method, path string
+		want         bool
+	}{
+		{"GET", "/api/auth/status", true},
+		{"POST", "/api/auth/logout", true},
+		{"POST", "/api/auth/totp/setup", true},
+		{"POST", "/api/auth/totp/confirm", true},
+		{"POST", "/api/auth/passkeys/register/begin", true},
+		{"POST", "/api/auth/passkeys/register/finish", true},
+		{"HEAD", "/api/modules", true},
+		{"GET", "/api/appearance", true},
+		{"POST", "/api/auth/tokens", false},
+		{"POST", "/api/auth/kiosks", false},
+		{"POST", "/api/auth/invites", false},
+		{"POST", "/api/auth/totp/disable", false},
+		{"DELETE", "/api/auth/passkeys/p1", false},
+		{"PUT", "/api/auth/password", false},
+		{"PUT", "/api/appearance", false},
+		{"GET", "/api/notes", false},
+	} {
+		if got := SecondFactorSetupPath(c.method, c.path); got != c.want {
+			t.Errorf("%s %s: %v, want %v", c.method, c.path, got, c.want)
 		}
 	}
 }

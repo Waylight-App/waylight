@@ -24,6 +24,8 @@ export const en = {
   'launcher.some_offline': '{n} offline',
   'launcher.no_services_yet': 'No services yet',
   'launcher.add_one': 'Add one',
+  'launcher.examples_only': 'Example services only',
+  'launcher.add_own': 'Add your own',
   'launcher.add_service': 'Add a service',
   'launcher.status_title': 'Service status',
   'launcher.status_down': 'Down',

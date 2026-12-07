@@ -288,4 +288,8 @@ You do not have to open Waylight to save something:
 - **Browser extension.** The [extension](apps-and-offline.md#browser-extension)
   adds *Save page to Waylight* to the toolbar and the context menu.
 
-Nothing is saved until you confirm the dialog.
+Nothing is saved until you confirm the dialog. It shows the page with its
+icon and site, lets you choose bookmark, to-do or note, and puts a bookmark
+into the folder you pick under *Add to*. Enter saves, Esc closes the window.
+After saving you can undo; a window opened by the bookmarklet or the
+extension closes itself after three seconds unless you click or type in it.

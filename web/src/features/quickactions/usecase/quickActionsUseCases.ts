@@ -10,7 +10,7 @@ export interface QuickTargets {
   deleteTodo(id: string): Promise<void>;
   addNote(title: string): Promise<{ id: string }>;
   deleteNote(id: string): Promise<void>;
-  addBookmark(url: string, title: string): Promise<{ id: string }>;
+  addBookmark(url: string, title: string, folderId?: string): Promise<{ id: string }>;
   deleteBookmark(id: string): Promise<void>;
   /** Containers the restart action is allowed for (server allow-list). */
   restartableContainers(): Promise<string[]>;
@@ -69,7 +69,7 @@ export class QuickActionsUseCases {
         return { command: c, undo: () => this.targets.deleteNote(id) };
       }
       case 'bookmark': {
-        const { id } = await this.targets.addBookmark(c.url, c.title);
+        const { id } = await this.targets.addBookmark(c.url, c.title, c.folderId);
         return { command: c, undo: () => this.targets.deleteBookmark(id), openUrl: c.url };
       }
       case 'restart': {

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"waylight/ee/licence/domain"
+	"waylight/internal/platform/crypto"
 )
 
 // TestAdminPolicies checks #304 in the ee build.
@@ -66,6 +67,18 @@ func TestAdminPolicies(t *testing.T) {
 		t.Fatalf("status: %v", st)
 	}
 	ben.do(http.MethodGet, "/api/notes", nil, http.StatusForbidden)
+	// Only the setup itself is open, not the rest of the account settings.
+	ben.do(http.MethodPost, "/api/auth/tokens", obj{"name": "t", "scopes": []string{"notes:read"}}, http.StatusForbidden)
+	owner.do(http.MethodGet, "/api/auth/events", nil, http.StatusForbidden)
+
+	// The owner sets up a second factor and is let in again.
+	var enrollment obj
+	owner.json(http.MethodPost, "/api/auth/totp/setup", nil, http.StatusOK, &enrollment)
+	code, err := crypto.TOTP{}.Code(enrollment["secret"].(string), time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner.do(http.MethodPost, "/api/auth/totp/confirm", obj{"code": code}, http.StatusOK)
 
 	// Policy changes are in the security log.
 	body := owner.do(http.MethodGet, "/api/auth/events", nil, http.StatusOK)

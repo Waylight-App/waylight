@@ -176,12 +176,15 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } } }
     put:
       tags: [auth]
-      summary: Set or remove (empty) the own address for reset links; not for the admin or kiosks
+      summary: Set or remove (empty) the own address for reset links with the current password; not for the admin or kiosks
+      description: An account whose only way in is a linked sign-in has no known password and sends none.
       security: [{ session: [], csrf: [] }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string } } } } } }
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string }, password: { type: string } } } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } } }
+        "401": { description: Wrong password }
         "403": { description: The admin account or a kiosk }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
         "422": { $ref: "#/components/responses/Invalid" }
   /api/auth/kiosks:
     get:

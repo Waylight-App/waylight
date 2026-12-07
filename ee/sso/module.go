@@ -49,9 +49,20 @@ func (e externalAccounts) SSOLicensed(ctx context.Context) (signIn, link bool) {
 	return e.r.Licensed(ctx)
 }
 
+// Resolve implements auth.ExternalAccounts.
 func (e externalAccounts) Resolve(ctx context.Context, id auth.ExternalIdentity) (string, error) {
-	return e.r.Resolve(ctx, domain.Identity{Subject: id.Subject, Email: id.Email, EmailVerified: id.EmailVerified,
-		Name: id.Name, Username: id.Username, Groups: id.Groups})
+	return e.r.Resolve(ctx, identity(id))
+}
+
+// Recheck implements auth.ExternalAccounts.
+func (e externalAccounts) Recheck(ctx context.Context, id auth.ExternalIdentity, accountID string) error {
+	return e.r.Recheck(ctx, identity(id), accountID)
+}
+
+// identity converts the auth module's identity into the provider's view.
+func identity(id auth.ExternalIdentity) domain.Identity {
+	return domain.Identity{Subject: id.Subject, Email: id.Email, EmailVerified: id.EmailVerified,
+		Name: id.Name, Username: id.Username, Groups: id.Groups}
 }
 
 // Name implements modules.Module.

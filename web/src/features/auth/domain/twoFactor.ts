@@ -28,8 +28,11 @@ export function recoveryCodesText(codes: string[], createdAt: Date): string {
   ].join('\n');
 }
 
-/** Validates a 6-digit authenticator code or a recovery code. */
+/**
+ * Validates a 6-digit authenticator code or a recovery code: 16 characters,
+ * or 8 for codes issued by earlier versions.
+ */
 export function looksLikeCode(input: string): boolean {
   const s = input.replace(/[\s-]/g, '');
-  return /^\d{6}$/.test(s) || /^[a-z2-7]{8}$/i.test(s);
+  return /^\d{6}$/.test(s) || /^([a-z2-7]{8}){1,2}$/i.test(s);
 }

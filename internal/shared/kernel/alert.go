@@ -7,12 +7,24 @@ import "context"
 type Alert struct {
 	// Kind selects the notification rule and severity: "security",
 	// "reminder" (to-do reminders) or "briefing" (daily briefing).
-	Kind  string
-	Title string
-	Body  string
+	Kind string
+	// Title and Body are rendered in the account language by the receivers
+	// (RenderAlertText, #928).
+	Title Text
+	Body  Text
 	// Urgent alerts are delivered with high priority.
 	Urgent bool
+	// Link is where the app opens when the notification is tapped, e.g.
+	// "waylight://?widget=waste"; empty opens the app.
+	Link string
+	// Topic names the part of Waylight the alert is about, e.g. "waste", so
+	// the app can give it its own notification channel; empty is general.
+	Topic string
 }
+
+// AlertLanguage returns the language ("de", "en" or empty) that receivers
+// render alert texts in (#928).
+type AlertLanguage func(ctx context.Context) string
 
 // AlertSink receives alerts (output port shared by modules).
 type AlertSink interface {

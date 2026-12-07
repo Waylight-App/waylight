@@ -105,4 +105,15 @@ func TestPasskeyLoginEndToEnd(t *testing.T) {
 	}
 	// The ticket is single use.
 	b.do(http.MethodPost, "/api/auth/passkeys/login", assert(3), http.StatusUnauthorized)
+
+	// Removing a passkey asks for the password.
+	var list struct {
+		Passkeys []struct {
+			ID string `json:"id"`
+		} `json:"passkeys"`
+	}
+	c.json(http.MethodGet, "/api/auth/passkeys", nil, http.StatusOK, &list)
+	path := "/api/auth/passkeys/" + list.Passkeys[0].ID
+	c.do(http.MethodDelete, path, obj{"password": "wrong-password"}, http.StatusUnauthorized)
+	c.do(http.MethodDelete, path, obj{"password": "e2e-password-123"}, http.StatusNoContent)
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"time"
 
 	"waylight/internal/modules/todos/domain"
@@ -429,7 +430,7 @@ func (uc *sendDueReminders) Execute(ctx context.Context) (int, error) {
 		if err := uc.d.Repo.Save(ctx, t); err != nil {
 			return sent, fmt.Errorf("save todo: %w", err)
 		}
-		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: t.Title(), Body: reminderBody(t, now.In(loc))})
+		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText(t.Title()), Body: reminderBody(t, now.In(loc))})
 		sent++
 	}
 	return sent, nil
@@ -437,18 +438,19 @@ func (uc *sendDueReminders) Execute(ctx context.Context) (int, error) {
 
 // reminderBody describes the due date relative to today (English; push
 // texts follow the server language like other alerts).
-func reminderBody(t domain.Todo, today time.Time) string {
+func reminderBody(t domain.Todo, today time.Time) kernel.Text {
 	y, m, d := today.Date()
 	days := int(t.Due().Sub(time.Date(y, m, d, 0, 0, 0, 0, time.UTC)).Hours() / 24)
+	due := kernel.AlertDate(t.Due())
 	switch {
 	case days == 0:
-		return "To-do due today."
+		return kernel.NewAlertText("To-do due today.")
 	case days == 1:
-		return "To-do due tomorrow."
+		return kernel.NewAlertText("To-do due tomorrow.")
 	case days < 0:
-		return fmt.Sprintf("To-do overdue since %s.", t.Due().Format("2 Jan 2006"))
+		return kernel.NewAlertText("To-do overdue since {dueDate}.", "dueDate", due)
 	default:
-		return fmt.Sprintf("To-do due on %s (in %d days).", t.Due().Format("Mon, 2 Jan"), days)
+		return kernel.NewAlertText("To-do due on {dueDate} (in {days} days).", "dueDate", due, "days", strconv.Itoa(days))
 	}
 }
 

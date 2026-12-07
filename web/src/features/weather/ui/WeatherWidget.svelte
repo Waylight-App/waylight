@@ -2,6 +2,8 @@
   import Icon from '../../../shared/ui/icons/Icon.svelte';
   import { usePolling } from '../../../shared/refresh';
   import { intlLocale, t } from '../../../shared/i18n';
+  import { warningLabel } from '../../../shared/weather/warningLabel';
+  import { scrollFocusable } from '../../../shared/a11y/scrollFocusable';
   import { errorMessage } from '../../../shared/api-client/http';
   import {
     compass,
@@ -120,7 +122,7 @@
       aria-expanded={open === w.id}
       onclick={() => (open = open === w.id ? '' : w.id)}
     >
-      <strong><Icon name="warning" size={16} /> {w.event || w.headline}</strong>
+      <strong><Icon name="warning" size={16} /> {warningLabel(w.event || w.headline)}</strong>
       <span class="small">{validity(w, new Date())}</span>
       {#if open === w.id}
         <span class="detail"
@@ -165,7 +167,7 @@
       <p class="hint"><HintChip lead={rainText(forecast.rainNotice)} tone="accent" /></p>
     {/if}
     {#if forecast.hours.length > 1}
-      <ul class="hours" aria-label={t('weather.next_hours')}>
+      <ul class="hours" aria-label={t('weather.next_hours')} use:scrollFocusable={t('weather.next_hours')}>
         {#each forecast.hours.slice(0, HOURS_SHOWN) as h, i (h.time.getTime())}
           {@const c = describe(h.code, isDayAt(forecast, h.time))}
           <li title={c.label}>

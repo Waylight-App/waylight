@@ -86,7 +86,7 @@ func TestAlert(t *testing.T) {
 	sender := &fakeSender{}
 	n := NewNotifier(Deps{Repo: &memRepo{}, Sender: sender, Clock: clk{}})
 	nn := n.(*notifier)
-	alert := kernel.Alert{Kind: "security", Title: "New sign-in", Urgent: true}
+	alert := kernel.Alert{Kind: "security", Title: kernel.VerbatimText("New sign-in"), Urgent: true}
 	n.Alert(ctx, alert)
 	nn.Wait()
 	if len(sender.sent) != 0 {
@@ -106,10 +106,15 @@ func TestAlert(t *testing.T) {
 	if len(sender.sent) != 1 {
 		t.Fatal("security rule off must suppress the alert")
 	}
-	n.Alert(ctx, kernel.Alert{Kind: "reminder", Title: "Water the plants"})
+	n.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText("Water the plants")})
 	nn.Wait()
 	if got := sender.sent[len(sender.sent)-1]; got.Severity != domain.SeverityInfo || got.Tags[0] != "bell" {
 		t.Fatalf("reminder must be an info message with a bell: %+v", got)
+	}
+	n.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText("Tomorrow: Biotonne"), Link: "waylight://?widget=waste", Topic: "waste"})
+	nn.Wait()
+	if got := sender.sent[len(sender.sent)-1]; got.Link != "waylight://?widget=waste" || got.Topic != "waste" {
+		t.Fatalf("link and topic must reach the message: %+v", got)
 	}
 }
 
@@ -202,8 +207,8 @@ func TestQuietHoursDigestMaintenanceAndRouting(t *testing.T) {
 
 	// Night: a warning is deferred, a critical alert goes out immediately
 	// (to ntfy and to the webhook that only wants critical ones).
-	n.Alert(ctx, kernel.Alert{Kind: "security", Title: "New sign-in"})
-	n.Alert(ctx, kernel.Alert{Kind: "security", Title: "Lockout", Urgent: true})
+	n.Alert(ctx, kernel.Alert{Kind: "security", Title: kernel.VerbatimText("New sign-in")})
+	n.Alert(ctx, kernel.Alert{Kind: "security", Title: kernel.VerbatimText("Lockout"), Urgent: true})
 	nn.Wait()
 	if len(pending.list) != 1 || len(sender.sent) != 1 || len(hook.sent) != 1 || hook.sent[0].Title != "Lockout" {
 		t.Fatalf("pending %d, ntfy %d, webhook %d", len(pending.list), len(sender.sent), len(hook.sent))

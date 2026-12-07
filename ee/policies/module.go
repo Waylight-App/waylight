@@ -33,15 +33,23 @@ func New(db *sql.DB, a *auth.Module, registry *modules.Registry, licensing licen
 	svc := usecase.New(usecase.Deps{Store: gateway.NewStore(db), Licensing: licensing, Audit: a})
 	m := &Module{svc: svc, handlers: controller.NewHandlers(svc), licensing: licensing}
 	a.SetPolicySource(m)
-	registry.SetMemberModules(func(ctx context.Context, module string) bool { return m.Policy(ctx).MemberMayUse(module) })
+	// Without a readable policy the module list shows members nothing; the
+	// request guard refuses their requests anyway.
+	registry.SetMemberModules(func(ctx context.Context, module string) bool {
+		p, err := m.Policy(ctx)
+		return err == nil && p.MemberMayUse(module)
+	})
 	return m
 }
 
 // Policy implements auth.PolicySource.
-func (m *Module) Policy(ctx context.Context) auth.Policy {
-	set := m.svc.Current(ctx)
+func (m *Module) Policy(ctx context.Context) (auth.Policy, error) {
+	set, err := m.svc.Current(ctx)
+	if err != nil {
+		return auth.Policy{}, err
+	}
 	return auth.Policy{RequireSecondFactor: set.RequireSecondFactor, MinLength: set.MinLength,
-		MaxSessionAge: set.MaxSessionAge(), MemberModules: set.MemberModules}
+		MaxSessionAge: set.MaxSessionAge(), MemberModules: set.MemberModules}, nil
 }
 
 // Access implements modules.Gated: changing policies needs the feature.

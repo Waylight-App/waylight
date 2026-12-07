@@ -55,6 +55,6 @@ func (uc *accountLinks) CreateFromInvite(ctx context.Context, token, clientKey s
 		return domain.Account{}, err
 	}
 	uc.deps.Events.record(ctx, domain.EventInviteAccepted, a.ID(), client, fmt.Sprintf("%s %s via single sign-on", a.Role(), a.Name()))
-	uc.deps.Limiter.Reset(clientKey)
+	uc.deps.Limiter.Succeeded(clientKey, a.ID())
 	return a, nil
 }

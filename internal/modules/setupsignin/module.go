@@ -38,9 +38,10 @@ func New(client *http.Client, publicURL *url.URL, clock kernel.Clock) *Module {
 // Name implements modules.Module.
 func (m *Module) Name() string { return "setupsignin" }
 
-// DataKind says the module stores nothing; sign-ins live in memory for
-// minutes and belong to the account that started them.
-func (m *Module) DataKind() modules.DataKind { return modules.InstanceData }
+// DataKind says the sign-ins are personal settings: they live in memory for
+// minutes and every use case scopes them to the account that started them,
+// so a member may set up its own personal widgets with the assistant.
+func (m *Module) DataKind() modules.DataKind { return modules.PersonalSettings }
 
 // SignIns is what the modules that are set up redeem a sign-in with.
 func (m *Module) SignIns() kernel.SignIns { return m.uc }

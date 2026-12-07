@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '../../../shared/ui/icons/Icon.svelte';
   import { t } from '../../../shared/i18n';
+  import { scrollFocusable } from '../../../shared/a11y/scrollFocusable';
   import type { Snippet } from 'svelte';
   import WidgetHeader from '../../../shared/ui/WidgetHeader.svelte';
   import { provideWidgetIcon } from '../../../shared/ui/widgetIcon';
@@ -203,7 +204,9 @@
       />
     </header>
   {/if}
-  <div class="content" bind:this={content}><div class="body">{@render children()}</div></div>
+  <div class="content" bind:this={content} use:scrollFocusable={title}>
+    <div class="body">{@render children()}</div>
+  </div>
   <!-- Without a title bar the help button sits in the corner, above the
        stretched details button, so it is reachable outside edit mode (#857). -->
   {#if !editing && (chromeless || compact)}{@render helpButton(true)}{/if}
@@ -241,6 +244,22 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+  /* The edit controls (size, zone, settings, duplicate, remove) need more
+     room than a small card has next to the title; they wrap onto their own
+     row instead of pushing the title and the remove button out (#922). */
+  header.draggable :global(.widget-header) {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  header.draggable :global(.widget-header > .action) {
+    margin-left: auto;
+  }
+  /* With the wrapped controls a small card has less room than its compact
+     view needs; starting the content at the top keeps a centred view from
+     spilling up behind the controls. */
+  header.draggable + .content > .body {
+    height: auto;
   }
   /* A strip that shows its header row (edit mode, or a widget without a
      compact view) has no room for content: the header is centred in the
@@ -295,6 +314,25 @@
     overflow: auto;
     padding: var(--space-4) var(--space-6) var(--space-6);
     container: widget / size;
+  }
+  /* Content that scrolls fades out at the bottom edge while more follows
+     (#923): a scroll-driven animation masks the last 32 px and drops the
+     mask at the end. Without overflow the timeline is inactive, so nothing
+     fades; browsers without scroll timelines show the plain edge. */
+  @supports (animation-timeline: scroll()) {
+    .content {
+      animation: scroll-fade linear both;
+      animation-timeline: scroll(self block);
+    }
+  }
+  @keyframes scroll-fade {
+    0%,
+    95% {
+      mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--space-8)), transparent);
+    }
+    100% {
+      mask-image: none;
+    }
   }
   .body {
     height: 100%;

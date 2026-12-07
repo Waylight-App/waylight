@@ -103,6 +103,14 @@ func (r *TokenRepository) UpdateUse(ctx context.Context, t domain.APIToken) erro
 	return nil
 }
 
+// DeleteAll implements usecase.TokenRepository.
+func (r *TokenRepository) DeleteAll(ctx context.Context) error {
+	if _, err := r.db.ExecContext(ctx, `DELETE FROM auth_api_tokens`); err != nil {
+		return fmt.Errorf("delete tokens: %w", err)
+	}
+	return nil
+}
+
 // Delete implements usecase.TokenRepository.
 func (r *TokenRepository) Delete(ctx context.Context, id string) error {
 	res, err := r.db.ExecContext(ctx, `DELETE FROM auth_api_tokens WHERE id = ?`, id)

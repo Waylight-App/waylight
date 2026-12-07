@@ -1,5 +1,7 @@
 import { describe as group, expect, it } from 'vitest';
 import {
+  isClearSky,
+  isFreezing,
   compass,
   describe,
   type ForecastDay,
@@ -156,5 +158,17 @@ group('isDayAt (#853)', () => {
   });
   it('falls back to the source flag without sun times', () => {
     expect(isDayAt({ isDay: false, days: [{ sunrise: null, sunset: null }] }, at(28, 12))).toBe(false);
+  });
+});
+
+group('isFreezing and isClearSky', () => {
+  it('tells freezing precipitation from rain and snow', () => {
+    expect([56, 57, 66, 67].every(isFreezing)).toBe(true);
+    expect([61, 71, 0].some(isFreezing)).toBe(false);
+  });
+
+  it('counts a clear and a mainly clear sky as clear', () => {
+    expect([0, 1].every(isClearSky)).toBe(true);
+    expect([2, 3, 45].some(isClearSky)).toBe(false);
   });
 });

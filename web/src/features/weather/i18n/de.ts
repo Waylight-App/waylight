@@ -20,6 +20,8 @@ export const de: Record<keyof typeof en, string> = {
   'weather.wind_name_w': 'Westen',
   'weather.wind_name_nw': 'Nordwesten',
   'weather.show_pollen_uv': 'Pollenflug und UV-Index anzeigen (DWD, Deutschland)',
+  'weather.tonight_show_agenda':
+    'Termine, To-dos, Müllabfuhr und Dienste zeigen, auch auf Gast- und Kiosk-Anzeigen',
   'weather.pollen_uv_dwd': 'Pollenflug und UV-Index (DWD)',
   'weather.pollen_region': 'Pollenregion',
   'weather.pollen_types': 'Pollenarten',

@@ -91,8 +91,8 @@ func TestRestore(t *testing.T) {
 		len(o.alerts.got) != 1 || o.safety.calls != 1 || o.res.SafetyCopy.Name != "waylight-20261121-120000.db" {
 		t.Fatalf("upload: %+v", o)
 	}
-	if !strings.Contains(o.alerts.got[0].Body, o.res.SafetyCopy.Name) {
-		t.Fatalf("the alert does not name the safety copy: %q", o.alerts.got[0].Body)
+	if !strings.Contains(kernel.RenderAlertText(o.alerts.got[0].Body, ""), o.res.SafetyCopy.Name) {
+		t.Fatalf("the alert does not name the safety copy: %q", kernel.RenderAlertText(o.alerts.got[0].Body, ""))
 	}
 	if o := run(owner, nil, good, nil, RestoreRequest{Confirmed: true, Source: FromLocal, Name: name}); o.err != nil || o.sw.content != "data" {
 		t.Fatalf("local: %+v", o)

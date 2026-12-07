@@ -97,7 +97,7 @@ func (r *Recorder) record(ctx context.Context, t domain.EventType, accountID str
 	}
 }
 
-func (r *Recorder) alert(ctx context.Context, title, body string, urgent bool) {
+func (r *Recorder) alert(ctx context.Context, title, body kernel.Text, urgent bool) {
 	if r == nil || r.alerts == nil {
 		return
 	}
@@ -113,7 +113,8 @@ func (r *Recorder) loginSucceeded(ctx context.Context, accountID string, client 
 	r.record(ctx, domain.EventLoginSucceeded, accountID, client, method)
 	if err == nil && !known {
 		r.record(ctx, domain.EventNewDevice, accountID, client, "")
-		r.alert(ctx, "New sign-in to "+r.instance(ctx), fmt.Sprintf("A new device signed in from %s: %s", client.IP, client.UserAgent), false)
+		r.alert(ctx, kernel.NewAlertText("New sign-in to {instance}", "instance", r.instance(ctx)),
+			kernel.NewAlertText("A new device signed in from {ip}: {agent}", "ip", client.IP, "agent", client.UserAgent), false)
 	}
 }
 
@@ -122,7 +123,8 @@ func (r *Recorder) loginFailed(ctx context.Context, accountID string, client dom
 	r.record(ctx, domain.EventLoginFailed, accountID, client, "")
 	if locked {
 		r.record(ctx, domain.EventLoginLocked, accountID, client, "")
-		r.alert(ctx, r.instance(ctx)+": repeated failed logins", fmt.Sprintf("Logins from %s are temporarily blocked after repeated failures.", client.IP), true)
+		r.alert(ctx, kernel.NewAlertText("{instance}: repeated failed logins", "instance", r.instance(ctx)),
+			kernel.NewAlertText("Logins from {ip} are temporarily blocked after repeated failures.", "ip", client.IP), true)
 	}
 }
 

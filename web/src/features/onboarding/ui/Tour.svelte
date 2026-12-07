@@ -10,8 +10,12 @@
   let { onfinish }: Props = $props();
 
   const PADDING = 6;
+  // A step can name several elements, e.g. the edit button of wide screens
+  // and the account menu of phones; the first one on screen is the target.
   const findTarget = (name: string) =>
-    document.querySelector<HTMLElement>(`[data-tour="${CSS.escape(name)}"]`);
+    Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${CSS.escape(name)}"]`)).find(
+      (el) => el.getClientRects().length > 0,
+    ) ?? null;
 
   const steps = availableSteps(tourSteps, (t) => findTarget(t) !== null);
   let index = $state(0);
@@ -25,24 +29,27 @@
     box ? `top:${box.top}px;left:${box.left}px;width:${box.width}px;height:${box.height}px` : '',
   );
 
-  function measure() {
+  /** Places spotlight and popover; on a step change the target is scrolled into view first. */
+  function measure(reveal = true) {
     const el = step?.target ? findTarget(step.target) : null;
+    let next: Box | null = null;
     if (el) {
-      el.scrollIntoView({ block: 'nearest' });
+      if (reveal) el.scrollIntoView({ block: 'nearest' });
       const r = el.getBoundingClientRect();
-      box = {
+      next = {
         top: r.top - PADDING,
         left: r.left - PADDING,
         width: r.width + 2 * PADDING,
         height: r.height + 2 * PADDING,
       };
-    } else {
-      box = null;
     }
     const size = popover
       ? { width: popover.offsetWidth, height: popover.offsetHeight }
       : { width: 360, height: 200 };
-    pos = popoverPosition(box, size, { width: window.innerWidth, height: window.innerHeight });
+    // Positions from the local value: reading `box` here would make the
+    // calling effect depend on the state it writes and re-run endlessly.
+    box = next;
+    pos = popoverPosition(next, size, { width: window.innerWidth, height: window.innerHeight });
   }
 
   $effect(() => {
@@ -50,6 +57,14 @@
     void popover;
     measure();
     popover?.focus();
+  });
+
+  // The page can still move after a step is measured (scrolling into view,
+  // a header that collapses on phones), so the spotlight follows every scroll.
+  $effect(() => {
+    const follow = () => measure(false);
+    document.addEventListener('scroll', follow, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', follow, { capture: true });
   });
 
   function next() {
@@ -68,7 +83,7 @@
   }
 </script>
 
-<svelte:window onresize={measure} {onkeydown} />
+<svelte:window onresize={() => measure(false)} {onkeydown} />
 
 {#if step}
   <div class="tour" role="presentation">
@@ -131,6 +146,12 @@
     transition:
       top 200ms ease,
       left 200ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight,
+    .popover {
+      transition: none;
+    }
   }
   h2 {
     font-family: var(--font-display);

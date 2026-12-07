@@ -1,5 +1,7 @@
 <script lang="ts">
   import ListRow from '../../../shared/ui/ListRow.svelte';
+  import StatusDot from '../../../shared/ui/StatusDot.svelte';
+  import { warningLabel } from '../../../shared/weather/warningLabel';
   import { usePolling } from '../../../shared/refresh';
   import { intlLocale, t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
@@ -52,7 +54,18 @@
             {@const detail = itemDetail(s.kind, item)}
             <ListRow>
               {#snippet lead()}{#if time}<span class="time">{time}</span>{/if}{/snippet}
-              <span class={item.severity}>{item.text}</span>
+              <span class="item"
+                >{#if item.severity !== 'info'}<StatusDot
+                    level={item.severity === 'critical' ? 'failed' : 'warning'}
+                    label={t(
+                      item.severity === 'critical'
+                        ? 'briefing.severity_critical'
+                        : 'briefing.severity_warning',
+                    )}
+                  />{/if}<span class:critical={item.severity === 'critical'}
+                  >{s.kind === 'warnings' ? warningLabel(item.text) : item.text}</span
+                ></span
+              >
               {#snippet value()}{#if detail}{detail}{/if}{/snippet}
             </ListRow>
           {/each}
@@ -116,11 +129,13 @@
     font-size: var(--fs-xs);
     color: var(--color-text-subtle);
   }
-  .warning {
-    color: var(--color-warning, #b26a00);
+  /* Status is a dot plus a word for screen readers; the text keeps the text colour (design guide, Colour). */
+  .item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
   }
   .critical {
-    color: var(--color-danger);
     font-weight: 600;
   }
   .small {

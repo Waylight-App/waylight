@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookmarklet, defaultTarget, initialForm, parseShared } from './capture';
+import { bookmarklet, defaultTarget, initialForm, pageHost, parseShared } from './capture';
 
 describe('quick capture prefill (#66)', () => {
   it('reads url, title and text', () => {
@@ -33,13 +33,21 @@ describe('quick capture prefill (#66)', () => {
       url: 'https://a.b/',
       title: 'A',
       text: '',
+      folderId: '',
     });
     expect(initialForm({ url: '', title: '', text: 'Idee: Fahrradtour' })).toEqual({
       target: 'note',
       url: '',
       title: '',
       text: 'Idee: Fahrradtour',
+      folderId: '',
     });
+  });
+
+  it('shows the host of the page without www', () => {
+    expect(pageHost('https://www.example.com/blog/a')).toBe('example.com');
+    expect(pageHost('http://home:8090/')).toBe('home');
+    expect(pageHost('')).toBe('');
   });
 
   it('builds a bookmarklet for this server', () => {

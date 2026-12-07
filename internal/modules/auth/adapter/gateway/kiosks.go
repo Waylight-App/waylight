@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"waylight/internal/modules/auth/domain"
 	"waylight/internal/shared/sqlutil"
@@ -44,6 +45,19 @@ func (r *KioskRepository) Save(ctx context.Context, k domain.Kiosk) error {
 		k.LoopbackOnly, k.Options.LargeText)
 	if err != nil {
 		return fmt.Errorf("upsert kiosk: %w", err)
+	}
+	return nil
+}
+
+// RecordUse implements usecase.KioskRepository.
+func (r *KioskRepository) RecordUse(ctx context.Context, accountID string, hash domain.TokenHash, at time.Time, ip string) error {
+	res, err := r.db.ExecContext(ctx, `UPDATE auth_kiosks SET last_used_at = ?, last_used_ip = ? WHERE account_id = ? AND token_hash = ?`,
+		sqlutil.FormatTime(at), ip, accountID, string(hash))
+	if err != nil {
+		return fmt.Errorf("record kiosk use: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return domain.ErrKioskNotFound
 	}
 	return nil
 }

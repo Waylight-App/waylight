@@ -48,7 +48,7 @@
         </ListRow>
       {/each}
       {#each overview.freeNext as g (g.title)}
-        <ListRow nowrap class="next">
+        <ListRow nowrap>
           <a href={g.url} target="_blank" rel="noopener noreferrer">{g.title}</a>
           {#snippet value()}<span class="small">{t('gamedeals.from', { date: date(g.start) })}</span
             >{/snippet}
@@ -91,12 +91,9 @@
     padding: 0;
     margin: 0 0 var(--space-2);
   }
-  :global(.row.next) a {
-    opacity: 0.75;
-  }
   .badge {
-    background: var(--color-success);
-    color: var(--color-accent-contrast);
+    background: color-mix(in srgb, var(--color-success) 15%, transparent);
+    color: var(--color-success);
     border-radius: var(--radius-sm);
     padding: 0 var(--space-1);
     font-size: var(--fs-xs);

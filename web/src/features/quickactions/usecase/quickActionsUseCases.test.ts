@@ -32,6 +32,8 @@ describe('QuickActionsUseCases', () => {
 
     const bm = await uc.execute({ kind: 'bookmark', url: 'https://x.org/', title: 'x.org' });
     expect(bm.openUrl).toBe('https://x.org/');
+    await uc.execute({ kind: 'bookmark', url: 'https://y.org/', title: 'Y', folderId: 'f1' });
+    expect(targets.addBookmark).toHaveBeenLastCalledWith('https://y.org/', 'Y', 'f1');
     expect(uc.today()).toBe('2026-11-12');
   });
 

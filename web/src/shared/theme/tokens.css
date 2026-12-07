@@ -65,6 +65,8 @@
   /* The keycap and the habit week squares (4 px) and the checkbox (6 px). */
   --radius-xs: 4px;
   --radius-box: 6px;
+  /* Smallest hit area of a control (WCAG 2.2, 2.5.8); small marks get it from padding or a pseudo-element. */
+  --target-min: 24px;
   /* Cards are set off by surface step and border, not by a shadow (#792). */
   --shadow: none;
   /*

@@ -40,6 +40,10 @@ export class OfflineNotesGateway implements NotesGateway {
       'note',
       (c) => this.send(c),
       (c) => this.currentVersion(c.itemId),
+      () => {
+        this.last = [];
+        this.versions.clear();
+      },
     );
   }
 

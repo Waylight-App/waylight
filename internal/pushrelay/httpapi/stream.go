@@ -20,6 +20,9 @@ const (
 	writeWait = 10 * time.Second
 	// retryMillis is the reconnect delay the stream suggests to clients.
 	retryMillis = 5000
+	// retryAfter is the delay in seconds a refused stream request is told
+	// to wait.
+	retryAfter = "60"
 )
 
 // Streams are the parts of the Server-Sent Events delivery (ADR 0027).
@@ -27,6 +30,8 @@ type Streams struct {
 	Mailbox stream.Mailbox
 	Hub     *stream.Hub
 	Gate    *stream.Gate
+	// Replays refuses a device signature that opened a stream before.
+	Replays *stream.Replays
 	// Opens limits how often one client address may open a stream.
 	Opens pushrelay.Limiter
 }
@@ -41,14 +46,19 @@ func (h *Handler) stream(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) serveStream(w http.ResponseWriter, r *http.Request) int {
-	device, err := stream.Verify(r.Header.Get("Authorization"), h.Now())
-	if err != nil {
+	device, err := stream.Verify(r.Header.Get("Authorization"), h.Now(), h.Streams.Replays)
+	switch {
+	case errors.Is(err, stream.ErrBusy):
+		w.Header().Set("Retry-After", retryAfter)
+		http.Error(w, "busy", http.StatusServiceUnavailable)
+		return http.StatusServiceUnavailable
+	case err != nil:
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return http.StatusUnauthorized
 	}
 	client := h.ClientIP(r)
 	if !h.Streams.Opens.Allow(client, h.Now()) || !h.Streams.Gate.Acquire(client) {
-		w.Header().Set("Retry-After", "60")
+		w.Header().Set("Retry-After", retryAfter)
 		http.Error(w, "too many streams", http.StatusTooManyRequests)
 		return http.StatusTooManyRequests
 	}
@@ -58,6 +68,7 @@ func (h *Handler) serveStream(w http.ResponseWriter, r *http.Request) int {
 	last, _ := strconv.ParseInt(r.Header.Get("Last-Event-ID"), 10, 64)
 	if last > 0 {
 		// The device saw everything up to last; those messages are done.
+		// The store keeps any it never sent, whatever last claims.
 		if err := h.Streams.Mailbox.Ack(ctx, device, last); err != nil {
 			http.Error(w, "unavailable", http.StatusServiceUnavailable)
 			return http.StatusServiceUnavailable
@@ -81,6 +92,13 @@ func (h *Handler) serveStream(w http.ResponseWriter, r *http.Request) int {
 		events, err := h.Streams.Mailbox.After(ctx, device, last)
 		if err != nil {
 			return http.StatusOK
+		}
+		// Marked before writing: once the device reads an event it may hang
+		// up at once, and its Last-Event-ID must still acknowledge it.
+		if len(events) > 0 {
+			if err := h.Streams.Mailbox.Sent(ctx, device, events[len(events)-1].ID); err != nil {
+				return http.StatusOK
+			}
 		}
 		for _, e := range events {
 			if err := write(rc, w, fmt.Sprintf("id: %d\ndata: %s\n\n", e.ID, base64.StdEncoding.EncodeToString(e.Payload))); err != nil {

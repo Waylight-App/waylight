@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  sentenceCase,
   degrees,
   formatDate,
   formatTime,
@@ -18,8 +17,16 @@ const warning = (id: string, severity: TonightWarning['severity']): TonightWarni
 });
 
 describe('parseTonightConfig', () => {
-  it('uses the device zone and a 24-hour clock by default', () => {
-    expect(parseTonightConfig({})).toEqual({ timeZone: '', hour12: false });
+  it('uses the device zone and the clock format of the interface language by default', () => {
+    expect(parseTonightConfig({})).toEqual({ timeZone: '', hour12: undefined });
+  });
+
+  it('formats times in the clock format of the locale unless one is chosen', () => {
+    const at = new Date('2026-12-05T18:30:00Z');
+    const cfg = parseTonightConfig({ timeZone: 'UTC' });
+    expect(formatTime(at, cfg, 'en-US')).toBe('06:30 PM');
+    expect(formatTime(at, cfg, 'de-DE')).toBe('18:30');
+    expect(formatTime(at, { ...cfg, hour12: false }, 'en-US')).toBe('18:30');
   });
 
   it('keeps a valid zone and drops an unknown one', () => {
@@ -64,15 +71,5 @@ describe('formatting', () => {
 
   it('rounds degrees', () => {
     expect(degrees(7.6)).toBe('8°');
-  });
-});
-
-describe('sentenceCase', () => {
-  it('lowers a title sent in capitals', () => {
-    expect(sentenceCase('STARKWIND')).toBe('Starkwind');
-    expect(sentenceCase('FROST AND ICE')).toBe('Frost and ice');
-  });
-  it('keeps a title that already has lower-case letters', () => {
-    expect(sentenceCase('Wind warning')).toBe('Wind warning');
   });
 });

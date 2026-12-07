@@ -13,8 +13,10 @@ import (
 // Labels shown in authenticator apps.
 const ()
 
-// checkSecondFactor verifies a TOTP or recovery code and updates the replay
-// and recovery-code state of the account (the caller persists it).
+// checkSecondFactor verifies a TOTP or recovery code and records its use in
+// the repository with a conditional write, so two concurrent requests
+// cannot use the same code and nothing else of the account is rewritten.
+// a reflects the use as well.
 func (d Deps) checkSecondFactor(ctx context.Context, a *domain.Account, code string, now time.Time) error {
 	code = strings.TrimSpace(code)
 	if code == "" {
@@ -22,6 +24,9 @@ func (d Deps) checkSecondFactor(ctx context.Context, a *domain.Account, code str
 	}
 	if domain.IsRecoveryCodeFormat(code) {
 		if err := a.UseRecoveryCode(code); err != nil {
+			return err
+		}
+		if err := d.Accounts.ConsumeRecoveryCode(ctx, a.ID(), domain.HashRecoveryCode(code)); err != nil {
 			return err
 		}
 		d.Events.record(ctx, domain.EventRecoveryCodeUsed, a.ID(), domain.Client{}, "")
@@ -36,7 +41,10 @@ func (d Deps) checkSecondFactor(ctx context.Context, a *domain.Account, code str
 	if !ok {
 		return domain.ErrInvalidTOTPCode
 	}
-	return a.AcceptStep(step)
+	if err := a.AcceptStep(step); err != nil {
+		return err
+	}
+	return d.Accounts.AcceptTOTPStep(ctx, a.ID(), step)
 }
 
 type twoFactor struct{ deps Deps }
@@ -108,9 +116,10 @@ func (uc *twoFactor) Confirm(ctx context.Context, code string) ([]string, error)
 // Disable implements TwoFactor; it requires the password and a current code.
 func (uc *twoFactor) Disable(ctx context.Context, req DisableTwoFactorRequest) error {
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(req.ClientKey, now) {
+	if !uc.deps.Limiter.Begin(req.ClientKey, now) {
 		return domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(req.ClientKey)
 	a, err := uc.deps.Accounts.Get(ctx, me(ctx))
 	if err != nil {
 		return err
@@ -123,22 +132,26 @@ func (uc *twoFactor) Disable(ctx context.Context, req DisableTwoFactorRequest) e
 		return fmt.Errorf("verify password: %w", err)
 	}
 	if !ok {
-		uc.deps.Events.loginFailed(ctx, a.ID(), domain.Client{}, uc.deps.Limiter.RecordFailure(req.ClientKey, now))
+		uc.deps.Events.loginFailed(ctx, a.ID(), domain.Client{}, uc.deps.Limiter.RecordFailure(req.ClientKey, a.ID(), now))
 		return domain.ErrInvalidCredentials
 	}
 	if err := uc.deps.checkSecondFactor(ctx, &a, req.Code, now); err != nil {
 		if errors.Is(err, domain.ErrInvalidTOTPCode) {
-			uc.deps.Events.loginFailed(ctx, a.ID(), domain.Client{}, uc.deps.Limiter.RecordFailure(req.ClientKey, now))
+			uc.deps.Events.loginFailed(ctx, a.ID(), domain.Client{}, uc.deps.Limiter.RecordFailure(req.ClientKey, a.ID(), now))
 		}
 		return err
 	}
-	if err := a.DisableTOTP(); err != nil {
+	keys, err := uc.deps.passkeysOf(ctx, a.ID())
+	if err != nil {
+		return fmt.Errorf("list passkeys: %w", err)
+	}
+	if err := a.DisableTOTP(len(keys) > 0); err != nil {
 		return err
 	}
 	if err := uc.deps.Accounts.Update(ctx, a); err != nil {
 		return fmt.Errorf("update account: %w", err)
 	}
-	uc.deps.Limiter.Reset(req.ClientKey)
+	uc.deps.Limiter.Succeeded(req.ClientKey, a.ID())
 	uc.deps.Events.record(ctx, domain.EventTwoFactorDisabled, a.ID(), domain.Client{}, "")
 	return nil
 }

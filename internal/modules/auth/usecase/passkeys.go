@@ -125,7 +125,9 @@ type Passkeys interface {
 	BeginRegistration(ctx context.Context) (RegistrationOptions, error)
 	// FinishRegistration returns recovery codes when it issued new ones.
 	FinishRegistration(ctx context.Context, name string, clientDataJSON, attestationObject []byte) (PasskeyView, []string, error)
-	Delete(ctx context.Context, id string) error
+	// Delete requires the current password, so a session alone cannot
+	// weaken the account's second factor.
+	Delete(ctx context.Context, req DeletePasskeyRequest) error
 	FinishLogin(ctx context.Context, ticket string, a PasskeyAssertion, client domain.Client) (SessionResponse, error)
 }
 
@@ -240,14 +242,17 @@ func (uc *passkeys) FinishRegistration(ctx context.Context, name string, clientD
 }
 
 // Delete implements Passkeys.
-func (uc *passkeys) Delete(ctx context.Context, id string) error {
+func (uc *passkeys) Delete(ctx context.Context, req DeletePasskeyRequest) error {
 	if !uc.Available() {
 		return domain.ErrPasskeyNotFound
 	}
-	if err := uc.deps.Passkeys.Delete(ctx, me(ctx), id); err != nil {
+	if err := uc.deps.confirmPassword(ctx, me(ctx), req.Password, req.ClientKey); err != nil {
 		return err
 	}
-	uc.deps.Events.record(ctx, domain.EventPasskeyRemoved, me(ctx), domain.Client{}, id)
+	if err := uc.deps.Passkeys.Delete(ctx, me(ctx), req.ID); err != nil {
+		return err
+	}
+	uc.deps.Events.record(ctx, domain.EventPasskeyRemoved, me(ctx), domain.Client{}, req.ID)
 	return nil
 }
 
@@ -272,12 +277,26 @@ func (d Deps) startPasskeyLogin(a domain.Account, keys []domain.Passkey) error {
 	return req
 }
 
-// passkeysOf lists the account's passkeys; nil when passkeys are off.
+// passkeysOf lists the account's passkeys, also while WebAuthn is off: an
+// account that has passkeys keeps needing a second factor then.
 func (d Deps) passkeysOf(ctx context.Context, accountID string) ([]domain.Passkey, error) {
-	if d.WebAuthn == nil || d.Passkeys == nil {
+	if d.Passkeys == nil {
 		return nil, nil
 	}
 	return d.Passkeys.ListByAccount(ctx, accountID)
+}
+
+// passkeyStep answers a correct password of an account with passkeys when
+// no code was sent. Without WebAuthn the passkeys cannot be checked, so the
+// account falls back to its TOTP code, or cannot sign in with a password.
+func (d Deps) passkeyStep(a domain.Account, keys []domain.Passkey) error {
+	if d.WebAuthn != nil {
+		return d.startPasskeyLogin(a, keys)
+	}
+	if a.TOTPEnabled() {
+		return domain.ErrTOTPCodeRequired
+	}
+	return domain.ErrPasskeyLoginUnavailable
 }
 
 // FinishLogin implements Passkeys: the second step after the password.
@@ -286,15 +305,16 @@ func (uc *passkeys) FinishLogin(ctx context.Context, ticket string, a PasskeyAss
 		return SessionResponse{}, domain.ErrPasskeysNeedHTTPS
 	}
 	now := uc.deps.Clock.Now()
-	if !uc.deps.Limiter.Allow(client.IP, now) {
+	if !uc.deps.Limiter.Begin(client.IP, now) {
 		return SessionResponse{}, domain.ErrTooManyAttempts
 	}
+	defer uc.deps.Limiter.End(client.IP)
 	ch, ok := uc.deps.Challenges.take("login:"+ticket, now)
 	if !ok {
 		return SessionResponse{}, domain.ErrPasskeyChallenge
 	}
 	fail := func(err error) (SessionResponse, error) {
-		uc.deps.Events.loginFailed(ctx, ch.accountID, client, uc.deps.Limiter.RecordFailure(client.IP, now))
+		uc.deps.Events.loginFailed(ctx, ch.accountID, client, uc.deps.Limiter.RecordFailure(client.IP, ch.accountID, now))
 		return SessionResponse{}, err
 	}
 	p, err := uc.deps.Passkeys.FindByCredentialID(ctx, a.CredentialID)
@@ -312,7 +332,7 @@ func (uc *passkeys) FinishLogin(ctx context.Context, ticket string, a PasskeyAss
 	if err := uc.deps.Passkeys.Update(ctx, p); err != nil {
 		return SessionResponse{}, fmt.Errorf("update passkey: %w", err)
 	}
-	uc.deps.Limiter.Reset(client.IP)
+	uc.deps.Limiter.Succeeded(client.IP, ch.accountID)
 	uc.deps.Events.loginSucceeded(ctx, ch.accountID, client, "password+passkey")
 	return uc.deps.issuer().issue(ctx, ch.accountID, client)
 }

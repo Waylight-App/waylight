@@ -21,7 +21,8 @@ export function quickTargets(f: Features): QuickTargets {
     deleteTodo: (id) => f.todos.delete(id),
     addNote: (title) => f.notes.save({ title, body: '', pinned: false }),
     deleteNote: (id) => f.notes.delete(id),
-    addBookmark: (url, title) => f.bookmarks.save({ folderId: '', title, url, description: '', tags: [] }),
+    addBookmark: (url, title, folderId = '') =>
+      f.bookmarks.save({ folderId, title, url, description: '', tags: [] }),
     deleteBookmark: (id) => f.bookmarks.delete(id),
     restartableContainers: async () => {
       const a = await f.docker.actions();

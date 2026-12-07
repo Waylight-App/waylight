@@ -46,6 +46,10 @@ and `--space-12`. The dashboard grid has 12 columns with a 16 px gap and 24 px
 of padding around it. A card has 24 px of padding (16 px on a phone) and 16 px
 between its parts.
 
+Every control has a hit area of at least 24 × 24 px (`--target-min`, WCAG
+2.2 target size). Small marks such as the habit squares keep their look and
+get the area from padding or an invisible pseudo-element.
+
 ## Colour
 
 Amber is the only accent. It marks the primary button, checked boxes, the
@@ -203,6 +207,11 @@ still in progress, such as the credits of running modules in Study progress.
 | Tile           | 32 px square, `--radius-sm`, surface 2, initials at `--fs-xs`, weight 600 |
 | Chip           | 32 px high pill, 12 px padding, `--fs-xs`, weight 500                     |
 | Progress bar   | 4 px high pill on surface 2, muted fill; accent for the one that matters  |
+
+When a widget's content is longer than its card, the card scrolls and the
+last 32 px fade out towards the card colour as long as more content follows;
+at the end the fade disappears. Content that fits shows no fade. Browsers
+without scroll-driven animations show the plain edge.
 
 A widget has four sizes: small, medium, large and strip. They show different
 content, not the same content scaled. Medium and large show the full widget.

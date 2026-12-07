@@ -10,6 +10,14 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
+const (
+	// reminderLink opens the dashboard on the tab with the waste widget.
+	reminderLink = "waylight://?widget=waste"
+	// reminderTopic gives the app a notification channel of its own, so the
+	// reminder can be turned off in the system settings.
+	reminderTopic = "waste"
+)
+
 // Reminders is the input port of the evening-before reminder (#866).
 type Reminders interface {
 	Reminder(ctx context.Context) (domain.Reminder, error)
@@ -87,6 +95,6 @@ func (uc *reminders) Send(ctx context.Context) error {
 	if err := uc.repo.MarkReminderSent(ctx, day); err != nil {
 		return fmt.Errorf("mark reminder sent: %w", err)
 	}
-	uc.alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: title, Body: body})
+	uc.alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: title, Body: body, Link: reminderLink, Topic: reminderTopic})
 	return nil
 }
