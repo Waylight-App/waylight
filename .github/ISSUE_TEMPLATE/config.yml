@@ -3,6 +3,9 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/Waylight-App/waylight/security/advisories/new
     about: Please report vulnerabilities privately, not as a public issue.
-  - name: Ask a question or discuss an idea
-    url: https://github.com/Waylight-App/waylight/discussions
-    about: For questions, setup help and early ideas. Use the forms below for bugs and concrete feature proposals.
+  - name: Ask a question
+    url: https://github.com/Waylight-App/waylight/discussions/categories/q-a
+    about: Questions and setup help.
+  - name: Suggest an idea
+    url: https://github.com/Waylight-App/waylight/discussions/categories/ideas
+    about: New ideas are discussed first. Accepted ideas become an issue.

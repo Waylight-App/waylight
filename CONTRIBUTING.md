@@ -1,14 +1,27 @@
 # Contributing
 
 Thanks for your interest in Waylight! Please follow our
-[Code of Conduct](CODE_OF_CONDUCT.md). Questions and ideas are welcome in
-[Discussions](https://github.com/Waylight-App/waylight/discussions); planned
-work is in the [roadmap](ROADMAP.md), and issues labelled
+[Code of Conduct](CODE_OF_CONDUCT.md). Planned work is in the
+[roadmap](ROADMAP.md), and issues labelled
 [good first issue](https://github.com/Waylight-App/waylight/labels/good%20first%20issue)
 are a good place to start.
 
 Do not report security vulnerabilities in a public issue or pull request.
 [SECURITY.md](SECURITY.md) describes how to report them privately.
+
+## Where things go
+
+| You have | Go to |
+| --- | --- |
+| A question or a setup problem | [Q&A](https://github.com/Waylight-App/waylight/discussions/categories/q-a) |
+| An idea | [Ideas](https://github.com/Waylight-App/waylight/discussions/categories/ideas); accepted ideas become an issue |
+| A bug | The [bug report form](https://github.com/Waylight-App/waylight/issues/new/choose) |
+| Something you built with Waylight | [Show and tell](https://github.com/Waylight-App/waylight/discussions/categories/show-and-tell) |
+
+## Pull requests
+
+Comment on an issue before you start, so that nobody works on it twice. Every
+pull request is reviewed, and the maintainer decides whether it is merged.
 
 ## Development setup (about 10 minutes)
 
@@ -34,7 +47,8 @@ once and then `make smoke`.
 
 1. Read [docs/architecture.md](docs/architecture.md). Every change must
    respect the dependency rule; `make lint` and `make test` enforce it.
-2. Every change starts with an issue (use the issue forms). Pull requests
+2. Every change starts with an issue (use the issue forms); new ideas are
+   discussed first (see [where things go](#where-things-go)). Pull requests
    reference it with `Closes #<number>`. Keep changes small and focused. New features usually belong in a module
    (see [adding a module](docs/adding-a-module.md)).
 3. Code, comments and documentation are written in English. Exported Go
