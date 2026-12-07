@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"strconv"
 	"testing"
 	"time"
 
@@ -178,5 +179,99 @@ func TestAccountLinksAreRateLimited(t *testing.T) {
 	}
 	if _, err := links.Inspect(ctx, "guess", "c"); !errors.Is(err, domain.ErrTooManyAttempts) {
 		t.Fatal("guessing tokens is throttled", err)
+	}
+}
+
+// staleAccounts misses a name that is taken, like an account created between
+// the check and the insert.
+type staleAccounts struct{ AccountRepository }
+
+func (staleAccounts) Create(context.Context, domain.Account) error { return domain.ErrGuestNameTaken }
+
+func TestInvitationSurvivesAFailedAccountCreation(t *testing.T) {
+	e := newEnv().withAccount()
+	repo := &memLinks{m: map[string]domain.AccountLink{}}
+	_, token, err := NewAccountLinks(e.deps, repo).CreateInvite(ctx, InviteInput{Name: "lena", Role: "guest", Tabs: []string{"home"}, ValidDays: 7})
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := e.deps
+	broken.Accounts = staleAccounts{e.accounts}
+	req := AcceptLinkRequest{Token: token, Password: goodPassword, ClientKey: "c"}
+	if _, err := NewAccountLinks(broken, repo).Accept(ctx, req); !errors.Is(err, domain.ErrGuestNameTaken) {
+		t.Fatal(err)
+	}
+	if _, err := NewAccountLinks(e.deps, repo).Accept(ctx, req); err != nil {
+		t.Fatal("the invitation was used up", err)
+	}
+}
+
+func TestFailedSignUpLeavesNoAccount(t *testing.T) {
+	e := newEnv().withAccount()
+	ids := &fakeIdentities{links: []domain.IdentityLink{{AccountID: "m1", Issuer: "idp", Subject: "s"}}}
+	e.deps.Identities = ids
+	repo := &memLinks{m: map[string]domain.AccountLink{}}
+	links := NewAccountLinks(e.deps, repo)
+	_, token, err := links.CreateInvite(ctx, InviteInput{Name: "lena", Role: "guest", Tabs: []string{"home"}, ValidDays: 7})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A parallel sign-up linked the identity first.
+	_, err = links.CreateFromInvite(ctx, token, "c", domain.Client{}, domain.IdentityLink{Issuer: "idp", Subject: "s"})
+	if !errors.Is(err, domain.ErrIdentityTaken) {
+		t.Fatal(err)
+	}
+	if _, err := e.accounts.FindByName(ctx, "lena"); err == nil {
+		t.Fatal("account without a link left behind")
+	}
+	if len(repo.m) != 1 {
+		t.Fatal("the invitation was used up")
+	}
+}
+
+func TestMemberInvitationsCountAdmins(t *testing.T) {
+	e := newEnv().withAccount()
+	e.deps.MembersEnabled = true
+	links := NewAccountLinks(e.deps, &memLinks{m: map[string]domain.AccountLink{}})
+	_, token, err := links.CreateInvite(ctx, InviteInput{Name: "late", Role: "member", ValidDays: 7})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.accounts.guests = map[string]domain.Account{}
+	for i := range domain.MaxMembers {
+		id := "m" + strconv.Itoa(i)
+		a, _ := domain.NewMember(id, id+"x", "hash:x", e.clock.now)
+		if i == 0 {
+			_ = a.SetRole(domain.RoleAdmin, domain.RoleSourceHand, e.clock.now)
+		}
+		e.accounts.guests[id] = a
+	}
+	if _, err := links.Accept(ctx, AcceptLinkRequest{Token: token, Password: goodPassword, ClientKey: "c"}); !errors.Is(err, domain.ErrTooManyMembers) {
+		t.Fatal("admins count as members", err)
+	}
+}
+
+// readOnlyAccounts fails every update.
+type readOnlyAccounts struct{ AccountRepository }
+
+func (readOnlyAccounts) Update(context.Context, domain.Account) error {
+	return errors.New("database locked")
+}
+
+func TestFailedPasswordChangeKeepsTheOnlySignIn(t *testing.T) {
+	e := newEnv().withAccount()
+	member, _ := domain.NewMember("m1", "anna", "hash:x", e.clock.now)
+	guest, _ := domain.NewGuest("g1", "lena", "hash:x", []string{"home"}, e.clock.now)
+	e.accounts.guests = map[string]domain.Account{"m1": member, "g1": guest}
+	ids := &fakeIdentities{links: []domain.IdentityLink{{AccountID: "m1", Subject: "m", OnlySignIn: true}, {AccountID: "g1", Subject: "g", OnlySignIn: true}}}
+	e.deps.Identities, e.deps.Accounts = ids, readOnlyAccounts{e.accounts}
+	if _, err := NewMembers(e.deps).Update(ctx, UpdateMemberRequest{ID: "m1", Password: goodPassword}); err == nil {
+		t.Fatal("update should fail")
+	}
+	if _, err := NewGuests(e.deps).Update(ctx, UpdateGuestRequest{ID: "g1", Tabs: []string{"home"}, Password: goodPassword}); err == nil {
+		t.Fatal("update should fail")
+	}
+	if !ids.links[0].OnlySignIn || !ids.links[1].OnlySignIn {
+		t.Fatalf("flag cleared although the password is unknown: %+v", ids.links)
 	}
 }

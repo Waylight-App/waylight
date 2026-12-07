@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	licence "waylight/ee/licence/domain"
 	"waylight/ee/sso/domain"
@@ -41,10 +43,11 @@ const roleSource = "sso"
 // auth.Provisioning).
 type Accounts interface {
 	CreateMember(ctx context.Context, name string) (string, error)
-	UpdateGroups(ctx context.Context, accountID string, join, leave []string) error
+	UpdateGroups(ctx context.Context, accountID string, join, leave []string) (joined []string, err error)
 	SetDisabled(ctx context.Context, accountID string, disabled bool) error
 	// SetAdmin grants or takes back the admin role the provider gave (#434).
 	SetAdmin(ctx context.Context, accountID string, admin bool, source string) (bool, error)
+	DeleteMember(ctx context.Context, accountID string) error
 }
 
 // Licensing tells how far single sign-on may be used (output port).
@@ -106,15 +109,28 @@ func (r *Resolver) Resolve(ctx context.Context, id domain.Identity) (string, err
 	if !allowed || level != licence.LevelFull {
 		return "", ErrNotAllowed
 	}
-	accountID, err := r.d.Accounts.CreateMember(ctx, id.AccountName())
+	link, err = r.provision(ctx, id)
 	if err != nil {
-		return "", fmt.Errorf("create member: %w", err)
+		return "", err
 	}
-	link = Link{Subject: id.Subject, AccountID: accountID}
 	if err := r.sync(ctx, &link, id); err != nil {
 		return "", err
 	}
-	return accountID, nil
+	return link.AccountID, nil
+}
+
+// provision creates the member and stores its link at once, so a later
+// failure never leaves a member the next sign-in would not find again.
+func (r *Resolver) provision(ctx context.Context, id domain.Identity) (Link, error) {
+	accountID, err := r.d.Accounts.CreateMember(ctx, id.AccountName())
+	if err != nil {
+		return Link{}, fmt.Errorf("create member: %w", err)
+	}
+	link := Link{Subject: id.Subject, AccountID: accountID}
+	if err := r.d.Links.Save(ctx, link); err != nil {
+		return Link{}, errors.Join(fmt.Errorf("save link: %w", err), r.d.Accounts.DeleteMember(context.WithoutCancel(ctx), accountID))
+	}
+	return link, nil
 }
 
 // Recheck applies the provider's current answer to a linked sign-in (#527)
@@ -172,15 +188,32 @@ func (r *Resolver) existing(ctx context.Context, link Link, id domain.Identity, 
 // sync brings the member's groups in line with the provider and saves the link.
 func (r *Resolver) sync(ctx context.Context, link *Link, id domain.Identity) error {
 	now := r.d.Policy.GroupsToSync(id)
-	if err := r.d.Accounts.UpdateGroups(ctx, link.AccountID, now, domain.Leave(link.Groups, now)); err != nil {
+	joined, err := r.d.Accounts.UpdateGroups(ctx, link.AccountID, now, domain.Leave(link.Groups, now))
+	if err != nil {
+		// Keep what was joined, so a later sync can still leave it.
+		joined = mergeFold(link.Groups, joined)
+	}
+	link.Groups = joined
+	if saveErr := r.d.Links.Save(ctx, *link); saveErr != nil {
+		return errors.Join(err, fmt.Errorf("save link: %w", saveErr))
+	}
+	if err != nil {
 		return err
 	}
 	if _, err := r.d.Accounts.SetAdmin(ctx, link.AccountID, r.d.Policy.IsAdmin(id), roleSource); err != nil {
 		return err
 	}
-	link.Groups = now
-	if err := r.d.Links.Save(ctx, *link); err != nil {
-		return fmt.Errorf("save link: %w", err)
-	}
 	return nil
+}
+
+// mergeFold returns list with the names of add it does not contain yet,
+// ignoring case.
+func mergeFold(list, add []string) []string {
+	out := slices.Clone(list)
+	for _, name := range add {
+		if !slices.ContainsFunc(out, func(x string) bool { return strings.EqualFold(x, name) }) {
+			out = append(out, name)
+		}
+	}
+	return out
 }

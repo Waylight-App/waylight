@@ -7,7 +7,7 @@ be exposed to the internet without a reverse proxy, HTTPS and a strict
 ## Reporting a vulnerability
 
 Please do **not** open a public issue. Use GitHub's
-[private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)
+[private vulnerability reporting](https://github.com/Waylight-App/waylight/security/advisories/new)
 on this repository instead. You will get an answer as soon as possible.
 
 ## Supported versions

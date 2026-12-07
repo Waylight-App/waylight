@@ -4,10 +4,15 @@
  * - only GET requests of the same origin are ever cached;
  * - authentication, settings, exports, backups, logs and anything else not on
  *   the allow-list below is never cached (they may carry tokens or secrets);
- * - the page asks the worker to delete the data cache on logout.
+ * - the page asks the worker to delete the data cache on logout;
+ * - cached data expires, and an answer "not signed in" deletes it, because a
+ *   session can end without a logout on this device.
  */
 const SHELL = 'waylight-shell-v1';
 const DATA = 'waylight-data-v1';
+/** How long widget data may be shown offline. */
+const DATA_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const CACHED_AT = 'x-waylight-cached-at';
 
 /** Read-only widget data that may be shown offline. */
 const DATA_ALLOW = [
@@ -52,16 +57,33 @@ self.addEventListener('message', (event) => {
   if (event.data === 'clear-data') event.waitUntil(caches.delete(DATA));
 });
 
+/** A copy of the response that remembers when it was cached. */
+async function stamped(response) {
+  const headers = new Headers(response.headers);
+  headers.set(CACHED_AT, String(Date.now()));
+  return new Response(await response.blob(), {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+const expired = (response) => !(Date.now() - Number(response.headers.get(CACHED_AT)) < DATA_MAX_AGE_MS);
+
 /** Network first; on failure the cached copy (if any). */
 async function networkFirst(request, cacheName, cacheKey = request) {
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
-    if (response.ok && !response.headers.get('Set-Cookie')) await cache.put(cacheKey, response.clone());
+    if (cacheName === DATA && response.status === 401) await caches.delete(DATA);
+    if (response.ok && !response.headers.get('Set-Cookie')) {
+      const copy = response.clone();
+      await cache.put(cacheKey, cacheName === DATA ? await stamped(copy) : copy);
+    }
     return response;
   } catch (err) {
     const cached = await cache.match(cacheKey);
-    if (cached) return cached;
+    if (cached && !(cacheName === DATA && expired(cached))) return cached;
     throw err;
   }
 }

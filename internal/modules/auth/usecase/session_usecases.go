@@ -73,7 +73,7 @@ func (uc *authenticate) Execute(ctx context.Context, req AuthenticateRequest) (A
 	if err != nil {
 		return AuthenticateResponse{}, err
 	}
-	if policy.MaxSessionAge > 0 && !now.Before(s.CreatedAt().Add(policy.MaxSessionAge)) {
+	if s.Outlived(now, policy.MaxSessionAge) {
 		_ = uc.sessions.Delete(ctx, s.TokenHash())
 		return AuthenticateResponse{}, domain.ErrSessionInvalid
 	}
@@ -119,8 +119,10 @@ type changePassword struct{ deps Deps }
 // NewChangePassword returns the ChangePassword use case.
 func NewChangePassword(deps Deps) ChangePassword { return &changePassword{deps: deps} }
 
-// Execute implements ChangePassword. All sessions are revoked so a possibly
-// compromised session cannot outlive the password change.
+// Execute implements ChangePassword. All other sessions are revoked so a
+// possibly compromised session cannot outlive the password change. A browser
+// gets a new session; the app keeps its own, whose token it cannot receive
+// again through a cookie (#559).
 func (uc *changePassword) Execute(ctx context.Context, req ChangePasswordRequest) (SessionResponse, error) {
 	now := uc.deps.Clock.Now()
 	if !uc.deps.Limiter.Begin(req.ClientKey, now) {
@@ -153,13 +155,29 @@ func (uc *changePassword) Execute(ctx context.Context, req ChangePasswordRequest
 	if err := uc.deps.Accounts.Update(ctx, account); err != nil {
 		return SessionResponse{}, fmt.Errorf("update account: %w", err)
 	}
-	if err := uc.deps.Sessions.DeleteAllFor(ctx, account.ID()); err != nil {
-		return SessionResponse{}, fmt.Errorf("revoke sessions: %w", err)
-	}
 	uc.deps.Limiter.Succeeded(req.ClientKey, account.ID())
 	client := domain.NewClient(req.UserAgent, req.ClientKey)
 	uc.deps.Events.record(ctx, domain.EventPasswordChanged, account.ID(), client, "")
+	if domain.IsAppSessionToken(req.SessionToken) {
+		return uc.keepOnly(ctx, account.ID(), req.SessionToken)
+	}
+	if err := uc.deps.Sessions.DeleteAllFor(ctx, account.ID()); err != nil {
+		return SessionResponse{}, fmt.Errorf("revoke sessions: %w", err)
+	}
 	return uc.deps.issuer().issue(ctx, account.ID(), client)
+}
+
+// keepOnly revokes all sessions of the account but the caller's app session.
+// The response carries no session token, as the caller keeps the one it has.
+func (uc *changePassword) keepOnly(ctx context.Context, accountID, token string) (SessionResponse, error) {
+	if _, err := uc.deps.Sessions.DeleteAllExcept(ctx, accountID, domain.HashToken(token)); err != nil {
+		return SessionResponse{}, fmt.Errorf("revoke sessions: %w", err)
+	}
+	s, err := validSession(ctx, uc.deps.Sessions, token, uc.deps.Clock.Now())
+	if err != nil {
+		return SessionResponse{}, err
+	}
+	return SessionResponse{CSRFToken: s.CSRFToken(), ExpiresAt: s.ExpiresAt()}, nil
 }
 
 type resetAccount struct {
