@@ -45,7 +45,7 @@ const roleSource = "directory"
 // Accounts manages members in the auth module (output port).
 type Accounts interface {
 	CreateMember(ctx context.Context, name string) (string, error)
-	UpdateGroups(ctx context.Context, accountID string, join, leave []string) error
+	UpdateGroups(ctx context.Context, accountID string, join, leave []string) (joined []string, err error)
 	SetDisabled(ctx context.Context, accountID string, disabled bool) error
 	// SetAdmin grants or takes back the admin role the provider gave (#434).
 	SetAdmin(ctx context.Context, accountID string, admin bool, source string) (bool, error)
@@ -189,19 +189,36 @@ func (a *Authenticator) sync(ctx context.Context, link *Link, user domain.User) 
 			leave = append(leave, g)
 		}
 	}
-	if err := a.d.Accounts.UpdateGroups(ctx, link.AccountID, now, leave); err != nil {
+	joined, err := a.d.Accounts.UpdateGroups(ctx, link.AccountID, now, leave)
+	if err != nil {
+		// Keep what was joined, so a later sync can still leave it.
+		joined = mergeFold(link.Groups, joined)
+	}
+	link.Groups = joined
+	if saveErr := a.d.Links.Save(ctx, *link); saveErr != nil {
+		return errors.Join(err, fmt.Errorf("save link: %w", saveErr))
+	}
+	if err != nil {
 		return err
 	}
 	if _, err := a.d.Accounts.SetAdmin(ctx, link.AccountID, a.d.Policy.IsAdmin(user), roleSource); err != nil {
 		return err
-	}
-	link.Groups = now
-	if err := a.d.Links.Save(ctx, *link); err != nil {
-		return fmt.Errorf("save link: %w", err)
 	}
 	return nil
 }
 
 func containsFold(list []string, s string) bool {
 	return slices.ContainsFunc(list, func(x string) bool { return strings.EqualFold(x, s) })
+}
+
+// mergeFold returns list with the names of add it does not contain yet,
+// ignoring case.
+func mergeFold(list, add []string) []string {
+	out := slices.Clone(list)
+	for _, name := range add {
+		if !slices.ContainsFunc(out, func(x string) bool { return strings.EqualFold(x, name) }) {
+			out = append(out, name)
+		}
+	}
+	return out
 }

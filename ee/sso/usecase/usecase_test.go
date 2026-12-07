@@ -65,10 +65,10 @@ func (f *fakeAccounts) get(id string) (*member, error) {
 	return m, nil
 }
 
-func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []string) error {
+func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []string) ([]string, error) {
 	m, err := f.get(id)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, g := range join {
 		if !slices.Contains(m.groups, g) {
@@ -76,7 +76,7 @@ func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []
 		}
 	}
 	m.groups = slices.DeleteFunc(m.groups, func(g string) bool { return slices.Contains(leave, g) })
-	return nil
+	return join, nil
 }
 
 func (f *fakeAccounts) DeleteMember(_ context.Context, id string) error {
@@ -247,8 +247,16 @@ func TestRecheckAppliesTheProviderToALinkedSignIn(t *testing.T) {
 // failingSync is an account store whose group sync fails.
 type failingSync struct{ *fakeAccounts }
 
-func (failingSync) UpdateGroups(context.Context, string, []string, []string) error {
-	return errors.New("database locked")
+func (failingSync) UpdateGroups(context.Context, string, []string, []string) ([]string, error) {
+	return nil, errors.New("database locked")
+}
+
+// halfSync joins the first group and then fails.
+type halfSync struct{ *fakeAccounts }
+
+func (h halfSync) UpdateGroups(ctx context.Context, id string, join, _ []string) ([]string, error) {
+	joined, err := h.fakeAccounts.UpdateGroups(ctx, id, join[:1], nil)
+	return joined, errors.Join(err, errors.New("database locked"))
 }
 
 // unsavable is a link store that cannot write.
@@ -271,5 +279,16 @@ func TestAFailedFirstSignInLeavesNoMemberWithoutALink(t *testing.T) {
 	broken = New(Deps{Links: unsavable{memLinks{}}, Accounts: other, Licensing: lvl, Policy: r.d.Policy})
 	if _, err := broken.Resolve(ctx, anna()); err == nil || len(other.members) != 0 {
 		t.Fatalf("member without a link: %v %+v", err, other.members)
+	}
+}
+
+func TestAHalfDoneSyncRemembersTheJoinedGroups(t *testing.T) {
+	r, accounts, links, lvl := setup()
+	broken := New(Deps{Links: links, Accounts: halfSync{accounts}, Licensing: lvl, Policy: r.d.Policy})
+	if _, err := broken.Resolve(ctx, anna("Office", "Sales")); err == nil {
+		t.Fatal("sync should fail")
+	}
+	if got := links["anna-sub"].Groups; !slices.Equal(got, []string{"Office"}) {
+		t.Fatalf("remembered %v", got)
 	}
 }

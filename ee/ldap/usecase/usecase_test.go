@@ -74,10 +74,10 @@ func (f *fakeAccounts) CreateMember(_ context.Context, name string) (string, err
 	return id, nil
 }
 
-func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []string) error {
+func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []string) ([]string, error) {
 	m, ok := f.members[id]
 	if !ok {
-		return authdomain.ErrGuestNotFound
+		return nil, authdomain.ErrGuestNotFound
 	}
 	for _, g := range join {
 		if !slices.Contains(m.groups, g) {
@@ -85,7 +85,7 @@ func (f *fakeAccounts) UpdateGroups(_ context.Context, id string, join, leave []
 		}
 	}
 	m.groups = slices.DeleteFunc(m.groups, func(g string) bool { return slices.Contains(leave, g) })
-	return nil
+	return join, nil
 }
 
 func (f *fakeAccounts) DeleteMember(_ context.Context, id string) error {
