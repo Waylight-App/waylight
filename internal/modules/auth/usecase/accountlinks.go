@@ -277,7 +277,7 @@ func (uc *accountLinks) consume(ctx context.Context, l domain.AccountLink) error
 }
 
 func (uc *accountLinks) acceptInvite(ctx context.Context, l domain.AccountLink, hash string, client domain.Client) error {
-	a, err := uc.inviteAccount(ctx, l, hash)
+	a, err := uc.inviteAccount(ctx, l, hash, nil)
 	if err != nil {
 		return err
 	}
@@ -287,8 +287,9 @@ func (uc *accountLinks) acceptInvite(ctx context.Context, l domain.AccountLink, 
 
 // inviteAccount creates the invited account with the role, name and tabs of
 // the invitation and consumes it; shared by the password and the provider
-// way in (#528).
-func (uc *accountLinks) inviteAccount(ctx context.Context, l domain.AccountLink, hash string) (domain.Account, error) {
+// way in (#528), which passes the sign-in to link as identity. The
+// invitation is consumed last, so a failed step does not use it up.
+func (uc *accountLinks) inviteAccount(ctx context.Context, l domain.AccountLink, hash string, identity *domain.IdentityLink) (domain.Account, error) {
 	now := uc.deps.Clock.Now()
 	var a domain.Account
 	var err error
@@ -309,13 +310,35 @@ func (uc *accountLinks) inviteAccount(ctx context.Context, l domain.AccountLink,
 	if err := uc.withinLimits(ctx, l.Role); err != nil {
 		return domain.Account{}, err
 	}
-	if err := uc.consume(ctx, l); err != nil {
-		return domain.Account{}, err
-	}
 	if err := uc.deps.Accounts.Create(ctx, a); err != nil {
 		return domain.Account{}, err
 	}
+	if err := uc.complete(ctx, l, a, identity); err != nil {
+		return domain.Account{}, errors.Join(err, uc.discard(context.WithoutCancel(ctx), a.ID()))
+	}
 	return a, nil
+}
+
+// complete links the identity to the new account and consumes the invitation.
+func (uc *accountLinks) complete(ctx context.Context, l domain.AccountLink, a domain.Account, identity *domain.IdentityLink) error {
+	if identity != nil {
+		link := *identity
+		link.AccountID = a.ID()
+		if err := uc.deps.Identities.Add(ctx, link); err != nil {
+			return err
+		}
+	}
+	return uc.consume(ctx, l)
+}
+
+// discard removes an account whose invitation could not be completed.
+func (uc *accountLinks) discard(ctx context.Context, accountID string) error {
+	if uc.deps.Identities != nil {
+		if err := uc.deps.Identities.RemoveAccount(ctx, accountID); err != nil {
+			return err
+		}
+	}
+	return uc.deps.Accounts.Delete(ctx, accountID)
 }
 
 // withinLimits applies the same account limits as creating by hand.
@@ -326,7 +349,7 @@ func (uc *accountLinks) withinLimits(ctx context.Context, role domain.Role) erro
 	}
 	n := 0
 	for _, a := range all {
-		if a.Role() == role {
+		if a.Role() == role || (role == domain.RoleMember && a.IsPerson()) {
 			n++
 		}
 	}

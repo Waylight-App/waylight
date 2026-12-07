@@ -269,7 +269,7 @@ func (m *Module) MayRead(ctx context.Context, module string) bool {
 	return m.authorizer.Authorize(ctx, kernel.PrincipalFrom(ctx), "GET", "/api/"+module) == nil
 }
 
-// OnAccountDeleted runs fn after a member or guest was deleted, so a module
+// OnAccountDeleted runs fn after a member, guest or kiosk was deleted, so a module
 // can remove what belonged only to that account.
 func (m *Module) OnAccountDeleted(fn func(ctx context.Context, accountID string)) {
 	m.hooks.OnDeleted(fn)

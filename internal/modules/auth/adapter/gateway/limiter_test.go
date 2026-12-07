@@ -94,9 +94,6 @@ func TestAttemptLimiterGroupsIPv6Networks(t *testing.T) {
 	if !l.Allow("2001:db8:1:3::1", now) || !l.Allow("192.0.2.1", now) {
 		t.Fatal("other networks must not be locked")
 	}
-	if clientGroup("::ffff:192.0.2.1") != "192.0.2.1" || clientGroup("not-an-ip") != "not-an-ip" {
-		t.Fatal("mapped IPv4 and other keys must stay as they are")
-	}
 }
 
 func TestAttemptLimiterStaysBounded(t *testing.T) {

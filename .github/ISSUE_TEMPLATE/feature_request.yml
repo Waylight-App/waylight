@@ -1,10 +1,12 @@
 name: Feature request
-description: Suggest a new feature or an improvement
+description: For ideas accepted in Discussions. Start new ideas there.
 labels: ["type: feature"]
 body:
   - type: markdown
     attributes:
-      value: Thanks for the idea! Please describe the problem first — the solution can still change.
+      value: >-
+        New ideas start in [Discussions](https://github.com/Waylight-App/waylight/discussions/categories/ideas).
+        Please describe the problem first; the solution can still change.
   - type: textarea
     id: problem
     attributes:
