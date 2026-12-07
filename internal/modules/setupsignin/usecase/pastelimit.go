@@ -11,7 +11,8 @@ import (
 const (
 	missLimit  = 10
 	missWindow = 5 * time.Minute
-	// maxMissClients bounds the memory; at the bound every client waits.
+	// maxMissClients bounds the memory; at the bound the entry that expires
+	// first makes room, so strangers cannot shut everyone else out.
 	maxMissClients = 10000
 )
 
@@ -22,8 +23,8 @@ type miss struct {
 	until time.Time
 }
 
-// missLimiter counts wrong codes per client in a fixed window. Callers hold
-// the lock of the pastes.
+// missLimiter counts wrong codes per client (IPv6 per /64) in a fixed
+// window. Callers hold the lock of the pastes.
 type missLimiter struct{ clients map[string]*miss }
 
 func newMissLimiter() *missLimiter { return &missLimiter{clients: map[string]*miss{}} }
@@ -34,17 +35,31 @@ func (l *missLimiter) allow(client string, now time.Time) bool {
 			delete(l.clients, k)
 		}
 	}
-	if m := l.clients[client]; m != nil {
-		return m.count < missLimit
-	}
-	return len(l.clients) < maxMissClients
+	m := l.clients[kernel.ClientGroup(client)]
+	return m == nil || m.count < missLimit
 }
 
 func (l *missLimiter) fail(client string, now time.Time) {
-	m := l.clients[client]
+	key := kernel.ClientGroup(client)
+	m := l.clients[key]
 	if m == nil {
+		if len(l.clients) >= maxMissClients {
+			l.evictOldest()
+		}
 		m = &miss{until: now.Add(missWindow)}
-		l.clients[client] = m
+		l.clients[key] = m
 	}
 	m.count++
+}
+
+// evictOldest removes the entry whose window ends first.
+func (l *missLimiter) evictOldest() {
+	var oldest string
+	var until time.Time
+	for k, m := range l.clients {
+		if oldest == "" || m.until.Before(until) {
+			oldest, until = k, m.until
+		}
+	}
+	delete(l.clients, oldest)
 }
