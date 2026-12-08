@@ -1,0 +1,25 @@
+tags:
+  - name: truenas
+
+paths:
+  /api/truenas/overview:
+    get:
+      tags: [truenas]
+      summary: Storage pools and active alerts of TrueNAS (cached for a minute)
+      parameters:
+        - { name: connection, in: query, required: false, style: form, explode: true, schema: { type: array, maxItems: 100, items: { type: string } }, description: "Named TrueNAS connections the widget chose (integrations), repeated; unusable ones are skipped, and without a usable one every TrueNAS connection is merged. At most 10 are read." }
+      responses:
+        "200":
+          description: OK; systems that could not be read are marked as failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sources: { type: array, items: { type: object, properties: { name: { type: string }, failed: { type: boolean } } } }
+                  pools: { type: array, maxItems: 20, description: Troubled pools first, items: { type: object, properties: { source: { type: string }, name: { type: string }, status: { type: string, description: "ZFS status, such as ONLINE or DEGRADED" }, state: { type: string, enum: [error, warning, ok] }, sizeBytes: { type: integer, description: "Raw size, 0 when unknown" }, usedBytes: { type: integer, description: Raw bytes in use } } } }
+                  poolTotal: { type: integer, description: Pools including those not listed }
+                  troubled: { type: integer, description: "Pools with a warning or error, listed or not" }
+                  alerts: { type: array, maxItems: 20, description: The most serious first; dismissed alerts are left out, items: { type: object, properties: { source: { type: string }, severity: { type: string, enum: [error, warning, info] }, text: { type: string, description: In the words of TrueNAS } } } }
+                  alertTotal: { type: integer, description: "Active alerts, listed or not" }
+        "404": { description: No connection set up, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorBody" } } } }

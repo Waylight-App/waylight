@@ -3,6 +3,7 @@ package httpclient
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -81,5 +82,27 @@ func TestGuardRefusesLoopback(t *testing.T) {
 func TestIntegrationDialContextRefusesMetadata(t *testing.T) {
 	if _, err := IntegrationDialContext(context.Background(), "tcp", "169.254.169.254:993"); !errors.Is(err, ErrBlockedAddress) {
 		t.Fatalf("expected the metadata address to be refused, got %v", err)
+	}
+}
+
+func TestIntegrationDialTLS(t *testing.T) {
+	srv := httptest.NewTLSServer(http.NotFoundHandler())
+	defer srv.Close()
+	address := srv.Listener.Addr().String()
+	sum := sha256.Sum256(srv.Certificate().Raw)
+	conn, err := IntegrationDialTLS(context.Background(), address, hex.EncodeToString(sum[:]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = conn.Close()
+	// Without a pin the test certificate is unknown; a wrong pin matches nothing.
+	for _, fingerprint := range []string{"", strings.Repeat("0", 64)} {
+		var rejected *tls.CertificateVerificationError
+		if _, err := IntegrationDialTLS(context.Background(), address, fingerprint); !errors.As(err, &rejected) {
+			t.Errorf("fingerprint %q: %v", fingerprint, err)
+		}
+	}
+	if _, err := IntegrationDialTLS(context.Background(), "169.254.169.254:443", ""); !errors.Is(err, ErrBlockedAddress) {
+		t.Errorf("metadata address: %v", err)
 	}
 }

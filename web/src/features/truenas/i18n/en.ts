@@ -1,0 +1,40 @@
+/** English UI texts of the TrueNAS feature (#967). */
+export const en = {
+  'widget.truenas.title': 'TrueNAS',
+  'widget.truenas.description': 'Storage pools, their usage and state, and active alerts.',
+  'truenas.connect': 'The pools and alerts of your TrueNAS.',
+  'truenas.failed': '{name}: could not be read',
+  'truenas.setup_unread': 'The connection works, but reading it failed. Please try again.',
+  'truenas.no_pools': 'No storage pools.',
+  'truenas.no_usage': '{name}: usage not available',
+  'truenas.more_pools': 'Further pools: {count}',
+  'truenas.warning': 'Warning',
+  'truenas.unhealthy': 'Unhealthy',
+  'truenas.status.degraded': 'Degraded',
+  'truenas.status.faulted': 'Faulted',
+  'truenas.status.offline': 'Offline',
+  'truenas.status.unavailable': 'Unavailable',
+  'truenas.status.removed': 'Removed',
+  'truenas.alerts': 'Alerts',
+  'truenas.no_alerts': 'No active alerts.',
+  'truenas.more_alerts': 'Further alerts: {count}',
+  'truenas.severity.error': 'Error',
+  'truenas.severity.warning': 'Warning',
+  'truenas.severity.info': 'Information',
+  'truenas.url_hint': 'Only https. TrueNAS revokes API keys sent without encryption.',
+  'truenas.username': 'User name of the API key',
+  'truenas.username_hint': 'The TrueNAS account the API key was created for.',
+  'truenas.api_key': 'API key',
+  'truenas.fingerprint': 'Certificate fingerprint (SHA-256, optional)',
+  'truenas.fingerprint_hint': 'Needed for the self-signed certificate TrueNAS comes with.',
+  'truenas.setup_step_user': 'Use an account with the read-only administrator role.',
+  'truenas.setup_step_key': 'In TrueNAS, add an API key for that user and copy it.',
+  'truenas.setup_found': 'Pools found: {count}',
+  'truenas.invalid_url': 'The address must start with https://.',
+  'truenas.sign_in_required': 'Please enter the user name and the API key.',
+  'truenas.invalid_fingerprint': 'A SHA-256 fingerprint has 64 hexadecimal characters.',
+} as const;
+
+declare module '../../../shared/i18n/registry' {
+  interface FeatureMessages extends Record<keyof typeof en, string> {}
+}
