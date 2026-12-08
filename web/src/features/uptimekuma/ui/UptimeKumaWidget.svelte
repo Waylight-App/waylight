@@ -54,9 +54,9 @@
       {#each overview.monitors as m, i (i)}
         <li data-state={m.state}>
           <span class="dot" aria-hidden="true"></span>
-          <span class="name" title={overview.sources.length > 1 ? `${m.name} · ${m.source}` : m.name}
-            >{m.name}</span
-          >
+          <span class="name" title={overview.sources.length > 1 ? `${m.name} · ${m.source}` : m.name}>
+            {m.name}
+          </span>
           <span class="muted state">{t(`uptimekuma.state.${m.state}`)}</span>
         </li>
       {/each}
