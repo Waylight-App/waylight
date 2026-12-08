@@ -53,8 +53,8 @@ type Seeder interface {
 	SeedSampleData(ctx context.Context) error
 }
 
-// OnlineSeeder marks a Seeder whose examples make the server connect to the
-// internet; they are created only when the owner allowed it at setup.
+// OnlineSeeder marks a Seeder whose examples make the server or the browser
+// connect to the internet; they are created only when the owner allowed it at setup.
 type OnlineSeeder interface {
 	Seeder
 	SeedsFromInternet()

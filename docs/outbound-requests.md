@@ -62,11 +62,13 @@ With it:
 - It creates service tiles for `duckduckgo.com`, `openstreetmap.org` and
   `open-meteo.com` and checks them every minute.
 - The example weather card asks Open-Meteo for the weather of
-  `SAMPLE_WEATHER_LOCATION`.
+  `SAMPLE_WEATHER_LOCATION`, and the Deutscher Wetterdienst for warnings
+  there.
 - It creates example bookmarks; your browser loads their icons from the
   bookmarked sites.
 
-Delete the examples where you manage feeds, services, bookmarks and widgets.
+With `SAMPLE_DATA=false` the checkbox has no effect. Delete the examples where
+you manage feeds, services, bookmarks and widgets.
 
 ## Push relay of the Waylight app
 

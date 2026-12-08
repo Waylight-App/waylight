@@ -415,6 +415,7 @@ func seedSampleData(ctx context.Context, cfg config.Config, log *slog.Logger, re
 		return
 	}
 	managed := managedSections(registry)
+	seeded := 0
 	for name, s := range registry.Seeders() {
 		// Example data would make a section differ from CONFIG_FILE.
 		if managed[name] {
@@ -429,9 +430,11 @@ func seedSampleData(ctx context.Context, cfg config.Config, log *slog.Logger, re
 		}
 		if err := seed(ctx); err != nil {
 			log.WarnContext(ctx, "could not create sample data", "module", name, "err", err)
+			continue
 		}
+		seeded++
 	}
-	log.InfoContext(ctx, "sample data created", "modules", len(registry.Seeders()))
+	log.InfoContext(ctx, "sample data created", "modules", seeded)
 }
 
 // sampleLocalizer turns the untouched sample data of every module into the

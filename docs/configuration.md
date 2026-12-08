@@ -143,7 +143,7 @@ Change these only to use a mirror, your own instance or a test server.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `SAMPLE_WEATHER_LOCATION` | `Berlin,52.52,13.41` | `Name,latitude,longitude` of the example weather widget, used with the examples from the internet. |
+| `SAMPLE_WEATHER_LOCATION` | `Berlin,52.52,13.41` | `Name,latitude,longitude` of the example weather widget, used with the examples from the internet. Also the place of the briefing until one is saved in it. |
 | `SAMPLE_FEEDS` | Go Blog, Hacker News | Example feeds, comma separated, used with the examples from the internet. |
 | `DEMO_MODE` | `false` | A public demo without sign-in, with sample data and canned answers instead of real integrations. See [demo mode](demo.md). |
 | `DEMO_RESET_INTERVAL` | `3h` | How often a demo restores its sample data. |
