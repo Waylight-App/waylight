@@ -28,7 +28,7 @@ scrape_configs:
       type: Bearer
       credentials_file: /etc/prometheus/waylight.token
     static_configs:
-      - targets: ["192.168.178.115:8090"]
+      - targets: ["192.168.1.10:8090"]
 ```
 
 A ready-made Grafana dashboard is in
