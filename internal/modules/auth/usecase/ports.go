@@ -152,8 +152,9 @@ type SetupTokenVerifier interface {
 // SetupObserver is notified once the account has been created, e.g. to fill
 // the installation with sample data. It must not fail the setup.
 type SetupObserver interface {
-	// AccountCreated gets the start-page profile chosen in the setup (#281).
-	AccountCreated(ctx context.Context, profile string)
+	// AccountCreated gets the start-page profile chosen in the setup (#281)
+	// and whether the owner allowed examples that connect to the internet.
+	AccountCreated(ctx context.Context, profile string, onlineExamples bool)
 }
 
 // OneTimePasswords implements TOTP (RFC 6238) and recovery codes.

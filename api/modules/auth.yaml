@@ -243,6 +243,7 @@ schemas:
       setupToken: { type: string }
       password: { type: string, minLength: 12, maxLength: 256 }
       profile: { type: string, enum: [everyday, homelab], description: "What the start page shows (#281); everyday seeds no Server tab. Omitted = homelab" }
+      onlineExamples: { type: boolean, description: "Create example data that connects to the internet; omitted = false" }
   AppSessionRequest:
     type: object
     required: [device]

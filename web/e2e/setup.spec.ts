@@ -10,6 +10,11 @@ test('setup, logout and login lead to the dashboard', async ({ page }) => {
   await page.getByLabel('Setup token').fill(setupToken);
   await page.getByLabel('Password (at least 12 characters)').fill(password);
   await page.getByLabel('Repeat password').fill(password);
+  // Nothing from the internet without a yes (#1016); the other specs build on
+  // the examples.
+  const examples = page.getByRole('checkbox', { name: 'Load examples from the internet' });
+  await expect(examples).not.toBeChecked();
+  await examples.check();
   await page.getByRole('button', { name: 'Create account' }).click();
 
   // The onboarding wizard (#739) comes before the dashboard; first-start.spec.ts

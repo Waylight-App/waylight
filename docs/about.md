@@ -28,8 +28,8 @@ in the environment on purpose (see below).
 with two-factor authentication or a passkey. Only networks on an allow-list
 can reach the app at all. There is no telemetry. The server talks to
 the services you configure; the [outbound requests](outbound-requests.md)
-page lists every outside connection, including the example feeds of a fresh
-installation.
+page lists every outside connection. Examples from the internet are loaded
+only if you allow it during the setup.
 
 **Least privilege.** The app reads Docker through a read-only proxy and never
 sees your WireGuard keys. Anything that can change your system (restarting a

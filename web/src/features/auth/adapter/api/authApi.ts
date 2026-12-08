@@ -155,8 +155,8 @@ export class AuthApi implements AuthGateway {
     };
   }
 
-  async setup(setupToken: string, password: string): Promise<Session> {
-    const body: SetupRequestDTO = { setupToken, password };
+  async setup(setupToken: string, password: string, onlineExamples: boolean): Promise<Session> {
+    const body: SetupRequestDTO = { setupToken, password, onlineExamples };
     return toSession(await this.http.post<SessionDTO>('/api/auth/setup', body));
   }
 
