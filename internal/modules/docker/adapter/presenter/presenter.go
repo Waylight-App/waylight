@@ -8,14 +8,16 @@ import (
 
 // ContainerDTO is one container.
 type ContainerDTO struct {
-	ID      string    `json:"id"`
-	Name    string    `json:"name"`
-	Image   string    `json:"image"`
-	State   string    `json:"state"`
-	Status  string    `json:"status"`
-	Health  string    `json:"health" tstype:"'none' | 'healthy' | 'unhealthy' | 'starting'"`
-	Project string    `json:"project"`
-	Created time.Time `json:"created"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Image  string `json:"image"`
+	State  string `json:"state"`
+	Status string `json:"status"`
+	Health string `json:"health" tstype:"'none' | 'healthy' | 'unhealthy' | 'starting'"`
+	// NeedsAttention is true for a container that failed or is unhealthy.
+	NeedsAttention bool      `json:"needsAttention"`
+	Project        string    `json:"project"`
+	Created        time.Time `json:"created"`
 }
 
 // ListDTO is returned by GET /api/docker/containers.
@@ -37,7 +39,7 @@ func List(r usecase.ListResponse) ListDTO {
 	// (e.g. basic auth hashes of a reverse proxy).
 	for _, c := range r.Containers {
 		dto.Containers = append(dto.Containers, ContainerDTO{ID: c.ID, Name: c.Name, Image: c.Image, State: c.State,
-			Status: c.Status, Health: c.Health, Project: c.Project, Created: c.Created})
+			Status: c.Status, Health: c.Health, NeedsAttention: c.NeedsAttention, Project: c.Project, Created: c.Created})
 	}
 	return dto
 }

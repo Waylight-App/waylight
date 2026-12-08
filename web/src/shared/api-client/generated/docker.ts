@@ -30,6 +30,10 @@ export interface ContainerDTO {
   state: string;
   status: string;
   health: 'none' | 'healthy' | 'unhealthy' | 'starting';
+  /**
+   * NeedsAttention is true for a container that failed or is unhealthy.
+   */
+  needsAttention: boolean;
   project: string;
   created: string /* RFC 3339 */;
 }

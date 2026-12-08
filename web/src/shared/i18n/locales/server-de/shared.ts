@@ -138,4 +138,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_243981d781275d3a: 'Uhrzeit und Datum, auf Wunsch in einer anderen Zeitzone.',
   // The note may be at most 500 characters long.
   srv_279687ba82800dcf: 'Die Notiz darf höchstens 500 Zeichen lang sein.',
+  // The connection does not exist.
+  srv_7441a46151ee9363: 'Die Verbindung gibt es nicht.',
 };

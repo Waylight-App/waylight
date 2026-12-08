@@ -79,6 +79,9 @@ func (uc *timeline) SetAlertLanguage(lang kernel.AlertLanguage) { uc.lang = lang
 
 // Alert implements kernel.AlertSink.
 func (uc *timeline) Alert(ctx context.Context, a kernel.Alert) {
+	if a.Private {
+		return // the timeline is readable by every account
+	}
 	sev := domain.SeverityWarning
 	if a.Urgent {
 		sev = domain.SeverityCritical
