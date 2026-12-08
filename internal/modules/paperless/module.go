@@ -35,10 +35,10 @@ func (m *Module) DataKind() modules.DataKind { return modules.InstanceData }
 // WidgetKinds implements modules.Module.
 func (m *Module) WidgetKinds() []string { return []string{"paperless"} }
 
-// GuestGatedRoutes implements modules.GuestGated: the widget shows a guest
-// the inbox, but never lets it search the whole archive.
+// GuestGatedRoutes implements modules.GuestGated: documents are private, so
+// guests and kiosk displays read none, whatever is on their tabs.
 func (m *Module) GuestGatedRoutes() map[string]string {
-	return map[string]string{"/api/paperless/search": ""}
+	return map[string]string{"/api/paperless": ""}
 }
 
 // RegisterRoutes implements modules.Module.

@@ -21,7 +21,7 @@
     pageDetail,
     wikiOnlyQuery,
   } from '../features/wiki/domain/wiki';
-  import { MIN_QUERY_LENGTH as MIN_PAPERLESS_QUERY } from '../features/paperless/domain/paperless';
+  import { MIN_QUERY_LENGTH as MIN_PAPERLESS_QUERY, resultId } from '../features/paperless/domain/paperless';
   import { createSmartSearch } from './searchSources';
   import { buildAiContext } from './aiContext';
   import { buildRows, keyIntent, move, type Row } from './searchRows';
@@ -375,9 +375,9 @@
           paperlessFailed = found.failed;
           // Matched by Paperless-ngx, often in the text; the query as keyword
           // keeps the local ranking from dropping it.
-          paperlessItems = found.documents.map((d) => ({
+          paperlessItems = found.documents.map((d, i) => ({
             kind: 'paperless' as const,
-            id: d.url,
+            id: resultId(d, i),
             title: d.title,
             detail: d.source,
             keywords: [q],

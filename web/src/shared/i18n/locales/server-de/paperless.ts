@@ -32,8 +32,9 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_e6f5244bc39b82e3: 'Die Adresse muss wie http://paperless.example.lan:8000 aussehen.',
   // The answer of Paperless-ngx is too large to read.
   srv_25ac9b8e34cf06e8: 'Die Antwort von Paperless-ngx ist zu groß zum Lesen.',
-  // The documents in the inbox of Paperless-ngx. The search field finds documents too.
-  srv_9bca105445dde2d7: 'Die Dokumente im Posteingang von Paperless-ngx. Das Suchfeld findet auch Dokumente.',
+  // The documents in the inbox of Paperless-ngx. The search field finds documents too. Guests and kiosk displays see none.
+  srv_298c58c08997ae16:
+    'Die Dokumente im Posteingang von Paperless-ngx. Das Suchfeld findet auch Dokumente. Gäste und Kiosk-Anzeigen sehen keine.',
   // The request was rejected. Check that Paperless-ngx allows this host name (PAPERLESS_URL), or try the https:// address.
   srv_e09bc7853365e50d:
     'Die Anfrage wurde abgelehnt. Prüfe, ob Paperless-ngx diesen Hostnamen erlaubt (PAPERLESS_URL), oder versuche die https://-Adresse.',

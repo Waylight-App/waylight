@@ -49,6 +49,12 @@ func TestInbox(t *testing.T) {
 
 func TestSearch(t *testing.T) {
 	c, s := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("query") == "bad [" {
+			// Paperless-ngx 2.x
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = io.WriteString(w, "Error listing search results, check logs for more detail.")
+			return
+		}
 		if r.URL.Query().Get("query") == "bad (" {
 			w.WriteHeader(http.StatusBadRequest)
 			_, _ = io.WriteString(w, `{"query":["Invalid query"]}`)
@@ -59,8 +65,17 @@ func TestSearch(t *testing.T) {
 	if docs, err := c.Search(context.Background(), s, "invoice"); err != nil || len(docs) != 1 {
 		t.Fatalf("%+v, %v", docs, err)
 	}
-	if docs, err := c.Search(context.Background(), s, "bad ("); err != nil || docs != nil {
-		t.Fatalf("bad query: %+v, %v", docs, err)
+	for _, query := range []string{"bad (", "bad ["} {
+		if docs, err := c.Search(context.Background(), s, query); err != nil || docs != nil {
+			t.Fatalf("%s: %+v, %v", query, docs, err)
+		}
+	}
+}
+
+func TestUntitled(t *testing.T) {
+	c, s := serve(t, answer(http.StatusOK, `{"count":1,"results":[{"id":42,"title":" "}]}`))
+	if in, err := c.Inbox(context.Background(), s); err != nil || in.Documents[0].Title != "#42" {
+		t.Fatalf("%+v, %v", in, err)
 	}
 }
 

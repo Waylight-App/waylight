@@ -36,6 +36,12 @@ const labels: Record<QuickKind, MessageKey> = {
   paperless: 'app.group.paperless',
 };
 
+/**
+ * Kinds whose source already ranked them by relevance and capped them; they
+ * keep that order and are not cut again.
+ */
+const preRanked: ReadonlySet<QuickKind> = new Set<QuickKind>(['paperless']);
+
 /** Lower-cased text without diacritics, so "Büro" matches "buro". */
 export function fold(s: string): string {
   return s
@@ -62,8 +68,9 @@ export function score(item: QuickItem, query: string): number {
 }
 
 /**
- * Ranks the items, groups them by kind and limits each group. `boost`
- * applies the learned frecency to a match score (#159).
+ * Ranks the items, groups them by kind and limits each group; pre-ranked
+ * kinds stay as they came. `boost` applies the learned frecency to a match
+ * score (#159).
  */
 export function search(
   items: readonly QuickItem[],
@@ -82,10 +89,12 @@ export function search(
     .map((kind) => ({
       kind,
       label: labels[kind],
-      items: scored
-        .filter((x) => x.item.kind === kind)
-        .slice(0, perGroup)
-        .map((x) => x.item),
+      items: preRanked.has(kind)
+        ? items.filter((item) => item.kind === kind && score(item, query) > 0)
+        : scored
+            .filter((x) => x.item.kind === kind)
+            .slice(0, perGroup)
+            .map((x) => x.item),
     }))
     .filter((g) => g.items.length > 0);
 }

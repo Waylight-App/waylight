@@ -89,6 +89,14 @@ export function readProblem(inbox: PaperlessInbox): string | null {
   return inbox.sources.some((s) => s.failed) ? t('paperless.setup_unread') : null;
 }
 
+/**
+ * ID of a search result in the search field. Two connections may reach the
+ * same document, so the address alone is not unique.
+ */
+export function resultId(d: PaperlessDocument, position: number): string {
+  return `${position}:${d.url}`;
+}
+
 /** The day a document was added, or empty when unknown. */
 export function addedDay(d: PaperlessDocument, locale: string): string {
   return d.added ? new Date(d.added).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '';

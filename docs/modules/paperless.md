@@ -27,8 +27,9 @@ receipts in Waylight itself.
 A token has all rights of its user. Waylight only reads, but consider creating a
 separate user that may only view documents and tags. Waylight shows what that
 user sees to **everyone signed in to Waylight**, whatever their own account in
-Paperless-ngx may see. Guests see the inbox only when the widget is on one of
-their tabs, and can never search.
+Paperless-ngx may see. Only guests and kiosk displays are left out: they get no
+documents, neither the inbox nor search results, even with the widget on their
+tab.
 
 The connection is tested before it is kept. It is saved as a named connection
 ([Integrations](integrations.md)) with the token encrypted, and is renamed or
@@ -42,7 +43,7 @@ widget settings.
 
 From three characters on, what you type in the search field is also sent to
 every Paperless-ngx connection, and up to five matching documents of each are
-listed. It is the full text search of Paperless-ngx with its
+listed in the order Paperless-ngx ranks them. It is the full text search of Paperless-ngx with its
 [query syntax](https://docs.paperless-ngx.com/usage/#basic-usage_searching): it
 matches whole words, so a word may only be found once it is typed completely.
 

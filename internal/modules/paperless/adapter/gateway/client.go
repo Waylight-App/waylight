@@ -1,6 +1,8 @@
 package gateway
 
 import (
+	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -26,6 +29,9 @@ const (
 	maxTitleRunes = 150
 	// accept asks for API version 9, which Paperless-ngx 2.x and 3.x offer.
 	accept = "application/json; version=9"
+	// searchFailed starts the plain text 400 of Paperless-ngx 2.x for a query
+	// it cannot run.
+	searchFailed = "Error listing search results"
 	// documentFields leaves out the text of the documents.
 	documentFields = "id,title,added"
 )
@@ -97,7 +103,8 @@ func (c *Client) documents(ctx context.Context, s domain.Source, params url.Valu
 	results := answer.Results[:min(len(answer.Results), limit)]
 	documents := make([]domain.Document, len(results))
 	for i, d := range results {
-		documents[i] = domain.Document{Source: s.Name, Title: shorten(d.Title), Added: d.Added, URL: s.DocumentURL(d.ID)}
+		title := cmp.Or(strings.TrimSpace(d.Title), "#"+strconv.Itoa(d.ID))
+		documents[i] = domain.Document{Source: s.Name, Title: shorten(title), Added: d.Added, URL: s.DocumentURL(d.ID)}
 	}
 	return max(*answer.Count, len(documents)), documents, nil
 }
@@ -132,6 +139,8 @@ func decodeError(limited *io.LimitedReader, cause error) error {
 // statusError classifies an answer other than the expected one.
 func statusError(res *http.Response) error {
 	status := res.StatusCode
+	// A body cut off or missing only makes the classification less exact.
+	body, _ := io.ReadAll(io.LimitReader(res.Body, maxErrorBytes))
 	switch {
 	case status >= http.StatusInternalServerError:
 		return fmt.Errorf("%w (%s)", domain.ErrServer, res.Status)
@@ -140,7 +149,7 @@ func statusError(res *http.Response) error {
 	case status == http.StatusUnauthorized, status == http.StatusForbidden:
 		problem := domain.ErrAccessDenied
 		switch {
-		case !hasKey(res, "detail"):
+		case !hasKey(body, "detail"):
 		case status == http.StatusUnauthorized:
 			problem = domain.ErrRefused
 		default:
@@ -149,7 +158,7 @@ func statusError(res *http.Response) error {
 		return fmt.Errorf("%w (%s): %w", problem, res.Status, kernel.ErrTargetAuth)
 	case status >= http.StatusMultipleChoices && status < http.StatusBadRequest:
 		return domain.ErrRedirect
-	case status == http.StatusBadRequest && hasKey(res, "query"):
+	case status == http.StatusBadRequest && (hasKey(body, "query") || bytes.HasPrefix(body, []byte(searchFailed))):
 		return errBadQuery
 	// Django answers a host name it does not allow this way.
 	case status == http.StatusBadRequest:
@@ -164,10 +173,9 @@ func statusError(res *http.Response) error {
 
 // hasKey reports whether the answer is a JSON object with the key, as the
 // API of Paperless-ngx words its errors.
-func hasKey(res *http.Response, key string) bool {
-	var body map[string]json.RawMessage
-	err := json.NewDecoder(io.LimitReader(res.Body, maxErrorBytes)).Decode(&body)
-	return err == nil && body[key] != nil
+func hasKey(body []byte, key string) bool {
+	var object map[string]json.RawMessage
+	return json.Unmarshal(body, &object) == nil && object[key] != nil
 }
 
 func shorten(text string) string {

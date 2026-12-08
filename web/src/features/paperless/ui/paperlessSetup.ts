@@ -17,7 +17,7 @@ export function paperlessSetup(paperless: PaperlessUseCases): SetupDescriptor {
       },
       { key: 'token', label: 'paperless.token', stage: 'credential', type: 'password' },
     ],
-    steps: ['paperless.setup_step_profile', 'paperless.setup_step_token'],
+    steps: ['paperless.setup_step_user', 'paperless.setup_step_profile', 'paperless.setup_step_token'],
     async check(values) {
       const inbox = await paperless.connect({ url: values['url'] ?? '', token: values['token'] ?? '' });
       return { lines: [t('paperless.setup_found', { count: inbox.count })] };

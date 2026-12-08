@@ -12,6 +12,8 @@ export const en = {
   'paperless.search_failed': 'Documents could not be searched in {names}.',
   'paperless.url_hint': 'Usually port 8000. Over http the token is sent unencrypted.',
   'paperless.token': 'API token',
+  'paperless.setup_step_user':
+    'Everyone signed in to Waylight, except guests and kiosk displays, sees what the user of the token can see. Best use a user that may only view.',
   'paperless.setup_step_profile': 'In Paperless-ngx, open your user menu and then My Profile.',
   'paperless.setup_step_token': 'Copy the API Auth Token; create one first if there is none.',
   'paperless.setup_found': 'Documents in the inbox: {count}',

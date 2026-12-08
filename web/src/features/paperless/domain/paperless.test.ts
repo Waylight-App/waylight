@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addedDay, connectionDraft, readProblem, validateSetup } from './paperless';
+import { addedDay, connectionDraft, readProblem, resultId, validateSetup } from './paperless';
 
 describe('paperless domain', () => {
   it('checks the setup form', () => {
@@ -25,6 +25,11 @@ describe('paperless domain', () => {
     const inbox = { sources: [{ name: 'a', failed: false }], documents: [], count: 0 };
     expect(readProblem(inbox)).toBeNull();
     expect(readProblem({ ...inbox, sources: [{ name: 'a', failed: true }] })).not.toBeNull();
+  });
+
+  it('keeps two results for the same document apart', () => {
+    const doc = { source: 'a', title: 't', added: '', url: 'http://a/documents/1/details' };
+    expect(resultId(doc, 0)).not.toBe(resultId(doc, 1));
   });
 
   it('leaves an unknown day empty', () => {

@@ -37,7 +37,7 @@ stored encrypted.
 | Uptime Kuma | `/metrics` while an Uptime Kuma widget is open or the connection status is checked, at most every 30 seconds. |
 | Traefik, Nginx Proxy Manager | While a reverse proxy widget is open or the connection status is checked, at most every minute. |
 | Portainer | While a Portainer widget is open or the connection status is checked, at most every 30 seconds. |
-| Paperless-ngx | The inbox while a Paperless-ngx widget is open or the connection status is checked, at most once a minute; the typed query, from three characters on, while someone other than a guest or kiosk display types in the search field. |
+| Paperless-ngx | The inbox while a signed-in account (no guest or kiosk display) has a Paperless-ngx widget is open or the connection status is checked, at most once a minute; the typed query, from three characters on, while someone other than a guest or kiosk display types in the search field. |
 | TrueNAS | While a TrueNAS widget is open or the connection status is checked, at most every minute. |
 | Jellyfin, Plex | While a media widget is open, at most every 15 seconds. |
 | Immich | While an Immich widget is open, at most every five minutes. |

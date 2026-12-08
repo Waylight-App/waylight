@@ -5,7 +5,7 @@ paths:
   /api/paperless/inbox:
     get:
       tags: [paperless]
-      summary: Inbox of Paperless-ngx (cached for one minute)
+      summary: Inbox of Paperless-ngx (cached for one minute); closed to guests and kiosk displays
       parameters:
         - { name: connection, in: query, required: false, style: form, explode: true, schema: { type: array, maxItems: 100, items: { type: string } }, description: "Named Paperless-ngx connections the widget chose (integrations), repeated; unusable ones are skipped, and without a usable one every Paperless-ngx connection is merged. At most 10 are read." }
       responses:
@@ -23,7 +23,7 @@ paths:
   /api/paperless/search:
     get:
       tags: [paperless]
-      summary: Full text search in every Paperless-ngx connection; closed to guests
+      summary: Full text search in every Paperless-ngx connection; closed to guests and kiosk displays
       parameters:
         - { name: q, in: query, required: true, schema: { type: string }, description: "Query in the syntax of Paperless-ngx; under 3 characters nothing is found, beyond 200 it is cut" }
       responses:
@@ -34,5 +34,5 @@ paths:
               schema:
                 type: object
                 properties:
-                  documents: { type: array, description: At most 5 per connection, items: { type: object, properties: { source: { type: string }, title: { type: string }, added: { type: string }, url: { type: string } } } }
+                  documents: { type: array, description: "At most 5 per connection, each in the order of relevance", items: { type: object, properties: { source: { type: string }, title: { type: string }, added: { type: string }, url: { type: string } } } }
                   failed: { type: array, description: Names of the connections that could not be searched, items: { type: string } }

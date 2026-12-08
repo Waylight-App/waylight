@@ -62,11 +62,3 @@ func TestStatus(t *testing.T) {
 		t.Error("explain")
 	}
 }
-
-func TestGuestsNeverSearch(t *testing.T) {
-	m := &Module{}
-	kind, gated := m.GuestGatedRoutes()["/api/paperless/search"]
-	if !gated || slices.Contains(m.WidgetKinds(), kind) {
-		t.Errorf("search: %q %v", kind, gated)
-	}
-}

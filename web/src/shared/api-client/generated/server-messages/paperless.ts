@@ -13,7 +13,7 @@ export const serverMessages = {
   srv_2709b7983b14a4ea: "The API token is required.",
   srv_e6f5244bc39b82e3: "The address must look like http://paperless.example.lan:8000.",
   srv_25ac9b8e34cf06e8: "The answer of Paperless-ngx is too large to read.",
-  srv_9bca105445dde2d7: "The documents in the inbox of Paperless-ngx. The search field finds documents too.",
+  srv_298c58c08997ae16: "The documents in the inbox of Paperless-ngx. The search field finds documents too. Guests and kiosk displays see none.",
   srv_e09bc7853365e50d: "The request was rejected. Check that Paperless-ngx allows this host name (PAPERLESS_URL), or try the https:// address.",
   srv_ecf4c64e7c1d67eb: "The user of the API token may not view documents in Paperless-ngx.",
   srv_4f74fbe14d0d1067: "This Paperless-ngx does not offer API version 9. Update Paperless-ngx.",

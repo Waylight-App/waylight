@@ -15,6 +15,8 @@ export const de: Record<keyof typeof en, string> = {
   'paperless.search_failed': 'In {names} konnten keine Dokumente gesucht werden.',
   'paperless.url_hint': 'Meist Port 8000. Über http wird das Token unverschlüsselt gesendet.',
   'paperless.token': 'API-Token',
+  'paperless.setup_step_user':
+    'Alle bei Waylight Angemeldeten, außer Gästen und Kiosk-Anzeigen, sehen, was der Benutzer des Tokens sieht. Nimm am besten einen Benutzer, der nur ansehen darf.',
   'paperless.setup_step_profile': 'Öffne in Paperless-ngx das Benutzermenü und dann „Mein Profil“.',
   'paperless.setup_step_token':
     'Kopiere das API-Authentifizierungstoken; erzeuge zuerst eines, falls keines da ist.',
