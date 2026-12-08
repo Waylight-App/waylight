@@ -15,7 +15,7 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// Module wires the chore plan rings and implements modules.Module (#683).
+// Module wires the chore plan rings and implements modules.Module.
 type Module struct {
 	seedDemo func(ctx context.Context) error
 	modules.Base
@@ -59,7 +59,7 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 	r.Protected("POST /api/chores/{id}/done", m.handlers.Done)
 }
 
-// CompactState implements modules.CompactProvider (#597): how many chores
+// CompactState implements modules.CompactProvider: how many chores
 // are due today, with the first one to tick off.
 func (m *Module) CompactState(ctx context.Context) (kernel.CompactState, error) {
 	list, err := m.uc.List(ctx)

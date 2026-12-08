@@ -1,10 +1,11 @@
+import { isoDay } from '../../../shared/date/day';
 import type { Visibility } from '../../../shared/sharing/sharing';
 
 /** The optional meal of a dish, in the order of a day. */
 export const MEALS = ['breakfast', 'lunch', 'dinner'] as const;
 export type Meal = (typeof MEALS)[number] | '';
 
-/** A planned dish (#682). */
+/** A planned dish. */
 export interface MealEntry {
   id: string;
   /** YYYY-MM-DD */
@@ -37,23 +38,17 @@ export interface PlanDay {
   entries: MealEntry[];
 }
 
-/** Local date as YYYY-MM-DD. */
-export function isoDate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
 /** The day n days after a YYYY-MM-DD date. Noon avoids daylight saving edges. */
 export function addDays(date: string, n: number): string {
   const d = new Date(`${date}T12:00:00`);
   d.setDate(d.getDate() + n);
-  return isoDate(d);
+  return isoDay(d);
 }
 
 /** The Monday of the week that contains d. */
 export function weekStart(d: Date): string {
   const day = (d.getDay() + 6) % 7; // Monday = 0
-  return addDays(isoDate(d), -day);
+  return addDays(isoDay(d), -day);
 }
 
 /** Seven days from start, each with its dishes in the order they came. */

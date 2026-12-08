@@ -1,4 +1,4 @@
-import { isoDate } from '../domain/dates';
+import { isoDay } from '../../../shared/date/day';
 import { parseQuick, type Prefixes, type QuickCommand } from '../domain/command';
 
 /**
@@ -51,7 +51,7 @@ export class QuickActionsUseCases {
 
   /** Today as YYYY-MM-DD (for previews). */
   today(): string {
-    return isoDate(this.clock.now());
+    return isoDay(this.clock.now());
   }
 
   /**

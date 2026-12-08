@@ -6,8 +6,9 @@
   import { type Chore, daysUntil, splitDue } from '../domain/chores';
   import type { ChoresUseCases } from '../usecase/choresUseCases';
   import ChoreDialog from './ChoreDialog.svelte';
+  import { todayIso } from '../../../shared/date/day';
 
-  /** Props of the chore plan widget (#683). */
+  /** Props of the chore plan widget. */
   interface Props {
     chores: ChoresUseCases;
   }
@@ -20,11 +21,6 @@
   let editing = $state<Chore | null | undefined>(undefined); // null = new
 
   const groups = $derived(splitDue(items));
-  const todayIso = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
-
   async function load() {
     try {
       items = await chores.list();

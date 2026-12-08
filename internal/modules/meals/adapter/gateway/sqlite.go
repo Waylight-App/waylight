@@ -52,8 +52,7 @@ func scan(sc interface{ Scan(...any) error }) (domain.Entry, error) {
 	if ingredients != "" {
 		e.Ingredients = strings.Split(ingredients, "\n")
 	}
-	e.Access = kernel.Access{Owner: owner, Visibility: kernel.Visibility(vis)}
-	e.CreatedAt, err = sqlutil.ParseTime(created)
+	e.Access, e.CreatedAt, err = sqlutil.ParseOwnership(owner, vis, created)
 	return e, err
 }
 

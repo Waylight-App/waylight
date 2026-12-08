@@ -15,7 +15,7 @@ export interface MetersGateway {
 
 const toData = (i: MeterInput): MeterInput => ({ name: i.name.trim(), kind: i.kind, unit: i.unit.trim() });
 
-/** Application logic of the meters (#689). */
+/** Application logic of the meters. */
 export class MetersUseCases {
   constructor(private readonly gateway: MetersGateway) {}
 
