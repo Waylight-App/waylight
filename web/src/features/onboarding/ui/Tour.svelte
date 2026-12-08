@@ -106,13 +106,13 @@
       <h2 id="tour-title">{t(step.title)}</h2>
       <p>{t(step.body)}</p>
       <div class="actions">
-        {#if !last}<button class="btn btn-icon skip" type="button" onclick={onfinish}
-            >{t('onboarding.skip_tour')}</button
-          >{/if}
+        {#if !last}<button class="btn btn-icon skip" type="button" onclick={onfinish}>
+            {t('onboarding.skip_tour')}
+          </button>{/if}
         {#if index > 0}<button class="btn" type="button" onclick={back}>{t('onboarding.back')}</button>{/if}
-        <button class="btn btn-primary" type="button" onclick={next}
-          >{last ? t('tour.lets_go') : t('tour.next')}</button
-        >
+        <button class="btn btn-primary" type="button" onclick={next}>
+          {last ? t('tour.lets_go') : t('tour.next')}
+        </button>
       </div>
     </div>
   </div>

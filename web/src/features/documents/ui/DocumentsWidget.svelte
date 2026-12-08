@@ -68,22 +68,28 @@
               href={documents.fileUrl(d.id)}
               download={d.fileName}
               title={formatSize(d.fileSize)}
-              aria-label={t('documents.download', { name: d.fileName })}><Icon name="download" size={16} /></a
+              aria-label={t('documents.download', { name: d.fileName })}
             >
+              <Icon name="download" size={16} />
+            </a>
           {/if}
           {#if d.mine}
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('documents.edit_named', { name: d.title })}
-              onclick={() => (editing = d)}>✎</button
+              onclick={() => (editing = d)}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('documents.remove', { name: d.title })}
-              onclick={() => remove(d)}>✕</button
+              onclick={() => remove(d)}
             >
+              ✕
+            </button>
           {/if}
         </span>
       {/snippet}

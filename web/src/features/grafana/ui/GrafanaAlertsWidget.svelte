@@ -74,9 +74,9 @@
       {/each}
     </ul>
   {/if}
-  {#if data.url}<a class="small" href={data.url} target="_blank" rel="noopener noreferrer"
-      >{t('grafana.alert_list')}</a
-    >{/if}
+  {#if data.url}<a class="small" href={data.url} target="_blank" rel="noopener noreferrer">
+      {t('grafana.alert_list')}
+    </a>{/if}
 {:else}
   <p class="muted">{t('common.loading')}</p>
 {/if}

@@ -98,9 +98,9 @@
   <div class="bar">
     <div class="ranges" role="group" aria-label={t('speedtest.range')}>
       {#each ranges as r (r)}
-        <button type="button" class="chip" aria-pressed={range === r} onclick={() => (range = r)}
-          >{t(r === 24 ? 'speedtest.range_day' : 'speedtest.range_week')}</button
-        >
+        <button type="button" class="chip" aria-pressed={range === r} onclick={() => (range = r)}>
+          {t(r === 24 ? 'speedtest.range_day' : 'speedtest.range_week')}
+        </button>
       {/each}
     </div>
   </div>

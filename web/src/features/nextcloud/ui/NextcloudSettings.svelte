@@ -43,30 +43,30 @@
   {t('nextcloud.create_an_app_password_in_nextcloud')}
 </p>
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('nextcloud.nextcloud_url')}</span><input
+  <label class="field">
+    <span>{t('nextcloud.nextcloud_url')}</span><input
       class="input"
       type="url"
       bind:value={url}
       placeholder="https://cloud.example.com"
       required
-    /></label
-  >
+    />
+  </label>
   <PlainHttpWarning {url} />
-  <label class="field"
-    ><span>{t('nextcloud.username')}</span><input
+  <label class="field">
+    <span>{t('nextcloud.username')}</span><input
       class="input"
       bind:value={username}
       autocomplete="off"
       required
-    /></label
-  >
+    />
+  </label>
   <label class="field">
-    <span
-      >{t('nextcloud.app_password', {
+    <span>
+      {t('nextcloud.app_password', {
         value: hasPassword ? t('common.keep_stored') : '',
-      })}</span
-    >
+      })}
+    </span>
     <input
       class="input"
       type="password"
@@ -78,7 +78,7 @@
   <p class="muted">{t('nextcloud.the_app_password_is_stored_encrypted')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

@@ -43,10 +43,11 @@
   aria-label={label ?? t('ai_summary.button')}
   title={t('ai_summary.button')}
   onclick={summarise}
-  ><Icon name="sparkles" size={16} />{#if !compact}&nbsp;{busy
-      ? t('ai_summary.working')
-      : t('ai_summary.button')}{/if}</button
 >
+  <Icon name="sparkles" size={16} />{#if !compact}&nbsp;{busy
+      ? t('ai_summary.working')
+      : t('ai_summary.button')}{/if}
+</button>
 {#if busy && compact}<span class="muted small" role="status">{t('ai_summary.working')}</span>{/if}
 {#if result}
   <div class="summary" role="note" aria-label={t('ai_summary.title')}>

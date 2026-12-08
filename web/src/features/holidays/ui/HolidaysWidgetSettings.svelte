@@ -18,18 +18,18 @@
     onsave({ ...form });
   }}
 >
-  <label class="field"
-    ><span>{t('holidays.state')}</span><select class="input" bind:value={form.state}>
+  <label class="field">
+    <span>{t('holidays.state')}</span><select class="input" bind:value={form.state}>
       {#each STATES as s (s)}<option value={s}>{stateName(s)}</option>{/each}
-    </select></label
-  >
-  <label class="field"
-    ><span>{t('holidays.count', { n: form.count })}</span><input
+    </select>
+  </label>
+  <label class="field">
+    <span>{t('holidays.count', { n: form.count })}</span><input
       type="range"
       min="1"
       max="20"
       bind:value={form.count}
-    /></label
-  >
+    />
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

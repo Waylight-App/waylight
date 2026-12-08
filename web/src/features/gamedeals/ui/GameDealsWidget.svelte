@@ -50,8 +50,9 @@
       {#each overview.freeNext as g (g.title)}
         <ListRow nowrap>
           <a href={g.url} target="_blank" rel="noopener noreferrer">{g.title}</a>
-          {#snippet value()}<span class="small">{t('gamedeals.from', { date: date(g.start) })}</span
-            >{/snippet}
+          {#snippet value()}<span class="small">
+              {t('gamedeals.from', { date: date(g.start) })}
+            </span>{/snippet}
         </ListRow>
       {/each}
     </ul>
@@ -64,9 +65,9 @@
           {#snippet lead()}<span class="badge">−{d.discountPct} %</span>{/snippet}
           <a href={d.url} target="_blank" rel="noopener noreferrer">{d.name}</a>
           {#snippet value()}
-            <span class="small"
-              >{d.finalPrice}{d.endsAt ? ` · ${t('gamedeals.until', { date: date(d.endsAt) })}` : ''}</span
-            >
+            <span class="small">
+              {d.finalPrice}{d.endsAt ? ` · ${t('gamedeals.until', { date: date(d.endsAt) })}` : ''}
+            </span>
           {/snippet}
         </ListRow>
       {/each}

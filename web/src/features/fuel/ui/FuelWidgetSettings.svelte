@@ -22,11 +22,11 @@
   }}
 >
   <ConnectionSelect services={['tankerkoenig']} load={connections} bind:value={form.connectionId} />
-  <label class="field"
-    ><span>{t('fuel.view')}</span><select class="input" bind:value={form.view}>
+  <label class="field">
+    <span>{t('fuel.view')}</span><select class="input" bind:value={form.view}>
       <option value="cheapest">{t('fuel.view_cheapest')}</option>
       <option value="favourites">{t('fuel.view_favourites')}</option>
-    </select></label
-  >
+    </select>
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

@@ -149,9 +149,9 @@
     <span>{t('appearance.background_image')}</span>
     <span class="bg-row">
       <span class="bg-preview" style:background-image={backgroundCss(form.backgroundImage) ?? 'none'}></span>
-      <button class="btn" type="button" onclick={() => (picking = true)}
-        >{t('appearance.background_choose')}</button
-      >
+      <button class="btn" type="button" onclick={() => (picking = true)}>
+        {t('appearance.background_choose')}
+      </button>
     </span>
   </div>
   <fieldset class="access" id="settings-accessibility">

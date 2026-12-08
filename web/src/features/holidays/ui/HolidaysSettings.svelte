@@ -36,16 +36,16 @@
 
 <p class="muted">{t('holidays.school_hint')}</p>
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('holidays.school_url')}</span><input
+  <label class="field">
+    <span>{t('holidays.school_url')}</span><input
       class="input"
       bind:value={schoolUrl}
       placeholder="https://…/schulferien.ics"
-    /></label
-  >
+    />
+  </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted" role="status">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.loading') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.loading') : t('common.test_save')}
+  </button>
 </form>

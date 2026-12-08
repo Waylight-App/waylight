@@ -97,47 +97,47 @@
     onsave({ ...parseConfig({ album: albumName, interval, fit }) });
   }}
 >
-  <label class="field"
-    ><span>{t('photos.album')}</span><input
+  <label class="field">
+    <span>{t('photos.album')}</span><input
       class="input"
       list="photo-albums"
       maxlength={MAX_ALBUM_LENGTH}
       bind:value={album}
-    /></label
-  >
+    />
+  </label>
   <datalist id="photo-albums">
     {#each overview?.albums ?? [] as a (a.name)}<option value={a.name}>{a.count}</option>{/each}
   </datalist>
 
   <div class="row">
-    <label class="field"
-      ><span>{t('photos.interval')}</span><input
+    <label class="field">
+      <span>{t('photos.interval')}</span><input
         class="input"
         type="number"
         min={MIN_INTERVAL}
         max={MAX_INTERVAL}
         bind:value={interval}
-      /></label
-    >
-    <label class="field"
-      ><span>{t('photos.fit')}</span><select class="input" bind:value={fit}>
+      />
+    </label>
+    <label class="field">
+      <span>{t('photos.fit')}</span><select class="input" bind:value={fit}>
         <option value="contain">{t('photos.fit_contain')}</option>
         <option value="cover">{t('photos.fit_cover')}</option>
-      </select></label
-    >
+      </select>
+    </label>
   </div>
 
   <fieldset>
     <legend>{t('photos.pictures', { album: albumName })}</legend>
-    <label class="btn file"
-      >{uploading ? t('photos.uploading', uploading) : t('photos.upload')}<input
+    <label class="btn file">
+      {uploading ? t('photos.uploading', uploading) : t('photos.upload')}<input
         type="file"
         accept="image/jpeg,image/png,image/gif"
         multiple
         disabled={uploading !== null}
         onchange={upload}
-      /></label
-    >
+      />
+    </label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <ol class="grid">
       {#each list as p, i (p.id)}
@@ -153,21 +153,27 @@
               type="button"
               aria-label={t('photos.move_earlier', { n: i + 1 })}
               disabled={i === 0}
-              onclick={() => shift(i, -1)}>←</button
+              onclick={() => shift(i, -1)}
             >
+              ←
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('photos.move_later', { n: i + 1 })}
               disabled={i === list.length - 1}
-              onclick={() => shift(i, 1)}>→</button
+              onclick={() => shift(i, 1)}
             >
+              →
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('photos.delete', { n: i + 1 })}
-              onclick={() => remove(p)}>✕</button
+              onclick={() => remove(p)}
             >
+              ✕
+            </button>
           </span>
         </li>
       {/each}

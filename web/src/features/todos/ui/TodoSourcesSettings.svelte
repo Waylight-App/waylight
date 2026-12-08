@@ -141,18 +141,20 @@
 <ul class="lists">
   {#each lists as s (s.id)}
     <li>
-      <span class="what"
-        ><strong>{s.name}</strong><span class="muted small"
-          >{s.kind === 'caldav' ? `${s.username} · ${s.url}` : t(`todos.sources.kind_${s.kind}`)}</span
-        ></span
-      >
+      <span class="what">
+        <strong>{s.name}</strong><span class="muted small">
+          {s.kind === 'caldav' ? `${s.username} · ${s.url}` : t(`todos.sources.kind_${s.kind}`)}
+        </span>
+      </span>
       <button
         class="btn btn-icon"
         type="button"
         disabled={busy}
         aria-label={t('todos.sources.remove', { name: s.name })}
-        onclick={() => remove(s)}>✕</button
+        onclick={() => remove(s)}
       >
+        ✕
+      </button>
     </li>
   {:else}
     <li class="muted">{t('todos.sources.none')}</li>
@@ -161,101 +163,96 @@
 
 <h3>{t('todos.sources.add')}</h3>
 <form onsubmit={connect}>
-  <label class="field"
-    ><span>{t('todos.sources.kind')}</span>
+  <label class="field">
+    <span>{t('todos.sources.kind')}</span>
     <select class="input" bind:value={kind} onchange={reset}>
       {#each SOURCE_KINDS as k (k)}<option value={k}>{t(`todos.sources.kind_${k}`)}</option>{/each}
     </select>
   </label>
   {#if kind === 'caldav'}
-    <label class="field"
-      ><span>{t('todos.sources.url')}</span><input
+    <label class="field">
+      <span>{t('todos.sources.url')}</span><input
         class="input"
         type="url"
         bind:value={url}
         placeholder="https://cloud.example.com/remote.php/dav"
         required
-      /></label
-    >
+      />
+    </label>
     <p class="muted small">{t('todos.sources.url_hint')}</p>
     <PlainHttpWarning {url} />
-    <label class="field"
-      ><span>{t('todos.sources.username')}</span><input
+    <label class="field">
+      <span>{t('todos.sources.username')}</span><input
         class="input"
         bind:value={username}
         autocomplete="off"
         required
-      /></label
-    >
+      />
+    </label>
   {/if}
   {#if oauth}
     {#if redirect}
       <p class="muted small">{t('todos.sources.oauth_intro', { service })}</p>
       <p><code class="redirect">{redirect}</code></p>
       {#if OAUTH_CONSOLES[kind]}<p class="small">
-          <a href={OAUTH_CONSOLES[kind]} target="_blank" rel="noopener noreferrer"
-            >{t('todos.sources.oauth_console', { service })}</a
-          >
+          <a href={OAUTH_CONSOLES[kind]} target="_blank" rel="noopener noreferrer">
+            {t('todos.sources.oauth_console', { service })}
+          </a>
         </p>{/if}
-      <label class="field"
-        ><span>{t('todos.sources.client_id')}</span><input
+      <label class="field">
+        <span>{t('todos.sources.client_id')}</span><input
           class="input"
           bind:value={username}
           autocomplete="off"
           required
-        /></label
-      >
-      <label class="field"
-        ><span>{t('todos.sources.client_secret')}</span><input
+        />
+      </label>
+      <label class="field">
+        <span>{t('todos.sources.client_secret')}</span><input
           class="input"
           type="password"
           bind:value={password}
           autocomplete="new-password"
-        /></label
-      >
+        />
+      </label>
       <p>
-        <button class="btn" type="button" disabled={busy || !username} onclick={signIn}
-          >{t('todos.sources.sign_in')}</button
-        >
+        <button class="btn" type="button" disabled={busy || !username} onclick={signIn}>
+          {t('todos.sources.sign_in')}
+        </button>
       </p>
     {:else}
       <p class="error">{t('todos.sources.oauth_unavailable')}</p>
     {/if}
   {:else}
-    <label class="field"
-      ><span>{kind === 'todoist' ? t('todos.sources.token') : t('todos.sources.password')}</span><input
+    <label class="field">
+      <span>{kind === 'todoist' ? t('todos.sources.token') : t('todos.sources.password')}</span><input
         class="input"
         type="password"
         bind:value={password}
         autocomplete="new-password"
         required
-      /></label
-    >
+      />
+    </label>
     {#if kind === 'todoist'}<p class="muted small">{t('todos.sources.token_hint')}</p>{/if}
     <p><button class="btn" type="button" disabled={busy} onclick={find}>{t('todos.sources.find')}</button></p>
   {/if}
   {#if found && found.length > 0}
-    <label class="field"
-      ><span>{kind === 'caldav' ? t('todos.sources.found') : t('todos.sources.project')}</span>
+    <label class="field">
+      <span>{kind === 'caldav' ? t('todos.sources.found') : t('todos.sources.project')}</span>
       <select class="input" bind:value={chosen}>
         {#each found as l (value(l))}<option value={value(l)}>{l.name}</option>{/each}
       </select>
     </label>
   {/if}
-  <label class="field"
-    ><span>{t('todos.sources.name')}</span><input
-      class="input"
-      bind:value={name}
-      maxlength="80"
-      required
-    /></label
-  >
+  <label class="field">
+    <span>{t('todos.sources.name')}</span><input class="input" bind:value={name} maxlength="80" required />
+  </label>
   <p class="muted small">{t('todos.sources.limits')}</p>
   {#if kind === 'todoist'}<p class="muted small">{t('todos.sources.limits_todoist')}</p>{/if}
   <p>
-    <button class="btn btn-primary" type="submit" disabled={busy || (oauth && !oauthState)}
-      >{t('todos.sources.connect')}</button
-    >
+    <button class="btn btn-primary" type="submit" disabled={busy || (oauth && !oauthState)}>
+      {t('todos.sources.connect')}
+    </button>
   </p>
 </form>
 {#if error}<p class="error" role="alert">{error}</p>{/if}

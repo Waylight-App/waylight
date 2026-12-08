@@ -92,8 +92,10 @@
             class="btn btn-icon"
             type="button"
             aria-label={t('search.delete_shortcut', { keyword: s.keyword })}
-            onclick={() => run(() => search.deleteShortcut(s.keyword))}>✕</button
+            onclick={() => run(() => search.deleteShortcut(s.keyword))}
           >
+            ✕
+          </button>
         </li>
       {/each}
     </ul>
@@ -128,30 +130,20 @@
     <fieldset>
       <legend>{t('quick.prefixes')}</legend>
       <p class="muted">{t('quick.prefixes_hint')}</p>
-      <label class="field"
-        ><span>{t('quick.prefix_todo')}</span><input
-          class="input"
-          bind:value={todo}
-          maxlength="4"
-          required
-        /></label
-      >
-      <label class="field"
-        ><span>{t('quick.prefix_note')}</span><input
-          class="input"
-          bind:value={note}
-          maxlength="4"
-          required
-        /></label
-      >
-      <label class="field"
-        ><span>{t('quick.prefix_bookmark')}</span><input
+      <label class="field">
+        <span>{t('quick.prefix_todo')}</span><input class="input" bind:value={todo} maxlength="4" required />
+      </label>
+      <label class="field">
+        <span>{t('quick.prefix_note')}</span><input class="input" bind:value={note} maxlength="4" required />
+      </label>
+      <label class="field">
+        <span>{t('quick.prefix_bookmark')}</span><input
           class="input"
           bind:value={bookmark}
           maxlength="4"
           required
-        /></label
-      >
+        />
+      </label>
     </fieldset>
     <button class="btn btn-primary" type="submit">{t('search.save')}</button>
     {#if barSaved}<span class="muted" role="status">{t('search.saved')}</span>{/if}

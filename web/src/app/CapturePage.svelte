@@ -147,18 +147,19 @@
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      ><path d="M14 3v4" /><path d="M8 7h12l2 10H6L8 7z" /><path d="M11 17v2a3 3 0 0 0 6 0v-2" /><path
-        d="M3 24h22"
-      /></svg
     >
+      <path d="M14 3v4" /><path d="M8 7h12l2 10H6L8 7z" /><path d="M11 17v2a3 3 0 0 0 6 0v-2" /><path
+        d="M3 24h22"
+      />
+    </svg>
     {#if saved}
       <span class="title">{t('capture.title')}</span>
     {:else}
       <h1 class="title">{t('capture.title')}</h1>
     {/if}
     {#if closable}
-      <button class="close" type="button" aria-label={t('capture.close')} onclick={() => window.close()}
-        ><svg
+      <button class="close" type="button" aria-label={t('capture.close')} onclick={() => window.close()}>
+        <svg
           width="16"
           height="16"
           viewBox="0 0 16 16"
@@ -166,9 +167,11 @@
           stroke="currentColor"
           stroke-width="1.5"
           stroke-linecap="round"
-          aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg
-        ></button
-      >
+          aria-hidden="true"
+        >
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
+      </button>
     {/if}
   </header>
 
@@ -183,8 +186,10 @@
           stroke="currentColor"
           stroke-width="1.5"
           stroke-linecap="round"
-          stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg
+          stroke-linejoin="round"
         >
+          <path d="M3.5 8.5l3 3 6-7" />
+        </svg>
       </div>
       <h1 aria-live="polite">{undone ? t('capture.undone') : t(savedLabel[form.target])}</h1>
       {#if !undone}
@@ -195,18 +200,18 @@
         </p>
       {/if}
       <div class="row">
-        {#if saved.undo && !undone}<button class="btn" type="button" onclick={undo}
-            >{t('capture.undo')}</button
-          >{/if}
+        {#if saved.undo && !undone}<button class="btn" type="button" onclick={undo}>
+            {t('capture.undo')}
+          </button>{/if}
         <a class="btn" href="/">{t('capture.dashboard')}</a>
       </div>
     </main>
     {#if closable}
       <footer>
         <span class="hint">{remaining > 0 ? t('capture.closes_in', { n: remaining }) : ''}</span>
-        <button class="btn btn-primary" type="button" onclick={() => window.close()}
-          >{t('capture.close')}</button
-        >
+        <button class="btn btn-primary" type="button" onclick={() => window.close()}>
+          {t('capture.close')}
+        </button>
       </footer>
     {/if}
   {:else}
@@ -227,8 +232,9 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
-                ><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg
               >
+                <circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" />
+              </svg>
             {/if}
           </div>
           <div class="page">
@@ -242,8 +248,8 @@
         <legend>{t('capture.as')}</legend>
         <div class="targets">
           {#each CAPTURE_TARGETS as target (target)}
-            <label class:active={form.target === target}
-              ><input type="radio" bind:group={form.target} value={target} />
+            <label class:active={form.target === target}>
+              <input type="radio" bind:group={form.target} value={target} />
               {#if target === 'bookmark'}
                 <svg
                   width="16"
@@ -253,8 +259,10 @@
                   stroke="currentColor"
                   stroke-width="1.5"
                   stroke-linejoin="round"
-                  aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" /></svg
+                  aria-hidden="true"
                 >
+                  <path d="M4 2h8v12l-4-3-4 3z" />
+                </svg>
               {:else if target === 'todo'}
                 <svg
                   width="16"
@@ -266,8 +274,9 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
-                  ><rect x="2.5" y="2.5" width="11" height="11" rx="2" /><path d="M5.5 8l2 2 3-4" /></svg
                 >
+                  <rect x="2.5" y="2.5" width="11" height="11" rx="2" /><path d="M5.5 8l2 2 3-4" />
+                </svg>
               {:else}
                 <svg
                   width="16"
@@ -278,48 +287,49 @@
                   stroke-width="1.5"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z" /><path d="M5.5 8h5M5.5 10.5h3" /></svg
+                  aria-hidden="true"
                 >
+                  <path d="M3 2.5h7l3 3v8H3z" /><path d="M5.5 8h5M5.5 10.5h3" />
+                </svg>
               {/if}
-              {t(label[target])}</label
-            >
+              {t(label[target])}
+            </label>
           {/each}
         </div>
       </fieldset>
 
-      <label class="field"
-        ><span>{t('capture.name')}</span><input
+      <label class="field">
+        <span>{t('capture.name')}</span><input
           class="input"
           bind:this={title}
           bind:value={form.title}
           maxlength="200"
-        /></label
-      >
+        />
+      </label>
 
       {#if form.target === 'bookmark' && folders.length > 0}
-        <label class="field"
-          ><span>{t('capture.add_to')}</span><select class="input" bind:value={form.folderId}>
+        <label class="field">
+          <span>{t('capture.add_to')}</span><select class="input" bind:value={form.folderId}>
             <option value="">{t('capture.no_folder')}</option>
             {#each folders as f (f.id)}
               <option value={f.id}>{t('capture.in_folder', { folder: f.name })}</option>
             {/each}
-          </select></label
-        >
+          </select>
+        </label>
       {/if}
 
       {#if form.target === 'note'}
-        <label class="field"
-          ><span>{t('capture.text')}</span><textarea class="input" rows="4" bind:value={form.text}
-          ></textarea></label
-        >
+        <label class="field">
+          <span>{t('capture.text')}</span><textarea class="input" rows="4" bind:value={form.text}></textarea>
+        </label>
       {/if}
 
       {#if form.target !== 'todo'}
         <details class="link" open={!form.url}>
           <summary>{t('capture.edit_link')}</summary>
-          <label class="field"
-            ><span>{t('capture.url')}</span><input class="input" type="url" bind:value={form.url} /></label
-          >
+          <label class="field">
+            <span>{t('capture.url')}</span><input class="input" type="url" bind:value={form.url} />
+          </label>
         </details>
       {/if}
 
@@ -332,9 +342,9 @@
       {:else}
         <a class="btn" href="/">{t('capture.cancel')}</a>
       {/if}
-      <button class="btn btn-primary" type="submit" form="capture-form" disabled={busy}
-        >{t(saveLabel[form.target])}</button
-      >
+      <button class="btn btn-primary" type="submit" form="capture-form" disabled={busy}>
+        {t(saveLabel[form.target])}
+      </button>
     </footer>
   {/if}
 </div>

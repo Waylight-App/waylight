@@ -89,21 +89,21 @@
       <fieldset>
         <legend class="muted">{t('auth.guest_tabs')}</legend>
         {#each tabs as tab (tab.id)}
-          <label
-            ><input
+          <label>
+            <input
               type="checkbox"
               checked={g.tabs.includes(tab.id)}
               onchange={(e) =>
                 run(() => auth.updateGuest(g, toggled(g.tabs, tab.id, e.currentTarget.checked), g.disabled))}
             />
-            {tab.name}</label
-          >
+            {tab.name}
+          </label>
         {/each}
       </fieldset>
       <div class="row">
-        <button class="btn" type="button" onclick={() => run(() => auth.updateGuest(g, g.tabs, !g.disabled))}
-          >{g.disabled ? t('auth.guest_enable') : t('auth.guest_disable')}</button
-        >
+        <button class="btn" type="button" onclick={() => run(() => auth.updateGuest(g, g.tabs, !g.disabled))}>
+          {g.disabled ? t('auth.guest_enable') : t('auth.guest_disable')}
+        </button>
         <input
           class="input"
           type="password"
@@ -120,18 +120,21 @@
             run(async () => {
               await auth.updateGuest(g, g.tabs, g.disabled, newPassword[g.id] ?? '');
               newPassword[g.id] = '';
-            })}>{t('auth.guest_set_password')}</button
+            })}
         >
-        <button class="btn" type="button" onclick={() => createResetLink(g)}
-          >{t('auth.reset_link_create')}</button
-        >
+          {t('auth.guest_set_password')}
+        </button>
+        <button class="btn" type="button" onclick={() => createResetLink(g)}>
+          {t('auth.reset_link_create')}
+        </button>
         <button
           class="btn btn-danger"
           type="button"
           onclick={() =>
             confirm(t('auth.guest_delete_confirm', { name: g.name })) && run(() => auth.deleteGuest(g.id))}
-          >{t('auth.guest_delete')}</button
         >
+          {t('auth.guest_delete')}
+        </button>
       </div>
     </li>
   {:else}
@@ -141,43 +144,38 @@
 
 <form class="new" onsubmit={create}>
   <h3>{t('auth.new_guest')}</h3>
-  <label class="field"
-    ><span>{t('auth.guest_name')}</span><input
-      class="input"
-      bind:value={name}
-      autocomplete="off"
-      required
-    /></label
-  >
-  <label class="field"
-    ><span>{t('auth.password_at_least_12_characters')}</span><input
+  <label class="field">
+    <span>{t('auth.guest_name')}</span><input class="input" bind:value={name} autocomplete="off" required />
+  </label>
+  <label class="field">
+    <span>{t('auth.password_at_least_12_characters')}</span><input
       class="input"
       type="password"
       autocomplete="new-password"
       bind:value={password}
       required
-    /></label
-  >
-  <label class="field"
-    ><span>{t('auth.repeat_password')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('auth.repeat_password')}</span><input
       class="input"
       type="password"
       autocomplete="new-password"
       bind:value={confirmation}
       required
-    /></label
-  >
+    />
+  </label>
   <fieldset>
     <legend>{t('auth.guest_tabs')}</legend>
     {#each tabs as tab (tab.id)}
-      <label
-        ><input
+      <label>
+        <input
           type="checkbox"
           checked={shared.includes(tab.id)}
           onchange={(e) => (shared = toggled(shared, tab.id, e.currentTarget.checked))}
         />
-        {tab.name}</label
-      >
+        {tab.name}
+      </label>
     {/each}
   </fieldset>
   <button class="btn btn-primary" type="submit">{t('auth.create_guest')}</button>

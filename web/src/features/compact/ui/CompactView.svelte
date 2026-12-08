@@ -100,15 +100,17 @@
               type="button"
               aria-pressed={choice.selected}
               disabled={busy}
-              onclick={() => act(choice)}>{compactText(choice.label)}</button
+              onclick={() => act(choice)}
             >
+              {compactText(choice.label)}
+            </button>
           {/each}
         </span>
       {:else}
         <span class="actions">
-          <button class="btn action" type="button" disabled={busy} onclick={() => act()}
-            >{compactText(action.label)}</button
-          >
+          <button class="btn action" type="button" disabled={busy} onclick={() => act()}>
+            {compactText(action.label)}
+          </button>
         </span>
       {/if}
     {/if}

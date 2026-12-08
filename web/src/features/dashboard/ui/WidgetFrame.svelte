@@ -128,8 +128,10 @@
       aria-label={t('dashboard.widget_settings')}
       title={t('dashboard.widget_settings')}
       onpointerdown={(e) => e.stopPropagation()}
-      onclick={onsettings}><Icon name="gear" size={16} /></button
+      onclick={onsettings}
     >
+      <Icon name="gear" size={16} />
+    </button>
   {/if}
   {#if onduplicate}
     <button
@@ -138,8 +140,10 @@
       aria-label={t('dashboard.duplicate_widget')}
       title={t('dashboard.duplicate_widget')}
       onpointerdown={(e) => e.stopPropagation()}
-      onclick={onduplicate}><Icon name="copy" size={16} /></button
+      onclick={onduplicate}
     >
+      <Icon name="copy" size={16} />
+    </button>
   {/if}
   <button
     class="btn btn-icon"
@@ -147,8 +151,10 @@
     aria-label={t('dashboard.remove_widget')}
     title={t('dashboard.remove_widget')}
     onpointerdown={(e) => e.stopPropagation()}
-    onclick={ondelete}><Icon name="trash" size={16} /></button
+    onclick={ondelete}
   >
+    <Icon name="trash" size={16} />
+  </button>
 {/snippet}
 
 {#snippet helpButton(floating = false)}
@@ -162,8 +168,10 @@
       aria-label={t('dashboard.widget_help', { name: title })}
       title={t('dashboard.widget_help', { name: title })}
       onpointerdown={(e) => e.stopPropagation()}
-      onclick={onhelp}>?</button
+      onclick={onhelp}
     >
+      ?
+    </button>
   {/if}
 {/snippet}
 
@@ -176,8 +184,10 @@
       aria-label={a.label}
       title={a.label}
       onpointerdown={(e) => e.stopPropagation()}
-      onclick={a.onclick}><Icon name={a.icon} size={16} /></button
+      onclick={a.onclick}
     >
+      <Icon name={a.icon} size={16} />
+    </button>
   {/if}
   {#if editing}{@render editActions()}{/if}
 {/snippet}

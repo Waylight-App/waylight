@@ -37,9 +37,9 @@
 {#if inbox}
   <p class="head">
     <strong class="count" class:zero={inbox.unread === 0}>{t('mail.unread', { n: inbox.unread })}</strong>
-    {#if inbox.webmailUrl}<a href={inbox.webmailUrl} target="_blank" rel="noopener noreferrer"
-        >{t('mail.open_webmail')}</a
-      >{/if}
+    {#if inbox.webmailUrl}<a href={inbox.webmailUrl} target="_blank" rel="noopener noreferrer">
+        {t('mail.open_webmail')}
+      </a>{/if}
   </p>
   <ul class="list">
     {#each inbox.messages as m, i (i)}

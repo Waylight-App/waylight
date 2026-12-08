@@ -44,8 +44,8 @@
   {@const r = reminder}
   <fieldset>
     <legend>{t('waste.reminder')}</legend>
-    <label class="row"
-      ><input
+    <label class="row">
+      <input
         type="checkbox"
         checked={r.enabled}
         onchange={(e) => void save({ ...r, enabled: e.currentTarget.checked })}
@@ -57,8 +57,8 @@
         disabled={!r.enabled}
         aria-label={t('waste.reminder_time')}
         onchange={(e) => e.currentTarget.value && void save({ ...r, time: e.currentTarget.value })}
-      /></label
-    >
+      />
+    </label>
     <p class="muted small">{t('waste.reminder_hint')}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if saved}<p class="muted small" role="status">{t('waste.reminder_saved')}</p>{/if}

@@ -186,38 +186,40 @@
     label={t('shopping.connect_list')}
     ondone={() => void load().catch(() => undefined)}
   >
-    <button class="btn btn-primary" type="button" disabled={busy} onclick={() => void createList()}
-      >{t('shopping.create_list')}</button
-    >
+    <button class="btn btn-primary" type="button" disabled={busy} onclick={() => void createList()}>
+      {t('shopping.create_list')}
+    </button>
   </SetupInPlace>
 {:else}
   <TileLayout>
     {#if choices > 1}
-      <label class="pick"
-        ><span class="sr-only">{t('shopping.list')}</span>
+      <label class="pick">
+        <span class="sr-only">{t('shopping.list')}</span>
         <select class="input" value={current} onchange={(e) => pick(e.currentTarget.value)}>
           {#each overview.lists as l (l.id)}
             <option value={l.id}>{l.name}</option>
           {/each}
           {#if overview.caldav}<option value={CALDAV}>{t('shopping.caldav_list')}</option>{/if}
-        </select></label
-      >
+        </select>
+      </label>
     {/if}
     {#if shownList}<SharedMark visibility={shownList.visibility} {groups} />{/if}
     <ul class="items">
       {#each shown as it (it.id)}
         <ListRow>
-          <label class="item" class:done={it.done}
-            ><input type="checkbox" checked={it.done} onchange={() => toggle(it)} />
-            <span>{it.summary}</span></label
-          >
+          <label class="item" class:done={it.done}>
+            <input type="checkbox" checked={it.done} onchange={() => toggle(it)} />
+            <span>{it.summary}</span>
+          </label>
           {#snippet trail()}
             <button
               class="btn link remove"
               type="button"
               aria-label={t('shopping.remove_item', { name: it.summary })}
-              onclick={() => remove(it)}>×</button
+              onclick={() => remove(it)}
             >
+              ×
+            </button>
           {/snippet}
         </ListRow>
       {:else}
@@ -225,9 +227,9 @@
       {/each}
     </ul>
     {#if doneCount}
-      <button class="btn link" type="button" onclick={clear}
-        >{t('shopping.remove_done', { doneCount: doneCount })}</button
-      >
+      <button class="btn link" type="button" onclick={clear}>
+        {t('shopping.remove_done', { doneCount: doneCount })}
+      </button>
     {/if}
     {#snippet footer()}
       {#if error}<p class="error small" role="alert">{error}</p>{/if}
@@ -240,9 +242,9 @@
           maxlength="200"
           disabled={!loaded}
         />
-        <button class="btn btn-primary" type="submit" disabled={busy || !draft.trim()}
-          >{t('shopping.add')}</button
-        >
+        <button class="btn btn-primary" type="submit" disabled={busy || !draft.trim()}>
+          {t('shopping.add')}
+        </button>
       </form>
     {/snippet}
   </TileLayout>

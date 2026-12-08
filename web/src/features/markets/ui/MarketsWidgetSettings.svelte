@@ -18,10 +18,10 @@
     onsave({ symbols: symbolsFromText(text).slice(0, 12) });
   }}
 >
-  <label class="field"
-    ><span>{t('markets.symbols')}</span><textarea class="input" rows="6" bind:value={text} spellcheck="false"
-    ></textarea></label
-  >
+  <label class="field">
+    <span>{t('markets.symbols')}</span><textarea class="input" rows="6" bind:value={text} spellcheck="false"
+    ></textarea>
+  </label>
   <p class="muted small">{t('markets.symbols_hint')}</p>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

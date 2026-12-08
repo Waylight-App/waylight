@@ -29,15 +29,15 @@
     <span class="text">
       <strong>{first.title}:</strong>
       {first.text}
-      {#if entries.length > 1}<span class="more"
-          >{t('dashboard.attention_more', { count: entries.length - 1 })}</span
-        >{/if}
+      {#if entries.length > 1}<span class="more">
+          {t('dashboard.attention_more', { count: entries.length - 1 })}
+        </span>{/if}
     </span>
     {#if first.widgetId}
       {@const id = first.widgetId}
-      <button class="btn btn-sm view" type="button" onclick={() => onview(id)}
-        >{t('dashboard.attention_view')}<span class="sr-only">: {first.title}</span></button
-      >
+      <button class="btn btn-sm view" type="button" onclick={() => onview(id)}>
+        {t('dashboard.attention_view')}<span class="sr-only">: {first.title}</span>
+      </button>
     {/if}
   </div>
 {/if}

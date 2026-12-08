@@ -43,9 +43,9 @@
   <p>{auth.username ? t('auth.handover_text_named', { name: auth.username }) : t('auth.handover_text')}</p>
   <p class="muted">{t('auth.handover_hint')}</p>
   <div class="actions">
-    <button class="btn btn-primary" type="button" disabled={busy} onclick={confirm}
-      >{t('auth.handover_confirm')}</button
-    >
+    <button class="btn btn-primary" type="button" disabled={busy} onclick={confirm}>
+      {t('auth.handover_confirm')}
+    </button>
     <button class="btn" type="button" disabled={busy} onclick={cancel}>{t('auth.handover_cancel')}</button>
   </div>
   {#if error}<p class="error" role="alert">{error}</p>{/if}

@@ -50,31 +50,31 @@
 <form onsubmit={save}>
   <h3>{t('phonelist.book_title')}</h3>
   <p class="muted small">{t('phonelist.book_hint')}</p>
-  <label class="field"
-    ><span>{t('phonelist.book_url')} {t('common.optional')}</span><input
+  <label class="field">
+    <span>{t('phonelist.book_url')} {t('common.optional')}</span><input
       class="input"
       type="url"
       bind:value={cardDavUrl}
       placeholder="https://cloud.example.org/remote.php/dav/addressbooks/users/office/staff/"
-    /></label
-  >
+    />
+  </label>
   {#if cardDavUrl.trim()}
-    <label class="field"
-      ><span>{t('phonelist.book_username')}</span><input
+    <label class="field">
+      <span>{t('phonelist.book_username')}</span><input
         class="input"
         autocomplete="off"
         bind:value={username}
-      /></label
-    >
-    <label class="field"
-      ><span>{t('phonelist.book_password')}</span><input
+      />
+    </label>
+    <label class="field">
+      <span>{t('phonelist.book_password')}</span><input
         class="input"
         type="password"
         autocomplete="off"
         bind:value={password}
         placeholder={current?.hasPassword ? t('phonelist.book_password_stored') : ''}
-      /></label
-    >
+      />
+    </label>
   {/if}
   {#if current?.lastSync}
     <p class="muted small">

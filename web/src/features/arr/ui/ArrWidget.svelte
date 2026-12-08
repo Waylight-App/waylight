@@ -74,12 +74,12 @@
     {#each overview.queue as q, i (i)}
       <div class="queue" class:problem={q.error !== ''}>
         <span class="title" title={q.title}>{q.title}</span>
-        <span class="muted small"
-          >{q.error ||
+        <span class="muted small">
+          {q.error ||
             (q.timeLeftSeconds > 0
               ? t('arr.time_left', { value: formatUptime(q.timeLeftSeconds) })
-              : q.status)}</span
-        >
+              : q.status)}
+        </span>
         <div
           class="bar"
           role="progressbar"

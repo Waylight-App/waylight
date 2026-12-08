@@ -162,8 +162,10 @@
             stroke="currentColor"
             stroke-width="3.5"
             stroke-linecap="round"
-            stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg
+            stroke-linejoin="round"
           >
+            <path d="M5 12l5 5 9-10" />
+          </svg>
         </span>
       {/if}
       <Icon name={s.icon} size={28} />
@@ -180,8 +182,10 @@
       stroke-width="1.8"
       stroke-linecap="round"
       stroke-linejoin="round"
-      aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+      aria-hidden="true"
     >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
     {t('wizard.widgets.more')}
   </button>
 </div>
@@ -199,9 +203,9 @@
   >
     {#snippet footer()}
       <div class="picker-end">
-        <button class="btn btn-primary" type="button" onclick={() => (picking = false)}
-          >{t('dashboard.done')}</button
-        >
+        <button class="btn btn-primary" type="button" onclick={() => (picking = false)}>
+          {t('dashboard.done')}
+        </button>
       </div>
     {/snippet}
   </WidgetPicker>

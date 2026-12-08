@@ -47,21 +47,17 @@
 </p>
 <details>
   <summary>{t('wireguard.setup_snippet')}</summary>
-  <label class="field"
-    ><span>{t('wireguard.stack_dir')}</span><input
-      class="input"
-      bind:value={stackDir}
-      autocomplete="off"
-    /></label
-  >
-  <label class="field"
-    ><span>{t('wireguard.container')}</span><input
+  <label class="field">
+    <span>{t('wireguard.stack_dir')}</span><input class="input" bind:value={stackDir} autocomplete="off" />
+  </label>
+  <label class="field">
+    <span>{t('wireguard.container')}</span><input
       class="input"
       bind:value={container}
       placeholder={t('wireguard.container_host')}
       autocomplete="off"
-    /></label
-  >
+    />
+  </label>
   {#if snippet}
     <CopySnippet code={snippet} label={t('wireguard.setup_snippet')} />
   {:else}
@@ -71,8 +67,10 @@
     <a
       href="https://github.com/Waylight-App/waylight/blob/main/docs/security-model.md#wireguard-export"
       target="_blank"
-      rel="noopener noreferrer">{t('common.why_extra_step')}</a
+      rel="noopener noreferrer"
     >
+      {t('common.why_extra_step')}
+    </a>
   </p>
 </details>
 {#if error}<p class={peers.length ? 'error' : 'muted'} role="alert">{error}</p>{/if}

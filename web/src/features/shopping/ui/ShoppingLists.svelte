@@ -79,17 +79,17 @@
             run(() => shopping.updateList(l.id, names[l.id] ?? l.name, l.visibility));
           }}
         >
-          <label class="grow"
-            ><span class="sr-only">{t('shopping.list_name')}</span><input
+          <label class="grow">
+            <span class="sr-only">{t('shopping.list_name')}</span><input
               class="input"
               bind:value={names[l.id]}
               maxlength="100"
               required
-            /></label
-          >
-          <button class="btn" type="submit" disabled={(names[l.id] ?? '').trim() === l.name}
-            >{t('shopping.save_name')}</button
-          >
+            />
+          </label>
+          <button class="btn" type="submit" disabled={(names[l.id] ?? '').trim() === l.name}>
+            {t('shopping.save_name')}
+          </button>
         </form>
         <VisibilitySelect
           value={l.visibility}
@@ -99,46 +99,47 @@
       {:else}
         {@const via = sharedVia(l.visibility, groups)}
         <strong>{l.name}</strong>
-        <span class="muted small"
-          >{via === null
+        <span class="muted small">
+          {via === null
             ? t('shopping.shared_with_you')
             : 'group' in via
               ? t('shopping.shared_with_you_via', { group: via.group })
-              : t('shopping.shared_with_everyone')}</span
-        >
+              : t('shopping.shared_with_everyone')}
+        </span>
       {/if}
       <p class="actions small">
         <span class="muted">{t('shopping.open_count', { count: l.open })}</span>
-        <span
-          >{t('shopping.export')}:
+        <span>
+          {t('shopping.export')}:
           <a href={exportUrl(l.id, 'text')} download>{t('shopping.export_text')}</a>,
-          <a href={exportUrl(l.id, 'ics')} download>{t('shopping.export_ics')}</a></span
-        >
+          <a href={exportUrl(l.id, 'ics')} download>{t('shopping.export_ics')}</a>
+        </span>
         {#if caldav}
-          <button class="btn link" type="button" onclick={() => importCaldav(l)}
-            >{t('shopping.import_caldav')}</button
-          >
+          <button class="btn link" type="button" onclick={() => importCaldav(l)}>
+            {t('shopping.import_caldav')}
+          </button>
         {/if}
         {#if l.mine}
-          <button class="btn link danger" type="button" onclick={() => remove(l)}
-            >{t('shopping.delete_list')}</button
-          >
+          <button class="btn link danger" type="button" onclick={() => remove(l)}>
+            {t('shopping.delete_list')}
+          </button>
         {/if}
       </p>
     </li>
   {/each}
 </ul>
 <form class="row" onsubmit={create}>
-  <label class="grow"
-    ><span class="sr-only">{t('shopping.new_list_name')}</span><input
+  <label class="grow">
+    <span class="sr-only">{t('shopping.new_list_name')}</span><input
       class="input"
       bind:value={newName}
       placeholder={t('shopping.new_list_name')}
       maxlength="100"
-    /></label
-  >
-  <button class="btn btn-primary" type="submit" disabled={!newName.trim()}>{t('shopping.create_list')}</button
-  >
+    />
+  </label>
+  <button class="btn btn-primary" type="submit" disabled={!newName.trim()}>
+    {t('shopping.create_list')}
+  </button>
 </form>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 {#if message}<p class="muted" role="status">{message}</p>{/if}

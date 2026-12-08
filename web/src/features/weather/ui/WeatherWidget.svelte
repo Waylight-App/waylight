@@ -125,9 +125,9 @@
       <strong><Icon name="warning" size={16} /> {warningLabel(w.event || w.headline)}</strong>
       <span class="small">{validity(w, new Date())}</span>
       {#if open === w.id}
-        <span class="detail"
-          >{w.description}{w.instruction ? ` ${w.instruction}` : ''} <em>{t('weather.source_dwd')}</em></span
-        >
+        <span class="detail">
+          {w.description}{w.instruction ? ` ${w.instruction}` : ''} <em>{t('weather.source_dwd')}</em>
+        </span>
       {/if}
     </button>
   {/each}
@@ -155,10 +155,9 @@
           {#if forecast.windDirection !== null}
             {@const wind = compass(forecast.windDirection)}
             {@const full = t('weather.wind_from', { direction: t(`weather.wind_name_${wind}`) })}
-            <span class="wind" title={full}
-              ><span aria-hidden="true">{t(`weather.wind_${wind}`)}</span><span class="sr-only">{full}</span
-              ></span
-            >
+            <span class="wind" title={full}>
+              <span aria-hidden="true">{t(`weather.wind_${wind}`)}</span><span class="sr-only">{full}</span>
+            </span>
           {/if}
         </div>
       </div>
@@ -174,9 +173,9 @@
             <span class="muted small">{i === 0 ? t('weather.now') : hourLabel(h.time)}</span>
             <span class="day-icon"><WeatherIcon icon={c.icon} /></span>
             <span>{deg(h.temperature)}</span>
-            {#if h.precipitationProbability >= 10}<span class="rain small"
-                >{Math.round(h.precipitationProbability)}%</span
-              >{/if}
+            {#if h.precipitationProbability >= 10}<span class="rain small">
+                {Math.round(h.precipitationProbability)}%
+              </span>{/if}
           </li>
         {/each}
       </ul>
@@ -189,9 +188,9 @@
             <span class="muted">{weekday(d.date)}</span>
             <span class="day-icon"><WeatherIcon icon={c.icon} /></span>
             <span>{deg(d.max)} <span class="muted">{deg(d.min)}</span></span>
-            {#if d.precipitationProbability > 0}<span class="rain small"
-                >{Math.round(d.precipitationProbability)}%</span
-              >{/if}
+            {#if d.precipitationProbability > 0}<span class="rain small">
+                {Math.round(d.precipitationProbability)}%
+              </span>{/if}
           </li>
         {/each}
       </ul>
@@ -205,9 +204,9 @@
           <div class="health-row">
             <span>{t('weather.uv_index')}</span>
             {#each [[health.uv.today, health.uv.todayLevel], [health.uv.tomorrow, health.uv.tomorrowLevel]] as const as [v, level], i (i)}
-              <span class="chip" style:--chip={uvColors[level]} title={t(`weather.uv_${level}`)}
-                >{v < 0 ? '–' : v}<span class="sr-only"> ({t(`weather.uv_${level}`)})</span></span
-              >
+              <span class="chip" style:--chip={uvColors[level]} title={t(`weather.uv_${level}`)}>
+                {v < 0 ? '–' : v}<span class="sr-only"> ({t(`weather.uv_${level}`)})</span>
+              </span>
             {/each}
           </div>
         {/if}
@@ -219,8 +218,9 @@
                 class="chip pollen"
                 style:--chip={pollenColors[burden]}
                 title={t(`weather.burden_${burden}`)}
-                >{v || '–'}<span class="sr-only"> ({t(`weather.burden_${burden}`)})</span></span
               >
+                {v || '–'}<span class="sr-only"> ({t(`weather.burden_${burden}`)})</span>
+              </span>
             {/each}
           </div>
         {/each}

@@ -78,7 +78,7 @@
   <p class="muted">{t('speedtest.threshold_hint')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

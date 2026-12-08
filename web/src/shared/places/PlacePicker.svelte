@@ -111,9 +111,9 @@
     </label>
   {/if}
   <div class="actions">
-    <button class="btn" type="button" disabled={locating} aria-describedby={hintId} onclick={useMyLocation}
-      >{locating ? t('places.picker_locating') : t('places.picker_my_location')}</button
-    >
+    <button class="btn" type="button" disabled={locating} aria-describedby={hintId} onclick={useMyLocation}>
+      {locating ? t('places.picker_locating') : t('places.picker_my_location')}
+    </button>
     {#if !value && current && (current.name || current.label)}
       <button class="btn" type="button" disabled={saving} onclick={save}>{t('places.save_as_place')}</button>
     {/if}

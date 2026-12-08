@@ -53,19 +53,15 @@
         {#snippet value()}
           {#if r.value !== null}
             <span class="quote">
-              <span class="spark"
-                ><Sparkline
-                  values={spark.values}
-                  max={spark.max}
-                  label={t('markets.trend', { name })}
-                /></span
-              >
+              <span class="spark">
+                <Sparkline values={spark.values} max={spark.max} label={t('markets.trend', { name })} />
+              </span>
               <span class="num">{formatValue(r.value, intlLocale())}</span>
-              <span class="change" class:up={r.changePct > 0} class:down={r.changePct < 0}
-                >{formatChange(r.changePct, intlLocale())}{#if r.stale}<span class="muted">
-                    · {t('markets.stale')}</span
-                  >{/if}</span
-              >
+              <span class="change" class:up={r.changePct > 0} class:down={r.changePct < 0}>
+                {formatChange(r.changePct, intlLocale())}{#if r.stale}<span class="muted">
+                    · {t('markets.stale')}
+                  </span>{/if}
+              </span>
             </span>
           {:else}
             <span class="small">{t(r.error === 'no_data' ? 'markets.no_data' : 'markets.unavailable')}</span>

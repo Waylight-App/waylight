@@ -72,9 +72,9 @@
       placeholder="http://192.168.1.10:11434"
       required
     />
-    <button class="btn" type="button" disabled={busy || !url} onclick={loadModels}
-      >{t('summary.load_models')}</button
-    >
+    <button class="btn" type="button" disabled={busy || !url} onclick={loadModels}>
+      {t('summary.load_models')}
+    </button>
   </div>
   <label class="field">
     <span>{t('summary.model')}</span>
@@ -100,8 +100,10 @@
             await summary.disable();
             configured = false;
             message = t('summary.disabled');
-          })}>{t('summary.disable')}</button
+          })}
       >
+        {t('summary.disable')}
+      </button>
     {/if}
   </div>
 </form>

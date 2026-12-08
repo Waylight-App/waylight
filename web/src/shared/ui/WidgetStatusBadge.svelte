@@ -46,8 +46,10 @@
     type="button"
     onclick={onrefresh}
     aria-label={t('freshness.refresh')}
-    title={t('freshness.refresh')}>↻</button
+    title={t('freshness.refresh')}
   >
+    ↻
+  </button>
 </div>
 
 <style>

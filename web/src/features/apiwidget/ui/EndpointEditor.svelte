@@ -63,54 +63,50 @@
 
 <form class="editor" onsubmit={save}>
   <div class="grid2">
-    <label class="field"
-      ><span>{t('apiwidget.name')}</span><input
-        class="input"
-        bind:value={form.name}
-        maxlength="60"
-        required
-      /></label
-    >
-    <label class="field"
-      ><span>{t('apiwidget.interval')}</span><select class="input" bind:value={form.intervalSeconds}>
+    <label class="field">
+      <span>{t('apiwidget.name')}</span><input class="input" bind:value={form.name} maxlength="60" required />
+    </label>
+    <label class="field">
+      <span>{t('apiwidget.interval')}</span><select class="input" bind:value={form.intervalSeconds}>
         {#each INTERVALS as s (s)}<option value={s}>{intervalLabel(s)}</option>{/each}
-      </select></label
-    >
+      </select>
+    </label>
   </div>
-  <label class="field"
-    ><span>{t('apiwidget.url')}</span><input
+  <label class="field">
+    <span>{t('apiwidget.url')}</span><input
       class="input"
       type="url"
       bind:value={form.url}
       placeholder="http://192.168.1.10:8080/api/status"
       required
-    /></label
-  >
+    />
+  </label>
   <div class="grid2">
-    <label class="field"
-      ><span>{t('apiwidget.header_name')}</span><input
+    <label class="field">
+      <span>{t('apiwidget.header_name')}</span><input
         class="input"
         bind:value={form.headerName}
         placeholder="X-Api-Key"
         autocomplete="off"
-      /></label
-    >
+      />
+    </label>
     {#if form.headerName.trim()}
-      <label class="field"
-        ><span>{t('apiwidget.header_value')}</span><input
+      <label class="field">
+        <span>{t('apiwidget.header_value')}</span><input
           class="input"
           type="password"
           bind:value={form.headerValue}
           autocomplete="new-password"
           placeholder={stored?.hasHeader ? t('apiwidget.header_stored') : ''}
-        /></label
-      >
+        />
+      </label>
     {/if}
   </div>
   <p class="muted small">{t('apiwidget.header_hint')}</p>
-  <label class="check"
-    ><input type="checkbox" bind:checked={form.allowPublic} /> {t('apiwidget.allow_public')}</label
-  >
+  <label class="check">
+    <input type="checkbox" bind:checked={form.allowPublic} />
+    {t('apiwidget.allow_public')}
+  </label>
   <p class="muted small">{t('apiwidget.allow_public_hint')}</p>
 
   <fieldset>
@@ -157,24 +153,29 @@
           placeholder={t('apiwidget.crit')}
           aria-label={t('apiwidget.crit')}
         />
-        <label class="check small"
-          ><input type="checkbox" bind:checked={x.below} /> {t('apiwidget.below')}</label
-        >
+        <label class="check small">
+          <input type="checkbox" bind:checked={x.below} />
+          {t('apiwidget.below')}
+        </label>
         <button
           class="btn btn-icon"
           type="button"
           aria-label={t('apiwidget.remove_value')}
           disabled={form.extractions.length === 1}
-          onclick={() => form.extractions.splice(i, 1)}>✕</button
+          onclick={() => form.extractions.splice(i, 1)}
         >
+          ✕
+        </button>
       </div>
     {/each}
     <button
       class="btn"
       type="button"
       disabled={form.extractions.length >= MAX_EXTRACTIONS}
-      onclick={() => form.extractions.push(emptyExtraction())}>{t('apiwidget.add_value')}</button
+      onclick={() => form.extractions.push(emptyExtraction())}
     >
+      {t('apiwidget.add_value')}
+    </button>
   </fieldset>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -198,9 +199,9 @@
     </section>
   {/if}
   <div class="actions">
-    <button class="btn" type="button" disabled={busy !== ''} onclick={test}
-      >{busy === 'test' ? t('apiwidget.testing') : t('apiwidget.test')}</button
-    >
+    <button class="btn" type="button" disabled={busy !== ''} onclick={test}>
+      {busy === 'test' ? t('apiwidget.testing') : t('apiwidget.test')}
+    </button>
     <button class="btn btn-primary" type="submit" disabled={busy !== ''}>{t('apiwidget.save')}</button>
     <button class="btn" type="button" onclick={oncancel}>{t('apiwidget.cancel')}</button>
   </div>

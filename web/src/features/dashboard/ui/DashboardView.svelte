@@ -710,32 +710,40 @@
        the resize handles of cards below it. -->
   {#if editingTab && active}
     <div class="edit-actions" role="toolbar" aria-label={t('dashboard.edit_actions')}>
-      <button class="btn btn-primary add" type="button" onclick={() => (dialog = { kind: 'add-widget' })}
-        >{t('dashboard.add_widget')}</button
-      >
+      <button class="btn btn-primary add" type="button" onclick={() => (dialog = { kind: 'add-widget' })}>
+        {t('dashboard.add_widget')}
+      </button>
       {#if active}
         {@const tab = active}
-        <button class="btn" type="button" onclick={() => openBackground(tab)}
-          >{t('dashboard.background_button')}</button
-        >
+        <button class="btn" type="button" onclick={() => openBackground(tab)}>
+          {t('dashboard.background_button')}
+        </button>
         <button
           class="btn"
           type="button"
           aria-pressed={tab.zoned}
           title={t('dashboard.zones_hint')}
-          onclick={() => toggleZones(tab)}>{t('dashboard.zones_button')}</button
+          onclick={() => toggleZones(tab)}
         >
+          {t('dashboard.zones_button')}
+        </button>
       {/if}
-      <button class="btn" type="button" disabled={!canUndo} onclick={undo} aria-keyshortcuts="Control+Z"
-        >↶ {t('dashboard.undo')}</button
+      <button class="btn" type="button" disabled={!canUndo} onclick={undo} aria-keyshortcuts="Control+Z">
+        ↶ {t('dashboard.undo')}
+      </button>
+      <button
+        class="btn"
+        type="button"
+        disabled={!canRedo}
+        onclick={redo}
+        aria-keyshortcuts="Control+Shift+Z"
       >
-      <button class="btn" type="button" disabled={!canRedo} onclick={redo} aria-keyshortcuts="Control+Shift+Z"
-        >↷ {t('dashboard.redo')}</button
-      >
+        ↷ {t('dashboard.redo')}
+      </button>
       {#if ondone}
-        <button class="btn btn-primary done" type="button" onclick={ondone} aria-keyshortcuts="Escape"
-          >✓ {t('dashboard.done')}</button
-        >
+        <button class="btn btn-primary done" type="button" onclick={ondone} aria-keyshortcuts="Escape">
+          ✓ {t('dashboard.done')}
+        </button>
       {/if}
     </div>
   {/if}
@@ -880,8 +888,10 @@
             onclick={() => {
               onedit();
               dialog = { kind: 'add-widget' };
-            }}>{t('dashboard.add_widget')}</button
+            }}
           >
+            {t('dashboard.add_widget')}
+          </button>
         {/if}
       </p>
     {/if}
@@ -908,13 +918,15 @@
         onclick={() => {
           detail = null;
           notify();
-        }}>{t('dashboard.notify_on_failure')}</button
+        }}
       >
+        {t('dashboard.notify_on_failure')}
+      </button>
     {/if}
     {#if mayEdit}
-      <button class="btn" type="button" onclick={() => editFromPanel(widget)}
-        >{t('dashboard.edit_widget')}</button
-      >
+      <button class="btn" type="button" onclick={() => editFromPanel(widget)}>
+        {t('dashboard.edit_widget')}
+      </button>
     {/if}
   {/snippet}
 {/if}
@@ -1003,9 +1015,9 @@
     <p>{t('dashboard.confirm_delete_tab', { name: tab.name })}</p>
     <div class="confirm-actions">
       <button class="btn" type="button" onclick={() => (dialog = null)}>{t('dashboard.cancel')}</button>
-      <button class="btn btn-danger" type="button" onclick={() => confirmDeleteTab(tab)}
-        >{t('dashboard.delete_tab')}</button
-      >
+      <button class="btn btn-danger" type="button" onclick={() => confirmDeleteTab(tab)}>
+        {t('dashboard.delete_tab')}
+      </button>
     </div>
   </Modal>
 {:else if dialog?.kind === 'settings'}

@@ -67,25 +67,26 @@
     <form onsubmit={submit}>
       <p class="muted">{t('services.discovery.hint')}</p>
       <CopySnippet code={labelExample} label={t('services.discovery.title')} />
-      <label class="check"
-        ><input type="checkbox" bind:checked={current.enabled} /> {t('services.discovery.enabled')}</label
-      >
+      <label class="check">
+        <input type="checkbox" bind:checked={current.enabled} />
+        {t('services.discovery.enabled')}
+      </label>
       <div class="row">
-        <label class="field"
-          ><span>{t('services.discovery.interval')}</span><input
+        <label class="field">
+          <span>{t('services.discovery.interval')}</span><input
             class="input"
             type="number"
             min={MIN_INTERVAL}
             max={MAX_INTERVAL}
             bind:value={current.intervalMinutes}
-          /></label
-        >
-        <label class="field"
-          ><span>{t('services.discovery.rule')}</span><select class="input" bind:value={current.rule}>
+          />
+        </label>
+        <label class="field">
+          <span>{t('services.discovery.rule')}</span><select class="input" bind:value={current.rule}>
             <option value="labels">{t('services.discovery.rule_labels')}</option>
             <option value="manual">{t('services.discovery.rule_manual')}</option>
-          </select></label
-        >
+          </select>
+        </label>
       </div>
       {#if current.lastSync}
         <p class="muted" role="status">
@@ -111,9 +112,9 @@
       {#if message}<p class="muted" role="status">{message}</p>{/if}
       <p>
         <button class="btn btn-primary" type="submit" disabled={busy}>{t('common.save')}</button>
-        <button class="btn" type="button" disabled={busy} onclick={syncNow}
-          >{t('services.discovery.sync_now')}</button
-        >
+        <button class="btn" type="button" disabled={busy} onclick={syncNow}>
+          {t('services.discovery.sync_now')}
+        </button>
       </p>
     </form>
   {/if}

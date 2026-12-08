@@ -35,20 +35,22 @@
       <span class="who">
         <strong>{describeSession(s)}</strong>
         {#if s.current}<span class="badge">{t('auth.this_device')}</span>{/if}
-        <br /><span class="muted small"
-          >{t('auth.last_active', {
+        <br /><span class="muted small">
+          {t('auth.last_active', {
             value: s.clientIp || t('auth.unknown_ip'),
             value2: s.lastSeenAt.toLocaleString(intlLocale()),
-          })}</span
-        >
+          })}
+        </span>
       </span>
       {#if !s.current}
         <button
           class="btn btn-icon"
           type="button"
           aria-label={t('auth.sign_out_this_session')}
-          onclick={() => run(() => auth.revokeSession(s.id))}>{t('auth.sign_out')}</button
+          onclick={() => run(() => auth.revokeSession(s.id))}
         >
+          {t('auth.sign_out')}
+        </button>
       {/if}
     </li>
   {/each}
@@ -61,8 +63,10 @@
       run(async () => {
         const n = await auth.revokeOtherSessions();
         message = `${n} other session(s) signed out.`;
-      })}>{t('auth.sign_out_all_other_sessions')}</button
+      })}
   >
+    {t('auth.sign_out_all_other_sessions')}
+  </button>
 {/if}
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 {#if message}<p class="muted">{message}</p>{/if}

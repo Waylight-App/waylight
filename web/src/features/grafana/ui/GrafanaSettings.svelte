@@ -41,15 +41,15 @@
 </script>
 
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('grafana.url')}</span><input
+  <label class="field">
+    <span>{t('grafana.url')}</span><input
       class="input"
       type="url"
       bind:value={url}
       placeholder="http://192.168.1.2:3000"
       required
-    /></label
-  >
+    />
+  </label>
   <label class="field">
     <span>{t('grafana.token', { value: hasToken ? t('common.keep_stored') : '' })}</span>
     <input
@@ -63,7 +63,7 @@
   <p class="muted">{t('grafana.token_hint')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

@@ -47,30 +47,30 @@
 </script>
 
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('adguard.provider')}</span><select class="input" bind:value={provider}>
+  <label class="field">
+    <span>{t('adguard.provider')}</span><select class="input" bind:value={provider}>
       {#each dnsProviders as p (p)}<option value={p}>{providerName(p)}</option>{/each}
-    </select></label
-  >
-  <label class="field"
-    ><span>{t('adguard.url', { name: providerName(provider) })}</span><input
+    </select>
+  </label>
+  <label class="field">
+    <span>{t('adguard.url', { name: providerName(provider) })}</span><input
       class="input"
       type="url"
       bind:value={url}
       placeholder={provider === 'pihole' ? 'http://192.168.1.2' : 'http://192.168.1.2:3000'}
       required
-    /></label
-  >
+    />
+  </label>
   <PlainHttpWarning {url} />
   {#if needsUsername(provider)}
-    <label class="field"
-      ><span>{t('adguard.username')}</span><input
+    <label class="field">
+      <span>{t('adguard.username')}</span><input
         class="input"
         bind:value={username}
         autocomplete="off"
         required
-      /></label
-    >
+      />
+    </label>
   {/if}
   <label class="field">
     <span>{t('adguard.password', { value: hasPassword ? t('common.keep_stored') : '' })}</span>
@@ -86,7 +86,7 @@
   <p class="muted">{t('adguard.the_password_is_stored_encrypted_and')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

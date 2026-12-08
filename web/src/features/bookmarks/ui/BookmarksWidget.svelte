@@ -101,8 +101,9 @@
         title={t('bookmarks.duplicates_only')}
         aria-label={t('bookmarks.duplicates_only')}
         onclick={() => (only = only === 'duplicates' ? '' : 'duplicates')}
-        ><Icon name="copy" size={16} /></button
       >
+        <Icon name="copy" size={16} />
+      </button>
     {/if}
     {#if anyBroken || only === 'broken'}
       <button
@@ -111,16 +112,20 @@
         aria-pressed={only === 'broken'}
         title={t('bookmarks.broken_only')}
         aria-label={t('bookmarks.broken_only')}
-        onclick={() => (only = only === 'broken' ? '' : 'broken')}><Icon name="warning" size={16} /></button
+        onclick={() => (only = only === 'broken' ? '' : 'broken')}
       >
+        <Icon name="warning" size={16} />
+      </button>
     {/if}
     {#if !headerAction.inHeader}
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('bookmarks.add_bookmark')}
-        onclick={() => (editing = 'new')}><Icon name="plus" size={16} /></button
+        onclick={() => (editing = 'new')}
       >
+        <Icon name="plus" size={16} />
+      </button>
     {/if}
   </div>
 {/if}
@@ -136,8 +141,8 @@
       {/if}
       <ListRow nowrap showValue={duplicates || !!problem || b.tags.length > 0}>
         <!-- The tile shows the site's icon; the initials under it show when there is none. -->
-        {#snippet lead()}<span class="tile" aria-hidden="true"
-            >{initials(b.title)}{#if icon}<img
+        {#snippet lead()}<span class="tile" aria-hidden="true">
+            {initials(b.title)}{#if icon}<img
                 src={icon}
                 alt=""
                 width="16"
@@ -145,8 +150,8 @@
                 loading="lazy"
                 referrerpolicy="no-referrer"
                 onerror={(e) => (e.currentTarget as HTMLImageElement).remove()}
-              />{/if}</span
-          >{/snippet}
+              />{/if}
+          </span>{/snippet}
         <a href={b.url} target="_blank" rel="noopener noreferrer" title={b.description || b.url}>
           <span class="title">{b.title}</span>
         </a>
@@ -159,8 +164,9 @@
               title={problem}
               aria-label={problem}
               role="img"
-              >{#if b.link.state === 'broken'}<Icon name="warning" size={16} />{:else}↪{/if}</span
-            >{/if}
+            >
+              {#if b.link.state === 'broken'}<Icon name="warning" size={16} />{:else}↪{/if}
+            </span>{/if}
         {/snippet}
         {#snippet trail()}
           {#if b.mine}
@@ -169,15 +175,19 @@
                 class="btn btn-icon"
                 type="button"
                 aria-label={t('bookmarks.edit', { title: b.title })}
-                onclick={() => (editing = b)}><Icon name="pencil" size={16} /></button
+                onclick={() => (editing = b)}
               >
+                <Icon name="pencil" size={16} />
+              </button>
               {#if duplicates}
                 <button
                   class="btn btn-icon"
                   type="button"
                   aria-label={t('bookmarks.delete_named', { title: b.title })}
-                  onclick={() => remove(b)}><Icon name="trash" size={16} /></button
+                  onclick={() => remove(b)}
                 >
+                  <Icon name="trash" size={16} />
+                </button>
               {/if}
             </span>
           {:else}
@@ -186,8 +196,10 @@
               class="shared"
               title={t('bookmarks.shared_with_you')}
               aria-label={t('bookmarks.shared_with_you')}
-              role="img"><Icon name="users" size={16} /></span
+              role="img"
             >
+              <Icon name="users" size={16} />
+            </span>
           {/if}
         {/snippet}
       </ListRow>
@@ -223,9 +235,9 @@
     {#if editing !== 'new'}
       {@const b = editing}
       <p>
-        <button class="btn btn-danger" type="button" onclick={() => remove(b)}
-          >{t('bookmarks.delete_bookmark')}</button
-        >
+        <button class="btn btn-danger" type="button" onclick={() => remove(b)}>
+          {t('bookmarks.delete_bookmark')}
+        </button>
       </p>
     {/if}
   </Modal>

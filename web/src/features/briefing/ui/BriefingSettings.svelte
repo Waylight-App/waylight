@@ -77,15 +77,19 @@
               type="button"
               aria-label={t('briefing.move_up', { name: sectionTitle(entry.kind) })}
               disabled={i === 0}
-              onclick={() => move(i, -1)}>↑</button
+              onclick={() => move(i, -1)}
             >
+              ↑
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('briefing.move_down', { name: sectionTitle(entry.kind) })}
               disabled={i === form.layout.length - 1}
-              onclick={() => move(i, 1)}>↓</button
+              onclick={() => move(i, 1)}
             >
+              ↓
+            </button>
           </li>
         {/each}
       </ol>
@@ -95,43 +99,29 @@
       <legend>{t('briefing.location')}</legend>
       <p class="muted small">{t('briefing.location_hint')}</p>
       <div class="row">
-        <label class="inline"
-          >{t('briefing.lat')}
-          <input
-            class="input num"
-            type="number"
-            step="0.0001"
-            min="-90"
-            max="90"
-            bind:value={form.lat}
-          /></label
-        >
-        <label class="inline"
-          >{t('briefing.lon')}
-          <input
-            class="input num"
-            type="number"
-            step="0.0001"
-            min="-180"
-            max="180"
-            bind:value={form.lon}
-          /></label
-        >
+        <label class="inline">
+          {t('briefing.lat')}
+          <input class="input num" type="number" step="0.0001" min="-90" max="90" bind:value={form.lat} />
+        </label>
+        <label class="inline">
+          {t('briefing.lon')}
+          <input class="input num" type="number" step="0.0001" min="-180" max="180" bind:value={form.lon} />
+        </label>
       </div>
     </fieldset>
 
     <fieldset disabled={!canPush}>
       <legend>{t('briefing.push')}</legend>
       {#if !canPush}<p class="muted small">{t('briefing.push_needs_notifications')}</p>{/if}
-      <label class="inline"
-        ><input type="checkbox" bind:checked={form.pushOn} />
+      <label class="inline">
+        <input type="checkbox" bind:checked={form.pushOn} />
         {t('briefing.push_enable')}
-        <input class="input" type="time" bind:value={form.pushAt} required /></label
-      >
+        <input class="input" type="time" bind:value={form.pushAt} required />
+      </label>
       <div class="row" role="group" aria-label={t('briefing.push_days')}>
         {#each weekdays as d (d)}
-          <label
-            ><input
+          <label>
+            <input
               type="checkbox"
               checked={form.pushDays.includes(d)}
               onchange={(e) =>
@@ -140,14 +130,15 @@
                   ? [...form.pushDays, d]
                   : form.pushDays.filter((x) => x !== d))}
             />
-            {dayName(d)}</label
-          >
+            {dayName(d)}
+          </label>
         {/each}
       </div>
       <p class="muted small">{t('briefing.push_days_hint')}</p>
-      <label class="inline"
-        ><input type="checkbox" bind:checked={form.skipEmpty} /> {t('briefing.skip_empty')}</label
-      >
+      <label class="inline">
+        <input type="checkbox" bind:checked={form.skipEmpty} />
+        {t('briefing.skip_empty')}
+      </label>
     </fieldset>
 
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -159,8 +150,10 @@
           class="btn"
           type="button"
           disabled={busy}
-          onclick={() => run(() => briefing.sendNow(), t('briefing.sent'))}>{t('briefing.send_now')}</button
+          onclick={() => run(() => briefing.sendNow(), t('briefing.sent'))}
         >
+          {t('briefing.send_now')}
+        </button>
       {/if}
     </p>
   </form>

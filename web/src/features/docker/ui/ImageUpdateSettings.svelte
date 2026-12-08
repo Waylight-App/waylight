@@ -58,8 +58,10 @@
 <form onsubmit={submit}>
   <p class="muted">{t('docker_updates.hint')}</p>
   <label class="check"><input type="checkbox" bind:checked={enabled} /> {t('docker_updates.enabled')}</label>
-  <label class="check"><input type="checkbox" bind:checked={semverTags} /> {t('docker_updates.semver')}</label
-  >
+  <label class="check">
+    <input type="checkbox" bind:checked={semverTags} />
+    {t('docker_updates.semver')}
+  </label>
   <fieldset>
     <legend>{t('docker_updates.registries')}</legend>
     {#each registries as r, i (i)}
@@ -88,8 +90,10 @@
           class="btn btn-icon"
           type="button"
           aria-label={t('docker_updates.remove_registry', { host: r.host })}
-          onclick={() => (registries = registries.filter((_, j) => j !== i))}>×</button
+          onclick={() => (registries = registries.filter((_, j) => j !== i))}
         >
+          ×
+        </button>
       </div>
     {/each}
     <button
@@ -97,8 +101,9 @@
       type="button"
       onclick={() =>
         (registries = [...registries, { host: '', username: '', password: '', hasPassword: false }])}
-      >{t('docker_updates.add_registry')}</button
     >
+      {t('docker_updates.add_registry')}
+    </button>
   </fieldset>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
@@ -117,9 +122,9 @@
             ? ` · ${t('docker.newer_tag', { tag: img.newerTag })}`
             : ''}
         </span>
-        {#if img.releaseUrl}<a href={img.releaseUrl} target="_blank" rel="noopener noreferrer"
-            >{t('docker_updates.release_notes')}</a
-          >{/if}
+        {#if img.releaseUrl}<a href={img.releaseUrl} target="_blank" rel="noopener noreferrer">
+            {t('docker_updates.release_notes')}
+          </a>{/if}
         {#if img.error}<span class="error">{img.error}</span>{/if}
       </li>
     {:else}

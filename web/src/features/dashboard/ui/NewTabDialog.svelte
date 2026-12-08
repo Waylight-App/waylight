@@ -111,46 +111,48 @@
         <legend>{t('dashboard.start_from')}</legend>
         <label><input type="radio" bind:group={templateId} value="" /> {t('dashboard.empty_tab')}</label>
         {#each builtins as tpl (tpl.id)}
-          <label
-            ><input type="radio" bind:group={templateId} value={BUILTIN + tpl.id} />
+          <label>
+            <input type="radio" bind:group={templateId} value={BUILTIN + tpl.id} />
             {builtinTitle(tpl)}
-            <span class="muted">{t('dashboard.widgets', { widgets: tpl.widgets.length })}</span></label
-          >
+            <span class="muted">{t('dashboard.widgets', { widgets: tpl.widgets.length })}</span>
+          </label>
         {/each}
         {#each templates as tpl (tpl.id)}
           <div class="tpl">
-            <label
-              ><input type="radio" bind:group={templateId} value={tpl.id} />
-              {tpl.name} <span class="muted">{t('dashboard.widgets', { widgets: tpl.widgets })}</span></label
-            >
+            <label>
+              <input type="radio" bind:group={templateId} value={tpl.id} />
+              {tpl.name} <span class="muted">{t('dashboard.widgets', { widgets: tpl.widgets })}</span>
+            </label>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('dashboard.delete_template', { name: tpl.name })}
-              onclick={() => remove(tpl)}>✕</button
+              onclick={() => remove(tpl)}
             >
+              ✕
+            </button>
           </div>
         {/each}
       </fieldset>
     {/if}
     {#if needsShare}
-      <label class="field"
-        ><span>{t('sharing.template_share')}</span>
+      <label class="field">
+        <span>{t('sharing.template_share')}</span>
         <select class="input" bind:value={share}>
           {#each groups as g (g.id)}
             <option value={groupVisibility(g.id)}>{t('sharing.group', { name: g.name })}</option>
           {/each}
           <option value="everyone">{t('sharing.everyone')}</option>
-        </select></label
-      >
+        </select>
+      </label>
       {#if calendars.length}
-        <label class="field"
-          ><span>{t('sharing.template_calendar')}</span>
+        <label class="field">
+          <span>{t('sharing.template_calendar')}</span>
           <select class="input" bind:value={calendar}>
             <option value="">{t('sharing.template_no_calendar')}</option>
             {#each calendars as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-          </select></label
-        >
+          </select>
+        </label>
       {:else}
         <p class="muted">{t('sharing.template_calendar_hint')}</p>
       {/if}

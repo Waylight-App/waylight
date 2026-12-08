@@ -125,15 +125,15 @@
 
 <form onsubmit={add}>
   <!-- The short placeholder keeps the field on one line; the date syntax stays in the title. -->
-  <span class="add"
-    ><Icon name="plus" size={16} /><input
+  <span class="add">
+    <Icon name="plus" size={16} /><input
       class="input"
       bind:value={text}
       placeholder={t('todos.add_short')}
       title={t('todos.add_a_to_do_2026_12')}
       aria-label={t('todos.new_to_do')}
-    /></span
-  >
+    />
+  </span>
 </form>
 {#if error}<p class="error">{error}</p>{/if}
 <ul class="list">
@@ -149,8 +149,10 @@
           <span
             class="due"
             class:hot={!todo.overdue && isDueToday(todo.due, new Date())}
-            class:late={todo.overdue}>{label}</span
+            class:late={todo.overdue}
           >
+            {label}
+          </span>
         {/if}
       {/snippet}
       {#snippet trail()}
@@ -167,14 +169,18 @@
             class="btn btn-icon"
             type="button"
             aria-label={t('todos.edit', { title: todo.title })}
-            onclick={() => (editing = todo)}><Icon name="pencil" size={16} /></button
+            onclick={() => (editing = todo)}
           >
+            <Icon name="pencil" size={16} />
+          </button>
           <button
             class="btn btn-icon"
             type="button"
             aria-label={t('todos.delete', { title: todo.title })}
-            onclick={() => remove(todo)}><Icon name="trash" size={16} /></button
+            onclick={() => remove(todo)}
           >
+            <Icon name="trash" size={16} />
+          </button>
         </span>
       {/snippet}
     </ListRow>
@@ -192,9 +198,9 @@
   />
 {/if}
 {#if hasDone}
-  <button class="btn btn-icon muted" type="button" onclick={() => void clearCompleted()}
-    >{t('todos.clear_completed')}</button
-  >
+  <button class="btn btn-icon muted" type="button" onclick={() => void clearCompleted()}>
+    {t('todos.clear_completed')}
+  </button>
 {/if}
 
 <style>

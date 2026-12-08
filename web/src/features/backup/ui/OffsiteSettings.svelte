@@ -120,9 +120,9 @@
   <div class="actions">
     <button class="btn btn-primary" type="submit" disabled={busy}>{t('common.test_save')}</button>
     <button class="btn" type="button" disabled={busy} onclick={test}>{t('backup.test_connection')}</button>
-    {#if configured}<button class="btn" type="button" disabled={busy} onclick={disable}
-        >{t('backup.disable_offsite')}</button
-      >{/if}
+    {#if configured}<button class="btn" type="button" disabled={busy} onclick={disable}>
+        {t('backup.disable_offsite')}
+      </button>{/if}
   </div>
 </form>
 

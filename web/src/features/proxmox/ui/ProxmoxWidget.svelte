@@ -91,11 +91,9 @@
     <section class="node">
       <h4>
         <StatusDot level={n.online ? 'ok' : 'failed'} />{n.name}
-        <small class="muted"
-          >{n.online
-            ? t('proxmox.uptime', { value: formatUptime(n.uptimeSeconds) })
-            : t('proxmox.offline')}</small
-        >
+        <small class="muted">
+          {n.online ? t('proxmox.uptime', { value: formatUptime(n.uptimeSeconds) }) : t('proxmox.offline')}
+        </small>
       </h4>
       {#if n.online}
         <Meter label={t('proxmox.cpu', { cpus: n.cpus })} percent={n.cpuPercent} />
@@ -124,9 +122,9 @@
           <span class="muted">{g.id}</span>
           {g.name}
           {#snippet value()}
-            <span class="small"
-              >{g.status === 'running' ? formatUptime(g.uptimeSeconds) : statusLabel(g.status)}</span
-            >
+            <span class="small">
+              {g.status === 'running' ? formatUptime(g.uptimeSeconds) : statusLabel(g.status)}
+            </span>
           {/snippet}
           {#snippet trail()}
             {#if action}
@@ -137,8 +135,9 @@
                 disabled={busy !== null}
                 onclick={() => act(g)}
                 aria-label={t(action === 'start' ? 'proxmox.start' : 'proxmox.shutdown', { name: g.name })}
-                >{#if busy === g.id}…{:else}<Icon name="power" size={16} />{/if}</button
               >
+                {#if busy === g.id}…{:else}<Icon name="power" size={16} />{/if}
+              </button>
             {/if}
           {/snippet}
         </ListRow>

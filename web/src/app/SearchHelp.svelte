@@ -38,8 +38,10 @@
                   type="button"
                   class="example"
                   onmousedown={(ev) => ev.preventDefault()}
-                  onclick={() => onpick(example)}>{example}</button
+                  onclick={() => onpick(example)}
                 >
+                  {example}
+                </button>
               {/each}
             </span>
           </li>

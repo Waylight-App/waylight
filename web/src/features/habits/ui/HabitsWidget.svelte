@@ -93,16 +93,18 @@
         class:done={h.doneToday}
         type="button"
         onclick={() => (editing = h)}
-        title={t('habits.edit')}>{h.name}</button
+        title={t('habits.edit')}
       >
+        {h.name}
+      </button>
       {#snippet sub()}
-        <span class="streak" title={t('habits.streak_title', { best: h.best })}
-          >{h.current === 1
+        <span class="streak" title={t('habits.streak_title', { best: h.best })}>
+          {h.current === 1
             ? t('habits.streak_one')
             : h.current > 1
               ? t('habits.streak', { n: h.current })
-              : t('habits.no_streak')}</span
-        >
+              : t('habits.no_streak')}
+        </span>
       {/snippet}
       {#snippet value()}
         <!-- The last 7 days as squares; a wide tile shows all four weeks. -->

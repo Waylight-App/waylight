@@ -59,15 +59,15 @@
 <h4>{t('transfer.foreign_title')}</h4>
 <p class="muted">{t('transfer.foreign_intro')}</p>
 <div class="row">
-  <label class="field"
-    ><span>{t('transfer.foreign_format')}</span><select
+  <label class="field">
+    <span>{t('transfer.foreign_format')}</span><select
       class="input"
       bind:value={format}
       onchange={() => ((preview = null), (files = []))}
     >
       {#each FOREIGN_FORMATS as f (f)}<option value={f}>{t(`transfer.foreign_${f}`)}</option>{/each}
-    </select></label
-  >
+    </select>
+  </label>
   <label class="btn file">
     {busy ? t('common.importing') : t('transfer.foreign_choose')}
     <input
@@ -107,9 +107,9 @@
         <pre>{preview.yaml}</pre>
       </details>
     {/if}
-    <button class="btn btn-primary" type="button" onclick={apply} disabled={busy || !addsAnything(s)}
-      >{t('transfer.foreign_apply')}</button
-    >
+    <button class="btn btn-primary" type="button" onclick={apply} disabled={busy || !addsAnything(s)}>
+      {t('transfer.foreign_apply')}
+    </button>
   </div>
 {/if}
 {#if error}<p class="error" role="alert">{error}</p>{/if}

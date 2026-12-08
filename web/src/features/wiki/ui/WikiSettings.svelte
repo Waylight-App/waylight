@@ -70,8 +70,10 @@
           class="btn"
           type="button"
           disabled={busy}
-          onclick={() => act(() => wiki.test(w.id), t('wiki.test_ok'))}>{t('wiki.test')}</button
+          onclick={() => act(() => wiki.test(w.id), t('wiki.test_ok'))}
         >
+          {t('wiki.test')}
+        </button>
         <button
           class="btn"
           type="button"
@@ -80,8 +82,10 @@
               id: w.id,
               form: { name: w.name, kind: w.kind, url: w.url, token: '' },
               hasToken: w.hasToken,
-            })}>{t('common.edit')}</button
+            })}
         >
+          {t('common.edit')}
+        </button>
         <button class="btn btn-danger" type="button" onclick={() => remove(w)}>{t('wiki.delete')}</button>
       </span>
     </li>
@@ -92,38 +96,38 @@
 
 {#if editing}
   <form class="editor" onsubmit={save}>
-    <label class="field"
-      ><span>{t('wiki.name')}</span><input
+    <label class="field">
+      <span>{t('wiki.name')}</span><input
         class="input"
         bind:value={editing.form.name}
         required
         maxlength="60"
-      /></label
-    >
-    <label class="field"
-      ><span>{t('wiki.kind')}</span><select class="input" bind:value={editing.form.kind}>
+      />
+    </label>
+    <label class="field">
+      <span>{t('wiki.kind')}</span><select class="input" bind:value={editing.form.kind}>
         {#each WIKI_KINDS as k (k)}<option value={k}>{WIKI_KIND_NAMES[k]}</option>{/each}
-      </select></label
-    >
-    <label class="field"
-      ><span>{t('wiki.url')}</span><input
+      </select>
+    </label>
+    <label class="field">
+      <span>{t('wiki.url')}</span><input
         class="input"
         type="url"
         bind:value={editing.form.url}
         required
         placeholder="https://wiki.example.org"
-      /></label
-    >
-    <label class="field"
-      ><span>{t('wiki.token')}</span><input
+      />
+    </label>
+    <label class="field">
+      <span>{t('wiki.token')}</span><input
         class="input"
         type="password"
         autocomplete="off"
         bind:value={editing.form.token}
         required={!editing.hasToken}
         placeholder={editing.hasToken ? t('wiki.token_stored') : ''}
-      /></label
-    >
+      />
+    </label>
     <p class="muted small">{t(TOKEN_HINT[editing.form.kind])}</p>
     <p class="actions">
       <button class="btn btn-primary" type="submit" disabled={busy}>{t('common.save')}</button>
@@ -132,9 +136,13 @@
   </form>
 {:else}
   <p>
-    <button class="btn" type="button" onclick={() => (editing = { id: null, form: empty(), hasToken: false })}
-      >+ {t('wiki.add')}</button
+    <button
+      class="btn"
+      type="button"
+      onclick={() => (editing = { id: null, form: empty(), hasToken: false })}
     >
+      + {t('wiki.add')}
+    </button>
   </p>
 {/if}
 {#if error}<p class="error" role="alert">{error}</p>{/if}

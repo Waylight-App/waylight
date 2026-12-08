@@ -85,8 +85,11 @@
             class="cert"
             title={t('services.tls_certificate_expires', {
               value: s.certExpiresAt?.toLocaleDateString(intlLocale()) ?? '',
-            })}><Icon name="lock" size={12} /> {days}d</span
+            })}
           >
+            <Icon name="lock" size={12} />
+            {days}d
+          </span>
         {/if}
         <StatusDot
           level={serviceLevel(s.state)}
@@ -101,8 +104,10 @@
           type="button"
           title={t('services.wake_up_wake_on_lan')}
           aria-label={t('services.wake_up', { name: s.name })}
-          onclick={() => wake(s)}>⏻</button
+          onclick={() => wake(s)}
         >
+          ⏻
+        </button>
       {/if}
     </li>
   {/each}

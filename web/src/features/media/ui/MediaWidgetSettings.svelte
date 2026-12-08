@@ -22,12 +22,14 @@
   }}
 >
   <ConnectionSelect services={['jellyfin', 'plex']} load={connections} bind:value={form.connectionId} />
-  <label class="check"
-    ><input type="checkbox" bind:checked={form.showSessions} /> {t('media.now_playing')}</label
-  >
-  <label class="check"
-    ><input type="checkbox" bind:checked={form.showRecent} /> {t('media.recently_added')}</label
-  >
+  <label class="check">
+    <input type="checkbox" bind:checked={form.showSessions} />
+    {t('media.now_playing')}
+  </label>
+  <label class="check">
+    <input type="checkbox" bind:checked={form.showRecent} />
+    {t('media.recently_added')}
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>
 
