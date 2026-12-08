@@ -5,6 +5,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"time"
 
 	"waylight/internal/modules/transfer/domain"
 	"waylight/internal/modules/transfer/usecase"
@@ -18,6 +19,10 @@ type ForeignHandlers struct{ uc usecase.Importer }
 // NewForeignHandlers returns the handlers.
 func NewForeignHandlers(uc usecase.Importer) *ForeignHandlers { return &ForeignHandlers{uc: uc} }
 
+// uploadTimeout replaces the server's request timeouts for this route: a
+// backup of many megabytes takes longer than those on a slow connection.
+const uploadTimeout = 5 * time.Minute
+
 // Import handles POST /api/transfer/import/{format}: the files as
 // multipart parts named "file"; ?apply=true applies the result, otherwise
 // it is only a preview.
@@ -26,6 +31,12 @@ func (h *ForeignHandlers) Import(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "Send the files as multipart/form-data.")
 		return
 	}
+	// The write deadline runs from the request headers on, so it has to
+	// move too. A writer without deadlines keeps the server's.
+	rc := http.NewResponseController(w)
+	deadline := time.Now().Add(uploadTimeout)
+	_ = rc.SetReadDeadline(deadline)
+	_ = rc.SetWriteDeadline(deadline)
 	limit := domain.UploadLimit(r.PathValue("format"))
 	tooLargeErr := kernel.NewValidationErrorf("file", "The files are larger than {limit} MB together.", "limit", limit>>20)
 	r.Body = http.MaxBytesReader(w, r.Body, limit)
@@ -34,19 +45,22 @@ func (h *ForeignHandlers) Import(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusBadRequest, "bad_request", "Invalid form data.")
 		return
 	}
+	failed := func(err error) {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			httpapi.WriteDomainError(w, r, tooLargeErr)
+			return
+		}
+		httpapi.WriteError(w, http.StatusBadRequest, "bad_request", "Invalid form data.")
+	}
 	files := map[string][]byte{}
 	for {
 		part, err := mr.NextPart()
 		if errors.Is(err, io.EOF) {
 			break
 		}
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			httpapi.WriteDomainError(w, r, tooLargeErr)
-			return
-		}
 		if err != nil {
-			httpapi.WriteError(w, http.StatusBadRequest, "bad_request", "Invalid form data.")
+			failed(err)
 			return
 		}
 		if part.FormName() != "file" {
@@ -54,7 +68,7 @@ func (h *ForeignHandlers) Import(w http.ResponseWriter, r *http.Request) {
 		}
 		data, err := io.ReadAll(part)
 		if err != nil {
-			httpapi.WriteDomainError(w, r, tooLargeErr)
+			failed(err)
 			return
 		}
 		files[part.FileName()] = data

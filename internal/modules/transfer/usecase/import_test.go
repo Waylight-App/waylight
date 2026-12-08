@@ -74,3 +74,12 @@ func TestImporterKeepsReferencesLiteral(t *testing.T) {
 		t.Fatalf("name: %v", got)
 	}
 }
+
+func TestImporterListsNotesFirst(t *testing.T) {
+	plan := domain.ImportPlan{Source: "Homarr", Notes: []string{"summary"}, Warnings: make([]string, 200)}
+	uc := NewImporter(map[string]ImportSource{"homarr": planSource{plan}}, &fakeConfig{}, &genericCodec{}, func(string) bool { return true })
+	out, err := uc.Import(context.Background(), "homarr", nil, false)
+	if err != nil || len(out.Summary.Warnings) == 0 || out.Summary.Warnings[0] != "summary" {
+		t.Fatalf("%v %v", out.Summary.Warnings, err)
+	}
+}

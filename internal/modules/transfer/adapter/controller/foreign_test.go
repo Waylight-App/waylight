@@ -6,7 +6,9 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"waylight/internal/modules/transfer/domain"
 	"waylight/internal/modules/transfer/usecase"
@@ -44,5 +46,31 @@ func TestForeignImportLimitsUploads(t *testing.T) {
 		if rec.Code != c.want {
 			t.Errorf("%s with %d bytes: got %d, want %d", c.format, c.size, rec.Code, c.want)
 		}
+	}
+}
+
+type deadlineRecorder struct {
+	*httptest.ResponseRecorder
+	read, write time.Time
+}
+
+func (d *deadlineRecorder) SetReadDeadline(t time.Time) error  { d.read = t; return nil }
+func (d *deadlineRecorder) SetWriteDeadline(t time.Time) error { d.write = t; return nil }
+
+// A broken upload is not a large one, and the upload gets more time than the
+// server allows other requests.
+func TestForeignImportBrokenUpload(t *testing.T) {
+	body := "--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\n\r\ncut off"
+	req := httptest.NewRequest(http.MethodPost, "/api/transfer/import/homarr", strings.NewReader(body))
+	req.SetPathValue("format", "homarr")
+	req.Header.Set("Content-Type", "multipart/form-data; boundary=b")
+	rec := &deadlineRecorder{ResponseRecorder: httptest.NewRecorder()}
+	start := time.Now()
+	NewForeignHandlers(fakeImporter{}).Import(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("got %d %s", rec.Code, rec.Body)
+	}
+	if rec.read.Before(start.Add(uploadTimeout)) || rec.write.Before(start.Add(uploadTimeout)) {
+		t.Fatalf("deadlines: %v %v", rec.read, rec.write)
 	}
 }

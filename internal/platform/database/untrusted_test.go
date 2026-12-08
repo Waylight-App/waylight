@@ -43,7 +43,7 @@ func TestReadUntrusted(t *testing.T) {
 			t.Error("the copy must be read-only")
 		}
 		var long string
-		err := c.QueryRowContext(ctx, "SELECT hex(zeroblob(?))", maxUntrustedValueBytes).Scan(&long)
+		err := c.QueryRowContext(ctx, "SELECT hex(zeroblob(?))", minUntrustedValueBytes).Scan(&long)
 		if err == nil || !strings.Contains(err.Error(), "too big") {
 			t.Errorf("values must be bounded: %v", err)
 		}

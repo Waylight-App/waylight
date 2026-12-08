@@ -80,8 +80,8 @@ func TestBounded(t *testing.T) {
 		links[i] = ImportLink{URL: fmt.Sprintf("https://example.org/%d", i)}
 	}
 	p = ImportPlan{Folders: []ImportFolder{{Name: "A", Links: links}, {Name: "B", Links: links}}}.Bounded()
-	if len(p.Folders) != 1 || len(p.Folders[0].Links) != MaxImportLinks || len(p.Warnings) != 1 {
-		t.Fatalf("link limit: %d folders, %v", len(p.Folders), p.Warnings)
+	if len(p.Folders) != 1 || len(p.Folders[0].Links) != MaxImportLinks || len(p.Notes) != 1 {
+		t.Fatalf("link limit: %d folders, %v", len(p.Folders), p.Notes)
 	}
 }
 
@@ -89,5 +89,16 @@ func TestCapWarnings(t *testing.T) {
 	got := CapWarnings(make([]string, maxImportWarnings+7))
 	if len(got) != maxImportWarnings+1 || got[maxImportWarnings] != "7 more notes are not listed." {
 		t.Fatalf("%d %q", len(got), got[len(got)-1])
+	}
+}
+
+// An address that is not changed stays as written, so that importing again
+// finds it.
+func TestBoundedKeepsAddresses(t *testing.T) {
+	for _, raw := range []string{"HTTPS://Example.org/Küche?q=a b", "http://example.org/%7e"} {
+		p := ImportPlan{Tiles: []ImportTile{{Name: "A", URL: " " + raw}}}.Bounded()
+		if len(p.Tiles) != 1 || p.Tiles[0].URL != raw {
+			t.Errorf("%q: %+v %v", raw, p.Tiles, p.Warnings)
+		}
 	}
 }

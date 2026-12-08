@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"database/sql"
 	"errors"
 	"os"
 	"path/filepath"
@@ -84,16 +85,17 @@ func TestHomarrBackup(t *testing.T) {
 	if len(p.Widgets) != 2 || p.Widgets[0].Kind != "clock" || p.Widgets[1].Config["label"] != "Berlin" {
 		t.Fatalf("widgets: %+v", p.Widgets)
 	}
-	if len(p.Folders) != 1 || p.Folders[0].Name != "Reading" || len(p.Folders[0].Links) != 1 {
+	if len(p.Folders) != 1 || p.Folders[0].Name != "Reading" || len(p.Folders[0].Links) != 1 || p.Folders[0].Links[0].Title != "docs.example.org" {
 		t.Fatalf("folders: %+v", p.Folders)
 	}
+	all := domain.ImportPlan{Warnings: append(p.Notes, p.Warnings...)}
 	for _, want := range []string{"No link skipped", "Script skipped", "ftp://files.example.org skipped", "weather skipped",
 		"downloads skipped (2)", "bookmarks skipped: its settings", "Integrations and their credentials", "/api/user-medias/m1"} {
-		if !hasWarning(p, want) {
-			t.Errorf("missing warning %q in %v", want, p.Warnings)
+		if !hasWarning(all, want) {
+			t.Errorf("missing warning %q in %v", want, all.Warnings)
 		}
 	}
-	if strings.Contains(strings.Join(p.Warnings, " "), "sample-key") {
+	if strings.Contains(strings.Join(all.Warnings, " "), "sample-key") {
 		t.Error("metadata.json must not be read")
 	}
 }
@@ -105,8 +107,55 @@ func TestHomarrBackupLimitsEntries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := p.Bounded(); len(b.Tiles) != domain.MaxImportTiles || !hasWarning(b, "Only the first 500 tiles") {
-		t.Fatalf("tiles: %d %v", len(b.Tiles), b.Warnings)
+	if b := p.Bounded(); len(b.Tiles) != domain.MaxImportTiles || !strings.Contains(strings.Join(b.Notes, " "), "Only the first 500 tiles") {
+		t.Fatalf("tiles: %d %v", len(b.Tiles), b.Notes)
+	}
+}
+
+// Apps that cannot become tiles must not use up the limit of the tiles.
+func TestHomarrBackupCountsUsableApps(t *testing.T) {
+	db := homarrDB(t, fixture(t, "schema.sql"), `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i < 600)
+		INSERT INTO app (id, name, icon_url, href) SELECT 'x'||i, 'A '||i, '', NULL FROM n`,
+		`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i < 501)
+		INSERT INTO app (id, name, icon_url, href) SELECT 'a'||i, 'B '||i, '', 'https://example.org/'||i FROM n`)
+	p, err := homarr.Parse(context.Background(), archive(t, map[string][]byte{"db.sqlite": db}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := p.Bounded()
+	notes := strings.Join(b.Notes, " ")
+	if len(b.Tiles) != domain.MaxImportTiles || len(b.Warnings) != maxNamedApps ||
+		!strings.Contains(notes, "Only the first 500 tiles") || !strings.Contains(notes, "600 apps without") {
+		t.Fatalf("%d tiles, %d warnings, %s", len(b.Tiles), len(b.Warnings), notes)
+	}
+}
+
+func TestHomarrBackupReadsLargeRows(t *testing.T) {
+	db := homarrDB(t, fixture(t, "schema.sql"),
+		`INSERT INTO app (id, name, icon_url, href) VALUES ('a', 'Big icon', 'data:image/png;base64,' || hex(zeroblob(600000)), 'https://example.org')`,
+		`INSERT INTO item (id, board_id, kind, options) VALUES ('i', 'b', 'bookmarks', '{"json": {"title": "' || hex(zeroblob(40000)) || '"}}')`,
+		`INSERT INTO item (id, board_id, kind, options) VALUES ('j', 'b', 'bookmarks', '{"json": {"items": ["url:ftp://me:hunter2@files.example.org"]}}')`)
+	p, err := homarr.Parse(context.Background(), archive(t, map[string][]byte{"db.sqlite": db}))
+	if err != nil || len(p.Tiles) != 1 {
+		t.Fatalf("%+v %v", p.Tiles, err)
+	}
+	if !hasWarning(p, "settings are too large") || !hasWarning(p, "ftp://files.example.org skipped") || hasWarning(p, "hunter2") {
+		t.Fatalf("warnings: %v", p.Warnings)
+	}
+}
+
+// A failure that is not about the file must not be reported as a bad file.
+func TestHomarrBackupKeepsOtherErrors(t *testing.T) {
+	files := archive(t, map[string][]byte{"db.sqlite": homarrDB(t, fixture(t, "schema.sql"))})
+	broken := errors.New("no memory")
+	failing := Homarr{ReadDatabase: func(context.Context, []byte, func(*sql.Conn) error) error { return broken }}
+	if _, err := failing.Parse(context.Background(), files); !errors.Is(err, broken) || errors.Is(err, kernel.ErrInvalid) {
+		t.Fatalf("infrastructure: %v", err)
+	}
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := homarr.Parse(cancelled, files); !errors.Is(err, context.Canceled) || errors.Is(err, kernel.ErrInvalid) {
+		t.Fatalf("cancelled: %v", err)
 	}
 }
 

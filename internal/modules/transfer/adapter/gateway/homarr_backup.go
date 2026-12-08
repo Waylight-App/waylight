@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -29,6 +30,8 @@ const (
 	maxWidgetItems    = 200
 	maxOtherKinds     = 50
 	maxKindChars      = 40
+	// maxNamedApps is how many apps without a link are listed by name.
+	maxNamedApps = 50
 	// databaseTimeout stops a crafted database from keeping a request busy.
 	databaseTimeout = 10 * time.Second
 	// directBookmark marks a bookmark entry that is an address rather than
@@ -48,23 +51,30 @@ func (h Homarr) parseBackup(ctx context.Context, data []byte) (domain.ImportPlan
 	}
 	ctx, cancel := context.WithTimeout(ctx, databaseTimeout)
 	defer cancel()
-	plan := domain.ImportPlan{Source: "Homarr", Warnings: []string{
+	plan := domain.ImportPlan{Source: "Homarr", Notes: []string{
 		"Boards, sections and positions are not carried over; supported widgets go to one new tab.",
 		"Integrations and their credentials are not imported; connect services in the settings instead.",
 	}}
+	// Only what reading the content reports is the fault of the file.
+	var contentErr error
 	err = h.ReadDatabase(ctx, database, func(c *sql.Conn) error {
 		for _, read := range []func(context.Context, *sql.Conn, *domain.ImportPlan) error{requireTables, homarrApps, homarrWidgets, homarrOtherWidgets} {
-			if err := read(ctx, c, &plan); err != nil {
-				return err
+			if contentErr = read(ctx, c, &plan); contentErr != nil {
+				break
 			}
 		}
-		return nil
+		return contentErr
 	})
-	if err != nil {
-		// The driver's text would only describe the inside of the file.
-		return domain.ImportPlan{}, errNotBackup
+	switch {
+	case err == nil:
+		return plan, nil
+	case ctx.Err() != nil:
+		return domain.ImportPlan{}, fmt.Errorf("read Homarr backup: %w", ctx.Err())
+	case contentErr == nil:
+		return domain.ImportPlan{}, fmt.Errorf("read Homarr backup: %w", err)
 	}
-	return plan, nil
+	// The driver's text would only describe the inside of the file.
+	return domain.ImportPlan{}, errNotBackup
 }
 
 // backupDatabase reads the one member that is needed into memory. Member
@@ -149,23 +159,32 @@ func eachRow(ctx context.Context, c *sql.Conn, scan func(*sql.Rows) error, query
 }
 
 func homarrApps(ctx context.Context, c *sql.Conn, plan *domain.ImportPlan) error {
-	// One character and one row more than allowed, so that the plan can
-	// tell that something was cut off.
+	// One character more than allowed tells an address that was cut off.
 	const text = domain.MaxImportURLBytes + 1
-	return eachRow(ctx, c, func(rows *sql.Rows) error {
+	unusable := 0
+	// No LIMIT: apps without a usable link must not count against the
+	// number of tiles.
+	err := eachRow(ctx, c, func(rows *sql.Rows) error {
 		var name, description, icon, href string
 		if err := rows.Scan(&name, &description, &icon, &href); err != nil {
 			return err
 		}
-		if !isHTTP(href) {
-			plan.Warnings = append(plan.Warnings, fmt.Sprintf("App %s skipped: it has no http(s) link.", name))
-			return nil
+		switch {
+		case !isHTTP(href) || len(strings.TrimSpace(href)) > domain.MaxImportURLBytes:
+			if unusable++; unusable <= maxNamedApps {
+				plan.Warnings = append(plan.Warnings, fmt.Sprintf("App %s skipped: it has no http(s) link.", name))
+			}
+		case len(plan.Tiles) <= domain.MaxImportTiles: // one more, so that the plan reports the cut
+			plan.Tiles = append(plan.Tiles, domain.ImportTile{Name: name, URL: href, Icon: iconURL(icon, name, plan), Description: description})
 		}
-		plan.Tiles = append(plan.Tiles, domain.ImportTile{Name: name, URL: href, Icon: iconURL(icon, name, plan), Description: description})
 		return nil
 	}, `SELECT substr(coalesce(name, ''), 1, ?), substr(coalesce(description, ''), 1, ?),
 		substr(coalesce(icon_url, ''), 1, ?), substr(coalesce(href, ''), 1, ?)
-		FROM app ORDER BY name, id LIMIT ?`, text, text, text, text, domain.MaxImportTiles+1)
+		FROM app ORDER BY name, id`, text, text, text, text)
+	if unusable > maxNamedApps {
+		plan.Notes = append(plan.Notes, fmt.Sprintf("%d apps without an http(s) link are skipped.", unusable))
+	}
+	return err
 }
 
 // homarrOptions are the widget options that have a counterpart. Homarr
@@ -186,11 +205,16 @@ func homarrWidgets(ctx context.Context, c *sql.Conn, plan *domain.ImportPlan) er
 	n, clock, places := 0, false, map[[2]float64]bool{}
 	return eachRow(ctx, c, func(rows *sql.Rows) error {
 		var kind, raw string
-		if err := rows.Scan(&kind, &raw); err != nil {
+		var size int
+		if err := rows.Scan(&kind, &raw, &size); err != nil {
 			return err
 		}
 		if n++; n > maxWidgetItems {
-			plan.Warnings = append(plan.Warnings, fmt.Sprintf("Only the first %d clock, weather and bookmark widgets are read.", maxWidgetItems))
+			plan.Notes = append(plan.Notes, fmt.Sprintf("Only the first %d clock, weather and bookmark widgets are read.", maxWidgetItems))
+			return nil
+		}
+		if size > maxOptionsChars {
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf("Widget %s skipped: its settings are too large.", kind))
 			return nil
 		}
 		var o homarrOptions
@@ -218,7 +242,7 @@ func homarrWidgets(ctx context.Context, c *sql.Conn, plan *domain.ImportPlan) er
 			homarrBookmarks(o.JSON.Title, o.JSON.Items, plan)
 		}
 		return nil
-	}, `SELECT kind, substr(coalesce(options, ''), 1, ?) FROM item
+	}, `SELECT kind, substr(coalesce(options, ''), 1, ?), length(coalesce(options, '')) FROM item
 		WHERE kind IN ('clock', 'weather', 'bookmarks') ORDER BY id LIMIT ?`, maxOptionsChars, maxWidgetItems+1)
 }
 
@@ -231,14 +255,23 @@ func homarrBookmarks(title string, entries []string, plan *domain.ImportPlan) {
 		switch {
 		case !direct:
 		case !isHTTP(link):
-			plan.Warnings = append(plan.Warnings, fmt.Sprintf("Bookmark %s skipped: it has no http(s) link.", link))
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf("Bookmark %s skipped: it has no http(s) link.", withoutUser(link)))
 		case len(folder.Links) <= domain.MaxImportLinks:
-			folder.Links = append(folder.Links, domain.ImportLink{URL: link})
+			folder.Links = append(folder.Links, domain.ImportLink{Title: hostOf(link), URL: link})
 		}
 	}
 	if len(folder.Links) > 0 {
 		plan.Folders = append(plan.Folders, folder)
 	}
+}
+
+// hostOf labels a bookmark that has no title of its own, as Homarr does.
+func hostOf(link string) string {
+	u, err := url.Parse(strings.TrimSpace(link))
+	if err != nil {
+		return ""
+	}
+	return u.Hostname()
 }
 
 func homarrOtherWidgets(ctx context.Context, c *sql.Conn, plan *domain.ImportPlan) error {
@@ -248,7 +281,7 @@ func homarrOtherWidgets(ctx context.Context, c *sql.Conn, plan *domain.ImportPla
 		if err := rows.Scan(&kind, &n); err != nil {
 			return err
 		}
-		plan.Warnings = append(plan.Warnings, fmt.Sprintf("Widget %s skipped (%d): Waylight has no counterpart.", kind, n))
+		plan.Notes = append(plan.Notes, fmt.Sprintf("Widget %s skipped (%d): Waylight has no counterpart.", kind, n))
 		return nil
 	}, `SELECT substr(coalesce(kind, ''), 1, ?), count(*) FROM item
 		WHERE kind NOT IN ('app', 'clock', 'weather', 'bookmarks') GROUP BY 1 ORDER BY 1 LIMIT ?`, maxKindChars, maxOtherKinds)

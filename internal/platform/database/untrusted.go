@@ -11,9 +11,8 @@ import (
 	sqlite3 "modernc.org/sqlite/lib"
 )
 
-// maxUntrustedValueBytes bounds a single value of a foreign database, so a
-// crafted schema cannot make a query allocate without limit.
-const maxUntrustedValueBytes = 1 << 20
+// minUntrustedValueBytes is the smallest bound on a single value or row.
+const minUntrustedValueBytes = 1 << 20
 
 // Offsets of the write and read version in the SQLite file header; 2 means
 // write-ahead logging, which a database held in memory cannot use.
@@ -40,7 +39,9 @@ func ReadUntrusted(ctx context.Context, data []byte, read func(*sql.Conn) error)
 		return fmt.Errorf("connect memory database: %w", err)
 	}
 	defer func() { _ = conn.Close() }()
-	if _, err := sqlite.Limit(conn, sqlite3.SQLITE_LIMIT_LENGTH, maxUntrustedValueBytes); err != nil {
+	// No stored row is larger than the file, so every real one stays readable
+	// while a crafted query cannot allocate more than the upload itself.
+	if _, err := sqlite.Limit(conn, sqlite3.SQLITE_LIMIT_LENGTH, max(len(data), minUntrustedValueBytes)); err != nil {
 		return fmt.Errorf("limit value length: %w", err)
 	}
 	if len(data) > headerReadVersion && data[headerReadVersion] == versionWAL {

@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // ImportTile is a service tile found in another dashboard (#77).
@@ -42,6 +43,9 @@ type ImportPlan struct {
 	Folders  []ImportFolder
 	Widgets  []ImportWidget
 	Warnings []string
+	// Notes are about the import as a whole. They are listed before the
+	// warnings, so many single entries cannot push them out of the list.
+	Notes []string
 }
 
 // Limits of one import. The field lengths are those the services and
@@ -76,17 +80,25 @@ func importURL(raw string) (clean string, hadUser, ok bool) {
 		return "", false, false
 	}
 	hadUser, u.User = u.User != nil, nil
-	clean = u.String()
-	return clean, hadUser, len(clean) <= MaxImportURLBytes
+	// The address is kept as written: rewriting it would make the same
+	// bookmark look new on the next import.
+	clean = strings.TrimSpace(raw)
+	if hadUser {
+		clean = u.String()
+	}
+	return clean, hadUser, len(clean) <= MaxImportURLBytes && utf8.ValidString(clean)
 }
 
 // Bounded returns the plan cut down to what an import may add: limited
 // numbers and lengths, http(s) addresses without credentials. Everything
 // left out is named in the warnings.
 func (p ImportPlan) Bounded() ImportPlan {
-	out := ImportPlan{Source: p.Source, Warnings: slices.Clone(p.Warnings)}
+	out := ImportPlan{Source: p.Source, Warnings: slices.Clone(p.Warnings), Notes: slices.Clone(p.Notes)}
 	warn := func(format string, args ...any) {
 		out.Warnings = append(out.Warnings, fmt.Sprintf(format, args...))
+	}
+	note := func(format string, args ...any) {
+		out.Notes = append(out.Notes, fmt.Sprintf(format, args...))
 	}
 	address := func(raw, of string) (string, bool) {
 		clean, hadUser, ok := importURL(raw)
@@ -100,7 +112,7 @@ func (p ImportPlan) Bounded() ImportPlan {
 	}
 	for _, t := range p.Tiles {
 		if len(out.Tiles) == MaxImportTiles {
-			warn("Only the first %d tiles are imported.", MaxImportTiles)
+			note("Only the first %d tiles are imported.", MaxImportTiles)
 			break
 		}
 		t.Name = clip(t.Name, maxNameRunes)
@@ -122,7 +134,7 @@ func (p ImportPlan) Bounded() ImportPlan {
 		}
 		for _, l := range f.Links {
 			if links == MaxImportLinks {
-				warn("Only the first %d bookmarks are imported.", MaxImportLinks)
+				note("Only the first %d bookmarks are imported.", MaxImportLinks)
 				links++
 			}
 			if links > MaxImportLinks {
@@ -144,7 +156,7 @@ func (p ImportPlan) Bounded() ImportPlan {
 	out.Widgets = p.Widgets
 	if len(out.Widgets) > MaxImportWidgets {
 		out.Widgets = out.Widgets[:MaxImportWidgets]
-		warn("Only the first %d widgets are imported.", MaxImportWidgets)
+		note("Only the first %d widgets are imported.", MaxImportWidgets)
 	}
 	for _, w := range out.Widgets {
 		if label, ok := w.Config["label"].(string); ok {

@@ -75,7 +75,7 @@ func (uc *importer) Import(ctx context.Context, format string, files map[string]
 	for _, s := range sections {
 		values[s.Name] = *(s.Value.(*any))
 	}
-	sum := domain.ImportSummary{Warnings: plan.Warnings}
+	sum := domain.ImportSummary{Warnings: plan.Notes}
 	var touched []string
 	if svc, ok := values["services"]; ok && len(plan.Tiles) > 0 {
 		list, _ := svc.([]any)
@@ -99,7 +99,7 @@ func (uc *importer) Import(ctx context.Context, format string, files map[string]
 			touched = append(touched, "dashboard")
 		}
 	}
-	sum.Warnings = domain.CapWarnings(sum.Warnings)
+	sum.Warnings = domain.CapWarnings(append(sum.Warnings, plan.Warnings...))
 	// Only the sections the import adds to are part of the result, so
 	// applying it cannot change anything else.
 	var out []NamedSection

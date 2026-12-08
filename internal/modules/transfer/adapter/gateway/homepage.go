@@ -177,6 +177,20 @@ func isHTTP(raw string) bool {
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
+// withoutUser cuts a user name and password out of an address before it is
+// quoted in a warning. It also works on addresses that cannot be parsed.
+func withoutUser(address string) string {
+	at := strings.LastIndex(address, "@")
+	if at < 0 {
+		return address
+	}
+	scheme, _, found := strings.Cut(address[:at], "://")
+	if !found {
+		return address[at+1:]
+	}
+	return scheme + "://" + address[at+1:]
+}
+
 // iconURL keeps icons given as http(s) URLs. Icon names ("sonarr.png",
 // "mdi-…", "si-…") would make the browser load images from a public CDN,
 // which Waylight avoids by default, so they are reported instead.
@@ -187,6 +201,6 @@ func iconURL(icon, service string, plan *domain.ImportPlan) string {
 	if isHTTP(icon) {
 		return icon
 	}
-	plan.Warnings = append(plan.Warnings, fmt.Sprintf("Icon %q of %s not imported: only icons given as URL are taken.", icon, service))
+	plan.Warnings = append(plan.Warnings, fmt.Sprintf("Icon %q of %s not imported: only icons given as URL are taken.", withoutUser(icon), service))
 	return ""
 }
