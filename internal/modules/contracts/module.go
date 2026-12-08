@@ -13,7 +13,7 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// Module wires the contract rings and implements modules.Module (#687).
+// Module wires the contract rings and implements modules.Module.
 type Module struct {
 	seedDemo func(ctx context.Context) error
 	modules.Base
@@ -67,7 +67,7 @@ func (m *Module) Jobs() []modules.Job {
 	}}}
 }
 
-// CompactState implements modules.CompactProvider (#597): the next
+// CompactState implements modules.CompactProvider: the next
 // cancellation deadline; attention inside its reminder period.
 func (m *Module) CompactState(ctx context.Context) (kernel.CompactState, error) {
 	list, err := m.uc.List(ctx)

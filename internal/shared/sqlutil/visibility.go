@@ -2,6 +2,7 @@ package sqlutil
 
 import (
 	"strings"
+	"time"
 
 	"waylight/internal/shared/kernel"
 )
@@ -57,4 +58,11 @@ func OwnedBy(p kernel.Principal, alias string) (string, []any) {
 		col = alias + "." + col
 	}
 	return col + " = ?", []any{p.AccountID}
+}
+
+// ParseOwnership decodes the owner_id, visibility and created_at columns of
+// a personal-content record.
+func ParseOwnership(owner, visibility, created string) (kernel.Access, time.Time, error) {
+	at, err := ParseTime(created)
+	return kernel.Access{Owner: owner, Visibility: kernel.Visibility(visibility)}, at, err
 }

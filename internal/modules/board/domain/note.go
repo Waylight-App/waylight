@@ -59,13 +59,9 @@ func (n *Note) apply(in Input) error {
 	if text == "" || utf8.RuneCountInString(text) > MaxTextLength {
 		return kernel.NewValidationError("text", "A note must be between 1 and 500 characters long.")
 	}
-	var expires time.Time
-	if s := strings.TrimSpace(in.ExpiresOn); s != "" {
-		d, err := time.Parse(time.DateOnly, s)
-		if err != nil {
-			return kernel.NewValidationError("expiresOn", "Enter a date like 2026-12-24.")
-		}
-		expires = d
+	expires, err := kernel.ParseOptionalDay("expiresOn", in.ExpiresOn)
+	if err != nil {
+		return err
 	}
 	n.Text, n.Pinned, n.ExpiresOn = text, in.Pinned, expires
 	return nil
@@ -76,7 +72,7 @@ func (n Note) ExpiredOn(day time.Time) bool {
 	if n.ExpiresOn.IsZero() {
 		return false
 	}
-	return n.ExpiresOn.Before(time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.UTC))
+	return n.ExpiresOn.Before(kernel.DateOf(day))
 }
 
 // ExpiryDate is ExpiresOn as YYYY-MM-DD, or empty.

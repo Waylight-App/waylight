@@ -32,10 +32,36 @@ func FormatNullableTime(t time.Time) any {
 
 // ParseNullableTime decodes a nullable time column.
 func ParseNullableTime(s *string) (time.Time, error) {
-	if s == nil || *s == "" {
+	if s == nil {
 		return time.Time{}, nil
 	}
-	return ParseTime(*s)
+	return ParseOptionalTime(*s)
+}
+
+// FormatOptionalTime is FormatTime with "" for the zero time, for columns
+// that are NOT NULL.
+func FormatOptionalTime(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return FormatTime(t)
+}
+
+// ParseOptionalTime decodes a value written by FormatOptionalTime.
+func ParseOptionalTime(s string) (time.Time, error) {
+	if s == "" {
+		return time.Time{}, nil
+	}
+	return ParseTime(s)
+}
+
+// ParseOptionalDay decodes a YYYY-MM-DD column that is empty when no day was
+// entered.
+func ParseOptionalDay(s string) (time.Time, error) {
+	if s == "" {
+		return time.Time{}, nil
+	}
+	return time.Parse(time.DateOnly, s)
 }
 
 // IsUniqueViolation reports whether err is a UNIQUE or PRIMARY KEY constraint

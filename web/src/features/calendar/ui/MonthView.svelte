@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { isoDay } from '../../../shared/date/day';
   import { intlLocale, t } from '../../../shared/i18n';
   import { ApiError, errorMessage } from '../../../shared/api-client/http';
   import {
     type CalendarEvent,
-    dateInputValue,
     eventsByDay,
     eventsOnDay,
     monthGrid,
@@ -87,7 +87,7 @@
 <MonthGrid
   {cells}
   {byDay}
-  selected={selected ? dateInputValue(selected) : null}
+  selected={selected ? isoDay(selected) : null}
   {weekStart}
   label={title}
   titles

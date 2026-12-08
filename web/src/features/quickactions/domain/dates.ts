@@ -1,8 +1,4 @@
-/** Local calendar date as YYYY-MM-DD. */
-export function isoDate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
+import { isoDay } from '../../../shared/date/day';
 
 /** today + n days; computed at noon so DST changes never shift the date. */
 export function addDays(today: Date, n: number): Date {
@@ -65,7 +61,7 @@ const rules: Rule[] = [
       const year = m[3] ? +m[3] : today.getFullYear();
       const d = validDate(year, +g(m, 2), +g(m, 1));
       // Without a year a past date means next year.
-      if (d && !m[3] && isoDate(d) < isoDate(today)) return validDate(year + 1, +g(m, 2), +g(m, 1));
+      if (d && !m[3] && isoDay(d) < isoDay(today)) return validDate(year + 1, +g(m, 2), +g(m, 1));
       return d;
     },
   },
@@ -109,7 +105,7 @@ export function extractDue(text: string, today: Date): DueResult {
     const rest = (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length))
       .replace(/\s+/g, ' ')
       .trim();
-    return { text: rest, due: isoDate(d) };
+    return { text: rest, due: isoDay(d) };
   }
   return { text: text.trim(), due: '' };
 }

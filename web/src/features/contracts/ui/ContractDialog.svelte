@@ -13,7 +13,7 @@
   } from '../domain/contracts';
   import type { ContractsUseCases } from '../usecase/contractsUseCases';
 
-  /** Props of the dialog that enters or changes a contract (#687). */
+  /** Props of the dialog that enters or changes a contract. */
   interface Props {
     contracts: ContractsUseCases;
     /** The contract to change, or null for a new one. */

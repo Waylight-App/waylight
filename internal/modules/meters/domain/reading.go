@@ -22,14 +22,14 @@ type ReadingInput struct {
 // NewReading validates a reading; today is the viewer's day, so a reading
 // cannot lie in the future.
 func NewReading(in ReadingInput, today time.Time) (Reading, error) {
-	day, err := ParseDay("day", in.Day)
+	day, err := kernel.ParseDay("day", in.Day)
 	if err != nil {
 		return Reading{}, err
 	}
 	if day.Year() < MinYear {
 		return Reading{}, kernel.NewValidationError("day", "Enter a date like 2026-12-24.")
 	}
-	if day.After(dateOf(today)) {
+	if day.After(kernel.DateOf(today)) {
 		return Reading{}, kernel.NewValidationError("day", "The day cannot be in the future.")
 	}
 	if math.IsNaN(in.Value) || in.Value < 0 || in.Value > MaxValue {
@@ -51,8 +51,4 @@ func CheckOrder(existing []Reading, r Reading) error {
 		}
 	}
 	return nil
-}
-
-func dateOf(t time.Time) time.Time {
-	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
 }

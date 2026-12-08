@@ -1,3 +1,5 @@
+import { isoDay } from '../../../shared/date/day';
+
 /** A habit with its statistics; streaks are computed by the backend (#106). */
 export interface Habit {
   id: string;
@@ -28,11 +30,6 @@ export interface HabitsConfig {
 
 export function parseHabitsConfig(raw: Record<string, unknown>): HabitsConfig {
   return { showHeatmap: raw['showHeatmap'] !== false };
-}
-
-/** Local calendar day as YYYY-MM-DD. */
-export function isoDay(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 /** Today and yesterday – the days that can be checked off. */

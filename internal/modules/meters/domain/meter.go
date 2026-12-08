@@ -16,6 +16,8 @@ const (
 	MaxValue = 1e9
 	// MinYear bounds the years a reading can fall in.
 	MinYear = 2000
+	// MaxYear is the last year a four-digit date can name.
+	MaxYear = 9999
 )
 
 // Errors.
@@ -47,7 +49,7 @@ func parseKind(s string) (Kind, bool) {
 	return "", false
 }
 
-// Meter is a household meter with its unit (#689).
+// Meter is a household meter with its unit.
 type Meter struct {
 	ID        string
 	Name      string
@@ -82,7 +84,7 @@ func (m Meter) Update(in Input) (Meter, error) {
 func (m *Meter) apply(in Input) error {
 	name := strings.TrimSpace(in.Name)
 	if name == "" || utf8.RuneCountInString(name) > MaxNameLength {
-		return kernel.NewValidationError("name", "The name must be between 1 and 60 characters long.")
+		return kernel.NewValidationErrorf("name", "The name must be between 1 and {max} characters long.", "max", MaxNameLength)
 	}
 	kind, ok := parseKind(in.Kind)
 	if !ok {
@@ -90,7 +92,7 @@ func (m *Meter) apply(in Input) error {
 	}
 	unit := strings.TrimSpace(in.Unit)
 	if unit == "" || utf8.RuneCountInString(unit) > MaxUnitLength {
-		return kernel.NewValidationError("unit", "The unit must be between 1 and 12 characters long.")
+		return kernel.NewValidationErrorf("unit", "The unit must be between 1 and {max} characters long.", "max", MaxUnitLength)
 	}
 	m.Name, m.Kind, m.Unit = name, kind, unit
 	return nil
@@ -98,12 +100,3 @@ func (m *Meter) apply(in Input) error {
 
 // Day formats a stored day as YYYY-MM-DD.
 func Day(t time.Time) string { return t.Format(time.DateOnly) }
-
-// ParseDay reads a YYYY-MM-DD day as midnight UTC.
-func ParseDay(field, text string) (time.Time, error) {
-	day, err := time.Parse(time.DateOnly, strings.TrimSpace(text))
-	if err != nil {
-		return time.Time{}, kernel.NewValidationError(field, "Enter a date like 2026-12-24.")
-	}
-	return day, nil
-}
