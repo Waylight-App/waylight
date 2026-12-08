@@ -1,3 +1,6 @@
+tags:
+  - name: embed
+
 paths:
   /api/embed/widgets/{id}:
     get:
