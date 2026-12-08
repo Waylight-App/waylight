@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { usePolling } from '../../../shared/refresh';
   import type { ShareGroup } from '../../../shared/sharing/sharing';
   import SharedMark from '../../../shared/ui/SharedMark.svelte';
   import type { SharedCalendar } from '../domain/calendar';
@@ -11,19 +12,23 @@
     reload: number;
   }
   let { calendar, reload }: Props = $props();
+  const poll = usePolling();
+  const POLL_MS = 5 * 60 * 1000;
   let shared = $state<SharedCalendar[]>([]);
   let groups = $state<ShareGroup[]>([]);
 
   $effect(() => {
     void reload;
-    // Without the marks the widget still shows its events.
-    calendar
-      .sharedCalendars()
-      .then(async (list) => {
-        if (list.length) groups = await calendar.shareGroups();
-        shared = list;
-      })
-      .catch(() => {});
+    // Polled like the events, so a calendar that is no longer shared loses
+    // its mark. Without the marks the widget still shows its events.
+    return poll(
+      () =>
+        calendar.sharedCalendars().then(async (list) => {
+          if (list.length) groups = await calendar.shareGroups();
+          shared = list;
+        }),
+      POLL_MS,
+    );
   });
 </script>
 

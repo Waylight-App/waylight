@@ -1282,7 +1282,7 @@ export const en = {
   'sharing.shared_with_group': 'Shared with {group}',
   'sharing.shared_with_everyone': 'Shared with everyone',
   'sharing.shared_with_a_group': 'Shared with a group',
-  'sharing.template_share': 'Who shares the shopping list and board',
+  'sharing.template_share': 'Who shares the shopping list, board and calendar',
   'sharing.template_calendar': 'Calendar to share with them',
   'sharing.template_no_calendar': 'No calendar',
   'sharing.template_calendar_hint': 'To share a calendar, add a subscription under Settings → Calendar.',

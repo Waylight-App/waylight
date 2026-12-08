@@ -1310,7 +1310,7 @@ export const de: Record<BaseMessageKey, string> = {
   'sharing.shared_with_group': 'Geteilt mit {group}',
   'sharing.shared_with_everyone': 'Mit allen geteilt',
   'sharing.shared_with_a_group': 'Mit einer Gruppe geteilt',
-  'sharing.template_share': 'Wer Einkaufsliste und Pinnwand teilt',
+  'sharing.template_share': 'Wer Einkaufsliste, Pinnwand und Kalender teilt',
   'sharing.template_calendar': 'Kalender, der mitgeteilt wird',
   'sharing.template_no_calendar': 'Kein Kalender',
   'sharing.template_calendar_hint':

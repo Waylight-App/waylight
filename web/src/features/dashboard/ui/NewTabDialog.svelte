@@ -52,13 +52,14 @@
   const needsShare = $derived(chosenBuiltin?.needs.includes('share') ?? false);
   // A household template shares its list and board with the group named
   // like it (Family), or with everyone when there is no such group (#871).
-  // Calendars are private, so only one named like the template is preselected.
+  // Calendars are private, so one is preselected only if it and a group are
+  // named like the template.
   $effect(() => {
     if (!chosenBuiltin) return;
     const title = builtinTitle(chosenBuiltin).toLowerCase();
     const named = groups.find((g) => g.name.toLowerCase() === title);
     share = named ? groupVisibility(named.id) : 'everyone';
-    calendar = calendars.find((c) => c.name.toLowerCase() === title)?.id ?? '';
+    calendar = (named && calendars.find((c) => c.name.toLowerCase() === title)?.id) || '';
   });
 
   function create(): Promise<Tab> {

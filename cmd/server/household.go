@@ -49,6 +49,14 @@ func (h household) Widget(ctx context.Context, kind, tabName string, v kernel.Vi
 	return nil, nil
 }
 
+// CheckCalendar implements usecase.SharedSetup.
+func (h household) CheckCalendar(ctx context.Context, subscriptionID string, v kernel.Visibility) error {
+	if h.calendar == nil {
+		return nil
+	}
+	return h.calendar.CheckShareSubscription(ctx, subscriptionID, v)
+}
+
 // Calendar implements usecase.SharedSetup.
 func (h household) Calendar(ctx context.Context, subscriptionID string, v kernel.Visibility) error {
 	if h.calendar == nil {

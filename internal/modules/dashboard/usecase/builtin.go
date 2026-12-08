@@ -61,6 +61,9 @@ type SharedSetup interface {
 	// everyone in the group ticks off, and returns values to merge into its
 	// settings; kinds it does not know return nil.
 	Widget(ctx context.Context, kind, tabName string, v kernel.Visibility) (map[string]any, error)
+	// CheckCalendar reports whether Calendar would be allowed, without
+	// changing anything.
+	CheckCalendar(ctx context.Context, subscriptionID string, v kernel.Visibility) error
 	// Calendar shares one of the principal's calendar subscriptions.
 	Calendar(ctx context.Context, subscriptionID string, v kernel.Visibility) error
 }
@@ -107,7 +110,7 @@ func (uc *builtinTemplates) CreateTab(ctx context.Context, id, name string, loc 
 		visibility = v
 		// First, so an unknown subscription creates nothing.
 		if share.Calendar != "" && uc.shared != nil {
-			if err := uc.shared.Calendar(ctx, share.Calendar, v); err != nil {
+			if err := uc.shared.CheckCalendar(ctx, share.Calendar, v); err != nil {
 				return TabResponse{}, err
 			}
 		}
@@ -173,6 +176,12 @@ func (uc *builtinTemplates) CreateTab(ctx context.Context, id, name string, loc 
 	if tab.Mobile() != nil || tab.Zoned() {
 		if err := uc.deps.Tabs.UpdateTab(ctx, tab); err != nil {
 			return TabResponse{}, fmt.Errorf("save phone layout: %w", err)
+		}
+	}
+	// Last, so a calendar is only shared once its tab exists.
+	if visibility != "" && share.Calendar != "" && uc.shared != nil {
+		if err := uc.shared.Calendar(ctx, share.Calendar, visibility); err != nil {
+			return TabResponse{}, err
 		}
 	}
 	return toTabResponse(ctx, tab, widgets), nil

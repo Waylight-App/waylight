@@ -35,6 +35,9 @@ type Subscriptions interface {
 	// ShareSubscription changes who sees one of the principal's own
 	// subscriptions: private, everyone or one of its groups.
 	ShareSubscription(ctx context.Context, id string, v kernel.Visibility) error
+	// CheckShareSubscription reports whether ShareSubscription would be
+	// allowed, without changing anything.
+	CheckShareSubscription(ctx context.Context, id string, v kernel.Visibility) error
 }
 
 // ListSubscriptions implements Subscriptions.
@@ -91,12 +94,18 @@ func (uc *calendar) UpdateSubscription(ctx context.Context, id string, in Subscr
 }
 
 // sharedAs checks a submitted visibility; empty or unchanged keeps the
-// current one, so editing stays possible after leaving the group.
+// current one, so editing stays possible after leaving the group. Who sees a
+// calendar is decided by a person: API tokens, guests and kiosk displays
+// cannot change it.
 func sharedAs(ctx context.Context, raw string, current kernel.Visibility) (kernel.Visibility, error) {
 	if raw == "" || kernel.Visibility(raw) == current {
 		return current, nil
 	}
-	return kernel.CheckShare(kernel.PrincipalFrom(ctx), raw)
+	p := kernel.PrincipalFrom(ctx)
+	if p.IsToken() || p.TabScoped() {
+		return "", kernel.ErrForbidden
+	}
+	return kernel.CheckShare(p, raw)
 }
 
 // ShareSubscription implements Subscriptions.
@@ -109,6 +118,16 @@ func (uc *calendar) ShareSubscription(ctx context.Context, id string, v kernel.V
 		return err
 	}
 	return uc.subs.Save(ctx, s)
+}
+
+// CheckShareSubscription implements Subscriptions.
+func (uc *calendar) CheckShareSubscription(ctx context.Context, id string, v kernel.Visibility) error {
+	s, err := uc.subs.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	_, err = sharedAs(ctx, string(v), s.Visibility)
+	return err
 }
 
 // DeleteSubscription implements Subscriptions.

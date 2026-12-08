@@ -141,7 +141,8 @@ The **Family** template sets this up. When you create a tab from it, choose
 who shares the shopping list and the board: a group (the one called Family
 is preselected if it exists) or everyone. You can also share one of your
 [calendar subscriptions](modules/calendar.md#share-a-calendar) the same way;
-only a subscription named like the tab is preselected. Waylight then creates a shopping
+a subscription is preselected only if it and a group are named like the
+template. Waylight then creates a shopping
 list named after the tab for that group, or picks the existing one, so a
 second member who applies the template lands on the same list. New notes on
 the board's widget go to the same group unless the writer picks otherwise.

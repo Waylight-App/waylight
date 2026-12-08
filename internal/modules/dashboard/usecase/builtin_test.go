@@ -94,7 +94,7 @@ func TestBuiltinShare(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(setup.calls, ",") != "share sub1 group:family,calendar Home group:family,weather Home group:family" {
+	if strings.Join(setup.calls, ",") != "check sub1 group:family,calendar Home group:family,weather Home group:family,share sub1 group:family" {
 		t.Fatalf("setup calls %v", setup.calls)
 	}
 	for _, w := range res.Widgets {
@@ -129,6 +129,11 @@ func (f *fakeSetup) Widget(_ context.Context, kind, tabName string, v kernel.Vis
 		return map[string]any{"label": "Shared"}, nil
 	}
 	return nil, nil
+}
+
+func (f *fakeSetup) CheckCalendar(_ context.Context, id string, v kernel.Visibility) error {
+	f.calls = append(f.calls, "check "+id+" "+string(v))
+	return nil
 }
 
 func (f *fakeSetup) Calendar(_ context.Context, id string, v kernel.Visibility) error {

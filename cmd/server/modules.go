@@ -263,7 +263,13 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		}},
 		{"speedtest", func() modules.Module { return speedtest.New(db, secrets, out.integration, connections, sink, clk) }},
 		{"calendar", func() modules.Module {
-			return calendar.New(db, secrets, out.integration, clk, ids, time.Local, cfg.PublicURL, calendarSharing, signIns)
+			m := calendar.New(db, secrets, out.integration, clk, ids, time.Local, cfg.PublicURL, calendarSharing, signIns)
+			authModule.OnAccountDeleted(func(ctx context.Context, accountID string) {
+				if err := m.ForgetAccount(ctx, accountID); err != nil {
+					log.Warn("calendar: remove a deleted account's calendars", "err", err)
+				}
+			})
+			return m
 		}},
 		{"proxmox", func() modules.Module {
 			return proxmox.New(proxmox.Config{DB: db, Cipher: secrets, Client: out.integration, Pinned: out.pinned,
