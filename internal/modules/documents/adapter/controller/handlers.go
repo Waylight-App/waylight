@@ -121,7 +121,7 @@ func (h *Handlers) UploadFile(w http.ResponseWriter, r *http.Request) {
 func writeUploadError(w http.ResponseWriter, err error) {
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
-		httpapi.WriteError(w, http.StatusRequestEntityTooLarge, "too_large", "The file must be at most 10 MB.")
+		httpapi.WriteError(w, http.StatusRequestEntityTooLarge, "too_large", domain.ErrFileTooLarge.Message)
 		return
 	}
 	httpapi.WriteError(w, http.StatusBadRequest, "bad_request", "Invalid form data.")

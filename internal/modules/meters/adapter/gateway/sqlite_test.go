@@ -22,7 +22,7 @@ func meter(t *testing.T, id string, v kernel.Visibility) domain.Meter {
 }
 
 func reading(s string, v float64) domain.Reading {
-	d, _ := domain.ParseDay("day", s)
+	d, _ := kernel.ParseDay("day", s)
 	return domain.Reading{Day: d, Value: v}
 }
 

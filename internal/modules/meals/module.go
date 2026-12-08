@@ -13,7 +13,7 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// Module wires the meal plan rings and implements modules.Module (#682).
+// Module wires the meal plan rings and implements modules.Module.
 type Module struct {
 	seedDemo func(ctx context.Context) error
 	modules.Base
@@ -56,7 +56,7 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 	r.Protected("DELETE /api/meals/{id}", m.handlers.Delete)
 }
 
-// CompactState implements modules.CompactProvider (#597): what is on the
+// CompactState implements modules.CompactProvider: what is on the
 // table today.
 func (m *Module) CompactState(ctx context.Context) (kernel.CompactState, error) {
 	today, err := usecase.Today(ctx, m.uc)

@@ -1,4 +1,4 @@
-/** English UI texts of the documents feature (#688). */
+/** English UI texts of the documents feature. */
 export const en = {
   'widget.documents.title': 'Warranty and documents',
   'widget.documents.description':

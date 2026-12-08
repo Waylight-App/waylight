@@ -3,15 +3,15 @@
 /** English backend messages by kernel.MessageKey; translations live in i18n/locales/server-de/. */
 export const serverMessages = {
   srv_b02f4545b938ddfc: "1 task today",
-  srv_65689b528e357fa1: "A chore can rotate between at most 8 people.",
-  srv_c582a0f40016b0a3: "A name may be at most 40 characters long.",
+  srv_7e6eb570992c53e5: "A chore can rotate between at most {max} people.",
+  srv_17d83919a873d2dd: "A name may be at most {max} characters long.",
   srv_eeae591ee786a12e: "Add a chore with New chore, set how often it repeats and list the people who take turns. Tick it off when it is done.",
   srv_8fb7d91db33f9672: "No chores yet",
   srv_53bf4bebb859bdf9: "Nothing to do today",
   srv_22129ec15fc8bc33: "Recurring household chores that the people on the list take turns with.",
-  srv_86c8345f05ad8b7e: "Repeat a chore every 1 to 365 days.",
+  srv_5a053bcb319d4ffa: "Repeat a chore every 1 to {max} days.",
   srv_2dd4860e77e0ca9e: "The chore does not exist.",
-  srv_1bb925b981c6d045: "The chore must be between 1 and 80 characters long.",
+  srv_0588306ab102e0e3: "The chore must be between 1 and {max} characters long.",
   srv_4548096ca54179fb: "{count} tasks today",
   srv_bd31a1ae5c8ba411: "{title} ({name})",
 } as const;

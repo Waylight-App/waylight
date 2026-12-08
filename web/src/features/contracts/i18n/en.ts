@@ -1,4 +1,4 @@
-/** English UI texts of the contracts feature (#687). */
+/** English UI texts of the contracts feature. */
 export const en = {
   'widget.contracts.title': 'Contracts',
   'widget.contracts.description':

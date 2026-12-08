@@ -13,14 +13,14 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_f1d6d68443a22ffa: 'Das Dokument existiert nicht.',
   // The document has no file.
   srv_d39f6f517d6727c4: 'Das Dokument hat keine Datei.',
-  // The file must be at most 10 MB.
-  srv_dec1bf3d590d0762: 'Die Datei darf höchstens 10 MB groß sein.',
-  // The title must be between 1 and 80 characters long.
-  srv_58daba2b260935be: 'Der Titel muss zwischen 1 und 80 Zeichen lang sein.',
   // The warranty cannot end before the purchase.
   srv_8adb3cb749b21e39: 'Die Garantie kann nicht vor dem Kauf enden.',
   // Your receipts and warranty papers, with the warranty status of each product.
   srv_7594c510b871f181: 'Deine Belege und Garantieunterlagen, mit dem Garantiestatus jedes Produkts.',
   // {name}: warranty ends {date}
   srv_a03ec9a433926804: '{name}: Garantie endet am {date}',
+  // The file must be at most {max} MB.
+  srv_816c235bca2c0073: 'Die Datei darf höchstens {max} MB groß sein.',
+  // The title must be between 1 and {max} characters long.
+  srv_2e1576df53a797ce: 'Der Titel muss zwischen 1 und {max} Zeichen lang sein.',
 };

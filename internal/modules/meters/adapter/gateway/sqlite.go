@@ -41,9 +41,8 @@ func scan(sc interface{ Scan(...any) error }) (domain.Meter, error) {
 		return m, err
 	}
 	m.Kind = domain.Kind(kind)
-	m.Access = kernel.Access{Owner: owner, Visibility: kernel.Visibility(vis)}
 	var err error
-	m.CreatedAt, err = sqlutil.ParseTime(created)
+	m.Access, m.CreatedAt, err = sqlutil.ParseOwnership(owner, vis, created)
 	return m, err
 }
 
@@ -149,7 +148,7 @@ func (r *Repository) LastReadings(ctx context.Context) (map[string]domain.Readin
 		if err := rows.Scan(&id, &day, &rd.Value); err != nil {
 			return nil, fmt.Errorf("scan reading: %w", err)
 		}
-		if rd.Day, err = domain.ParseDay("day", day); err != nil {
+		if rd.Day, err = kernel.ParseDay("day", day); err != nil {
 			return nil, err
 		}
 		out[id] = rd
@@ -175,7 +174,7 @@ func (r *Repository) Readings(ctx context.Context, id string) ([]domain.Reading,
 		if err := rows.Scan(&day, &rd.Value); err != nil {
 			return nil, fmt.Errorf("scan reading: %w", err)
 		}
-		if rd.Day, err = domain.ParseDay("day", day); err != nil {
+		if rd.Day, err = kernel.ParseDay("day", day); err != nil {
 			return nil, err
 		}
 		out = append(out, rd)

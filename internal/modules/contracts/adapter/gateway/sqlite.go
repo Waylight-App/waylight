@@ -49,8 +49,7 @@ func scan(sc interface{ Scan(...any) error }) (domain.Contract, error) {
 		return c, err
 	}
 	c.Period = domain.Period(period)
-	c.Access = kernel.Access{Owner: owner, Visibility: kernel.Visibility(vis)}
-	c.CreatedAt, err = sqlutil.ParseTime(created)
+	c.Access, c.CreatedAt, err = sqlutil.ParseOwnership(owner, vis, created)
 	return c, err
 }
 

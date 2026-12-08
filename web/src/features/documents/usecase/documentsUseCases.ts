@@ -22,7 +22,7 @@ const toData = (i: DocInput): DocData => ({
   note: i.note.trim(),
 });
 
-/** Application logic of the documents (#688). */
+/** Application logic of the documents. */
 export class DocumentsUseCases {
   constructor(private readonly gateway: DocumentsGateway) {}
 

@@ -4,7 +4,7 @@ import type { Visibility } from '../../../shared/sharing/sharing';
 export const PERIODS = ['monthly', 'quarterly', 'yearly'] as const;
 export type Period = (typeof PERIODS)[number];
 
-/** A household contract with its next cancellation deadline (#687). */
+/** A household contract with its next cancellation deadline. */
 export interface Contract {
   id: string;
   name: string;

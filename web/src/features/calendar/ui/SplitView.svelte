@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { isoDay } from '../../../shared/date/day';
   import { usePolling } from '../../../shared/refresh';
   import { intlLocale, t } from '../../../shared/i18n';
   import { ApiError, errorMessage } from '../../../shared/api-client/http';
   import {
     type CalendarEvent,
-    dateInputValue,
     eventsByDay,
     eventsOnDay,
     monthGrid,
@@ -47,7 +47,7 @@
 
   const cells = $derived(monthGrid(year, month, new Date(), weekStart));
   const byDay = $derived(eventsByDay(events, cells));
-  const selectedKey = $derived(selected ? dateInputValue(selected) : null);
+  const selectedKey = $derived(selected ? isoDay(selected) : null);
   const title = $derived(
     new Date(year, month, 1).toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' }),
   );
@@ -100,7 +100,7 @@
 
   function select(date: Date) {
     // A second click on the selected day returns to the upcoming events.
-    selected = selected && dateInputValue(selected) === dateInputValue(date) ? null : date;
+    selected = selected && isoDay(selected) === isoDay(date) ? null : date;
     if (date.getMonth() !== month || date.getFullYear() !== year)
       show(date.getFullYear(), date.getMonth(), 0);
   }

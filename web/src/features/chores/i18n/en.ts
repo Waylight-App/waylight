@@ -1,4 +1,4 @@
-/** English UI texts of the chore plan feature (#683). */
+/** English UI texts of the chore plan feature. */
 export const en = {
   'widget.chores.title': 'Chores',
   'widget.chores.description': 'Recurring household tasks with people who take turns.',

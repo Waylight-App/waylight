@@ -4,11 +4,12 @@
   import { errorMessage } from '../../../shared/api-client/http';
   import { intlLocale, t } from '../../../shared/i18n';
   import { usePolling } from '../../../shared/refresh';
-  import { addDays, isoDate, type MealEntry, planWeek, weekStart } from '../domain/meals';
+  import { addDays, type MealEntry, planWeek, weekStart } from '../domain/meals';
   import type { MealsUseCases, ShoppingTarget } from '../usecase/mealsUseCases';
   import MealDialog from './MealDialog.svelte';
+  import { formatDay, todayIso } from '../../../shared/date/day';
 
-  /** Props of the meal plan widget (#682). */
+  /** Props of the meal plan widget. */
   interface Props {
     meals: MealsUseCases;
     shopping: ShoppingTarget;
@@ -23,7 +24,7 @@
   let canShop = $state(false);
   let editing = $state<{ entry: MealEntry | null; date: string } | null>(null);
 
-  const today = $derived(isoDate(new Date()));
+  const today = $derived(todayIso());
   const week = $derived(planWeek(start, entries));
 
   async function load() {
@@ -49,7 +50,7 @@
   });
 
   function dayLabel(date: string): string {
-    return new Date(`${date}T12:00:00`).toLocaleDateString(intlLocale(), {
+    return formatDay(date, intlLocale(), {
       weekday: 'short',
       day: 'numeric',
       month: 'numeric',
