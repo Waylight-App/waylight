@@ -28,8 +28,10 @@ type StatusResponse struct {
 type SetupRequest struct {
 	SetupToken string
 	Password   string
-	ClientKey  string
-	UserAgent  string
+	// OnlineExamples allows example data that connects to the internet.
+	OnlineExamples bool
+	ClientKey      string
+	UserAgent      string
 	// Profile is what the start page shows (#281), passed on unchanged to
 	// the SetupObserver; auth does not interpret it.
 	Profile string
@@ -104,8 +106,10 @@ type AuthenticateResponse struct {
 type ChangePasswordRequest struct {
 	CurrentPassword string
 	NewPassword     string
-	ClientKey       string
-	UserAgent       string
+	// SessionToken is the caller's, so an app can keep its session.
+	SessionToken string
+	ClientKey    string
+	UserAgent    string
 }
 
 // SessionView describes an active session in the session overview.

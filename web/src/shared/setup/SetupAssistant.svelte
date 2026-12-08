@@ -216,7 +216,11 @@
       aria-describedby={pasteQr ? `${uid}-qr` : undefined}
       onclick={pasteQr ? stopPaste : startPaste}
     >
-      <Icon name="smartphone" size={18} />{pasteQr ? t('setup.paste_cancel') : t('setup.paste')}
+      {#if pasteQr}
+        {t('setup.paste_cancel')}
+      {:else}
+        <Icon name="smartphone" size={16} />{t('setup.paste')}
+      {/if}
     </button>
   {/if}
 {/snippet}
@@ -234,18 +238,19 @@
     <ul class="found">
       {#each found as s (s.url)}
         <li>
-          <span
-            >{t('setup.found', { service: d.service, url: s.url })}<br /><small class="muted">{s.hint}</small
-            ></span
-          >
+          <span>
+            {t('setup.found', { service: d.service, url: s.url })}<br /><small class="muted">{s.hint}</small>
+          </span>
           <button
             class="btn"
             type="button"
             onclick={() => {
               const f = d.fields.find((x) => x.stage === 'address' && x.type === 'url');
               if (f) values[f.key] = s.url;
-            }}>{t('setup.use_found')}</button
+            }}
           >
+            {t('setup.use_found')}
+          </button>
         </li>
       {/each}
     </ul>
@@ -259,9 +264,9 @@
             {#each d.steps as s (s)}<li>{t(s)}</li>{/each}
           </ol>
           {#if link}
-            <a href={link} target="_blank" rel="noopener noreferrer"
-              >{t('setup.open', { service: d.service })}</a
-            >
+            <a href={link} target="_blank" rel="noopener noreferrer">
+              {t('setup.open', { service: d.service })}
+            </a>
           {/if}
         {:else}
           {fieldHint(f, d.service)}
@@ -285,9 +290,9 @@
 
   {#if signInFrom}
     <div class="signin">
-      <button class="btn ghost" type="button" onclick={startSignIn} disabled={checking}
-        >{t('setup.signin_instead', { service: signInLabel })}</button
-      >
+      <button class="btn ghost" type="button" onclick={startSignIn} disabled={checking}>
+        {t('setup.signin_instead', { service: signInLabel })}
+      </button>
       <span class="muted" role="status" aria-live="polite">{signInStatus}</span>
     </div>
   {/if}

@@ -78,7 +78,7 @@ func (h *Handlers) Detail(w http.ResponseWriter, r *http.Request) {
 	year := 0
 	if raw := r.URL.Query().Get("year"); raw != "" {
 		var err error
-		if year, err = strconv.Atoi(raw); err != nil || year < domain.MinYear || year > 9999 {
+		if year, err = strconv.Atoi(raw); err != nil || year < domain.MinYear || year > domain.MaxYear {
 			httpapi.WriteDomainError(w, r, kernel.NewValidationError("year", "Enter a year like 2026."))
 			return
 		}

@@ -18,6 +18,8 @@ type TabScope interface {
 	// on the given tabs, so a widget's options can widen what a guest may
 	// read (#941).
 	WidgetConfigsOnTabs(ctx context.Context, tabIDs []string, kind string) ([]string, error)
+	// Widget returns a widget on a tab the account may see.
+	Widget(ctx context.Context, id string) (OwnWidget, error)
 	// TabIDs lists every tab in display order (the display of an appliance
 	// shows them all, #140).
 	TabIDs(ctx context.Context) ([]string, error)
@@ -79,6 +81,15 @@ func (uc *tabScope) WidgetConfigsOnTabs(ctx context.Context, tabIDs []string, ki
 		}
 	}
 	return configs, nil
+}
+
+// Widget implements TabScope.
+func (uc *tabScope) Widget(ctx context.Context, id string) (OwnWidget, error) {
+	w, err := uc.deps.Widgets.GetWidget(ctx, id)
+	if err != nil {
+		return OwnWidget{}, err
+	}
+	return OwnWidget{ID: w.ID(), TabID: w.TabID(), Kind: w.Kind(), Config: w.Config()}, nil
 }
 
 // TabIDs implements TabScope: the admin's tabs, which the display of an

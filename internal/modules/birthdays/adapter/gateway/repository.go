@@ -53,7 +53,7 @@ func NewRepository(db *sql.DB, cipher Cipher) *Repository { return &Repository{d
 func (r *Repository) List(ctx context.Context) ([]domain.Birthday, error) {
 	cond, args := sqlutil.VisibleTo(kernel.PrincipalFrom(ctx), "")
 	//nolint:gosec // the condition comes from sqlutil with bound arguments
-	rows, err := r.db.QueryContext(ctx, `SELECT id, name, month, day, year, source FROM birthdays WHERE `+cond+` ORDER BY month, day, name`, args...)
+	rows, err := r.db.QueryContext(ctx, `SELECT id, name, month, day, year, source, visibility FROM birthdays WHERE `+cond+` ORDER BY month, day, name`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list birthdays: %w", err)
 	}
@@ -62,10 +62,11 @@ func (r *Repository) List(ctx context.Context) ([]domain.Birthday, error) {
 	for rows.Next() {
 		var b domain.Birthday
 		var m int
-		if err := rows.Scan(&b.ID, &b.Name, &m, &b.Day, &b.Year, &b.Source); err != nil {
+		var visibility string
+		if err := rows.Scan(&b.ID, &b.Name, &m, &b.Day, &b.Year, &b.Source, &visibility); err != nil {
 			return nil, fmt.Errorf("scan birthday: %w", err)
 		}
-		b.Month = time.Month(m)
+		b.Month, b.Private = time.Month(m), visibility != string(kernel.Everyone)
 		out = append(out, b)
 	}
 	return out, rows.Err()

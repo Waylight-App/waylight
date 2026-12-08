@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"waylight/internal/modules/weather/domain"
@@ -17,7 +18,8 @@ const day = 24 * time.Hour
 // AgendaSource reads the modules the outlook draws on; the composition root
 // adapts them. Each method returns nothing when its module is switched off.
 type AgendaSource interface {
-	// Events lists timed appointments of today and the next days.
+	// Events lists the appointments of today and the next days that have not
+	// ended; domain.ErrNoCalendar when the caller has none to connect to.
 	Events(ctx context.Context) ([]domain.AgendaEvent, error)
 	// Todos lists the open to-dos with a due date.
 	Todos(ctx context.Context) ([]domain.AgendaTodo, error)
@@ -56,9 +58,12 @@ func (uc *agenda) Agenda(ctx context.Context) domain.Agenda {
 	now := uc.clock.Now()
 	until := now.Add(AgendaHorizon)
 	var a domain.Agenda
-	if events, err := src.Events(ctx); err == nil {
+	events, err := src.Events(ctx)
+	a.CalendarMissing = errors.Is(err, domain.ErrNoCalendar)
+	if err == nil {
 		for _, e := range events {
-			if !e.Start.Before(now) && e.Start.Before(until) {
+			// All-day dates have no zone, so the source decides when they ended.
+			if (e.AllDay || e.End.After(now)) && e.Start.Before(until) {
 				a.Events = append(a.Events, e)
 			}
 		}

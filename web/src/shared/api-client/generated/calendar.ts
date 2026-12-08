@@ -35,12 +35,23 @@ export interface EventDTO {
   allDay: boolean;
 }
 /**
+ * SharedCalendarDTO is a calendar of the agenda that others see too.
+ */
+export interface SharedCalendarDTO {
+  name: string;
+  visibility: string;
+}
+/**
  * AgendaDTO is returned by GET /api/calendar/events.
  */
 export interface AgendaDTO {
   events: EventDTO[];
   updatedAt: string /* RFC 3339 */;
   error: string;
+  /**
+   * Shared lists the shared calendars of the agenda.
+   */
+  shared: SharedCalendarDTO[];
 }
 /**
  * SubscriptionDTO is an ICS subscription; the full URL is never returned
@@ -52,6 +63,10 @@ export interface SubscriptionDTO {
   urlHint: string;
   color: string;
   refreshMinutes: number /* int */;
+  /**
+   * Visibility is "private", "everyone" or "group:<id>" (ADR 0018).
+   */
+  visibility: string;
 }
 /**
  * FoundCalendarDTO is a calendar the setup assistant found.

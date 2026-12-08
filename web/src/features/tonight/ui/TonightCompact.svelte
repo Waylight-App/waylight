@@ -3,8 +3,10 @@
   import { degrees, formatTime, parseTonightConfig, warningLevel, worstWarning } from '../domain/tonight';
   import type { TonightUseCases } from '../usecase/tonightUseCases';
   import { useTonight } from './useTonight.svelte';
+  import { appointments } from '../domain/outlook';
+  import { appointmentText } from './appointmentText';
 
-  /** Props of the compact Tonight view for small and strip tiles: time, temperature and a warning dot. */
+  /** Props of the compact Tonight view for small and strip tiles: time, temperature, a warning dot and the next appointment. */
   interface Props {
     tonight: TonightUseCases;
     config: Record<string, unknown>;
@@ -14,7 +16,13 @@
   let { tonight, config, strip = false }: Props = $props();
 
   const cfg = $derived(parseTonightConfig(config));
-  const data = useTonight(() => ({ tonight, config }));
+  const data = useTonight(() => ({ tonight, config }), true);
+  const next = $derived.by(() => {
+    const days = appointments(data.agenda.events, data.now, cfg.timeZone);
+    const event = days.today[0] ?? days.tomorrow[0];
+    if (!event) return '';
+    return appointmentText(event, !days.today[0], (d) => formatTime(d, cfg, intlLocale()));
+  });
   const warning = $derived(worstWarning(data.warnings));
 </script>
 
@@ -31,6 +39,9 @@
       aria-label={`${t('tonight.warning')}: ${warning.title}`}
       title={warning.title}
     ></span>
+  {/if}
+  {#if next}
+    <span class="next">{next}</span>
   {/if}
 </div>
 
@@ -69,6 +80,19 @@
   .temp {
     font-size: clamp(1.2rem, min(9cqi, 24cqh), 2.4rem);
     color: var(--color-lit-muted);
+  }
+  .next {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    color: var(--color-lit-muted);
+  }
+  .strip .next {
+    flex-basis: 0;
   }
   .dot {
     align-self: center;

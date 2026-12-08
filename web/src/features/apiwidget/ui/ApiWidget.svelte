@@ -57,9 +57,9 @@
         <dt>{v.label}</dt>
         <dd>
           {#if v.error}<span class="muted">–</span>{:else}{formatValue(v, intlLocale())}{/if}
-          {#if v.status === 'warning' || v.status === 'critical'}<span class="sr-only"
-              >({t(v.status === 'warning' ? 'apiwidget.status_warning' : 'apiwidget.status_critical')})</span
-            >{/if}
+          {#if v.status === 'warning' || v.status === 'critical'}<span class="sr-only">
+              ({t(v.status === 'warning' ? 'apiwidget.status_warning' : 'apiwidget.status_critical')})
+            </span>{/if}
         </dd>
       </div>
     {/each}

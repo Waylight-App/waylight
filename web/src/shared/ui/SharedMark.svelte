@@ -13,13 +13,13 @@
 </script>
 
 {#if mark}
-  <span class="shared muted small"
-    ><Icon name="users" size={16} />{'group' in mark
+  <span class="shared muted small">
+    <Icon name="users" size={16} />{'group' in mark
       ? t('sharing.shared_with_group', { group: mark.group })
       : 'everyone' in mark
         ? t('sharing.shared_with_everyone')
-        : t('sharing.shared_with_a_group')}</span
-  >
+        : t('sharing.shared_with_a_group')}
+  </span>
 {/if}
 
 <style>

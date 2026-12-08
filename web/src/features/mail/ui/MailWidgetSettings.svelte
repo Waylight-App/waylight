@@ -24,12 +24,12 @@
     onsave(account ? { account } : {});
   }}
 >
-  <label class="field"
-    ><span>{t('mail.account')}</span><select class="input" bind:value={account}>
+  <label class="field">
+    <span>{t('mail.account')}</span><select class="input" bind:value={account}>
       <option value="">{t('mail.all_accounts')}</option>
       {#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
-    </select></label
-  >
+    </select>
+  </label>
   <p class="muted small">{t('mail.guests')}</p>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

@@ -50,15 +50,19 @@
             class="icon-btn"
             aria-label={t('quicklinks.move_up', { title: b.title })}
             disabled={i === 0}
-            onclick={() => (ids = moveQuickLink(ids, b.id, -1))}><Icon name="chevron-up" size={16} /></button
+            onclick={() => (ids = moveQuickLink(ids, b.id, -1))}
           >
+            <Icon name="chevron-up" size={16} />
+          </button>
           <button
             type="button"
             class="icon-btn"
             aria-label={t('quicklinks.move_down', { title: b.title })}
             disabled={i === chosen.length - 1}
-            onclick={() => (ids = moveQuickLink(ids, b.id, 1))}><Icon name="chevron" size={16} /></button
+            onclick={() => (ids = moveQuickLink(ids, b.id, 1))}
           >
+            <Icon name="chevron" size={16} />
+          </button>
         </li>
       {/each}
     </ol>

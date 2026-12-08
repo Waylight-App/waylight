@@ -92,8 +92,9 @@
           aria-label={t('rss.unsubscribe', { title: f.title })}
           onclick={() =>
             confirm(t('rss.confirm_unsubscribe', { name: f.title })) && run(() => rss.unsubscribe(f.id))}
-          >✕</button
         >
+          ✕
+        </button>
       </li>
     {/each}
   </ul>
@@ -116,9 +117,9 @@
   <button class="btn" type="submit" disabled={busy}>{t('rss.subscribe')}</button>
 </form>
 <p>
-  <button class="btn" type="button" aria-expanded={catalogue !== null} onclick={openCatalogue}
-    >{t('rss.catalogue_browse')}</button
-  >
+  <button class="btn" type="button" aria-expanded={catalogue !== null} onclick={openCatalogue}>
+    {t('rss.catalogue_browse')}
+  </button>
 </p>
 {#if catalogue}
   <section class="catalogue" aria-label={t('rss.catalogue')}>
@@ -149,8 +150,10 @@
                 type="button"
                 disabled={busy}
                 aria-label={t('rss.catalogue_add', { title: e.title })}
-                onclick={() => run(() => rss.subscribe(e.url))}>{t('rss.subscribe')}</button
+                onclick={() => run(() => rss.subscribe(e.url))}
               >
+                {t('rss.subscribe')}
+              </button>
             {/if}
           </li>
         {/each}
@@ -161,21 +164,21 @@
   </section>
 {/if}
 <p>
-  <button class="btn btn-icon" type="button" disabled={busy} onclick={() => run(() => rss.refresh())}
-    >{t('rss.refresh_all_feeds_now')}</button
-  >
+  <button class="btn btn-icon" type="button" disabled={busy} onclick={() => run(() => rss.refresh())}>
+    {t('rss.refresh_all_feeds_now')}
+  </button>
 </p>
 <div class="opml">
-  <label class="btn"
-    >{t('rss.opml_import')}<input
+  <label class="btn">
+    {t('rss.opml_import')}<input
       bind:this={picker}
       class="file"
       type="file"
       accept=".opml,.xml,text/x-opml,text/xml,application/xml"
       disabled={busy}
       onchange={importFile}
-    /></label
-  >
+    />
+  </label>
   <a class="btn" href={rss.opmlUrl()} download>{t('rss.opml_export')}</a>
 </div>
 {#if report}

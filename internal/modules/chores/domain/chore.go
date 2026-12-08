@@ -20,7 +20,7 @@ const (
 // not see.
 var ErrNotFound = kernel.NewPublicError(kernel.ErrNotFound, "The chore does not exist.")
 
-// Chore is a recurring household task (#683). Its assignees take turns: each
+// Chore is a recurring household task. Its assignees take turns: each
 // completion passes it to the next name in the list.
 type Chore struct {
 	ID    string
@@ -75,14 +75,14 @@ func (c Chore) Update(in Input) (Chore, error) {
 func (c *Chore) apply(in Input) error {
 	title := strings.TrimSpace(in.Title)
 	if title == "" || utf8.RuneCountInString(title) > MaxTitleLength {
-		return kernel.NewValidationError("title", "The chore must be between 1 and 80 characters long.")
+		return kernel.NewValidationErrorf("title", "The chore must be between 1 and {max} characters long.", "max", MaxTitleLength)
 	}
 	if in.EveryDays < 1 || in.EveryDays > MaxEveryDays {
-		return kernel.NewValidationError("everyDays", "Repeat a chore every 1 to 365 days.")
+		return kernel.NewValidationErrorf("everyDays", "Repeat a chore every 1 to {max} days.", "max", MaxEveryDays)
 	}
-	due, err := time.Parse(time.DateOnly, strings.TrimSpace(in.Due))
+	due, err := kernel.ParseDay("due", in.Due)
 	if err != nil {
-		return kernel.NewValidationError("due", "Enter a date like 2026-12-24.")
+		return err
 	}
 	assignees := make([]string, 0, len(in.Assignees))
 	for _, a := range in.Assignees {
@@ -91,12 +91,12 @@ func (c *Chore) apply(in Input) error {
 			continue
 		}
 		if utf8.RuneCountInString(a) > MaxAssigneeLength {
-			return kernel.NewValidationError("assignees", "A name may be at most 40 characters long.")
+			return kernel.NewValidationErrorf("assignees", "A name may be at most {max} characters long.", "max", MaxAssigneeLength)
 		}
 		assignees = append(assignees, a)
 	}
 	if len(assignees) > MaxAssignees {
-		return kernel.NewValidationError("assignees", "A chore can rotate between at most 8 people.")
+		return kernel.NewValidationErrorf("assignees", "A chore can rotate between at most {max} people.", "max", MaxAssignees)
 	}
 	c.Title, c.EveryDays, c.Due, c.Assignees = title, in.EveryDays, due, assignees
 	return nil
@@ -111,16 +111,16 @@ func (c Chore) Assignee() string {
 }
 
 // DueOn reports whether the chore is due on day or earlier.
-func (c Chore) DueOn(day time.Time) bool { return !c.Due.After(dateOf(day)) }
+func (c Chore) DueOn(day time.Time) bool { return !c.Due.After(kernel.DateOf(day)) }
 
 // OverdueOn reports whether the chore was due before day.
-func (c Chore) OverdueOn(day time.Time) bool { return c.Due.Before(dateOf(day)) }
+func (c Chore) OverdueOn(day time.Time) bool { return c.Due.Before(kernel.DateOf(day)) }
 
 // Done records a completion on day at the moment now: the chore moves on by
 // its interval and passes to the next assignee. A chore that was overdue
 // counts its next round from day, so it does not come back at once.
 func (c Chore) Done(day, now time.Time) Chore {
-	today := dateOf(day)
+	today := kernel.DateOf(day)
 	c.LastDoneAt, c.LastDoneBy = now, c.Assignee()
 	next := c.Due.AddDate(0, 0, c.EveryDays)
 	if !next.After(today) {
@@ -135,9 +135,3 @@ func (c Chore) Done(day, now time.Time) Chore {
 
 // DueDate is the due day as YYYY-MM-DD.
 func (c Chore) DueDate() string { return c.Due.Format(time.DateOnly) }
-
-// dateOf is the calendar day of t in its own location, as midnight UTC like
-// the stored due days.
-func dateOf(t time.Time) time.Time {
-	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
-}

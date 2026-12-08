@@ -1,5 +1,5 @@
 import type { HttpClient } from '../../../../shared/api-client/http';
-import { fetchShareGroups, type ShareGroup, type Visibility } from '../../../../shared/sharing/sharing';
+import { fetchShareGroups, type ShareGroup } from '../../../../shared/sharing/sharing';
 import type {
   DashboardDTO,
   TabDTO,
@@ -27,6 +27,8 @@ import type {
   TabRule,
   TabTemplate,
   TemplateLocation,
+  TemplateShare,
+  ShareCalendar,
   Widget,
   WidgetConfig,
 } from '../../domain/dashboard';
@@ -215,16 +217,22 @@ export class DashboardApi implements DashboardGateway {
     id: string,
     name: string,
     location?: TemplateLocation,
-    visibility?: Visibility,
+    share?: TemplateShare,
   ): Promise<Tab> {
     const body: BuiltinTabDTO = {
       name,
       location: location ? { placeId: '', ...location } : undefined,
-      visibility: visibility || undefined,
+      visibility: share?.visibility || undefined,
+      calendar: share?.calendar || undefined,
     };
     return toTab(
       await this.http.post<TabDTO>(`/api/dashboard/templates/builtin/${encodeURIComponent(id)}/tabs`, body),
     );
+  }
+
+  async shareCalendars(): Promise<ShareCalendar[]> {
+    const list = await this.http.get<{ id: string; name: string }[]>('/api/calendar/subscriptions');
+    return list.map((s) => ({ id: s.id, name: s.name }));
   }
 
   shareGroups(): Promise<ShareGroup[]> {

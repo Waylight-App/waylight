@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { isoDay } from '../../../shared/date/day';
   import { intlLocale, t } from '../../../shared/i18n';
   import { ApiError, errorMessage } from '../../../shared/api-client/http';
   import {
     type CalendarEvent,
-    dateInputValue,
     eventsByDay,
     eventsOnDay,
     monthGrid,
@@ -71,23 +71,27 @@
     class="btn btn-icon"
     type="button"
     aria-label={t('calendar.previous_month')}
-    onclick={() => shift(-1)}>‹</button
+    onclick={() => shift(-1)}
   >
+    ‹
+  </button>
   <button
     class="title"
     type="button"
     title={t('calendar.back_to_today')}
-    onclick={() => ((selected = null), show(today))}>{title}</button
+    onclick={() => ((selected = null), show(today))}
   >
-  <button class="btn btn-icon" type="button" aria-label={t('calendar.next_month')} onclick={() => shift(1)}
-    >›</button
-  >
+    {title}
+  </button>
+  <button class="btn btn-icon" type="button" aria-label={t('calendar.next_month')} onclick={() => shift(1)}>
+    ›
+  </button>
 </div>
 {#if error}<p class="error small">{error}</p>{/if}
 <MonthGrid
   {cells}
   {byDay}
-  selected={selected ? dateInputValue(selected) : null}
+  selected={selected ? isoDay(selected) : null}
   {weekStart}
   label={title}
   titles

@@ -30,6 +30,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/space/ui/SpaceWidget.svelte'),
       (config, c) => ({ config, space: c.space }),
+      'space',
     ),
     settings: lazy(
       () => import('../../features/space/ui/SpaceWidgetSettings.svelte'),

@@ -70,7 +70,7 @@ func NewContracts(d Deps) Contracts {
 	return &uc{d: d}
 }
 
-func (u *uc) today() time.Time { return u.d.Clock.Now().In(u.d.Location) }
+func (u *uc) today() time.Time { return kernel.DateOf(u.d.Clock.Now().In(u.d.Location)) }
 
 func (u *uc) view(ctx context.Context, c domain.Contract) ContractView {
 	today := u.today()
@@ -147,14 +147,14 @@ func (u *uc) Update(ctx context.Context, id string, in domain.Input, visibility 
 // Delete implements Contracts.
 func (u *uc) Delete(ctx context.Context, id string) error { return u.d.Repo.Delete(ctx, id) }
 
-// Remind implements Contracts. Reminders go to the instance's notification
-// channels, so they cover the contracts the admin sees, never members'
-// private ones, although the job runs as the system.
+// Remind implements Contracts. The job runs as the system and covers every
+// contract. There are no channels per account yet, so reminders use the
+// instance's; those of contracts the admin cannot see leave out the name
+// (ADR 0018).
 func (u *uc) Remind(ctx context.Context) (int, error) {
 	if u.d.Alerts == nil {
 		return 0, nil
 	}
-	ctx = kernel.WithPrincipal(ctx, kernel.AdminPrincipal())
 	list, err := u.d.Repo.List(ctx)
 	if err != nil {
 		return 0, err
@@ -170,10 +170,19 @@ func (u *uc) Remind(ctx context.Context) (int, error) {
 		if err := u.d.Repo.MarkReminded(ctx, c.ID, deadline); err != nil {
 			return sent, err
 		}
-		u.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText(c.Name), Body: reminderBody(c, term)})
+		u.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: reminderTitle(c), Body: reminderBody(c, term),
+			Private: !c.Access.ForEveryone()})
 		sent++
 	}
 	return sent, nil
+}
+
+// reminderTitle is the contract's name, unless only others may see it.
+func reminderTitle(c domain.Contract) kernel.Text {
+	if c.Access.NamedToAdmin() {
+		return kernel.VerbatimText(c.Name)
+	}
+	return kernel.NewAlertText("A private contract")
 }
 
 // reminderBody says by when to cancel and what happens otherwise.

@@ -262,8 +262,9 @@
   $effect(() => {
     // Config as code and the appliance are the admin's business (ADR 0018).
     if (!modules?.has('transfer') || !container.auth.admin) return;
-    container.transfer
-      .managedSections()
+    container
+      .use('transfer')
+      .then((transfer) => transfer.managedSections())
       .then((m) => (dashboardManaged = m.includes('dashboard')))
       .catch(() => undefined);
   });
@@ -271,8 +272,9 @@
   let deviceSetup = $state(false);
   $effect(() => {
     if (!modules?.has('device') || !container.auth.admin) return;
-    container.device
-      .state()
+    container
+      .use('device')
+      .then((device) => device.state())
       .then((s) => (deviceSetup = s.requested === ''))
       .catch(() => undefined);
   });
@@ -400,8 +402,9 @@
     if (!modules?.has('notifications') || !container.auth.admin || container.auth.kiosk) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
-    container.notifications
-      .channels()
+    container
+      .use('notifications')
+      .then((notifications) => notifications.channels())
       .then(async (channels) => {
         if (cancelled || !channels.some((c) => c.kind === 'browser' && c.enabled)) return;
         const [{ startLiveNotifications }, { addLiveAlert }] = await Promise.all([
@@ -732,8 +735,10 @@
             aria-expanded={popover === 'launcher'}
             aria-label={t('launcher.title')}
             title={t('launcher.title')}
-            onclick={() => toggle('launcher')}><Icon name="grid" size={16} /></button
+            onclick={() => toggle('launcher')}
           >
+            <Icon name="grid" size={16} />
+          </button>
         {/if}
         {#if !container.auth.guest && !simpleView && !dashboardManaged}
           <button
@@ -743,8 +748,10 @@
             aria-pressed={editing}
             aria-label={t('app.edit_layout')}
             title={t('app.edit_layout')}
-            onclick={() => (editing = !editing)}><Icon name={editing ? 'done' : 'pencil'} size={16} /></button
+            onclick={() => (editing = !editing)}
           >
+            <Icon name={editing ? 'done' : 'pencil'} size={16} />
+          </button>
         {/if}
         <AccountMenu
           initial={accountInitial}
@@ -787,7 +794,9 @@
   {#if deviceSetup}
     <!-- The setup step of an appliance (#140): asked once, until a mode is chosen. -->
     {#await import('../features/device/ui/DeviceSetup.svelte') then { default: DeviceSetup }}
-      <DeviceSetup device={container.device} onclose={() => (deviceSetup = false)} />
+      {#await container.use('device') then device}
+        <DeviceSetup {device} onclose={() => (deviceSetup = false)} />
+      {/await}
     {/await}
   {/if}
   {#if container.auth.kiosk}
@@ -818,9 +827,9 @@
     <SyncStatus sync={container.offline} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if modules && onboardingChecked && wizardStep === null}
-      {#if modules.has('notifications') && container.auth.admin}<MaintenanceBanner
-          notifications={container.notifications}
-        />{/if}
+      {#if modules.has('notifications') && container.auth.admin}{#await container.use('notifications') then notifications}
+          <MaintenanceBanner {notifications} />
+        {/await}{/if}
       <DashboardPage
         bind:this={dashboard}
         {container}
@@ -884,7 +893,7 @@
   {#await import('../features/help/ui/WidgetHelpDialog.svelte') then { default: WidgetHelpDialog }}
     <WidgetHelpDialog
       name={definitionFor(kind)?.type.title ?? kind}
-      load={() => container.help.widget(kind)}
+      load={async () => (await container.use('help')).widget(kind)}
       fallback={definitionFor(kind)?.type.description ?? ''}
       docsUrl={DOCS_URL}
       onclose={() => (helpKind = null)}

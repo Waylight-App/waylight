@@ -31,11 +31,19 @@ type EventDTO struct {
 	AllDay bool   `json:"allDay"`
 }
 
+// SharedCalendarDTO is a calendar of the agenda that others see too.
+type SharedCalendarDTO struct {
+	Name       string `json:"name"`
+	Visibility string `json:"visibility"`
+}
+
 // AgendaDTO is returned by GET /api/calendar/events.
 type AgendaDTO struct {
 	Events    []EventDTO `json:"events"`
 	UpdatedAt time.Time  `json:"updatedAt"`
 	Error     string     `json:"error"`
+	// Shared lists the shared calendars of the agenda.
+	Shared []SharedCalendarDTO `json:"shared"`
 }
 
 // Settings maps a SettingsView.
@@ -49,7 +57,11 @@ func Settings(v usecase.SettingsView) SettingsDTO {
 
 // Agenda maps an AgendaResponse.
 func Agenda(r usecase.AgendaResponse) AgendaDTO {
-	dto := AgendaDTO{UpdatedAt: r.UpdatedAt, Error: r.Error, Events: make([]EventDTO, 0, len(r.Events))}
+	dto := AgendaDTO{UpdatedAt: r.UpdatedAt, Error: r.Error, Events: make([]EventDTO, 0, len(r.Events)),
+		Shared: make([]SharedCalendarDTO, 0, len(r.Shared))}
+	for _, c := range r.Shared {
+		dto.Shared = append(dto.Shared, SharedCalendarDTO(c))
+	}
 	for _, e := range r.Events {
 		dto.Events = append(dto.Events, Event(e))
 	}
@@ -76,6 +88,8 @@ type SubscriptionDTO struct {
 	URLHint        string `json:"urlHint"`
 	Color          string `json:"color"`
 	RefreshMinutes int    `json:"refreshMinutes"`
+	// Visibility is "private", "everyone" or "group:<id>" (ADR 0018).
+	Visibility string `json:"visibility"`
 }
 
 // Subscription maps a SubscriptionView.

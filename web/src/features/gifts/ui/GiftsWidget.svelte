@@ -6,6 +6,7 @@
   import { type GiftIdea, groupByPerson, type NextBirthday } from '../domain/gifts';
   import type { BirthdaySource, GiftsUseCases } from '../usecase/giftsUseCases';
   import GiftDialog from './GiftDialog.svelte';
+  import { formatDay } from '../../../shared/date/day';
 
   /** Props of the gift ideas widget (#684). */
   interface Props {
@@ -37,7 +38,7 @@
   $effect(() => poll(load, 30 * 60_000));
 
   function birthdayLabel(b: NextBirthday): string {
-    const date = new Date(`${b.next}T12:00:00`).toLocaleDateString(intlLocale(), {
+    const date = formatDay(b.next, intlLocale(), {
       day: 'numeric',
       month: 'short',
     });
@@ -78,8 +79,10 @@
         class="btn btn-icon"
         type="button"
         aria-label={t('gifts.add_for', { person: g.person })}
-        onclick={() => (editing = { idea: null, person: g.person })}>+</button
+        onclick={() => (editing = { idea: null, person: g.person })}
       >
+        +
+      </button>
     </h3>
     <ul>
       {#each g.ideas as idea (idea.id)}
@@ -105,23 +108,27 @@
               class="btn btn-icon"
               type="button"
               aria-label={t('gifts.edit_named', { title: idea.title })}
-              onclick={() => (editing = { idea, person: idea.person })}>✎</button
+              onclick={() => (editing = { idea, person: idea.person })}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('gifts.remove', { title: idea.title })}
-              onclick={() => remove(idea)}>✕</button
+              onclick={() => remove(idea)}
             >
+              ✕
+            </button>
           {/snippet}
         </ListRow>
       {/each}
     </ul>
   </section>
 {/each}
-<button class="btn add" type="button" onclick={() => (editing = { idea: null, person: '' })}
-  >+ {t('gifts.new')}</button
->
+<button class="btn add" type="button" onclick={() => (editing = { idea: null, person: '' })}>
+  + {t('gifts.new')}
+</button>
 
 {#if editing}
   <GiftDialog

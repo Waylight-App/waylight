@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'proxmox',
   homelab: true,
   load: () => import('../../features/proxmox').then((m) => m.ProxmoxSettings),
+  needs: ['proxmox'],
   props: (c) => ({ proxmox: c.proxmox }),
 });

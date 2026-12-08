@@ -41,9 +41,8 @@ func scan(sc interface{ Scan(...any) error }) (domain.Meter, error) {
 		return m, err
 	}
 	m.Kind = domain.Kind(kind)
-	m.Access = kernel.Access{Owner: owner, Visibility: kernel.Visibility(vis)}
 	var err error
-	m.CreatedAt, err = sqlutil.ParseTime(created)
+	m.Access, m.CreatedAt, err = sqlutil.ParseOwnership(owner, vis, created)
 	return m, err
 }
 
@@ -149,7 +148,7 @@ func (r *Repository) LastReadings(ctx context.Context) (map[string]domain.Readin
 		if err := rows.Scan(&id, &day, &rd.Value); err != nil {
 			return nil, fmt.Errorf("scan reading: %w", err)
 		}
-		if rd.Day, err = domain.ParseDay("day", day); err != nil {
+		if rd.Day, err = kernel.ParseDay("day", day); err != nil {
 			return nil, err
 		}
 		out[id] = rd
@@ -175,7 +174,7 @@ func (r *Repository) Readings(ctx context.Context, id string) ([]domain.Reading,
 		if err := rows.Scan(&day, &rd.Value); err != nil {
 			return nil, fmt.Errorf("scan reading: %w", err)
 		}
-		if rd.Day, err = domain.ParseDay("day", day); err != nil {
+		if rd.Day, err = kernel.ParseDay("day", day); err != nil {
 			return nil, err
 		}
 		out = append(out, rd)
@@ -200,12 +199,12 @@ func (r *Repository) SaveReading(ctx context.Context, id string, rd domain.Readi
 	return nil
 }
 
-// DeleteReading implements usecase.Repository for the owner of the meter.
+// DeleteReading implements usecase.Repository for everyone who sees the meter.
 func (r *Repository) DeleteReading(ctx context.Context, id string, day time.Time) error {
-	owned, args := sqlutil.OwnedBy(kernel.PrincipalFrom(ctx), "")
+	cond, args := sqlutil.VisibleTo(kernel.PrincipalFrom(ctx), "meters_items")
 	//nolint:gosec // the condition comes from sqlutil with bound arguments
 	res, err := r.db.ExecContext(ctx, `DELETE FROM meters_readings WHERE meter_id = ? AND day = ?
-		AND meter_id IN (SELECT id FROM meters_items WHERE `+owned+`)`,
+		AND meter_id IN (SELECT id FROM meters_items WHERE `+cond+`)`,
 		append([]any{id, domain.Day(day)}, args...)...)
 	if err != nil {
 		return fmt.Errorf("delete reading: %w", err)

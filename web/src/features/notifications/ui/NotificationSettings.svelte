@@ -72,40 +72,41 @@
       run(false);
     }}
   >
-    <label
-      ><input type="checkbox" bind:checked={form.enabled} /> {t('notifications.send_notifications')}</label
-    >
+    <label>
+      <input type="checkbox" bind:checked={form.enabled} />
+      {t('notifications.send_notifications')}
+    </label>
     <div class="row">
-      <label class="field"
-        ><span>{t('notifications.ntfy_server')}</span><input
+      <label class="field">
+        <span>{t('notifications.ntfy_server')}</span><input
           class="input"
           type="url"
           bind:value={form.serverUrl}
-        /></label
-      >
+        />
+      </label>
       <PlainHttpWarning url={form.serverUrl} />
-      <label class="field"
-        ><span>{t('notifications.topic')}</span><input class="input" bind:value={form.topic} /></label
-      >
+      <label class="field">
+        <span>{t('notifications.topic')}</span><input class="input" bind:value={form.topic} />
+      </label>
     </div>
     <label class="field">
-      <span
-        >{t('notifications.access_token', {
+      <span>
+        {t('notifications.access_token', {
           value: hasToken ? t('common.keep_stored') : t('common.optional'),
-        })}</span
-      >
+        })}
+      </span>
       <input class="input" type="password" autocomplete="off" bind:value={form.token} />
     </label>
     <fieldset>
       <legend>{t('notifications.notify_me_when')}</legend>
-      <label
-        ><input type="checkbox" bind:checked={form.rules.services} />
-        {t('notifications.a_service_goes_offline_or_comes')}</label
-      >
-      <label
-        ><input type="checkbox" bind:checked={form.rules.containers} />
-        {t('notifications.a_container_stops_or_becomes_unhealthy')}</label
-      >
+      <label>
+        <input type="checkbox" bind:checked={form.rules.services} />
+        {t('notifications.a_service_goes_offline_or_comes')}
+      </label>
+      <label>
+        <input type="checkbox" bind:checked={form.rules.containers} />
+        {t('notifications.a_container_stops_or_becomes_unhealthy')}
+      </label>
       <label class="inline">
         <input type="checkbox" bind:checked={form.rules.disk} />
         {t('notifications.a_disk_is_more_than')}
@@ -118,27 +119,27 @@
         <input class="input num" type="number" min="1" max="90" bind:value={form.rules.tlsDays} />
         {t('notifications.days')}
       </label>
-      <label
-        ><input type="checkbox" bind:checked={form.rules.backups} />
-        {t('notifications.a_monitored_backup_fails_or_is')}</label
-      >
-      <label
-        ><input type="checkbox" bind:checked={form.rules.security} />
-        {t('notifications.rule_security')}</label
-      >
+      <label>
+        <input type="checkbox" bind:checked={form.rules.backups} />
+        {t('notifications.a_monitored_backup_fails_or_is')}
+      </label>
+      <label>
+        <input type="checkbox" bind:checked={form.rules.security} />
+        {t('notifications.rule_security')}
+      </label>
     </fieldset>
     <fieldset>
       <legend>{t('notifications.severities')}</legend>
       <div class="grid">
         {#each alertTypes as type (type)}
-          <label class="inline"
-            ><span class="type">{t(`notifications.type.${type}`)}</span>
+          <label class="inline">
+            <span class="type">{t(`notifications.type.${type}`)}</span>
             <select class="input" bind:value={form.policy.severities[type]}>
               <option value="info">{t('notifications.severity.info')}</option>
               <option value="warning">{t('notifications.severity.warning')}</option>
               <option value="critical">{t('notifications.severity.critical')}</option>
-            </select></label
-          >
+            </select>
+          </label>
         {/each}
       </div>
     </fieldset>
@@ -153,8 +154,8 @@
       </label>
       <div class="days">
         {#each weekdays as d (d)}
-          <label
-            ><input
+          <label>
+            <input
               type="checkbox"
               checked={form.policy.quiet.days.includes(d)}
               onchange={(e) =>
@@ -163,8 +164,8 @@
                   ? [...form.policy.quiet.days, d]
                   : form.policy.quiet.days.filter((x) => x !== d))}
             />
-            {dayName(d)}</label
-          >
+            {dayName(d)}
+          </label>
         {/each}
       </div>
       <p class="muted small">{t('notifications.quiet_hint')}</p>
@@ -176,9 +177,9 @@
     {#if message}<p class="muted">{message}</p>{/if}
     <p class="actions">
       <button class="btn btn-primary" type="submit" disabled={busy}>{t('notifications.save')}</button>
-      <button class="btn" type="button" disabled={busy} onclick={() => run(true)}
-        >{t('notifications.save_send_test')}</button
-      >
+      <button class="btn" type="button" disabled={busy} onclick={() => run(true)}>
+        {t('notifications.save_send_test')}
+      </button>
     </p>
   </form>
   <ChannelsSettings {notifications} />

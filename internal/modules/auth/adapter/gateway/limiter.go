@@ -1,19 +1,15 @@
 package gateway
 
 import (
-	"net/netip"
 	"sync"
 	"time"
 
 	"waylight/internal/modules/auth/domain"
+	"waylight/internal/shared/kernel"
 )
 
 // maxTrackedClients bounds memory if many distinct clients fail to log in.
 const maxTrackedClients = 10000
-
-// ipv6ClientPrefixBits groups IPv6 clients by their /64 network: a single
-// host usually controls a whole /64, so per-address limits would be useless.
-const ipv6ClientPrefixBits = 64
 
 // AttemptLimiter implements usecase.AttemptLimiter in memory with the
 // domain.LoginThrottle policy (lockout with exponential backoff).
@@ -53,29 +49,11 @@ func NewAttemptLimiter(policy domain.LoginThrottle) *AttemptLimiter {
 	return &AttemptLimiter{policy: policy, entries: map[string]*attempts{}}
 }
 
-// clientGroup maps a client key to the key it is throttled under: IPv6
-// addresses by their /64 network, everything else as it is.
-func clientGroup(key string) string {
-	addr, err := netip.ParseAddr(key)
-	if err != nil {
-		return key
-	}
-	addr = addr.Unmap()
-	if !addr.Is6() {
-		return addr.String()
-	}
-	prefix, err := addr.WithZone("").Prefix(ipv6ClientPrefixBits)
-	if err != nil {
-		return key
-	}
-	return prefix.String()
-}
-
 // Allow implements usecase.AttemptLimiter.
 func (l *AttemptLimiter) Allow(key string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	e, ok := l.entries[clientGroup(key)]
+	e, ok := l.entries[kernel.ClientGroup(key)]
 	return !ok || !now.Before(e.lockedUntil)
 }
 
@@ -85,7 +63,7 @@ func (l *AttemptLimiter) Allow(key string, now time.Time) bool {
 func (l *AttemptLimiter) Begin(key string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	e := l.entry(clientGroup(key), now)
+	e := l.entry(kernel.ClientGroup(key), now)
 	if now.Before(e.lockedUntil) {
 		return false
 	}
@@ -101,7 +79,7 @@ func (l *AttemptLimiter) Begin(key string, now time.Time) bool {
 func (l *AttemptLimiter) End(key string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if e, ok := l.entries[clientGroup(key)]; ok && e.pending > 0 {
+	if e, ok := l.entries[kernel.ClientGroup(key)]; ok && e.pending > 0 {
 		e.pending--
 	}
 }
@@ -111,7 +89,7 @@ func (l *AttemptLimiter) End(key string) {
 func (l *AttemptLimiter) RecordFailure(key, account string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	e := l.entry(clientGroup(key), now)
+	e := l.entry(kernel.ClientGroup(key), now)
 	l.expireWindow(e, now)
 	// A client that stayed out of trouble for the longest lockout starts
 	// its backoff afresh.
@@ -133,7 +111,7 @@ func (l *AttemptLimiter) RecordFailure(key, account string, now time.Time) bool 
 func (l *AttemptLimiter) Succeeded(key, account string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if e, ok := l.entries[clientGroup(key)]; ok {
+	if e, ok := l.entries[kernel.ClientGroup(key)]; ok {
 		delete(e.failures, account)
 	}
 }

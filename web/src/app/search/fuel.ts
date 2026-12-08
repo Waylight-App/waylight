@@ -40,7 +40,7 @@ export const search = defineSearch({
     id: 'fuel',
     cacheMs: 300_000,
     async resolve(m) {
-      const o = await c.fuel.overview();
+      const o = await (await c.use('fuel')).overview();
       const locale = intlLocale();
       const price = (p: number | null) =>
         p === null ? t('smart.fuel_no_price') : `${p.toLocaleString(locale, { minimumFractionDigits: 3 })} €`;

@@ -29,7 +29,7 @@ export const search = defineSearch({
     id: 'waste',
     cacheMs: 300_000,
     async resolve(m) {
-      const o = await c.waste.upcoming();
+      const o = await (await c.use('waste')).upcoming();
       return {
         kind: 'list',
         intent: m.intent.id,

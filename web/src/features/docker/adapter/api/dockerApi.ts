@@ -25,6 +25,7 @@ export class DockerApi implements DockerGateway {
         state: c.state,
         status: c.status,
         health: c.health,
+        needsAttention: c.needsAttention,
         project: c.project,
       })),
       total: d.total,

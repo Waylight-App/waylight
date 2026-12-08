@@ -79,8 +79,8 @@
   {#each list as s, i (s.id)}
     <li>
       <ServiceIcon icon={s.icon} name={s.name} />
-      <span class="name" title={statusText(s)}
-        >{s.name}
+      <span class="name" title={statusText(s)}>
+        {s.name}
         {#if s.hidden}
           <small class="muted">{t('services.hidden_hint', { container: s.container })}</small>
         {:else if s.container}
@@ -95,8 +95,10 @@
         onclick={() =>
           run(async () => {
             list = await services.move(list, s.id, -1);
-          })}>↑</button
+          })}
       >
+        ↑
+      </button>
       <button
         class="btn btn-icon"
         type="button"
@@ -105,20 +107,26 @@
         onclick={() =>
           run(async () => {
             list = await services.move(list, s.id, 1);
-          })}>↓</button
+          })}
       >
+        ↓
+      </button>
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('services.edit', { name: s.name })}
-        onclick={() => edit(s)}>✎</button
+        onclick={() => edit(s)}
       >
+        ✎
+      </button>
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('services.delete', { name: s.name })}
-        onclick={() => remove(s)}>✕</button
+        onclick={() => remove(s)}
       >
+        ✕
+      </button>
     </li>
   {/each}
 </ul>
@@ -134,73 +142,66 @@
 <form onsubmit={submit}>
   <h4>{editingId ? t('services.edit_service') : t('services.add_service')}</h4>
   <div class="row">
-    <label class="field"
-      ><span>{t('services.name')}</span><input
-        class="input"
-        bind:value={form.name}
-        required
-        maxlength="60"
-      /></label
-    >
-    <label class="field"
-      ><span>{t('services.icon_emoji_or_image_url')}</span><input
-        class="input"
-        bind:value={form.icon}
-      /></label
-    >
+    <label class="field">
+      <span>{t('services.name')}</span><input class="input" bind:value={form.name} required maxlength="60" />
+    </label>
+    <label class="field">
+      <span>{t('services.icon_emoji_or_image_url')}</span><input class="input" bind:value={form.icon} />
+    </label>
   </div>
-  <label class="field"
-    ><span>URL</span><input
+  <label class="field">
+    <span>URL</span><input
       class="input"
       type="url"
       bind:value={form.url}
       required
       placeholder="https://cloud.example.com"
-    /></label
-  >
-  <label class="field"
-    ><span>{t('services.health_check_url_optional')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('services.health_check_url_optional')}</span><input
       class="input"
       type="url"
       bind:value={form.checkUrl}
       placeholder={t('services.defaults_to_the_url')}
-    /></label
-  >
-  <label class="field"
-    ><span>{t('services.description')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('services.description')}</span><input
       class="input"
       bind:value={form.description}
       maxlength="200"
-    /></label
-  >
-  <label class="field"
-    ><span>{t('services.mac_address_for_wake_on_lan')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('services.mac_address_for_wake_on_lan')}</span><input
       class="input"
       bind:value={form.mac}
       placeholder="aa:bb:cc:dd:ee:ff"
       autocomplete="off"
-    /></label
-  >
+    />
+  </label>
   {#if form.mac.trim() !== ''}
     <details>
       <summary>{t('services.wol_setup')}</summary>
-      <label class="field"
-        ><span>{t('services.wol_how')}</span><select class="input" bind:value={wolSetup}>
+      <label class="field">
+        <span>{t('services.wol_how')}</span><select class="input" bind:value={wolSetup}>
           <option value="relay">{t('services.wol_relay')}</option>
           <option value="host-network">{t('services.wol_host_network')}</option>
-        </select></label
-      >
-      <label class="field"
-        ><span>{t('services.wol_broadcast')}</span><input
+        </select>
+      </label>
+      <label class="field">
+        <span>{t('services.wol_broadcast')}</span><input
           class="input"
           bind:value={wolBroadcast}
           placeholder="192.168.178.255:9"
           autocomplete="off"
-        /></label
-      >
-      <label
-        ><input type="checkbox" bind:checked={wolDockerActions} /> {t('services.wol_docker_actions')}</label
-      >
+        />
+      </label>
+      <label>
+        <input type="checkbox" bind:checked={wolDockerActions} />
+        {t('services.wol_docker_actions')}
+      </label>
       {#if wolSnippet}
         <p class="muted">{t('services.wol_snippet_hint')}</p>
         <CopySnippet code={wolSnippet} label={t('services.wol_setup')} />
@@ -211,15 +212,17 @@
         <a
           href="https://github.com/Waylight-App/waylight/blob/main/docs/security-model.md#wake-on-lan-relay"
           target="_blank"
-          rel="noopener noreferrer">{t('common.why_extra_step')}</a
+          rel="noopener noreferrer"
         >
+          {t('common.why_extra_step')}
+        </a>
       </p>
     </details>
   {/if}
-  <label
-    ><input type="checkbox" bind:checked={form.skipTlsVerify} />
-    {t('services.accept_self_signed_certificates_for_the')}</label
-  >
+  <label>
+    <input type="checkbox" bind:checked={form.skipTlsVerify} />
+    {t('services.accept_self_signed_certificates_for_the')}
+  </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <p>
     <button class="btn btn-primary" type="submit">{editingId ? t('common.save') : t('common.add')}</button>

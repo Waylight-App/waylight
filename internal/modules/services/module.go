@@ -115,6 +115,10 @@ func (m *Module) SeedSampleData(ctx context.Context) error {
 	return nil
 }
 
+// SeedsFromInternet implements modules.OnlineSeeder: the example tiles are
+// public sites that are checked every minute.
+func (m *Module) SeedsFromInternet() {}
+
 // Name implements modules.Module.
 func (m *Module) Name() string { return "services" }
 

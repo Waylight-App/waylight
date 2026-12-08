@@ -79,9 +79,9 @@
             : ''}"
         >
           {#snippet lead()}
-            <span class="icon" class:missed={c.type === 'missed'} aria-label={t(`fritzbox.call.${c.type}`)}
-              >{callIcons[c.type]}</span
-            >
+            <span class="icon" class:missed={c.type === 'missed'} aria-label={t(`fritzbox.call.${c.type}`)}>
+              {callIcons[c.type]}
+            </span>
           {/snippet}
           <span class:missed={c.type === 'missed'}>{callParty(c, options.showNumbers)}</span>
           {#snippet value()}<span class="small">{when(c.at)}</span>{/snippet}

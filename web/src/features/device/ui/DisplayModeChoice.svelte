@@ -59,19 +59,18 @@
   </p>
   <fieldset>
     <legend class="sr-only">{t('device.question')}</legend>
-    <label class="option"
-      ><input type="radio" name="display-mode" value="headless" bind:group={choice} />
-      <span
-        ><strong>{t('device.headless')}</strong><br /><span class="muted">{t('device.headless_hint')}</span
-        ></span
-      ></label
-    >
-    <label class="option"
-      ><input type="radio" name="display-mode" value="kiosk" bind:group={choice} />
-      <span
-        ><strong>{t('device.kiosk')}</strong><br /><span class="muted">{t('device.kiosk_hint')}</span></span
-      ></label
-    >
+    <label class="option">
+      <input type="radio" name="display-mode" value="headless" bind:group={choice} />
+      <span>
+        <strong>{t('device.headless')}</strong><br /><span class="muted">{t('device.headless_hint')}</span>
+      </span>
+    </label>
+    <label class="option">
+      <input type="radio" name="display-mode" value="kiosk" bind:group={choice} />
+      <span>
+        <strong>{t('device.kiosk')}</strong><br /><span class="muted">{t('device.kiosk_hint')}</span>
+      </span>
+    </label>
   </fieldset>
   {#if changing(current)}
     <p role="status">{current.phase === 'installing' ? t('device.installing') : t('device.pending')}</p>
@@ -81,9 +80,9 @@
     <p class="muted">{t(current.requested === 'kiosk' ? 'device.active_kiosk' : 'device.active_headless')}</p>
   {/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
-  <button class="btn btn-primary" type="button" disabled={busy || changing(current)} onclick={apply}
-    >{t('device.apply')}</button
-  >
+  <button class="btn btn-primary" type="button" disabled={busy || changing(current)} onclick={apply}>
+    {t('device.apply')}
+  </button>
 {:else if error}
   <p class="error" role="alert">{error}</p>
 {/if}

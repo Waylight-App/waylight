@@ -34,15 +34,15 @@
 
 <form onsubmit={save}>
   <p class="muted">{t('timeline.settings_hint')}</p>
-  <label class="field"
-    ><span>{t('timeline.retention')}</span><input
+  <label class="field">
+    <span>{t('timeline.retention')}</span><input
       class="input"
       type="number"
       min="1"
       max="365"
       bind:value={days}
-    /></label
-  >
+    />
+  </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
   <button class="btn btn-primary" type="submit">{t('common.save')}</button>

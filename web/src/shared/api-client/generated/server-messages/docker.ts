@@ -9,6 +9,7 @@ export const serverMessages = {
   srv_789f61f53fa5ac29: "Docker is not reachable",
   srv_4ae76664f7b46c6b: "Each registry may only be listed once.",
   srv_e9bcefee5bd2a359: "Each registry needs a host name (e.g. ghcr.io) and a user name.",
+  srv_e07b18bb3d218e48: "Need attention: {count}",
   srv_1120b37481579f63: "The Docker API is not reachable. Does the socket proxy allow IMAGES=1?",
   srv_0e68c0f80b18e068: "The containers on your server and whether they are running and healthy.",
   srv_c9b09323ab5702c6: "The image update check is disabled. Enable it in Settings → Docker updates.",

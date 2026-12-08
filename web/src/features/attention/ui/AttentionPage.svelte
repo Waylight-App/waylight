@@ -62,8 +62,9 @@
               <span class="dot" aria-hidden="true"></span>
               <div class="text">
                 <strong>{nameOf(item.integration)}</strong>
-                <span>{serverMessage(item.reason.messageKey, item.reason.params) ?? item.reason.message}</span
-                >
+                <span>
+                  {serverMessage(item.reason.messageKey, item.reason.params) ?? item.reason.message}
+                </span>
                 <span class="meta muted">{meta(item, where)}</span>
               </div>
               <button
@@ -72,8 +73,10 @@
                 type="button"
                 disabled={item.action === 'check' && state.checking}
                 aria-label="{t(`attention.action.${item.action}`)}: {nameOf(item.integration)}"
-                onclick={() => run(item)}>{t(`attention.action.${item.action}`)}</button
+                onclick={() => run(item)}
               >
+                {t(`attention.action.${item.action}`)}
+              </button>
             </li>
           {/each}
         </ul>
@@ -81,9 +84,9 @@
     {/if}
   {/each}
   {#if groups.failing.length}
-    <button class="btn" type="button" disabled={state.checking} onclick={() => void state.check()}
-      >{state.checking ? t('attention.loading') : t('attention.check_all')}</button
-    >
+    <button class="btn" type="button" disabled={state.checking} onclick={() => void state.check()}>
+      {state.checking ? t('attention.loading') : t('attention.check_all')}
+    </button>
   {/if}
 {/if}
 

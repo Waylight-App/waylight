@@ -36,6 +36,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/meters/ui/MetersWidget.svelte'),
       (_config, c) => ({ meters: c.meters }),
+      'meters',
     ),
   },
 ];

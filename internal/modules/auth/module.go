@@ -36,7 +36,7 @@ type Config struct {
 	SetupToken string
 	// OnAccountCreated runs after the first-run setup with the chosen
 	// start-page profile (#281); may be nil.
-	OnAccountCreated func(ctx context.Context, profile string)
+	OnAccountCreated func(ctx context.Context, profile string, onlineExamples bool)
 	// DemoPassword is the public password of the demo account (DEMO_MODE);
 	// empty on every other instance.
 	DemoPassword string
@@ -106,12 +106,12 @@ func (a oidcAdapter) Exchange(ctx context.Context, code, verifier, nonce string)
 }
 
 // observerFunc adapts a function to usecase.SetupObserver.
-type observerFunc func(ctx context.Context, profile string)
+type observerFunc func(ctx context.Context, profile string, onlineExamples bool)
 
 // AccountCreated implements usecase.SetupObserver.
-func (f observerFunc) AccountCreated(ctx context.Context, profile string) {
+func (f observerFunc) AccountCreated(ctx context.Context, profile string, onlineExamples bool) {
 	if f != nil {
-		f(ctx, profile)
+		f(ctx, profile, onlineExamples)
 	}
 }
 
@@ -269,7 +269,7 @@ func (m *Module) MayRead(ctx context.Context, module string) bool {
 	return m.authorizer.Authorize(ctx, kernel.PrincipalFrom(ctx), "GET", "/api/"+module) == nil
 }
 
-// OnAccountDeleted runs fn after a member or guest was deleted, so a module
+// OnAccountDeleted runs fn after a member, guest or kiosk was deleted, so a module
 // can remove what belonged only to that account.
 func (m *Module) OnAccountDeleted(fn func(ctx context.Context, accountID string)) {
 	m.hooks.OnDeleted(fn)
@@ -450,7 +450,7 @@ func (m *Module) PrepareDemo(ctx context.Context) error {
 	if err != nil || !st.SetupRequired {
 		return err
 	}
-	if _, err := m.setup.Execute(ctx, usecase.SetupRequest{SetupToken: m.setupToken, Password: m.demoPassword, ClientKey: "demo-setup"}); err != nil {
+	if _, err := m.setup.Execute(ctx, usecase.SetupRequest{SetupToken: m.setupToken, Password: m.demoPassword, ClientKey: "demo-setup", OnlineExamples: true}); err != nil {
 		return fmt.Errorf("create demo account: %w", err)
 	}
 	return nil

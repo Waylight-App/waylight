@@ -64,9 +64,9 @@
 </script>
 
 <div class="head">
-  <button class="btn btn-icon" type="button" aria-expanded={adding} onclick={() => (adding = !adding)}
-    >{adding ? '✕' : t('parcels.add_button')}</button
-  >
+  <button class="btn btn-icon" type="button" aria-expanded={adding} onclick={() => (adding = !adding)}>
+    {adding ? '✕' : t('parcels.add_button')}
+  </button>
 </div>
 {#if adding}
   <form class="add" onsubmit={add}>
@@ -95,11 +95,11 @@
   {#each list as p (p.id)}
     {@const info = statusInfo[p.status]}
     <ListRow nowrap showValue={p.trackable}>
-      <span class="name" title={p.trackingNumber}
-        >{#if p.discovered}<span title={t('parcels.discovered')} aria-label={t('parcels.discovered')}
-            ><Icon name="mail" size={16} />
-          </span>{/if}{parcelName(p)}</span
-      >
+      <span class="name" title={p.trackingNumber}>
+        {#if p.discovered}<span title={t('parcels.discovered')} aria-label={t('parcels.discovered')}>
+            <Icon name="mail" size={16} />
+          </span>{/if}{parcelName(p)}
+      </span>
       {#snippet value()}
         <span class="badge" style="color: {info.color}">{t(info.label)}</span>
       {/snippet}
@@ -110,15 +110,19 @@
             href={p.trackingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={t('parcels.track_at', { carrier: carrierName(p.carrier), name: parcelName(p) })}>↗</a
+            aria-label={t('parcels.track_at', { carrier: carrierName(p.carrier), name: parcelName(p) })}
           >
+            ↗
+          </a>
         {/if}
         <button
           class="btn btn-icon rm"
           type="button"
           aria-label={t('parcels.remove', { value: parcelName(p) })}
-          onclick={() => remove(p)}>✕</button
+          onclick={() => remove(p)}
         >
+          ✕
+        </button>
       {/snippet}
       {#snippet sub()}
         {#if !p.trackable}

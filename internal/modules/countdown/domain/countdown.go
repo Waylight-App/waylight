@@ -66,9 +66,9 @@ func (c *Countdown) apply(in Input) error {
 	if utf8.RuneCountInString(emoji) > MaxEmojiLength {
 		return kernel.NewValidationError("emoji", "Use a single emoji.")
 	}
-	day, err := time.Parse(time.DateOnly, strings.TrimSpace(in.Date))
+	day, err := kernel.ParseDay("date", in.Date)
 	if err != nil {
-		return kernel.NewValidationError("date", "Enter a date like 2026-12-24.")
+		return err
 	}
 	minute := -1
 	if t := strings.TrimSpace(in.Time); t != "" {

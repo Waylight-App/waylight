@@ -96,12 +96,20 @@ export class AuthUseCases {
     return viewFor(status);
   }
 
-  /** Creates the account with the setup token from the server log. */
-  async setup(setupToken: string, password: string, confirmation: string): Promise<void> {
+  /**
+   * Creates the account with the setup token from the server log.
+   * onlineExamples allows example data that connects to the internet.
+   */
+  async setup(
+    setupToken: string,
+    password: string,
+    confirmation: string,
+    onlineExamples = false,
+  ): Promise<void> {
     const problem = validateNewPassword(password, confirmation);
     if (problem) throw new ValidationError(problem);
     if (setupToken.trim() === '') throw new ValidationError(t('auth.enter_setup_token'));
-    const session = await this.gateway.setup(setupToken.trim(), password);
+    const session = await this.gateway.setup(setupToken.trim(), password, onlineExamples);
     this.csrf.setCsrfToken(session.csrfToken);
   }
 

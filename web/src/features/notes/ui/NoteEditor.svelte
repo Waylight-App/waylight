@@ -87,16 +87,16 @@
 </script>
 
 <form onsubmit={save}>
-  <label class="field"
-    ><span>{t('notes.title')}</span><input class="input" bind:value={form.title} maxlength="200" /></label
-  >
+  <label class="field">
+    <span>{t('notes.title')}</span><input class="input" bind:value={form.title} maxlength="200" />
+  </label>
   <div class="tabs">
-    <button class="btn btn-icon" class:on={!preview} type="button" onclick={() => (preview = false)}
-      >{t('notes.write')}</button
-    >
-    <button class="btn btn-icon" class:on={preview} type="button" onclick={() => (preview = true)}
-      >{t('notes.preview')}</button
-    >
+    <button class="btn btn-icon" class:on={!preview} type="button" onclick={() => (preview = false)}>
+      {t('notes.write')}
+    </button>
+    <button class="btn btn-icon" class:on={preview} type="button" onclick={() => (preview = true)}>
+      {t('notes.preview')}
+    </button>
   </div>
   {#if preview}
     <div class="preview"><Markdown source={form.body} /></div>

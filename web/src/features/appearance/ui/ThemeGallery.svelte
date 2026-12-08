@@ -57,16 +57,16 @@
     onselect={(id) => run(() => appearance.applyTheme(id), true)}
   >
     {#snippet extra()}
-      <label class="btn import"
-        >{t('appearance.import_theme')}<input
+      <label class="btn import">
+        {t('appearance.import_theme')}<input
           class="file"
           bind:this={picker}
           type="file"
           accept="application/json,.json"
           disabled={busy}
           onchange={importFile}
-        /></label
-      >
+        />
+      </label>
     {/snippet}
     {#snippet detail(theme)}
       {#if theme.author}<span class="muted">{theme.author}</span>{/if}
@@ -74,16 +74,20 @@
         class="btn btn-icon"
         href={appearance.exportUrl(theme.id)}
         download
-        aria-label={t('appearance.export_theme', { name: theme.name })}><Icon name="download" size={16} /></a
+        aria-label={t('appearance.export_theme', { name: theme.name })}
       >
+        <Icon name="download" size={16} />
+      </a>
       {#if !theme.builtIn}
         <button
           class="btn btn-icon"
           type="button"
           disabled={busy}
           aria-label={t('appearance.delete_theme', { name: theme.name })}
-          onclick={() => run(() => appearance.deleteTheme(theme.id))}>✕</button
+          onclick={() => run(() => appearance.deleteTheme(theme.id))}
         >
+          ✕
+        </button>
       {/if}
     {/snippet}
   </DesignGallery>
@@ -92,8 +96,10 @@
       class="btn"
       type="button"
       disabled={busy}
-      onclick={() => run(() => appearance.restoreStyle(), true)}>{t('appearance.restore_own')}</button
+      onclick={() => run(() => appearance.restoreStyle(), true)}
     >
+      {t('appearance.restore_own')}
+    </button>
   {/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 </section>

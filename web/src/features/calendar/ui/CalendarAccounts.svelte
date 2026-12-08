@@ -102,9 +102,9 @@
   <section class="account" aria-label={`${providerName(a.provider)}: ${a.name}`}>
     <header>
       <strong>{providerName(a.provider)}</strong> <span class="muted">{a.name}</span>
-      <button class="btn" type="button" onclick={() => disconnect(a)}
-        >{t('calendar.accounts.disconnect')}</button
-      >
+      <button class="btn" type="button" onclick={() => disconnect(a)}>
+        {t('calendar.accounts.disconnect')}
+      </button>
     </header>
     <ul>
       {#each a.calendars as c (c.id)}
@@ -127,39 +127,39 @@
 
 {#if loaded && redirect}
   <form onsubmit={signIn}>
-    <label class="field"
-      ><span>{t('calendar.accounts.provider')}</span><select class="input" bind:value={provider}>
+    <label class="field">
+      <span>{t('calendar.accounts.provider')}</span><select class="input" bind:value={provider}>
         {#each CALENDAR_PROVIDERS as p (p)}<option value={p}>{providerName(p)}</option>{/each}
-      </select></label
-    >
+      </select>
+    </label>
     <p class="muted small">
       {t('calendar.accounts.register', { service: providerName(provider) })}
-      <a href={PROVIDER_CONSOLE[provider]} target="_blank" rel="noopener noreferrer"
-        >{t('calendar.accounts.console', { service: providerName(provider) })}</a
-      >
+      <a href={PROVIDER_CONSOLE[provider]} target="_blank" rel="noopener noreferrer">
+        {t('calendar.accounts.console', { service: providerName(provider) })}
+      </a>
     </p>
     <p><code class="redirect">{redirect}</code></p>
-    <label class="field"
-      ><span>{t('calendar.accounts.client_id')}</span><input
+    <label class="field">
+      <span>{t('calendar.accounts.client_id')}</span><input
         class="input"
         bind:value={clientId}
         required
         maxlength="200"
         autocomplete="off"
-      /></label
-    >
-    <label class="field"
-      ><span>{t('calendar.accounts.client_secret')}</span><input
+      />
+    </label>
+    <label class="field">
+      <span>{t('calendar.accounts.client_secret')}</span><input
         class="input"
         type="password"
         bind:value={clientSecret}
         maxlength="500"
         autocomplete="off"
-      /></label
-    >
-    <button class="btn btn-primary" type="submit" disabled={busy}
-      >{t('calendar.accounts.sign_in', { service: providerName(provider) })}</button
-    >
+      />
+    </label>
+    <button class="btn btn-primary" type="submit" disabled={busy}>
+      {t('calendar.accounts.sign_in', { service: providerName(provider) })}
+    </button>
   </form>
 {:else if loaded}
   <p class="muted">{t('calendar.accounts.unavailable')}</p>

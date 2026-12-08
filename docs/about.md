@@ -26,9 +26,10 @@ in the environment on purpose (see below).
 
 **Private by default.** Every account signs in with a password, optionally
 with two-factor authentication or a passkey. Only networks on an allow-list
-can reach the app at all. There is no telemetry, and the server only talks to
-the services you configure. The [outbound requests](outbound-requests.md)
-page lists every one of them.
+can reach the app at all. There is no telemetry. The server talks to
+the services you configure; the [outbound requests](outbound-requests.md)
+page lists every outside connection. Examples from the internet are loaded
+only if you allow it during the setup.
 
 **Least privilege.** The app reads Docker through a read-only proxy and never
 sees your WireGuard keys. Anything that can change your system (restarting a
@@ -38,7 +39,7 @@ A stolen browser session cannot widen that list. The
 [security model](security-model.md) explains each boundary.
 
 **Lean.** One binary with the web interface built in, a container image of
-under 9 MB, roughly 75 MB of memory when idle. Image size, memory and the
+under 12 MB, under 85 MB of memory when idle. Image size, memory and the
 JavaScript loaded on start are budgets that the CI enforces
 ([ADR 0011](adr/0011-lean-by-default.md)). Every module can be switched off.
 

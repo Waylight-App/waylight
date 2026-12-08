@@ -70,14 +70,14 @@
       <p class="muted small">{t('habits.schedule_hint')}</p>
       <div class="days">
         {#each weekdays as d (d)}
-          <label
-            ><input
+          <label>
+            <input
               type="checkbox"
               checked={form.days.includes(d)}
               onchange={(e) => toggleDay(d, e.currentTarget.checked)}
             />
-            {dayName(d)}</label
-          >
+            {dayName(d)}
+          </label>
         {/each}
       </div>
     </fieldset>

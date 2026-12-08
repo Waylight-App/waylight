@@ -88,9 +88,9 @@
     <p>{t('auth.ms_enter_code')}</p>
     <p class="code" aria-live="polite">{flow.userCode}</p>
     <div class="row">
-      <button class="btn" type="button" onclick={copy}
-        >{copied ? t('auth.ms_copied') : t('auth.ms_copy')}</button
-      >
+      <button class="btn" type="button" onclick={copy}>
+        {copied ? t('auth.ms_copied') : t('auth.ms_copy')}
+      </button>
       <button class="btn" type="button" onclick={openMicrosoft}>{t('auth.ms_open_again')}</button>
     </div>
     <p class="muted small" role="status">{t('auth.ms_waiting')}</p>

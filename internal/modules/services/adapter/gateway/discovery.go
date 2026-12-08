@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 
 	"waylight/internal/modules/services/domain"
 	"waylight/internal/modules/services/usecase"
@@ -58,10 +57,8 @@ func (s *DiscoveryStore) LastSync(ctx context.Context) (usecase.SyncResult, erro
 	if err != nil {
 		return usecase.SyncResult{}, fmt.Errorf("select last sync: %w", err)
 	}
-	if at != "" {
-		if r.At, err = sqlutil.ParseTime(at); err != nil {
-			return usecase.SyncResult{}, err
-		}
+	if r.At, err = sqlutil.ParseOptionalTime(at); err != nil {
+		return usecase.SyncResult{}, err
 	}
 	return r, nil
 }
@@ -74,16 +71,9 @@ func (s *DiscoveryStore) SaveLastSync(ctx context.Context, r usecase.SyncResult)
 		ON CONFLICT (id) DO UPDATE SET last_sync_at = excluded.last_sync_at, last_error = excluded.last_error,
 		last_created = excluded.last_created, last_updated = excluded.last_updated, last_hidden = excluded.last_hidden,
 		last_shown = excluded.last_shown, last_skipped = excluded.last_skipped`,
-		def.IntervalMinutes, string(def.Rule), formatOptionalTime(r.At), r.Error, r.Created, r.Updated, r.Hidden, r.Shown, r.Skipped)
+		def.IntervalMinutes, string(def.Rule), sqlutil.FormatOptionalTime(r.At), r.Error, r.Created, r.Updated, r.Hidden, r.Shown, r.Skipped)
 	if err != nil {
 		return fmt.Errorf("save last sync: %w", err)
 	}
 	return nil
-}
-
-func formatOptionalTime(t time.Time) string {
-	if t.IsZero() {
-		return ""
-	}
-	return sqlutil.FormatTime(t)
 }

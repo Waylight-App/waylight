@@ -132,6 +132,20 @@ export interface BuiltinTemplate {
   widgets: { kind: string; x: number; y: number; w: number; h: number }[];
 }
 
+/** What a household template shares and with whom (#871). */
+export interface TemplateShare {
+  /** "everyone" or "group:<id>": who sees the shared list, board and calendar. */
+  visibility: string;
+  /** Id of an own calendar subscription to share. */
+  calendar?: string;
+}
+
+/** A calendar subscription a household template can share. */
+export interface ShareCalendar {
+  id: string;
+  name: string;
+}
+
 /** A location for the weather widgets of a template. */
 export interface TemplateLocation {
   lat: number;

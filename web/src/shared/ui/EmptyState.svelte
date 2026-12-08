@@ -35,8 +35,9 @@
     <div class="actions">{@render children()}</div>
   {:else if section && open}
     <div class="actions">
-      <button class="btn btn-primary" type="button" onclick={() => open(section)}>{t('common.set_up')}</button
-      >
+      <button class="btn btn-primary" type="button" onclick={() => open(section)}>
+        {t('common.set_up')}
+      </button>
     </div>
   {/if}
 </div>

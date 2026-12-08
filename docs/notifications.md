@@ -109,7 +109,8 @@ nginx honours; Caddy and Traefik stream by default.
 Under *Notify me when …* you choose the events:
 
 - a service goes offline or comes back;
-- a container stops or becomes unhealthy;
+- a container fails or becomes unhealthy (one you
+  [stop yourself](host-integrations.md#docker-containers) is not reported);
 - a disk is fuller than a percentage you set;
 - a TLS certificate expires within a number of days;
 - a monitored backup or job fails or is overdue;

@@ -2,7 +2,7 @@
   import { t } from '../../../shared/i18n';
   import { parseConfig } from '../domain/contracts';
 
-  /** Props of the contracts widget settings (#687). */
+  /** Props of the contracts widget settings. */
   interface Props {
     config: Record<string, unknown>;
     onsave: (config: Record<string, unknown>) => Promise<void>;

@@ -22,12 +22,12 @@ func meter(t *testing.T, id string, v kernel.Visibility) domain.Meter {
 }
 
 func reading(s string, v float64) domain.Reading {
-	d, _ := domain.ParseDay("day", s)
+	d, _ := kernel.ParseDay("day", s)
 	return domain.Reading{Day: d, Value: v}
 }
 
 // TestOwnershipAndReadings proves ADR 0018 for meters: everyone who sees a
-// meter adds readings, only the owner changes or removes it and its readings.
+// meter adds readings, removes them; only the owner changes or removes the meter.
 func TestOwnershipAndReadings(t *testing.T) {
 	db := dbtest.Open(t, "meters", Migrations())
 	repo := NewRepository(db)
@@ -69,8 +69,8 @@ func TestOwnershipAndReadings(t *testing.T) {
 	if err := repo.Save(ben, shared); !errors.Is(err, kernel.ErrNotOwner) {
 		t.Fatalf("ben changed anna's meter: %v", err)
 	}
-	if err := repo.DeleteReading(ben, "shared", reading("2026-02-01", 0).Day); !errors.Is(err, domain.ErrNoReading) {
-		t.Fatalf("ben removed a reading: %v", err)
+	if err := repo.DeleteReading(ben, "private", reading("2026-01-01", 0).Day); !errors.Is(err, domain.ErrNoReading) {
+		t.Fatalf("ben removed a reading of a private meter: %v", err)
 	}
 	if err := repo.Delete(ben, "shared"); !errors.Is(err, kernel.ErrNotOwner) {
 		t.Fatalf("ben deleted anna's meter: %v", err)

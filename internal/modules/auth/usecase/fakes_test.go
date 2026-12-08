@@ -283,9 +283,11 @@ func (l *fakeLimiter) Succeeded(k, account string) { delete(l.failures[k], accou
 type countingObserver struct {
 	calls   int
 	profile string
+	online  bool
 }
 
-func (o *countingObserver) AccountCreated(_ context.Context, profile string) {
+func (o *countingObserver) AccountCreated(_ context.Context, profile string, onlineExamples bool) {
+	o.online = onlineExamples
 	o.calls++
 	o.profile = profile
 }

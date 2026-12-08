@@ -15,6 +15,7 @@ export const en = {
   'search.kw_query': 'Search',
   'search.delete_keyword': 'Delete keyword {keyword}',
   'search.keyword_result': 'Your keyword',
+  'search.loading': 'Loading results…',
   'search.add_keyword': 'Add keyword…',
   'search.add_keyword_prompt': 'Keyword for “{label}”',
   'search.keyword_gone': 'The target of “{keyword}” no longer exists; change it under Settings → Search.',

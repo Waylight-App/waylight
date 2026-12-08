@@ -7,6 +7,7 @@
   import type { HabitsUseCases } from '../usecase/habitsUseCases';
   import HabitDialog from './HabitDialog.svelte';
   import { useHeaderMeta } from '../../../shared/ui/widgetHeaderMeta';
+  import { formatDay } from '../../../shared/date/day';
 
   /** Props of the habit tracker widget (#106). */
   interface Props {
@@ -65,7 +66,7 @@
 
   const yesterday = $derived(editableDays(new Date()).yesterday);
   const dateLabel = (iso: string) =>
-    new Date(`${iso}T12:00:00`).toLocaleDateString(intlLocale(), {
+    formatDay(iso, intlLocale(), {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
@@ -92,16 +93,18 @@
         class:done={h.doneToday}
         type="button"
         onclick={() => (editing = h)}
-        title={t('habits.edit')}>{h.name}</button
+        title={t('habits.edit')}
       >
+        {h.name}
+      </button>
       {#snippet sub()}
-        <span class="streak" title={t('habits.streak_title', { best: h.best })}
-          >{h.current === 1
+        <span class="streak" title={t('habits.streak_title', { best: h.best })}>
+          {h.current === 1
             ? t('habits.streak_one')
             : h.current > 1
               ? t('habits.streak', { n: h.current })
-              : t('habits.no_streak')}</span
-        >
+              : t('habits.no_streak')}
+        </span>
       {/snippet}
       {#snippet value()}
         <!-- The last 7 days as squares; a wide tile shows all four weeks. -->

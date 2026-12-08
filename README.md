@@ -8,11 +8,11 @@ your home server, its containers and its backups. It runs as one small
 program with an SQLite database, on a home server, a NAS or a Raspberry Pi.
 
 - **Lean.** One binary with the web interface built in, a container image
-  under 9 MB and about 75 MB of memory when idle. CI enforces these budgets
+  under 12 MB and under 85 MB of memory when idle. CI enforces these budgets
   ([ADR 0011](docs/adr/0011-lean-by-default.md)).
-- **Private by default.** Sign-in with two-factor authentication or
-  passkeys, a network allow-list, no telemetry, and no outside request
-  except to the services you configure
+- **Private by default.** Sign-in is always on, with optional two-factor
+  authentication or passkeys, a network allow-list and no telemetry. Every
+  outside request is listed
   ([outbound requests](docs/outbound-requests.md)).
 - **Least privilege.** Read-only Docker access, no WireGuard keys in the
   container, and every action that changes another system is off until you
@@ -20,7 +20,7 @@ program with an SQLite database, on a home server, a NAS or a Raspberry Pi.
 - **Accessible.** Works with keyboard and screen reader and aims for WCAG
   2.2 AA; automated checks in CI cover every main view and dialog
   ([accessibility](docs/accessibility.md)).
-- **Modular.** About 50 modules, from notes and habits to Proxmox, Home
+- **Modular.** More than 60 modules, from notes and habits to Proxmox, Home
   Assistant and Jellyfin, and each one can be switched off
   ([features](docs/features.md)).
 
@@ -48,14 +48,14 @@ The screenshots are taken from a demo instance with every release
 
 ## Quick start
 
-With Docker and the Compose plugin:
+With git, Docker and the Compose plugin:
 
 ```sh
 git clone https://github.com/Waylight-App/waylight.git
 cd waylight
 cp .env.example .env
 sed -i "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -base64 32)|" .env
-sudo docker compose up -d
+sudo docker compose up -d --wait
 sudo docker compose logs waylight | grep setup_token
 ```
 

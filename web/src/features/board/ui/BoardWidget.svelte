@@ -9,6 +9,7 @@
   import type { BoardNote } from '../domain/board';
   import type { BoardUseCases } from '../usecase/boardUseCases';
   import NoteDialog from './NoteDialog.svelte';
+  import { formatDay, todayIso } from '../../../shared/date/day';
 
   /** Props of the family board widget (#685). */
   interface Props {
@@ -23,11 +24,6 @@
   let notes = $state<BoardNote[]>([]);
   let error = $state('');
   let editing = $state<BoardNote | null | undefined>(undefined); // null = new
-
-  const todayIso = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
 
   async function load() {
     try {
@@ -50,7 +46,7 @@
   });
 
   function until(day: string): string {
-    const date = new Date(`${day}T12:00:00`).toLocaleDateString(intlLocale(), {
+    const date = formatDay(day, intlLocale(), {
       day: 'numeric',
       month: 'short',
     });
@@ -97,20 +93,26 @@
               type="button"
               aria-pressed={n.pinned}
               aria-label={n.pinned ? t('board.unpin') : t('board.pin')}
-              onclick={() => pin(n)}><Icon name="pin" size={16} /></button
+              onclick={() => pin(n)}
             >
+              <Icon name="pin" size={16} />
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('board.edit')}
-              onclick={() => (editing = n)}>✎</button
+              onclick={() => (editing = n)}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('board.remove')}
-              onclick={() => remove(n)}>✕</button
+              onclick={() => remove(n)}
             >
+              ✕
+            </button>
           </span>
         {/if}
       {/snippet}

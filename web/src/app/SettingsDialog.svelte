@@ -200,9 +200,11 @@
     const sources: StatusSources = {
       twoFactor:
         shown('account') && !auth.kiosk && !container.localMode ? () => auth.twoFactorStatus() : undefined,
-      channels: shown('notifications') ? () => container.notifications.channels() : undefined,
-      backups: shown('backups') ? () => container.backup.status() : undefined,
-      version: shown('about') ? () => container.system.version() : undefined,
+      channels: shown('notifications')
+        ? async () => (await container.use('notifications')).channels()
+        : undefined,
+      backups: shown('backups') ? async () => (await container.use('backup')).status() : undefined,
+      version: shown('about') ? async () => (await container.use('system')).version() : undefined,
       connections: areas
         .find((a) => a.id === 'connections')
         ?.sections.filter((s) => !NOT_INTEGRATIONS.has(s.id)).length,
@@ -284,8 +286,10 @@
         aria-current={navActive === 'home' ? 'page' : undefined}
         tabindex={navActive === 'home' ? 0 : -1}
         onkeydown={navKey}
-        onclick={() => go({ kind: 'home' })}>{t('settings.overview')}</button
+        onclick={() => go({ kind: 'home' })}
       >
+        {t('settings.overview')}
+      </button>
       {#each areas as a (a.id)}
         {@const here = currentArea?.id === a.id}
         <button
@@ -296,8 +300,10 @@
           aria-current={navActive === `area:${a.id}` ? 'page' : undefined}
           tabindex={navActive === `area:${a.id}` ? 0 : -1}
           onkeydown={navKey}
-          onclick={() => openArea(a.id)}>{t(a.label)}</button
+          onclick={() => openArea(a.id)}
         >
+          {t(a.label)}
+        </button>
         {#if here && !single(a)}
           {#each a.sections as s (s.id)}
             <button
@@ -309,8 +315,10 @@
               aria-current={navActive === `section:${s.id}` ? 'page' : undefined}
               tabindex={navActive === `section:${s.id}` ? 0 : -1}
               onkeydown={navKey}
-              onclick={() => openSection(s.id)}>{nameOf(s)}</button
+              onclick={() => openSection(s.id)}
             >
+              {nameOf(s)}
+            </button>
           {/each}
         {/if}
       {/each}

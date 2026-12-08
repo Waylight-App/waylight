@@ -76,8 +76,10 @@
           class="btn"
           type="button"
           disabled={busy || followed.some((f) => f.id === a.id)}
-          onclick={() => follow(a)}>{t('releases.follow')}</button
+          onclick={() => follow(a)}
         >
+          {t('releases.follow')}
+        </button>
       </li>
     {/each}
   </ul>
@@ -91,8 +93,10 @@
         class="btn btn-icon"
         type="button"
         aria-label={t('releases.unfollow', { name: a.name })}
-        onclick={() => unfollow(a)}>✕</button
+        onclick={() => unfollow(a)}
       >
+        ✕
+      </button>
     </li>
   {:else}
     <li class="muted">{t('releases.no_artists')}</li>

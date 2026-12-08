@@ -25,8 +25,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_8c2cceb976bc63a7: 'Die Ablesung darf nicht niedriger sein als eine frühere.',
   // The reading does not exist.
   srv_2981c9e71bd68e17: 'Die Ablesung existiert nicht.',
-  // The unit must be between 1 and 12 characters long.
-  srv_2252565573ce1db3: 'Die Einheit muss zwischen 1 und 12 Zeichen lang sein.',
   // Your electricity, gas, water and heat meters with the readings, the consumption per month and the consumption per year.
   srv_53d749df22ac762c:
     'Deine Strom-, Gas-, Wasser- und Wärmezähler mit den Ablesungen, dem Verbrauch pro Monat und dem Verbrauch pro Jahr.',
@@ -36,4 +34,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_e812d08f8989f733: '{name}: heute abgelesen',
   // {name}: read {days} days ago
   srv_a15f93c8ab35bf2f: '{name}: vor {days} Tagen abgelesen',
+  // The unit must be between 1 and {max} characters long.
+  srv_3d6e19420af79056: 'Die Einheit muss zwischen 1 und {max} Zeichen lang sein.',
 };

@@ -43,9 +43,9 @@
 {#if filters.length > 1}
   <div class="filters" role="group" aria-label={t('appearance.filter')}>
     {#each filters as f (f)}
-      <button class="chip" type="button" aria-pressed={filter === f} onclick={() => (filter = f)}
-        >{filterLabel(f)}</button
-      >
+      <button class="chip" type="button" aria-pressed={filter === f} onclick={() => (filter = f)}>
+        {filterLabel(f)}
+      </button>
     {/each}
   </div>
 {/if}
@@ -69,9 +69,9 @@
           {#each sides as side (side)}
             <span class="preview" style={previewStyle(theme, side)}>
               <span class="bar"></span>
-              <span class="tile"
-                ><span class="line"></span><span class="line short"></span><span class="dot"></span></span
-              >
+              <span class="tile">
+                <span class="line"></span><span class="line short"></span><span class="dot"></span>
+              </span>
             </span>
           {/each}
         </span>

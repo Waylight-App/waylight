@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -187,14 +188,13 @@ func TestStatesThroughConnection(t *testing.T) {
 	p := &recordingProvider{fakeProvider: fakeProvider{states: []domain.Entity{{ID: "switch.coffee", Name: "Coffee", State: "off"}}}}
 	uc := NewSmartHome(Deps{Repo: repo, Provider: p, Conns: conns{}, Clock: &movingClock{now: time.Unix(0, 0)},
 		Policy: domain.ActionPolicy{Allowed: []string{"switch.coffee"}}})
-	for _, id := range []string{"office", "", "missing", "office"} {
+	for _, id := range []string{"office", "", "office"} {
 		if _, err := uc.Entities(ctx, id); err != nil {
 			t.Fatalf("%q: %v", id, err)
 		}
 	}
-	// "missing" falls back to the module settings, cached on its own key;
-	// the second "office" comes from the cache.
-	if want := "http://office http://home http://home"; strings.Join(p.urls, " ") != want {
+	// The second "office" comes from the cache.
+	if want := "http://office http://home"; strings.Join(p.urls, " ") != want {
 		t.Fatalf("asked %v, want %s", p.urls, want)
 	}
 	p.urls = nil
@@ -207,5 +207,48 @@ func TestStatesThroughConnection(t *testing.T) {
 	repo.s = nil
 	if _, err := uc.Entities(ctx, "office"); err != nil {
 		t.Fatalf("a connection works without module settings: %v", err)
+	}
+}
+
+// An unknown or hidden connection touches no hub and leaves nothing cached.
+func TestUnknownConnectionFails(t *testing.T) {
+	ctx := context.Background()
+	repo := &memRepo{s: &domain.Settings{URL: "http://home", Token: "token"}}
+	p := &recordingProvider{fakeProvider: fakeProvider{states: []domain.Entity{{ID: "switch.coffee", State: "off"}}}}
+	for _, c := range []Connections{conns{}, nil} {
+		uc := NewSmartHome(Deps{Repo: repo, Provider: p, Conns: c, Clock: &movingClock{now: time.Unix(0, 0)},
+			Policy: domain.ActionPolicy{Allowed: []string{"switch.coffee"}}})
+		if _, err := uc.Entities(ctx, "missing"); !errors.Is(err, domain.ErrUnknownConnection) {
+			t.Fatalf("read: %v", err)
+		}
+		if err := uc.Act(ctx, "missing", "switch.coffee"); !errors.Is(err, domain.ErrUnknownConnection) {
+			t.Fatalf("action: %v", err)
+		}
+		if len(p.urls) != 0 || len(uc.(*smartHome).states) != 0 {
+			t.Fatalf("asked %v, cached %v", p.urls, uc.(*smartHome).states)
+		}
+	}
+}
+
+// anyConnection resolves every ID.
+type anyConnection struct{}
+
+func (anyConnection) Settings(_ context.Context, id string) (domain.Settings, error) {
+	return domain.Settings{URL: "http://" + id, Token: "token"}, nil
+}
+
+func TestStatesCacheIsBounded(t *testing.T) {
+	ctx := context.Background()
+	clock := &movingClock{now: time.Unix(0, 0)}
+	uc := NewSmartHome(Deps{Repo: &memRepo{}, Provider: &fakeProvider{}, Conns: anyConnection{}, Clock: clock})
+	for i := range maxCachedStates + 1 {
+		clock.now = clock.now.Add(time.Millisecond)
+		if _, err := uc.Entities(ctx, strconv.Itoa(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cached := uc.(*smartHome).states
+	if _, oldest := cached["0"]; len(cached) != maxCachedStates || oldest {
+		t.Fatalf("cached %d lists, the oldest kept: %v", len(cached), oldest)
 	}
 }

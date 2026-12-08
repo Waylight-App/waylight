@@ -84,9 +84,9 @@
     {@const r = remainingAt(c, now)}
     <ListRow nowrap urgent={isSoon(r, cfg.highlightDays)} style={r.kind === 'past' ? 'opacity: 0.6' : ''}>
       {#snippet lead()}
-        <span class="emoji" aria-hidden="true"
-          >{#if c.emoji}{c.emoji}{:else}<Icon name="hourglass" size={16} />{/if}</span
-        >
+        <span class="emoji" aria-hidden="true">
+          {#if c.emoji}{c.emoji}{:else}<Icon name="hourglass" size={16} />{/if}
+        </span>
       {/snippet}
       {c.title}
       {#snippet sub()}{when(c)}{/snippet}
@@ -103,14 +103,18 @@
             class="btn btn-icon"
             type="button"
             aria-label={t('countdown.edit_named', { title: c.title })}
-            onclick={() => (editing = c)}>✎</button
+            onclick={() => (editing = c)}
           >
+            ✎
+          </button>
           <button
             class="btn btn-icon"
             type="button"
             aria-label={t('countdown.remove', { title: c.title })}
-            onclick={() => remove(c)}>✕</button
+            onclick={() => remove(c)}
           >
+            ✕
+          </button>
         </span>
       {/snippet}
     </ListRow>

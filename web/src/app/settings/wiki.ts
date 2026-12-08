@@ -5,5 +5,6 @@ export const section = defineSettingsSection({
   label: 'settings.section.wiki',
   module: 'wiki',
   load: () => import('../../features/wiki').then((m) => m.WikiSettings),
+  needs: ['wiki'],
   props: (c) => ({ wiki: c.wiki }),
 });

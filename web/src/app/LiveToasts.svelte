@@ -12,12 +12,12 @@
       class:critical={a.severity === 'critical'}
       role={a.severity === 'critical' ? 'alert' : 'status'}
     >
-      <span class="text"
-        ><strong>{a.title}</strong>{#if a.body}<span class="body">{a.body}</span>{/if}</span
-      >
-      <button class="btn" type="button" onclick={() => dismissLiveAlert(a.key)}
-        >{t('notifications.live_dismiss')}</button
-      >
+      <span class="text">
+        <strong>{a.title}</strong>{#if a.body}<span class="body">{a.body}</span>{/if}
+      </span>
+      <button class="btn" type="button" onclick={() => dismissLiveAlert(a.key)}>
+        {t('notifications.live_dismiss')}
+      </button>
     </div>
   {/each}
 </div>

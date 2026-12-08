@@ -44,8 +44,10 @@
       stroke-width="2.2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg
+      aria-hidden="true"
     >
+      <path d="M5 12l5 5 9-10" />
+    </svg>
   </div>
   <h1 class="wz-title wz-title-lg" tabindex="-1">{t('wizard.done.title')}</h1>
   <p class="wz-lead">{t('wizard.done.body')}</p>
@@ -74,12 +76,12 @@
       </p>
       <div class="wz-done-actions">
         {#if progress.open.length > 0}
-          <button class="wz-btn" type="button" onclick={() => setUp(progress.open.map((o) => o.kind))}
-            >{t('wizard.done.set_up_now')}</button
-          >
-          <button class="wz-btn wz-btn-line" type="button" onclick={actions.next}
-            >{t('wizard.done.finish')}</button
-          >
+          <button class="wz-btn" type="button" onclick={() => setUp(progress.open.map((o) => o.kind))}>
+            {t('wizard.done.set_up_now')}
+          </button>
+          <button class="wz-btn wz-btn-line" type="button" onclick={actions.next}>
+            {t('wizard.done.finish')}
+          </button>
         {:else}
           <button class="wz-btn" type="button" onclick={actions.next}>{t('wizard.done.finish')}</button>
         {/if}
@@ -93,17 +95,17 @@
           {#each progress.open as item (item.kind)}
             {@const icon = ctx.widgetIcon(item.kind)}
             <li>
-              <span class="wz-todo-icon" aria-hidden="true"
-                >{#if icon}<Icon name={icon} size={22} />{/if}</span
-              >
+              <span class="wz-todo-icon" aria-hidden="true">
+                {#if icon}<Icon name={icon} size={22} />{/if}
+              </span>
               <span class="wz-todo-text">
                 <b>{ctx.widgetName(item.kind)}</b>
                 <span>{help[item.kind]?.needs ?? ''}</span>
               </span>
               {#if help[item.kind]}
-                <a href={help[item.kind]?.docsUrl} target="_blank" rel="noopener noreferrer"
-                  >{t('wizard.done.where')}</a
-                >
+                <a href={help[item.kind]?.docsUrl} target="_blank" rel="noopener noreferrer">
+                  {t('wizard.done.where')}
+                </a>
               {/if}
               <button
                 class="wz-mini"
@@ -112,8 +114,10 @@
                   action: label(item.action),
                   name: ctx.widgetName(item.kind),
                 })}
-                onclick={() => setUp([item.kind])}>{label(item.action)}</button
+                onclick={() => setUp([item.kind])}
               >
+                {label(item.action)}
+              </button>
             </li>
           {/each}
         </ul>
@@ -130,8 +134,10 @@
             stroke-width="2.4"
             stroke-linecap="round"
             stroke-linejoin="round"
-            aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg
+            aria-hidden="true"
           >
+            <path d="M5 12l5 5 9-10" />
+          </svg>
           <span class="wz-ready-names">{readyNames.join(' · ')}</span>
         </p>
       {/if}

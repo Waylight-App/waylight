@@ -210,9 +210,9 @@
           <input class="input" bind:value={code} inputmode="numeric" autocomplete="one-time-code" />
         </label>
         {#if error}<p class="error" role="alert">{error}</p>{/if}
-        <button class="btn btn-danger" type="submit" disabled={busy || !understood || !password}
-          >{busy ? t('backup.restoring') : t('backup.restore_now')}</button
-        >
+        <button class="btn btn-danger" type="submit" disabled={busy || !understood || !password}>
+          {busy ? t('backup.restoring') : t('backup.restore_now')}
+        </button>
       </fieldset>
     {/if}
   </form>

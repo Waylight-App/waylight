@@ -93,9 +93,9 @@
     <li>
       <strong>{i.name}</strong>
       <span class="muted">({t(roleTexts[i.role].label)})</span>
-      <span class="muted small" title={t('auth.invite_expires', { time: when(i.expiresAt) })}
-        >{remainingLabel(i.expiresAt)}</span
-      >
+      <span class="muted small" title={t('auth.invite_expires', { time: when(i.expiresAt) })}>
+        {remainingLabel(i.expiresAt)}
+      </span>
       <button class="btn" type="button" onclick={() => revoke(i)}>{t('auth.invite_revoke')}</button>
     </li>
   {:else}
@@ -105,16 +105,11 @@
 
 <form class="new" onsubmit={create}>
   <h3>{t('auth.new_invite')}</h3>
-  <label class="field"
-    ><span>{t('auth.guest_name')}</span><input
-      class="input"
-      bind:value={name}
-      autocomplete="off"
-      required
-    /></label
-  >
-  <label class="field"
-    ><span>{t('auth.invite_role')}</span>
+  <label class="field">
+    <span>{t('auth.guest_name')}</span><input class="input" bind:value={name} autocomplete="off" required />
+  </label>
+  <label class="field">
+    <span>{t('auth.invite_role')}</span>
     <select class="input" bind:value={role}>
       <option value="guest">{t(roleTexts.guest.label)}</option>
       {#if membersAvailable}<option value="member">{t(roleTexts.member.label)}</option>{/if}
@@ -125,19 +120,19 @@
     <fieldset>
       <legend class="muted">{t('auth.guest_tabs')}</legend>
       {#each tabs as tab (tab.id)}
-        <label
-          ><input
+        <label>
+          <input
             type="checkbox"
             checked={shared.includes(tab.id)}
             onchange={(e) => (shared = toggled(shared, tab.id, e.currentTarget.checked))}
           />
-          {tab.name}</label
-        >
+          {tab.name}
+        </label>
       {/each}
     </fieldset>
   {/if}
-  <label class="field"
-    ><span>{t('auth.invite_valid')}</span>
+  <label class="field">
+    <span>{t('auth.invite_valid')}</span>
     <select class="input" bind:value={validDays}>
       <option value={1}>{t('auth.invite_one_day')}</option>
       <option value={7}>{t('auth.invite_days', { n: 7 })}</option>

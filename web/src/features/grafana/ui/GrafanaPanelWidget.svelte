@@ -99,13 +99,15 @@
             {/each}
           </ul>
         {/if}
-        {#if link}<a href={link} target="_blank" rel="noopener noreferrer">{t('grafana.open_in_grafana')}</a
-          >{/if}
+        {#if link}<a href={link} target="_blank" rel="noopener noreferrer">
+            {t('grafana.open_in_grafana')}
+          </a>{/if}
       </div>
     {:else if valuesError}
       <p class="muted">{valuesError}</p>
-      {#if link}<a href={link} target="_blank" rel="noopener noreferrer">{t('grafana.open_in_grafana')}</a
-        >{/if}
+      {#if link}<a href={link} target="_blank" rel="noopener noreferrer">
+          {t('grafana.open_in_grafana')}
+        </a>{/if}
     {:else}
       <p class="muted">{t('grafana.loading_values')}</p>
     {/if}

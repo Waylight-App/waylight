@@ -178,8 +178,10 @@
                       <strong>{type.title}</strong>
                       <span class="desc">{type.description}</span>
                       {#if selected.has(type.kind)}<span class="check" aria-hidden="true">✓</span><span
-                          class="sr-only">{t('picker.selected')}</span
-                        >{/if}
+                          class="sr-only"
+                        >
+                          {t('picker.selected')}
+                        </span>{/if}
                     </button>
                     <!-- A click on the tile adds the widget at once; this opens the size previews. -->
                     {#if sizes}<button
@@ -187,8 +189,10 @@
                         type="button"
                         aria-label={t('picker.choose_size', { name: type.title })}
                         title={t('picker.choose_size', { name: type.title })}
-                        onclick={() => (sizing = type)}>⊞</button
-                      >{/if}
+                        onclick={() => (sizing = type)}
+                      >
+                        ⊞
+                      </button>{/if}
                   </li>
                 {/each}
               </ul>

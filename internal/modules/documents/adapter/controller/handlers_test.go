@@ -69,7 +69,18 @@ func TestFileIsAnAttachment(t *testing.T) {
 	NewHandlers(&fakeUC{}).File(rec, httptest.NewRequest(http.MethodGet, "/api/documents/1/file", nil))
 	h := rec.Header()
 	if rec.Code != http.StatusOK || h.Get("Content-Type") != "application/pdf" || h.Get("X-Content-Type-Options") != "nosniff" ||
-		!strings.HasPrefix(h.Get("Content-Disposition"), "attachment;") || !strings.Contains(h.Get("Content-Disposition"), "filename*=UTF-8''Quittung%20%C3%A4.pdf") {
+		!strings.HasPrefix(h.Get("Content-Disposition"), "attachment;") || !strings.Contains(h.Get("Content-Disposition"), "filename*=utf-8''Quittung%20%C3%A4.pdf") {
 		t.Fatalf("%d %v", rec.Code, h)
+	}
+}
+
+func TestAttachmentHeader(t *testing.T) {
+	for name, want := range map[string]string{
+		"bill.pdf": "attachment; filename=bill.pdf",
+		"Büro.pdf": "attachment; filename*=utf-8''B%C3%BCro.pdf",
+	} {
+		if got := attachment(name); got != want {
+			t.Errorf("%s: %q", name, got)
+		}
 	}
 }

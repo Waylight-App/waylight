@@ -2,7 +2,7 @@
   import Icon from '../../../shared/ui/icons/Icon.svelte';
   import { t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
-  import { type FeedItem, itemMeta, parseRssConfig } from '../domain/feed';
+  import { type Feed, feedsMeta, type FeedItem, itemMeta, parseRssConfig } from '../domain/feed';
   import type { RssUseCases } from '../usecase/rssUseCases';
   import type { Summarizer } from '../../../shared/ui/summarizer';
   import ListRow from '../../../shared/ui/ListRow.svelte';
@@ -46,19 +46,19 @@
   let error = $state('');
   let now = $state(new Date());
   // The header meta names where the items come from (#809): the feed, or how many feeds.
+  let feeds = $state<Feed[]>([]);
   const setMeta = useHeaderMeta();
   $effect(() => {
-    const feeds = new Set(items.map((i) => i.feedId)).size;
-    setMeta(
-      feeds === 0
-        ? null
-        : cfg.feedId
-          ? { text: items[0]?.feedTitle ?? '' }
-          : { text: feeds === 1 ? t('rss.meta_feeds_one') : t('rss.meta_feeds', { n: feeds }) },
-    );
+    const text = feedsMeta(feeds, cfg.feedId);
+    setMeta(text ? { text } : null);
   });
 
   async function load() {
+    // The header is secondary: a failure here keeps the last count.
+    rss
+      .feeds()
+      .then((f) => (feeds = f))
+      .catch(() => {});
     try {
       items = await rss.items(cfg);
       now = new Date();
@@ -103,15 +103,19 @@
           rel="noopener noreferrer"
           title={cfg.compact ? itemMeta(item, !!cfg.feedId, now) : undefined}
           onclick={() => open(item)}
-          onauxclick={() => open(item)}>{item.title}</a
+          onauxclick={() => open(item)}
         >
+          {item.title}
+        </a>
       {:else}
         <button
           class="linklike"
           type="button"
           title={cfg.compact ? itemMeta(item, !!cfg.feedId, now) : undefined}
-          onclick={() => open(item)}>{item.title}</button
+          onclick={() => open(item)}
         >
+          {item.title}
+        </button>
       {/if}
       {#snippet sub()}{#if !cfg.compact}{itemMeta(item, !!cfg.feedId, now)}{/if}{/snippet}
       {#snippet trail()}
@@ -126,21 +130,22 @@
                 : t('readlater.read_later')}
               aria-label={t('readlater.read_later_item', { title: item.title })}
               onclick={() => saveForLater(item)}
-              >{#if savedLater.includes(item.id)}<Icon name="done" size={16} />{:else}<Icon
+            >
+              {#if savedLater.includes(item.id)}<Icon name="done" size={16} />{:else}<Icon
                   name="bookmark"
                   size={16}
-                />{/if}</button
-            >
+                />{/if}
+            </button>
           {/if}
           {#if canSummarise && summarizer && item.link}
             {@const link = item.link}
-            <span class="summarise"
-              ><SummaryBox
+            <span class="summarise">
+              <SummaryBox
                 compact
                 label={t('ai_summary.summarise_item', { title: item.title })}
                 run={() => summarizer.link(link)}
-              /></span
-            >
+              />
+            </span>
           {/if}
         </span>
       {/snippet}

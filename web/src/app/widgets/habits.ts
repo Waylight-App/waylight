@@ -22,6 +22,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/habits/ui/HabitsWidget.svelte'),
       (config, c) => ({ config, habits: c.habits }),
+      'habits',
     ),
     settings: lazy(
       () => import('../../features/habits/ui/HabitsSettings.svelte'),

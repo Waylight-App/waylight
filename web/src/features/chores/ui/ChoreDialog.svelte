@@ -14,7 +14,7 @@
   } from '../domain/chores';
   import type { ChoresUseCases } from '../usecase/choresUseCases';
 
-  /** Props of the dialog that creates or changes a chore (#683). */
+  /** Props of the dialog that creates or changes a chore. */
   interface Props {
     chores: ChoresUseCases;
     /** The chore to change, or null for a new one. */
@@ -105,8 +105,10 @@
           class="btn"
           type="button"
           aria-pressed={form.everyDays === days}
-          onclick={() => (form.everyDays = days)}>{presetLabel(days)}</button
+          onclick={() => (form.everyDays = days)}
         >
+          {presetLabel(days)}
+        </button>
       {/each}
     </div>
     <label class="field">

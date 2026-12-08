@@ -40,7 +40,7 @@ const toData = (i: MealInput): MealData => ({
   ingredients: parseIngredients(i.ingredients),
 });
 
-/** Application logic of the meal plan (#682). */
+/** Application logic of the meal plan. */
 export class MealsUseCases {
   constructor(private readonly gateway: MealsGateway) {}
 

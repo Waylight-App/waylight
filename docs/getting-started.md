@@ -17,19 +17,21 @@ page describes.
 
 ## Install with Docker Compose
 
-You need Docker with the Compose plugin. The repository is only used for
+You need git and Docker with the Compose plugin. The repository is only used for
 `compose.yaml`, the example configuration and a few optional helper scripts;
 the image itself comes from `ghcr.io/waylight-app/waylight` (amd64 and
-arm64). The previous name `ghcr.io/itadori26/waylight` stays available as an
-alias with the same tags.
+arm64).
 
 ```sh
 git clone https://github.com/Waylight-App/waylight.git
 cd waylight
 cp .env.example .env
 sed -i "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -base64 32)|" .env
-sudo docker compose up -d
+sudo docker compose up -d --wait
 ```
+
+`--wait` returns once the container reports healthy, so the setup token is in
+the log by then.
 
 `SECRET_KEY` encrypts the passwords and tokens you later enter for your
 integrations. Keep a copy somewhere safe: a database backup is of limited use
@@ -55,54 +57,44 @@ sudo docker compose logs waylight | grep setup_token
 Open `http://<server-ip>:8090`, enter the token and choose a password of at
 least 12 characters. The token stops working as soon as the account exists.
 
-Right after the login a few questions set up the essentials, one per
-screen. Each shows its step ("Step 2 of 4"), and you can skip any of them or
-close the dialog to skip the rest; everything can be changed later in the
-settings.
+After the login a setup wizard opens, one screen per step. Every step can be
+skipped, *Set up later* closes the wizard, and everything can be changed in
+the settings.
 
-1. **Your name** for the greeting on the start page.
-2. **Your place**, found by search or with *Use my location* (the browser
-   asks first). It is saved as the place *Home* and used by weather, rain
-   radar, fuel prices and departures.
-3. **Language.** Times follow the time zone of the device you use;
-   Waylight has no time zone setting of its own.
-4. **Look**: light, dark or like the device, and an accent colour. The page
-   shows your choice right away.
-5. **Name of this Waylight**, only when the branding of the organisation
+1. **Your name** for the greeting, the **language** and **your place**, found
+   by search or with *Use my location* (the browser asks first). The place is
+   saved as *Home* and used by weather, rain radar, fuel prices and
+   departures. Times follow the time zone of the device you use; Waylight has
+   no time zone setting of its own.
+2. **Look**: a design and an accent colour, applied right away.
+3. **Name of this Waylight**, only when the branding of the organisation
    edition is licensed.
+4. **Widgets**: start from a template (Family, Homelab or Work, see
+   [Templates](dashboard.md#templates)), switch single widgets on or off, or
+   choose *Empty*.
+5. **Search**: examples of questions to try.
 
-People you invite later get the personal questions only: name, language
-and look.
+People you invite later get the same wizard without the instance name, and
+without the widget step once their dashboard has content.
 
-Then Waylight asks what you use it for and offers four dashboard templates: Family, Homelab, Work and Wall tablet (see
-[Templates](dashboard.md#templates)). Each one creates a tab laid out in
-zones: *Today* on top, *My things* below and *System* at the bottom, which
-only admins see. Every row fills the full width, and the services widget
-feeds the attention line above the
-zones, so a stopped service shows up there first. Templates with a weather
-widget use the place from the questions above, or ask for one; you can also
-set it later.
-
-The first start also creates example data: to-dos, a welcome note,
-bookmarks, a news feed and a few service tiles, so the widgets of a template
-are not empty. Behind the templates sits an example dashboard with a *Home*
-and a *Server* tab that shows every widget. Picking a template replaces it.
-**Keep the example dashboard** keeps it instead, and **Start with an empty
-dashboard** removes it and leaves a single tab with a clock. Closing the
-dialog keeps the example dashboard as well. The example data of the modules
-stays in every case; delete it whenever you like.
-
-If you set `SAMPLE_DATA=false` before the first start, there is no example
-data or example dashboard, and the same template choice starts from a single
-tab with a clock.
+The first start also creates example data: to-dos, a welcome note and an
+example dashboard with a *Home* and a *Server* tab behind the wizard. If you
+tick *Load examples from the internet* on the setup screen, you also get news
+feeds, bookmarks, service tiles and the weather of an example place; see
+[what that connects to](outbound-requests.md#examples-from-the-internet).
+Choosing a template or *Empty* in the widget step replaces the example
+dashboard; skipping the step keeps it. The example to-dos, notes and bookmarks
+stay in every case; delete them whenever you like. If you set
+`SAMPLE_DATA=false` before the first start, there is no example data or
+example dashboard.
 
 Widgets and settings for a home server or network (Docker, Proxmox,
 Pi-hole, …) are shown on a new installation. If you do not need them, set
 **Settings → Appearance → The start page shows** to *Everyday*. Switching
 only shows or hides widgets and settings and never deletes anything.
 
-A short guided tour follows the template choice. You can restart it later
-under Settings → About.
+A short guided tour follows the wizard. You can restart it later under
+Settings → About.
 
 ## Secure the account
 
@@ -138,5 +130,6 @@ passkeys, sessions); your tabs, widgets and everything in them stay.
 ```sh
 sudo docker compose exec waylight /waylight reset-account
 sudo docker compose restart waylight
+sudo docker compose up -d --wait
 sudo docker compose logs waylight | grep setup_token
 ```

@@ -40,7 +40,7 @@ export const search = defineSearch({
     id: 'diskhealth',
     cacheMs: 300_000,
     async resolve(m) {
-      const disks = await c.diskhealth.disks();
+      const disks = await (await c.use('diskhealth')).disks();
       const latest = disks.reduce<Date | null>((d, x) => (!d || x.checkedAt > d ? x.checkedAt : d), null);
       return {
         kind: 'list',

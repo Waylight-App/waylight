@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"waylight/internal/modules/notifications/domain"
 	"waylight/internal/modules/notifications/usecase"
@@ -148,9 +149,56 @@ type pushContent struct {
 	Topic string `json:"topic,omitempty"`
 }
 
-// maxBody keeps the sealed content below pushproto.MaxPayload: the
-// envelope adds 61 bytes, the JSON a few more.
-const maxBody = 2400
+// Limits of a push message, in bytes of the JSON encoding: escaping turns
+// one character into up to six. The body gets what the other fields leave
+// of the sealed payload.
+const (
+	maxContent = pushproto.MaxPayload - pushproto.Overhead
+	maxTitle   = 300
+	maxLink    = 600
+	maxTopic   = 64
+	ellipsis   = "…"
+)
+
+// encode returns the content of m, shortened to fit the relay's limit. A
+// link or topic that is too long is left out: cut off, it would lead
+// somewhere else, while without one the app just opens.
+func encode(m domain.Message) []byte {
+	c := pushContent{Title: truncate(m.Title, maxTitle)}
+	if encodedLen(m.Link) <= maxLink {
+		c.Link = m.Link
+	}
+	if encodedLen(m.Topic) <= maxTopic {
+		c.Topic = m.Topic
+	}
+	empty, _ := json.Marshal(c) // plain struct: cannot fail
+	c.Body = truncate(m.Body, maxContent-len(empty))
+	plain, _ := json.Marshal(c)
+	return plain
+}
+
+// encodedLen is the length of s inside a JSON string.
+func encodedLen(s string) int {
+	b, _ := json.Marshal(s) // a string cannot fail
+	return len(b) - len(`""`)
+}
+
+// truncate cuts s between characters so that it encodes to at most limit
+// bytes, marking the cut with an ellipsis.
+func truncate(s string, limit int) string {
+	if encodedLen(s) <= limit {
+		return s
+	}
+	used := encodedLen(ellipsis)
+	for i := 0; i < len(s); {
+		_, size := utf8.DecodeRuneInString(s[i:])
+		if used += encodedLen(s[i : i+size]); used > limit {
+			return s[:i] + ellipsis
+		}
+		i += size
+	}
+	return s
+}
 
 // Push implements usecase.PushRelay.
 func (c *RelayClient) Push(ctx context.Context, d domain.AppDevice, m domain.Message) error {
@@ -162,12 +210,7 @@ func (c *RelayClient) Push(ctx context.Context, d domain.AppDevice, m domain.Mes
 	if err != nil {
 		return fmt.Errorf("device key: %w", err)
 	}
-	body := m.Body
-	if len(body) > maxBody {
-		body = body[:maxBody] + "…"
-	}
-	plain, _ := json.Marshal(pushContent{Title: m.Title, Body: body, Link: m.Link, Topic: m.Topic}) // plain struct: cannot fail
-	sealed, err := pushproto.Seal(pub, plain)
+	sealed, err := pushproto.Seal(pub, encode(m))
 	if err != nil {
 		return err
 	}

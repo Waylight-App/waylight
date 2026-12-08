@@ -65,7 +65,7 @@ func NewChores(d Deps) Chores {
 	return &uc{d: d}
 }
 
-func (u *uc) today() time.Time { return u.d.Clock.Now().In(u.d.Location) }
+func (u *uc) today() time.Time { return kernel.DateOf(u.d.Clock.Now().In(u.d.Location)) }
 
 func (u *uc) view(ctx context.Context, c domain.Chore) ChoreView {
 	today := u.today()

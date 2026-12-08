@@ -4,11 +4,14 @@
 // source: agenda.go
 
 /**
- * AgendaEventDTO is a timed appointment.
+ * AgendaEventDTO is an appointment: RFC 3339 instants, or dates (YYYY-MM-DD,
+ * end exclusive) for all-day events.
  */
 export interface AgendaEventDTO {
   title: string;
-  start: string /* RFC 3339 */;
+  start: string;
+  end: string;
+  allDay: boolean;
 }
 /**
  * AgendaTodoDTO is an open to-do; due is a calendar day (YYYY-MM-DD).
@@ -28,6 +31,7 @@ export interface AgendaCollectionDTO {
  * AgendaDTO is returned by GET /api/weather/tonight/agenda (#941).
  */
 export interface AgendaDTO {
+  calendarMissing: boolean;
   events: AgendaEventDTO[];
   todos: AgendaTodoDTO[];
   collections: AgendaCollectionDTO[];

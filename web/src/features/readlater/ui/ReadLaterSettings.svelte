@@ -88,9 +88,9 @@
 </form>
 <div class="tabs" role="radiogroup" aria-label={t('readlater.status')}>
   {#each STATUSES as s (s)}
-    <label class:active={status === s}
-      ><input type="radio" bind:group={status} value={s} />{t(`readlater.status_${s}`)}</label
-    >
+    <label class:active={status === s}>
+      <input type="radio" bind:group={status} value={s} />{t(`readlater.status_${s}`)}
+    </label>
   {/each}
 </div>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -99,12 +99,9 @@
     <li>
       <button class="title" type="button" onclick={async () => (open = await readlater.open(a.id))}>
         <strong>{a.title}</strong>
-        <span class="muted small"
-          >{a.site} · {t('readlater.minutes', { n: a.readingMinutes })} · {formatBytes(
-            a.bytes,
-            intlLocale(),
-          )}</span
-        >
+        <span class="muted small">
+          {a.site} · {t('readlater.minutes', { n: a.readingMinutes })} · {formatBytes(a.bytes, intlLocale())}
+        </span>
         {#if a.pending}<span class="muted small">{t('readlater.pending')}</span>
         {:else if a.error}<span class="error small">{a.error}</span>{/if}
       </button>
@@ -114,15 +111,18 @@
           type="button"
           aria-label={t('readlater.archive_item', { title: a.title })}
           onclick={() => run(() => readlater.setStatus(a.id, 'archived'))}
-          ><Icon name="archive" size={16} /></button
         >
+          <Icon name="archive" size={16} />
+        </button>
       {:else}
         <button
           class="btn btn-icon"
           type="button"
           aria-label={t('readlater.restore_item', { title: a.title })}
-          onclick={() => run(() => readlater.setStatus(a.id, 'unread'))}>↩</button
+          onclick={() => run(() => readlater.setStatus(a.id, 'unread'))}
         >
+          ↩
+        </button>
       {/if}
       <button
         class="btn btn-icon"
@@ -130,8 +130,9 @@
         aria-label={t('readlater.delete_item', { title: a.title })}
         onclick={() =>
           confirm(t('readlater.delete_confirm', { title: a.title })) && run(() => readlater.remove(a.id))}
-        >✕</button
       >
+        ✕
+      </button>
     </li>
   {:else}
     <li class="muted">{t('readlater.empty')}</li>
@@ -141,28 +142,28 @@
     {t('readlater.storage', { size: formatBytes(total, intlLocale()) })}
   </p>{/if}
 <h3>{t('readlater.more')}</h3>
-<label class="field"
-  ><span>{t('readlater.archive_days')}</span>
+<label class="field">
+  <span>{t('readlater.archive_days')}</span>
   <select
     class="input"
     bind:value={archiveDays}
     onchange={() => run(async () => (archiveDays = await readlater.saveArchiveDays(archiveDays)))}
   >
-    {#each ARCHIVE_DAYS as d (d)}<option value={d}
-        >{d ? t('readlater.after_days', { n: d }) : t('readlater.keep')}</option
-      >{/each}
+    {#each ARCHIVE_DAYS as d (d)}<option value={d}>
+        {d ? t('readlater.after_days', { n: d }) : t('readlater.keep')}
+      </option>{/each}
   </select>
 </label>
 <div class="imports">
   {#each EXPORT_KINDS as kind (kind)}
-    <label class="btn import"
-      >{t(`readlater.import_${kind}`)}<input
+    <label class="btn import">
+      {t(`readlater.import_${kind}`)}<input
         class="file"
         type="file"
         accept=".csv,text/csv"
         onchange={(e) => importFile(kind, e.currentTarget)}
-      /></label
-    >
+      />
+    </label>
   {/each}
 </div>
 <p class="muted small">{t('readlater.import_hint')}</p>

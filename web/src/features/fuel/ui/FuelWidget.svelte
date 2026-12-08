@@ -83,9 +83,9 @@
       {@const p = formatPrice(s.price, intlLocale())}
       <ListRow nowrap title={s.address} style={s.open ? '' : 'opacity: 0.6'}>
         {#snippet lead()}
-          <span class="price"
-            >{#if p}{p.main}<sup>{p.tenth}</sup>{:else}–{/if}</span
-          >
+          <span class="price">
+            {#if p}{p.main}<sup>{p.tenth}</sup>{:else}–{/if}
+          </span>
         {/snippet}
         {s.brand || s.name}
         {#snippet sub()}{s.open ? '' : `${t('fuel.closed')} · `}{s.distanceKm > 0
@@ -97,8 +97,10 @@
             type="button"
             aria-pressed={isFavourite(favourites, s.id)}
             aria-label={t('fuel.favourite', { name: s.brand || s.name })}
-            onclick={() => star(s)}>{isFavourite(favourites, s.id) ? '★' : '☆'}</button
+            onclick={() => star(s)}
           >
+            {isFavourite(favourites, s.id) ? '★' : '☆'}
+          </button>
         {/snippet}
       </ListRow>
     {:else}

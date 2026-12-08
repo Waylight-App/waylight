@@ -31,14 +31,14 @@ func scanPasskey(sc interface{ Scan(...any) error }) (domain.Passkey, error) {
 	if p.CreatedAt, err = sqlutil.ParseTime(created); err != nil {
 		return p, err
 	}
-	p.LastUsedAt, err = parseOptional(used)
+	p.LastUsedAt, err = sqlutil.ParseOptionalTime(used)
 	return p, err
 }
 
 // Create implements usecase.PasskeyRepository.
 func (r *PasskeyRepository) Create(ctx context.Context, p domain.Passkey) error {
 	_, err := r.db.ExecContext(ctx, `INSERT INTO auth_passkeys (`+passkeyColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		p.ID, p.AccountID, p.CredentialID, p.PublicKey, p.Alg, int64(p.SignCount), p.Name, sqlutil.FormatTime(p.CreatedAt), optionalTime(p.LastUsedAt))
+		p.ID, p.AccountID, p.CredentialID, p.PublicKey, p.Alg, int64(p.SignCount), p.Name, sqlutil.FormatTime(p.CreatedAt), sqlutil.FormatOptionalTime(p.LastUsedAt))
 	if sqlutil.IsUniqueViolation(err) {
 		return kernel.NewPublicError(kernel.ErrConflict, "This passkey is already registered.")
 	}
@@ -81,7 +81,7 @@ func (r *PasskeyRepository) FindByCredentialID(ctx context.Context, id []byte) (
 // Update implements usecase.PasskeyRepository (counter and last use).
 func (r *PasskeyRepository) Update(ctx context.Context, p domain.Passkey) error {
 	_, err := r.db.ExecContext(ctx, `UPDATE auth_passkeys SET sign_count = ?, last_used_at = ? WHERE id = ?`,
-		int64(p.SignCount), optionalTime(p.LastUsedAt), p.ID)
+		int64(p.SignCount), sqlutil.FormatOptionalTime(p.LastUsedAt), p.ID)
 	if err != nil {
 		return fmt.Errorf("update passkey: %w", err)
 	}

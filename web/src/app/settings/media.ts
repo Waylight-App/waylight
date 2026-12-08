@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'media',
   homelab: true,
   load: () => import('../../features/media').then((m) => m.MediaSettings),
+  needs: ['media'],
   props: (c) => ({ media: c.media }),
 });

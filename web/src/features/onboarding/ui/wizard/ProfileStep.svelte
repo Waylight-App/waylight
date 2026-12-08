@@ -153,8 +153,10 @@
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
-          aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg
-        >{t('wizard.profile.locate')}
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </svg>{t('wizard.profile.locate')}
       </button>
     </div>
   {/if}

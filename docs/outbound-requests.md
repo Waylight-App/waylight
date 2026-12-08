@@ -1,9 +1,16 @@
 # Outbound requests
 
-Waylight sends no telemetry and contacts no server of its own. It only
-talks to services you set up or switch on. This page lists every outside
-connection, when it happens and how often, so you can check the claim and
-plan your firewall.
+Waylight sends no telemetry. It talks only to services you set up or switch
+on, including the optional [examples](#examples-from-the-internet) of a fresh
+installation and the push relay of the mobile app. This page lists every
+outside connection, when it happens and how often, so you can check the claim
+and plan your firewall.
+
+## Pages your browser loads
+
+The [web page widget](modules/embed.md) frames an address you enter. Your
+browser requests it while the widget is shown; the server sends nothing there.
+No referrer is sent.
 
 ## Services you configure
 
@@ -48,6 +55,34 @@ stored encrypted.
 | IMAP inboxes (mail widget) | Only after you add an account: one TLS connection per account while a mail widget is shown, at most every two minutes; headers only, read-only ([details](modules/mail.md)). |
 | Microsoft To Do, Google Tasks, TickTick | Only after you sign in with your own app registration: the sign-in and token renewal at the provider (`login.microsoftonline.com`, `oauth2.googleapis.com`, `ticktick.com`), and the list (`graph.microsoft.com`, `tasks.googleapis.com`, `api.ticktick.com`) while a to-do widget shows it, at most every 30 seconds, plus one request per change ([details](modules/todos.md)). |
 | IMAP mailbox (parcels) | One folder, read-only over TLS, at the interval you choose. Off by default ([details](parcels-mail.md)). |
+
+## Examples from the internet
+
+The setup screen has a checkbox, *Load examples from the internet*, which is
+off by default. Without it a fresh installation gets only local example data.
+With it:
+
+- The server subscribes to the Go Blog (`go.dev`) and the Hacker News front
+  page (`hnrss.org`), or to the addresses in `SAMPLE_FEEDS`, and fetches them
+  like any other feed.
+- It creates service tiles for `duckduckgo.com`, `openstreetmap.org` and
+  `open-meteo.com` and checks them every minute.
+- The example weather card asks Open-Meteo for the weather of
+  `SAMPLE_WEATHER_LOCATION`, and the Deutscher Wetterdienst for warnings
+  there.
+- It creates example bookmarks; your browser loads their icons from the
+  bookmarked sites.
+
+With `SAMPLE_DATA=false` the checkbox has no effect. Delete the examples where
+you manage feeds, services, bookmarks and widgets.
+
+## Push relay of the Waylight app
+
+Only after you add the notification channel *Waylight app*: messages for your
+phone go to `push.getwaylight.app`, run by the Waylight project, when they are
+sent. They are encrypted for the phone, so the relay cannot read them.
+`PUSH_RELAY_URL` names another relay or, set to `off`, disables the channel
+([details](notifications.md#waylight-app)).
 
 ## Public services
 

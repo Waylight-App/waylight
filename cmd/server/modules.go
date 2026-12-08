@@ -30,6 +30,7 @@ import (
 	discoveryuc "waylight/internal/modules/discovery/usecase"
 	"waylight/internal/modules/diskhealth"
 	"waylight/internal/modules/docker"
+	"waylight/internal/modules/embed"
 	"waylight/internal/modules/focus"
 	"waylight/internal/modules/fritzbox"
 	"waylight/internal/modules/integrations"
@@ -107,12 +108,14 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 	authModule, err := auth.New(
 		auth.Config{
 			CookieSecure: cfg.CookieSecure, SessionTTL: cfg.SessionTTL, SetupToken: cfg.SetupToken,
-			OnAccountCreated: func(ctx context.Context, profile string) { onAccountCreated(ctx, cfg, log, registry, profile) },
-			DemoPassword:     demoPassword(cfg),
-			SSO:              ssoConfig(cfg, out.client, clk),
-			WebAuthn:         relyingParty(cfg),
-			MembersEnabled:   membersEnabled,
-			PublicURL:        cfg.PublicURL,
+			OnAccountCreated: func(ctx context.Context, profile string, onlineExamples bool) {
+				onAccountCreated(ctx, cfg, log, registry, profile, onlineExamples)
+			},
+			DemoPassword:   demoPassword(cfg),
+			SSO:            ssoConfig(cfg, out.client, clk),
+			WebAuthn:       relyingParty(cfg),
+			MembersEnabled: membersEnabled,
+			PublicURL:      cfg.PublicURL,
 		},
 		auth.Deps{DB: db, Clock: clk, Hasher: crypto.NewArgon2id(crypto.DefaultArgon2idParams), Tokens: crypto.RandomTokens{}, IDs: ids, OTP: crypto.TOTP{}, Cipher: secrets, Log: log, Alerts: alerts, GuestScope: scope, Mailer: mailer,
 			InstanceName: instanceName},
@@ -263,7 +266,13 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		}},
 		{"speedtest", func() modules.Module { return speedtest.New(db, secrets, out.integration, connections, sink, clk) }},
 		{"calendar", func() modules.Module {
-			return calendar.New(db, secrets, out.integration, clk, ids, time.Local, cfg.PublicURL, calendarSharing, signIns)
+			m := calendar.New(db, secrets, out.integration, clk, ids, time.Local, cfg.PublicURL, calendarSharing, signIns)
+			authModule.OnAccountDeleted(func(ctx context.Context, accountID string) {
+				if err := m.ForgetAccount(ctx, accountID); err != nil {
+					log.Warn("calendar: remove a deleted account's calendars", "err", err)
+				}
+			})
+			return m
 		}},
 		{"proxmox", func() modules.Module {
 			return proxmox.New(proxmox.Config{DB: db, Cipher: secrets, Client: out.integration, Pinned: out.pinned,
@@ -305,6 +314,24 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 			bc.Publisher = briefingPublisher{notifier}
 		}
 		registry.Register(briefing.New(db, clk, bc))
+	}
+
+	// The frame of the embed widget reads the widget from the dashboard, which
+	// is built below from the widget kinds of the modules (#990).
+	if cfg.ModuleEnabled("embed") {
+		publicHost := ""
+		if cfg.PublicURL != nil {
+			publicHost = cfg.PublicURL.Host
+		}
+		registry.Register(embed.New(func(ctx context.Context, id string) (string, string, error) {
+			kind, config, err := scope.dashboard.Widget(ctx, id)
+			// Visitors of the public demo may edit widgets; the demo frames its
+			// own example only, so nobody can show a page of their choice there.
+			if cfg.DemoMode {
+				config = dashboard.DemoEmbedConfig
+			}
+			return kind, config, err
+		}, publicHost))
 	}
 
 	useTonightAgenda(registry, authModule.MayRead)
@@ -378,10 +405,10 @@ type profileStore interface {
 }
 
 type profileSeeder interface {
-	SeedForProfile(ctx context.Context, profile string) error
+	SeedForProfile(ctx context.Context, profile string, onlineExamples bool) error
 }
 
-func onAccountCreated(ctx context.Context, cfg config.Config, log *slog.Logger, registry *modules.Registry, profile string) {
+func onAccountCreated(ctx context.Context, cfg config.Config, log *slog.Logger, registry *modules.Registry, profile string, onlineExamples bool) {
 	// The profile is stored even when the client sent none (the web setup no
 	// longer asks, #655): an empty one becomes the default, and the owner gets
 	// appearance settings of their own instead of reading the system ones.
@@ -401,31 +428,38 @@ func onAccountCreated(ctx context.Context, cfg config.Config, log *slog.Logger, 
 			}
 		}
 	}
-	seedSampleData(ctx, cfg, log, registry, profile)
+	seedSampleData(ctx, cfg, log, registry, profile, onlineExamples)
 }
 
 // seedSampleData fills a fresh installation with example data so new users
-// immediately see what every module can do. Failures are logged and never
-// block the setup.
-func seedSampleData(ctx context.Context, cfg config.Config, log *slog.Logger, registry *modules.Registry, profile string) {
+// immediately see what every module can do. Examples that connect to the
+// internet are created only with onlineExamples. Failures are logged and
+// never block the setup.
+func seedSampleData(ctx context.Context, cfg config.Config, log *slog.Logger, registry *modules.Registry, profile string, onlineExamples bool) {
 	if !cfg.SampleData {
 		return
 	}
 	managed := managedSections(registry)
+	seeded := 0
 	for name, s := range registry.Seeders() {
 		// Example data would make a section differ from CONFIG_FILE.
 		if managed[name] {
 			continue
 		}
+		if _, online := s.(modules.OnlineSeeder); online && !onlineExamples {
+			continue
+		}
 		seed := s.SeedSampleData
 		if ps, ok := s.(profileSeeder); ok {
-			seed = func(ctx context.Context) error { return ps.SeedForProfile(ctx, profile) }
+			seed = func(ctx context.Context) error { return ps.SeedForProfile(ctx, profile, onlineExamples) }
 		}
 		if err := seed(ctx); err != nil {
 			log.WarnContext(ctx, "could not create sample data", "module", name, "err", err)
+			continue
 		}
+		seeded++
 	}
-	log.InfoContext(ctx, "sample data created", "modules", len(registry.Seeders()))
+	log.InfoContext(ctx, "sample data created", "modules", seeded)
 }
 
 // sampleLocalizer turns the untouched sample data of every module into the

@@ -69,16 +69,18 @@
       {#snippet trail()}
         <span class="actions">
           {#if b.source === 'carddav'}
-            <span class="muted small" title={t('birthdays.from_book')} aria-label={t('birthdays.from_book')}
-              ><Icon name="cloud" size={16} /></span
-            >
+            <span class="muted small" title={t('birthdays.from_book')} aria-label={t('birthdays.from_book')}>
+              <Icon name="cloud" size={16} />
+            </span>
           {:else}
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('birthdays.remove', { name: b.name })}
-              onclick={() => remove(b)}>✕</button
+              onclick={() => remove(b)}
             >
+              ✕
+            </button>
           {/if}
         </span>
       {/snippet}

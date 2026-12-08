@@ -39,7 +39,7 @@ export const search = defineSearch({
     cacheMs: 300_000,
     async resolve(m) {
       const { zone } = parseConfig(ctx.widgetConfig('electricity') ?? {});
-      const p = await c.electricity.prices(zone);
+      const p = await (await c.use('electricity')).prices(zone);
       const now = new Date();
       const locale = intlLocale();
       const hour = currentHour(p.hours, now);

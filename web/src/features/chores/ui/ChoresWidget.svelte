@@ -6,8 +6,9 @@
   import { type Chore, daysUntil, splitDue } from '../domain/chores';
   import type { ChoresUseCases } from '../usecase/choresUseCases';
   import ChoreDialog from './ChoreDialog.svelte';
+  import { todayIso } from '../../../shared/date/day';
 
-  /** Props of the chore plan widget (#683). */
+  /** Props of the chore plan widget. */
   interface Props {
     chores: ChoresUseCases;
   }
@@ -20,11 +21,6 @@
   let editing = $state<Chore | null | undefined>(undefined); // null = new
 
   const groups = $derived(splitDue(items));
-  const todayIso = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
-
   async function load() {
     try {
       items = await chores.list();
@@ -77,15 +73,17 @@
           type="button"
           disabled={busy === c.id}
           aria-label={t('chores.done_named', { title: c.title })}
-          onclick={() => done(c)}>✓</button
+          onclick={() => done(c)}
         >
+          ✓
+        </button>
       {/if}
     {/snippet}
     {c.title}
     {#snippet sub()}
-      <span class:overdue={c.overdue}
-        >{when(c)}{#if c.assignee}&nbsp;· {t('chores.turn', { name: c.assignee })}{/if}</span
-      >
+      <span class:overdue={c.overdue}>
+        {when(c)}{#if c.assignee}&nbsp;· {t('chores.turn', { name: c.assignee })}{/if}
+      </span>
     {/snippet}
     {#snippet trail()}
       {#if c.mine}
@@ -94,14 +92,18 @@
             class="btn btn-icon"
             type="button"
             aria-label={t('chores.edit_named', { title: c.title })}
-            onclick={() => (editing = c)}>✎</button
+            onclick={() => (editing = c)}
           >
+            ✎
+          </button>
           <button
             class="btn btn-icon"
             type="button"
             aria-label={t('chores.remove', { title: c.title })}
-            onclick={() => remove(c)}>✕</button
+            onclick={() => remove(c)}
           >
+            ✕
+          </button>
         </span>
       {/if}
     {/snippet}

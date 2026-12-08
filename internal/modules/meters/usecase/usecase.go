@@ -27,8 +27,11 @@ type Meters interface {
 	// AddReading stores a reading of a visible meter; a reading on a day
 	// that has one replaces it.
 	AddReading(ctx context.Context, id string, in domain.ReadingInput) (domain.Reading, error)
-	// DeleteReading removes the reading of a day from a meter of the principal.
+	// DeleteReading removes the reading of a day from a visible meter, so
+	// whoever can enter a wrong value can also take it back.
 	DeleteReading(ctx context.Context, id, day string) error
+	// DaysSince counts the calendar days from a stored day to today.
+	DaysSince(day time.Time) int
 }
 
 // MeterView is a meter with its latest reading.
@@ -51,8 +54,8 @@ type Detail struct {
 
 // Repository persists meters and readings (output port, implemented in
 // adapter/gateway). Reads return only what the principal in ctx may see;
-// changes to a meter and removing readings need its owner, adding a reading
-// only visibility (ADR 0018).
+// changes to a meter need its owner, adding and removing readings only
+// visibility (ADR 0018).
 type Repository interface {
 	List(ctx context.Context) ([]domain.Meter, error)
 	Get(ctx context.Context, id string) (domain.Meter, error)
@@ -69,7 +72,8 @@ type Repository interface {
 	// SaveReading stores a reading of a visible meter, replacing the one of
 	// the same day; domain.ErrNotFound for any other meter.
 	SaveReading(ctx context.Context, id string, r domain.Reading) error
-	// DeleteReading removes a reading of a meter of the principal.
+	// DeleteReading removes a reading of a visible meter;
+	// domain.ErrNoReading for any other meter.
 	DeleteReading(ctx context.Context, id string, day time.Time) error
 }
 
@@ -93,9 +97,11 @@ func NewMeters(d Deps) Meters {
 }
 
 func (u *uc) today() time.Time {
-	n := u.d.Clock.Now().In(u.d.Location)
-	return time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, time.UTC)
+	return kernel.DateOf(u.d.Clock.Now().In(u.d.Location))
 }
+
+// DaysSince implements Meters.
+func (u *uc) DaysSince(day time.Time) int { return int(u.today().Sub(day).Hours() / 24) }
 
 func (u *uc) view(ctx context.Context, m domain.Meter, last map[string]domain.Reading) MeterView {
 	v := MeterView{Meter: m, Mine: m.Access.Mine(kernel.PrincipalFrom(ctx))}
@@ -232,10 +238,10 @@ func (u *uc) AddReading(ctx context.Context, id string, in domain.ReadingInput) 
 
 // DeleteReading implements Meters.
 func (u *uc) DeleteReading(ctx context.Context, id, day string) error {
-	if _, err := u.own(ctx, id); err != nil {
+	if _, err := u.d.Repo.Get(ctx, id); err != nil {
 		return err
 	}
-	d, err := domain.ParseDay("day", day)
+	d, err := kernel.ParseDay("day", day)
 	if err != nil {
 		return err
 	}

@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { isoDay } from '../../../shared/date/day';
   import { usePolling } from '../../../shared/refresh';
   import { intlLocale, t } from '../../../shared/i18n';
   import { ApiError, errorMessage } from '../../../shared/api-client/http';
   import {
     type CalendarEvent,
-    dateInputValue,
     eventsByDay,
     eventsOnDay,
     monthGrid,
@@ -47,7 +47,7 @@
 
   const cells = $derived(monthGrid(year, month, new Date(), weekStart));
   const byDay = $derived(eventsByDay(events, cells));
-  const selectedKey = $derived(selected ? dateInputValue(selected) : null);
+  const selectedKey = $derived(selected ? isoDay(selected) : null);
   const title = $derived(
     new Date(year, month, 1).toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' }),
   );
@@ -100,7 +100,7 @@
 
   function select(date: Date) {
     // A second click on the selected day returns to the upcoming events.
-    selected = selected && dateInputValue(selected) === dateInputValue(date) ? null : date;
+    selected = selected && isoDay(selected) === isoDay(date) ? null : date;
     if (date.getMonth() !== month || date.getFullYear() !== year)
       show(date.getFullYear(), date.getMonth(), 0);
   }
@@ -124,15 +124,19 @@
       class="btn btn-icon"
       type="button"
       aria-label={t('calendar.previous_month')}
-      onclick={() => show(year, month - 1, -1)}>‹</button
+      onclick={() => show(year, month - 1, -1)}
     >
+      ‹
+    </button>
     <strong class="title" aria-live="polite">{title}</strong>
     <button
       class="btn btn-icon"
       type="button"
       aria-label={t('calendar.next_month')}
-      onclick={() => show(year, month + 1, 1)}>›</button
+      onclick={() => show(year, month + 1, 1)}
     >
+      ›
+    </button>
     <button class="btn today" type="button" onclick={today}>{t('calendar.today_button')}</button>
     <button
       class="btn btn-icon add"
@@ -141,8 +145,10 @@
         ? t('calendar.add_on', { date: selected.toLocaleDateString(intlLocale()) })
         : t('calendar.new_event')}
       title={t('calendar.new_event')}
-      onclick={() => onadd(selected ?? new Date())}>+</button
+      onclick={() => onadd(selected ?? new Date())}
     >
+      +
+    </button>
   </div>
   {#if error}<p class="error small">{error}</p>{:else if warning}<p class="error small">{warning}</p>{/if}
   <div class="body">

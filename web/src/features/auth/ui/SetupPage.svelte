@@ -15,6 +15,7 @@
   let token = $state('');
   let password = $state('');
   let confirmation = $state('');
+  let onlineExamples = $state(false);
   let error = $state('');
   let busy = $state(false);
 
@@ -23,7 +24,7 @@
     busy = true;
     error = '';
     try {
-      await auth.setup(token, password, confirmation);
+      await auth.setup(token, password, confirmation, onlineExamples);
       ondone();
     } catch (err) {
       error = errorMessage(err);
@@ -74,7 +75,43 @@
         required
       />
     </label>
+    <div class="consent">
+      <label>
+        <input
+          type="checkbox"
+          name="onlineExamples"
+          aria-describedby="online-examples-hint"
+          bind:checked={onlineExamples}
+        />
+        {t('auth.online_examples')}
+      </label>
+      <p id="online-examples-hint" class="muted">
+        {t('auth.online_examples_hint')}
+        <a
+          href="https://github.com/Waylight-App/waylight/blob/main/docs/outbound-requests.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t('auth.online_examples_link')}
+        </a>
+      </p>
+    </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="btn btn-primary" type="submit" disabled={busy}>{t('auth.create_account')}</button>
   </form>
 </AuthCard>
+
+<style>
+  .consent {
+    margin-bottom: var(--space-4);
+  }
+  .consent label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .consent p {
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-sm);
+  }
+</style>

@@ -7,8 +7,9 @@
   import { type Doc, formatSize } from '../domain/documents';
   import type { DocumentsUseCases } from '../usecase/documentsUseCases';
   import DocumentDialog from './DocumentDialog.svelte';
+  import { formatDay } from '../../../shared/date/day';
 
-  /** Props of the warranty and documents widget (#688). */
+  /** Props of the warranty and documents widget. */
   interface Props {
     documents: DocumentsUseCases;
   }
@@ -20,7 +21,7 @@
   let editing = $state<Doc | null | undefined>(undefined); // null = new
 
   const date = (day: string) =>
-    new Date(`${day}T12:00:00`).toLocaleDateString(intlLocale(), {
+    formatDay(day, intlLocale(), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -67,22 +68,28 @@
               href={documents.fileUrl(d.id)}
               download={d.fileName}
               title={formatSize(d.fileSize)}
-              aria-label={t('documents.download', { name: d.fileName })}><Icon name="download" size={16} /></a
+              aria-label={t('documents.download', { name: d.fileName })}
             >
+              <Icon name="download" size={16} />
+            </a>
           {/if}
           {#if d.mine}
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('documents.edit_named', { name: d.title })}
-              onclick={() => (editing = d)}>✎</button
+              onclick={() => (editing = d)}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('documents.remove', { name: d.title })}
-              onclick={() => remove(d)}>✕</button
+              onclick={() => remove(d)}
             >
+              ✕
+            </button>
           {/if}
         </span>
       {/snippet}

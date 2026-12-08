@@ -43,17 +43,17 @@
         <li>
           <strong>{g.word}</strong>
           <span class="muted">({g.count})</span>
-          <span class="queries"
-            >{g.queries.map((q) => (q.count > 1 ? `${q.query} ×${q.count}` : q.query)).join(' · ')}</span
-          >
+          <span class="queries">
+            {g.queries.map((q) => (q.count > 1 ? `${q.query} ×${q.count}` : q.query)).join(' · ')}
+          </span>
         </li>
       {/each}
     </ul>
   {/if}
   <p>
-    <button class="btn" type="button" onclick={clear} disabled={groups.length === 0}
-      >{t('search.unanswered_clear')}</button
-    >
+    <button class="btn" type="button" onclick={clear} disabled={groups.length === 0}>
+      {t('search.unanswered_clear')}
+    </button>
   </p>
 {/if}
 

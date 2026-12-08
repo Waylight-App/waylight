@@ -39,6 +39,9 @@ type SubscriptionInputDTO struct {
 	URL            string `json:"url"`
 	Color          string `json:"color"`
 	RefreshMinutes int    `json:"refreshMinutes"`
+	// Visibility is "private", "everyone" or "group:<id>"; empty keeps the
+	// stored one (private for a new subscription).
+	Visibility string `json:"visibility,omitempty"`
 }
 
 // AccountCalendarDTO is a calendar of a connected account (#282).

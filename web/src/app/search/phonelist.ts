@@ -30,12 +30,12 @@ export const search = defineSearch({
     id: 'phonelist',
     async entities() {
       // Names, plus role and team, so "phone reception" finds the person.
-      return (await c.phonelist.list()).flatMap((e) =>
+      return (await (await c.use('phonelist')).list()).flatMap((e) =>
         [e.name, e.role, e.team].filter(Boolean).map((name) => ({ kind: 'person', id: e.id, name })),
       );
     },
     async resolve(m) {
-      const list = await c.phonelist.list();
+      const list = await (await c.use('phonelist')).list();
       const target = m.slots['person']?.type === 'entity' ? m.slots['person'].entity : null;
       const e = list.find((x) => x.id === target?.id) ?? filterEntries(list, target?.name ?? '')[0];
       const base = { intent: m.intent.id, widgetKind: 'phonelist', at: null };

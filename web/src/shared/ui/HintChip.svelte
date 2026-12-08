@@ -13,9 +13,9 @@
   let { lead, text = '', tone = 'accent' }: Props = $props();
 </script>
 
-<span class="chip" data-tone={tone}
-  ><strong>{lead}</strong>{#if text}<span>{text}</span>{/if}</span
->
+<span class="chip" data-tone={tone}>
+  <strong>{lead}</strong>{#if text}<span>{text}</span>{/if}
+</span>
 
 <style>
   .chip {

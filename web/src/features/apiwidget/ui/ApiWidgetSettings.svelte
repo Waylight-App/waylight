@@ -56,22 +56,26 @@
         <div class="item">
           <span class="what">
             <strong>{e.name}</strong>
-            <span class="muted small"
-              >{e.url} · {intervalLabel(e.intervalSeconds)} · {e.extractions.length} × JSONPath</span
-            >
+            <span class="muted small">
+              {e.url} · {intervalLabel(e.intervalSeconds)} · {e.extractions.length} × JSONPath
+            </span>
           </span>
           <button
             class="btn btn-icon"
             type="button"
             aria-label={t('apiwidget.edit', { name: e.name })}
-            onclick={() => ((editing = e.id), (message = ''))}>✎</button
+            onclick={() => ((editing = e.id), (message = ''))}
           >
+            ✎
+          </button>
           <button
             class="btn btn-icon"
             type="button"
             aria-label={t('apiwidget.delete', { name: e.name })}
-            onclick={() => remove(e)}>✕</button
+            onclick={() => remove(e)}
           >
+            ✕
+          </button>
         </div>
       {/if}
     </li>
@@ -82,9 +86,9 @@
 {#if editing === 'new'}
   <EndpointEditor {apiwidget} onsaved={saved} oncancel={() => (editing = null)} />
 {:else}
-  <button class="btn btn-primary" type="button" onclick={() => ((editing = 'new'), (message = ''))}
-    >{t('apiwidget.add')}</button
-  >
+  <button class="btn btn-primary" type="button" onclick={() => ((editing = 'new'), (message = ''))}>
+    {t('apiwidget.add')}
+  </button>
 {/if}
 
 <style>

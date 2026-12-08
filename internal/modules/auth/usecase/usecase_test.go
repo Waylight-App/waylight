@@ -29,7 +29,7 @@ func TestSetupAccount(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			obs := &countingObserver{}
 			uc := NewSetupAccount(tt.env.deps, staticSetupToken("setup-secret"), obs)
-			res, err := uc.Execute(ctx, SetupRequest{SetupToken: tt.token, Password: tt.pw, ClientKey: "ip", Profile: "everyday"})
+			res, err := uc.Execute(ctx, SetupRequest{SetupToken: tt.token, Password: tt.pw, ClientKey: "ip", Profile: "everyday", OnlineExamples: true})
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("err = %v, want %v", err, tt.wantErr)
 			}
@@ -41,6 +41,9 @@ func TestSetupAccount(t *testing.T) {
 			}
 			if tt.wantErr == nil && obs.profile != "everyday" {
 				t.Fatalf("profile not passed on: %q", obs.profile)
+			}
+			if tt.wantErr == nil && !obs.online {
+				t.Fatal("consent to online examples not passed on")
 			}
 		})
 	}
@@ -182,5 +185,26 @@ func TestManageSessions(t *testing.T) {
 	_, _ = NewLogin(e.deps).Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "10.0.0.3"})
 	if n, _ := uc.RevokeOthers(ctx, a.SessionToken); n != 1 {
 		t.Fatalf("revoke others removed %d", n)
+	}
+}
+
+func TestChangePasswordKeepsTheCallingAppSession(t *testing.T) {
+	e := newEnv().withAccount()
+	app, err := e.deps.issuer().issueApp(ctx, domain.OwnerID, domain.Client{}, "phone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	browser, _ := NewLogin(e.deps).Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "ip"})
+	res, err := NewChangePassword(e.deps).Execute(ctx, ChangePasswordRequest{
+		CurrentPassword: goodPassword, NewPassword: "another-good-password", SessionToken: app.Token})
+	if err != nil || res.SessionToken != "" || res.CSRFToken == "" {
+		t.Fatalf("%+v %v", res, err)
+	}
+	auth := NewAuthenticate(e.sessions, e.accounts, nil, nil, e.clock, e.deps.TTL)
+	if _, err := auth.Execute(ctx, AuthenticateRequest{SessionToken: app.Token}); err != nil {
+		t.Fatalf("app signed out: %v", err)
+	}
+	if _, err := auth.Execute(ctx, AuthenticateRequest{SessionToken: browser.SessionToken}); err == nil {
+		t.Fatal("other session survived password change")
 	}
 }

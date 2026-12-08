@@ -17,6 +17,7 @@
   } from '../domain/focus';
   import type { FocusUseCases } from '../usecase/focusUseCases';
   import { hasHeaderMeta, useHeaderMeta } from '../../../shared/ui/widgetHeaderMeta';
+  import { formatDay } from '../../../shared/date/day';
 
   /** Props of the focus timer widget (#58). */
   interface Props {
@@ -126,8 +127,7 @@
 
   const left = $derived(remaining(timer, now));
   const max = $derived(Math.max(1, ...week.map((d) => d.sessions)));
-  const weekday = (date: string) =>
-    new Date(`${date}T12:00:00`).toLocaleDateString(intlLocale(), { weekday: 'narrow' });
+  const weekday = (date: string) => formatDay(date, intlLocale(), { weekday: 'narrow' });
   const total = $derived(week.reduce((n, d) => n + d.sessions, 0));
   // The accent marks the best day of the week, the one bar worth a look (#815).
   const best = $derived(total > 0 ? week.findIndex((d) => d.sessions === max) : -1);
@@ -168,8 +168,10 @@
         type="button"
         aria-label={t('focus.reset')}
         title={t('focus.reset')}
-        onclick={() => act('reset')}><Icon name="history" size={16} /></button
+        onclick={() => act('reset')}
       >
+        <Icon name="history" size={16} />
+      </button>
     </div>
   </div>
   {#if error}<p class="error">{error}</p>{/if}
@@ -177,10 +179,9 @@
     <figure class="week" aria-label={t('focus.week_total', { n: total })}>
       {#each week as d, i (d.date)}
         <div class="day" title={t('focus.day_title', { n: d.sessions, minutes: d.minutes })}>
-          <span class="track"
-            ><span class="bar" class:best={i === best} style:height="{(d.sessions / max) * 100}%"
-            ></span></span
-          >
+          <span class="track">
+            <span class="bar" class:best={i === best} style:height="{(d.sessions / max) * 100}%"></span>
+          </span>
           <span class="label">{weekday(d.date)}</span>
         </div>
       {/each}

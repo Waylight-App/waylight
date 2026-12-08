@@ -96,8 +96,10 @@
     stroke="currentColor"
     stroke-width="2"
     stroke-linecap="round"
-    aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg
+    aria-hidden="true"
   >
+    <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
+  </svg>
   <input
     bind:value={query}
     oninput={typed}
@@ -117,9 +119,9 @@
   <ul class="wz-examples" aria-label={t('wizard.search.examples')}>
     {#each examples as example (example)}
       <li>
-        <button type="button" aria-pressed={played === example} onclick={() => play(example)}
-          >{example}</button
-        >
+        <button type="button" aria-pressed={played === example} onclick={() => play(example)}>
+          {example}
+        </button>
       </li>
     {/each}
   </ul>

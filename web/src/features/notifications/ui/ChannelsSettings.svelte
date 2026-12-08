@@ -80,25 +80,28 @@
 <ul class="list">
   {#each channels as c (c.id)}
     <li>
-      <span
-        ><strong>{c.name}</strong>
-        <span class="muted">({c.kind}, ≥ {t(`notifications.severity.${c.minSeverity}`)})</span></span
-      >
+      <span>
+        <strong>{c.name}</strong>
+        <span class="muted">({c.kind}, ≥ {t(`notifications.severity.${c.minSeverity}`)})</span>
+      </span>
       <span class="actions">
         <button
           class="btn"
           type="button"
           onclick={() => act(() => notifications.testChannel(c.id), t('notifications.test_sent'))}
-          >{t('notifications.test')}</button
         >
+          {t('notifications.test')}
+        </button>
         <button class="btn" type="button" onclick={() => edit(c)}>{t('common.edit')}</button>
         <button
           class="btn btn-danger"
           type="button"
           onclick={() =>
             confirm(t('common.confirm_delete', { name: c.name })) &&
-            act(() => notifications.deleteChannel(c.id), '')}>{t('notifications.delete')}</button
+            act(() => notifications.deleteChannel(c.id), '')}
         >
+          {t('notifications.delete')}
+        </button>
       </span>
     </li>
   {:else}
@@ -108,13 +111,13 @@
 
 {#if editing}
   <form class="editor" onsubmit={save}>
-    <label class="field"
-      ><span>{t('notifications.channel_name')}</span><input
+    <label class="field">
+      <span>{t('notifications.channel_name')}</span><input
         class="input"
         bind:value={editing.form.name}
         required
-      /></label
-    >
+      />
+    </label>
     {#if editing.form.kind === 'app'}
       <p class="muted small">{t('notifications.app_hint')}</p>
     {:else if editing.form.kind === 'browser'}
@@ -124,119 +127,117 @@
         {t(editing.form.kind === 'slack' ? 'notifications.slack_hint' : 'notifications.teams_hint')}
       </p>
     {:else if editing.form.kind !== 'email'}
-      <label class="field"
-        ><span
-          >{editing.form.kind === 'gotify'
-            ? t('notifications.gotify_url')
-            : t('notifications.webhook_url')}</span
-        ><input class="input" type="url" bind:value={editing.form.url} required /></label
-      >
+      <label class="field">
+        <span>
+          {editing.form.kind === 'gotify' ? t('notifications.gotify_url') : t('notifications.webhook_url')}
+        </span><input class="input" type="url" bind:value={editing.form.url} required />
+      </label>
       <PlainHttpWarning url={editing.form.url} />
     {:else}
       <div class="row">
-        <label class="field"
-          ><span>{t('notifications.smtp_host')}</span><input
+        <label class="field">
+          <span>{t('notifications.smtp_host')}</span><input
             class="input"
             bind:value={editing.form.smtpHost}
             required
-          /></label
-        >
-        <label class="field"
-          ><span>{t('notifications.smtp_port')}</span><input
+          />
+        </label>
+        <label class="field">
+          <span>{t('notifications.smtp_port')}</span><input
             class="input"
             type="number"
             min="1"
             max="65535"
             bind:value={editing.form.smtpPort}
-          /></label
-        >
-        <label class="field"
-          ><span>{t('notifications.smtp_tls')}</span><select class="input" bind:value={editing.form.tls}>
+          />
+        </label>
+        <label class="field">
+          <span>{t('notifications.smtp_tls')}</span><select class="input" bind:value={editing.form.tls}>
             <option value="starttls">STARTTLS</option>
             <option value="tls">TLS</option>
             <option value="none">{t('notifications.smtp_no_tls')}</option>
-          </select></label
-        >
-        <label class="field"
-          ><span>{t('notifications.smtp_user')}</span><input
+          </select>
+        </label>
+        <label class="field">
+          <span>{t('notifications.smtp_user')}</span><input
             class="input"
             bind:value={editing.form.username}
             autocomplete="off"
-          /></label
-        >
-        <label class="field"
-          ><span>{t('notifications.mail_from')}</span><input
+          />
+        </label>
+        <label class="field">
+          <span>{t('notifications.mail_from')}</span><input
             class="input"
             type="email"
             bind:value={editing.form.from}
             required
-          /></label
-        >
-        <label class="field"
-          ><span>{t('notifications.mail_to')}</span><input
+          />
+        </label>
+        <label class="field">
+          <span>{t('notifications.mail_to')}</span><input
             class="input"
             bind:value={editing.form.to}
             required
-          /></label
-        >
+          />
+        </label>
       </div>
     {/if}
-    {#if editing.form.kind !== 'app' && editing.form.kind !== 'browser'}<label class="field"
-        ><span
-          >{isChatChannel(editing.form.kind)
+    {#if editing.form.kind !== 'app' && editing.form.kind !== 'browser'}<label class="field">
+        <span>
+          {isChatChannel(editing.form.kind)
             ? t('notifications.chat_webhook_url')
             : editing.form.kind === 'gotify'
               ? t('notifications.gotify_token')
               : editing.form.kind === 'webhook'
                 ? t('notifications.webhook_secret')
                 : t('notifications.smtp_password')}{#if editing.hasSecret}
-            {t('common.keep_stored')}{/if}</span
-        ><input
+            {t('common.keep_stored')}{/if}
+        </span><input
           class="input"
           type="password"
           autocomplete="new-password"
           bind:value={editing.form.secret}
           required={isChatChannel(editing.form.kind) && !editing.hasSecret}
-        /></label
-      >{/if}
+        />
+      </label>{/if}
     {#if editing.form.kind === 'webhook'}
-      <label class="field"
-        ><span>{t('notifications.webhook_template')}</span><textarea
+      <label class="field">
+        <span>{t('notifications.webhook_template')}</span><textarea
           class="input"
           rows="3"
           bind:value={editing.form.template}
           placeholder={'{"title":{{title}},"message":{{body}},"severity":{{severity}},"type":{{type}}}'}
-        ></textarea></label
-      >
+        ></textarea>
+      </label>
     {/if}
-    <label class="field"
-      ><span>{t('notifications.min_severity')}</span><select
+    <label class="field">
+      <span>{t('notifications.min_severity')}</span><select
         class="input"
         bind:value={editing.form.minSeverity}
       >
         <option value="info">{t('notifications.severity.info')}</option>
         <option value="warning">{t('notifications.severity.warning')}</option>
         <option value="critical">{t('notifications.severity.critical')}</option>
-      </select></label
-    >
+      </select>
+    </label>
     <fieldset class="types">
       <legend>{t('notifications.channel_types')}</legend>
       {#each alertTypes as type (type)}
-        <label
-          ><input
+        <label>
+          <input
             type="checkbox"
             checked={editing.form.types.includes(type)}
             onchange={(e) =>
               editing && (editing.form.types = toggleType(editing.form.types, type, e.currentTarget.checked))}
           />
-          {t(`notifications.type.${type}`)}</label
-        >
+          {t(`notifications.type.${type}`)}
+        </label>
       {/each}
     </fieldset>
-    <label
-      ><input type="checkbox" bind:checked={editing.form.enabled} />
-      {t('notifications.channel_enabled')}</label
-    >
+    <label>
+      <input type="checkbox" bind:checked={editing.form.enabled} />
+      {t('notifications.channel_enabled')}
+    </label>
     <p class="actions">
       <button class="btn btn-primary" type="submit">{t('common.save')}</button>
       <button class="btn" type="button" onclick={() => (editing = null)}>{t('common.cancel')}</button>
@@ -247,31 +248,38 @@
     <button
       class="btn"
       type="button"
-      onclick={() => (editing = { id: null, form: newChannel('gotify'), hasSecret: false })}>+ Gotify</button
+      onclick={() => (editing = { id: null, form: newChannel('gotify'), hasSecret: false })}
     >
+      + Gotify
+    </button>
     <button
       class="btn"
       type="button"
       onclick={() => (editing = { id: null, form: newChannel('webhook'), hasSecret: false })}
-      >+ Webhook</button
     >
+      + Webhook
+    </button>
     <button
       class="btn"
       type="button"
       onclick={() => (editing = { id: null, form: newChannel('email'), hasSecret: false })}
-      >+ {t('notifications.email')}</button
     >
+      + {t('notifications.email')}
+    </button>
     <button
       class="btn"
       type="button"
-      onclick={() => (editing = { id: null, form: newChannel('slack'), hasSecret: false })}>+ Slack</button
+      onclick={() => (editing = { id: null, form: newChannel('slack'), hasSecret: false })}
     >
+      + Slack
+    </button>
     <button
       class="btn"
       type="button"
       onclick={() => (editing = { id: null, form: newChannel('teams'), hasSecret: false })}
-      >+ Microsoft Teams</button
     >
+      + Microsoft Teams
+    </button>
     {#if !hasAppChannel}
       <button
         class="btn"
@@ -281,8 +289,10 @@
             id: null,
             form: { ...newChannel('app'), name: t('notifications.app') },
             hasSecret: false,
-          })}>+ {t('notifications.app')}</button
+          })}
       >
+        + {t('notifications.app')}
+      </button>
     {/if}
     {#if !hasBrowserChannel}
       <button
@@ -293,8 +303,10 @@
             id: null,
             form: { ...newChannel('browser'), name: t('notifications.browser') },
             hasSecret: false,
-          })}>+ {t('notifications.browser')}</button
+          })}
       >
+        + {t('notifications.browser')}
+      </button>
     {/if}
   </p>
 {/if}
@@ -306,9 +318,9 @@
     {:else if permission === 'denied'}
       <span class="muted">{t('notifications.browser_denied')}</span>
     {:else}
-      <button class="btn" type="button" onclick={allowNotifications}
-        >{t('notifications.browser_allow')}</button
-      >
+      <button class="btn" type="button" onclick={allowNotifications}>
+        {t('notifications.browser_allow')}
+      </button>
     {/if}
   </p>
 {/if}
@@ -318,18 +330,19 @@
   <ul class="list">
     {#each devices as d (d.session)}
       <li>
-        <span
-          ><strong>{d.name}</strong>
-          <span class="muted">({d.platform === 'apns' ? 'iOS' : 'Android'})</span></span
-        >
+        <span>
+          <strong>{d.name}</strong>
+          <span class="muted">({d.platform === 'apns' ? 'iOS' : 'Android'})</span>
+        </span>
         <button
           class="btn btn-danger"
           type="button"
           onclick={() =>
             confirm(t('common.confirm_delete', { name: d.name })) &&
             act(() => notifications.removeAppDevice(d.session), '')}
-          >{t('notifications.app_device_remove')}</button
         >
+          {t('notifications.app_device_remove')}
+        </button>
       </li>
     {:else}
       <li class="muted">{t('notifications.app_devices_empty')}</li>

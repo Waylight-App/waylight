@@ -113,9 +113,9 @@
     <div><strong>{formatCount(stats.blocked)}</strong><span class="muted">{t('adguard.blocked')}</span></div>
     {#if stats.avgProcessingMs !== null}
       <div>
-        <strong>{t('adguard.ms', { value: stats.avgProcessingMs.toFixed(1) })}</strong><span class="muted"
-          >{t('adguard.avg')}</span
-        >
+        <strong>{t('adguard.ms', { value: stats.avgProcessingMs.toFixed(1) })}</strong><span class="muted">
+          {t('adguard.avg')}
+        </span>
       </div>
     {/if}
   </div>
@@ -145,8 +145,10 @@
           type="button"
           disabled={pausing}
           aria-label={t('adguard.pause_for', { minutes: m })}
-          onclick={() => pause(m)}>{t('adguard.minutes_short', { minutes: m })}</button
+          onclick={() => pause(m)}
         >
+          {t('adguard.minutes_short', { minutes: m })}
+        </button>
       {/each}
     </div>
   {/if}

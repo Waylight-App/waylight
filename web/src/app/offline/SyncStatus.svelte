@@ -31,15 +31,15 @@
   <div class="sync" role="status">
     {#if sync.pending > 0}
       <span>{sync.syncing ? t('offline.syncing') : t('offline.pending', { n: sync.pending })}</span>
-      {#if !sync.syncing}<button class="btn" type="button" onclick={() => sync.replay()}
-          >{t('offline.sync_now')}</button
-        >{/if}
+      {#if !sync.syncing}<button class="btn" type="button" onclick={() => sync.replay()}>
+          {t('offline.sync_now')}
+        </button>{/if}
     {/if}
     {#if conflicts.length > 0}
       <span class="conflict">{t('offline.conflicts', { n: conflicts.length })}</span>
-      <button class="btn btn-primary" type="button" onclick={() => (open = true)}
-        >{t('offline.resolve')}</button
-      >
+      <button class="btn btn-primary" type="button" onclick={() => (open = true)}>
+        {t('offline.resolve')}
+      </button>
     {/if}
   </div>
 {/if}
@@ -57,16 +57,16 @@
           </p>
           <div class="actions">
             {#if c.kind === 'changed'}
-              <button class="btn btn-primary" type="button" onclick={() => sync.keepMine(c.change.key)}
-                >{t('offline.keep_mine')}</button
-              >
-              <button class="btn" type="button" onclick={() => sync.discard(c.change.key)}
-                >{t('offline.keep_server')}</button
-              >
+              <button class="btn btn-primary" type="button" onclick={() => sync.keepMine(c.change.key)}>
+                {t('offline.keep_mine')}
+              </button>
+              <button class="btn" type="button" onclick={() => sync.discard(c.change.key)}>
+                {t('offline.keep_server')}
+              </button>
             {:else}
-              <button class="btn" type="button" onclick={() => sync.discard(c.change.key)}
-                >{t('offline.discard')}</button
-              >
+              <button class="btn" type="button" onclick={() => sync.discard(c.change.key)}>
+                {t('offline.discard')}
+              </button>
             {/if}
           </div>
         </li>

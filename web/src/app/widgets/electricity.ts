@@ -24,6 +24,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/electricity/ui/ElectricityWidget.svelte'),
       (config, c) => ({ config, electricity: c.electricity }),
+      'electricity',
     ),
     settings: lazy(
       () => import('../../features/electricity/ui/ElectricityWidgetSettings.svelte'),

@@ -1,3 +1,4 @@
+import { isoDay } from '../../../shared/date/day';
 import { t } from '../../../shared/i18n';
 /** A calendar event. All-day events have date-only start/end (end exclusive). */
 export interface CalendarEvent {
@@ -70,11 +71,11 @@ export interface MonthCell {
 export function monthGrid(year: number, month: number, today: Date, weekStart: WeekStart = 1): MonthCell[] {
   const first = new Date(year, month, 1);
   const offset = (first.getDay() - weekStart + 7) % 7;
-  const todayKey = dayKey(today);
+  const todayKey = isoDay(today);
   const cells: MonthCell[] = [];
   for (let i = 0; i < 42; i++) {
     const date = new Date(year, month, 1 - offset + i);
-    const key = dayKey(date);
+    const key = isoDay(date);
     cells.push({ key, date, inMonth: date.getMonth() === month, isToday: key === todayKey });
   }
   return cells;
@@ -123,9 +124,6 @@ export function calendarName(url: string): string {
   return decodeURIComponent(parts[parts.length - 1] ?? url);
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
 /**
  * Groups events by local day. Multi-day events appear on every day they
  * cover, starting today at the earliest.
@@ -139,7 +137,7 @@ export function groupByDay(events: CalendarEvent[], today: Date, days: number): 
     const dayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
     for (const e of events) {
       if (e.start.getTime() < dayEnd && e.end.getTime() > dayStart) {
-        const key = dayKey(date);
+        const key = isoDay(date);
         const entry = map.get(key) ?? { key, date, events: [] };
         entry.events.push(e);
         map.set(key, entry);
@@ -162,6 +160,8 @@ export interface CalendarSubscription {
   urlHint: string;
   color: string;
   refreshMinutes: number;
+  /** Who else sees its events: "private", "everyone" or "group:<id>" (ADR 0018). */
+  visibility: string;
 }
 
 /** Editable fields; an empty URL keeps the stored one when updating. */
@@ -170,6 +170,13 @@ export interface SubscriptionInput {
   url: string;
   color: string;
   refreshMinutes: number;
+  visibility: string;
+}
+
+/** A shared calendar of the agenda and who sees it. */
+export interface SharedCalendar {
+  name: string;
+  visibility: string;
 }
 
 /** Refresh intervals offered in the settings, in minutes. */
@@ -181,6 +188,7 @@ export const emptySubscription = (): SubscriptionInput => ({
   url: '',
   color: '#3b6ef5',
   refreshMinutes: 60,
+  visibility: 'private',
 });
 
 /** Validates a subscription form; the URL is required only for new ones. */
@@ -251,9 +259,4 @@ export function moveDay(date: Date, key: string, weekStart: WeekStart = 1): Date
     default:
       return null;
   }
-}
-
-/** YYYY-MM-DD of a local date (input value of the quick-add form). */
-export function dateInputValue(d: Date): string {
-  return dayKey(d);
 }

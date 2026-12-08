@@ -61,30 +61,30 @@
   {t('shopping.the_shopping_list_is_stored_as')}
 </p>
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('shopping.task_list_url')}</span><input
+  <label class="field">
+    <span>{t('shopping.task_list_url')}</span><input
       class="input"
       type="url"
       bind:value={listUrl}
       placeholder="https://cloud.example.com/remote.php/dav/calendars/USER/shopping/"
       required
-    /></label
-  >
+    />
+  </label>
   <PlainHttpWarning url={listUrl} />
-  <label class="field"
-    ><span>{t('shopping.username')}</span><input
+  <label class="field">
+    <span>{t('shopping.username')}</span><input
       class="input"
       bind:value={username}
       autocomplete="off"
       required
-    /></label
-  >
+    />
+  </label>
   <label class="field">
-    <span
-      >{t('shopping.app_password', {
+    <span>
+      {t('shopping.app_password', {
         value: hasPassword ? t('common.keep_stored') : '',
-      })}</span
-    >
+      })}
+    </span>
     <input
       class="input"
       type="password"
@@ -95,7 +95,7 @@
   </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

@@ -4,11 +4,12 @@
   import { errorMessage } from '../../../shared/api-client/http';
   import { intlLocale, t } from '../../../shared/i18n';
   import { usePolling } from '../../../shared/refresh';
-  import { addDays, isoDate, type MealEntry, planWeek, weekStart } from '../domain/meals';
+  import { addDays, type MealEntry, planWeek, weekStart } from '../domain/meals';
   import type { MealsUseCases, ShoppingTarget } from '../usecase/mealsUseCases';
   import MealDialog from './MealDialog.svelte';
+  import { formatDay, todayIso } from '../../../shared/date/day';
 
-  /** Props of the meal plan widget (#682). */
+  /** Props of the meal plan widget. */
   interface Props {
     meals: MealsUseCases;
     shopping: ShoppingTarget;
@@ -23,7 +24,7 @@
   let canShop = $state(false);
   let editing = $state<{ entry: MealEntry | null; date: string } | null>(null);
 
-  const today = $derived(isoDate(new Date()));
+  const today = $derived(todayIso());
   const week = $derived(planWeek(start, entries));
 
   async function load() {
@@ -49,7 +50,7 @@
   });
 
   function dayLabel(date: string): string {
-    return new Date(`${date}T12:00:00`).toLocaleDateString(intlLocale(), {
+    return formatDay(date, intlLocale(), {
       weekday: 'short',
       day: 'numeric',
       month: 'numeric',
@@ -81,17 +82,21 @@
     class="btn btn-icon"
     type="button"
     aria-label={t('meals.previous_week')}
-    onclick={() => (start = addDays(start, -7))}>‹</button
+    onclick={() => (start = addDays(start, -7))}
   >
-  <button class="btn" type="button" onclick={() => (start = weekStart(new Date()))}
-    >{t('meals.this_week')}</button
-  >
+    ‹
+  </button>
+  <button class="btn" type="button" onclick={() => (start = weekStart(new Date()))}>
+    {t('meals.this_week')}
+  </button>
   <button
     class="btn btn-icon"
     type="button"
     aria-label={t('meals.next_week')}
-    onclick={() => (start = addDays(start, 7))}>›</button
+    onclick={() => (start = addDays(start, 7))}
   >
+    ›
+  </button>
 </div>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 {#if notice}<p class="muted" role="status">{notice}</p>{/if}
@@ -104,8 +109,10 @@
           class="btn btn-icon"
           type="button"
           aria-label={t('meals.add_on', { day: dayLabel(day.date) })}
-          onclick={() => (editing = { entry: null, date: day.date })}>+</button
+          onclick={() => (editing = { entry: null, date: day.date })}
         >
+          +
+        </button>
       </div>
       <ul class="entries">
         {#each day.entries as e (e.id)}
@@ -124,22 +131,28 @@
                     type="button"
                     aria-label={t('meals.add_to_shopping', { dish: e.dish })}
                     title={t('meals.add_to_shopping', { dish: e.dish })}
-                    onclick={() => shop(e)}><Icon name="cart" size={16} /></button
+                    onclick={() => shop(e)}
                   >
+                    <Icon name="cart" size={16} />
+                  </button>
                 {/if}
                 {#if e.mine}
                   <button
                     class="btn btn-icon"
                     type="button"
                     aria-label={t('meals.edit_named', { dish: e.dish })}
-                    onclick={() => (editing = { entry: e, date: e.date })}>✎</button
+                    onclick={() => (editing = { entry: e, date: e.date })}
                   >
+                    ✎
+                  </button>
                   <button
                     class="btn btn-icon"
                     type="button"
                     aria-label={t('meals.remove', { dish: e.dish })}
-                    onclick={() => remove(e)}>✕</button
+                    onclick={() => remove(e)}
                   >
+                    ✕
+                  </button>
                 {/if}
               </span>
             {/snippet}

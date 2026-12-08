@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'study',
   area: 'dashboard',
   load: () => import('../../features/study').then((m) => m.StudySettings),
+  needs: ['study'],
   props: (c) => ({ study: c.study }),
 });

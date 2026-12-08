@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'readlater',
   area: 'dashboard',
   load: () => import('../../features/readlater').then((m) => m.ReadLaterSettings),
+  needs: ['readlater'],
   props: (c) => ({ readlater: c.readlater }),
 });

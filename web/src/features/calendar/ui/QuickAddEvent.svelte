@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { isoDay } from '../../../shared/date/day';
   import { t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
   import Modal from '../../../shared/ui/Modal.svelte';
-  import { dateInputValue, type NewEventInput } from '../domain/calendar';
+  import { type NewEventInput } from '../domain/calendar';
   import type { CalendarChoice } from '../domain/accounts';
   import type { CalendarUseCases } from '../usecase/calendarUseCases';
 
@@ -19,7 +20,7 @@
   const pad = (n: number) => String(n).padStart(2, '0');
   const now = new Date();
   // svelte-ignore state_referenced_locally
-  const initialDate = dateInputValue(date);
+  const initialDate = isoDay(date);
   const nextHour = (now.getHours() + 1) % 24;
   let calendars = $state<CalendarChoice[]>([]);
   let form = $state<NewEventInput>({
@@ -66,71 +67,71 @@
     <p class="muted" role="status">{t('calendar.quick_add_needs_caldav')}</p>
   {/if}
   <form onsubmit={submit}>
-    <label class="field"
-      ><span>{t('calendar.title')}</span><input
+    <label class="field">
+      <span>{t('calendar.title')}</span><input
         class="input"
         bind:value={form.summary}
         maxlength="200"
         required
-      /></label
-    >
+      />
+    </label>
     {#if calendars.length > 1}
-      <label class="field"
-        ><span>{t('calendar.calendar')}</span><select class="input" bind:value={form.calendarUrl}>
+      <label class="field">
+        <span>{t('calendar.calendar')}</span><select class="input" bind:value={form.calendarUrl}>
           {#each calendars as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-        </select></label
-      >
+        </select>
+      </label>
     {/if}
     <label><input type="checkbox" bind:checked={form.allDay} /> {t('calendar.all_day')}</label>
     <div class="row">
-      <label class="field"
-        ><span>{form.allDay ? t('calendar.from') : t('calendar.date')}</span><input
+      <label class="field">
+        <span>{form.allDay ? t('calendar.from') : t('calendar.date')}</span><input
           class="input"
           type="date"
           bind:value={form.date}
           required
-        /></label
-      >
+        />
+      </label>
       {#if form.allDay}
-        <label class="field"
-          ><span>{t('calendar.until_optional')}</span><input
+        <label class="field">
+          <span>{t('calendar.until_optional')}</span><input
             class="input"
             type="date"
             bind:value={form.endDate}
             min={form.date}
-          /></label
-        >
+          />
+        </label>
       {:else}
-        <label class="field"
-          ><span>{t('calendar.start')}</span><input
+        <label class="field">
+          <span>{t('calendar.start')}</span><input
             class="input"
             type="time"
             bind:value={form.startTime}
             required
-          /></label
-        >
-        <label class="field"
-          ><span>{t('calendar.end')}</span><input
+          />
+        </label>
+        <label class="field">
+          <span>{t('calendar.end')}</span><input
             class="input"
             type="time"
             bind:value={form.endTime}
             required
-          /></label
-        >
+          />
+        </label>
       {/if}
     </div>
-    <label class="field"
-      ><span>{t('calendar.location_optional')}</span><input
+    <label class="field">
+      <span>{t('calendar.location_optional')}</span><input
         class="input"
         bind:value={form.location}
         maxlength="200"
-      /></label
-    >
+      />
+    </label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <p class="actions">
-      <button class="btn btn-primary" type="submit" disabled={busy}
-        >{busy ? t('common.saving') : t('common.create')}</button
-      >
+      <button class="btn btn-primary" type="submit" disabled={busy}>
+        {busy ? t('common.saving') : t('common.create')}
+      </button>
       <button class="btn" type="button" onclick={onclose}>{t('calendar.cancel')}</button>
     </p>
   </form>

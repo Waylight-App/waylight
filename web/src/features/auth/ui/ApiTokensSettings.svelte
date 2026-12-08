@@ -77,9 +77,9 @@
           {t('auth.token_expires', { when: date(tok.expiresAt) })}
         </div>
       </div>
-      <button class="btn btn-danger" type="button" onclick={() => revoke(tok)}
-        >{t('auth.token_revoke')}</button
-      >
+      <button class="btn btn-danger" type="button" onclick={() => revoke(tok)}>
+        {t('auth.token_revoke')}
+      </button>
     </li>
   {:else}
     <li class="muted">{t('auth.no_tokens')}</li>
@@ -88,19 +88,14 @@
 
 <form onsubmit={create}>
   <h3>{t('auth.new_token')}</h3>
-  <label class="field"
-    ><span>{t('auth.token_name')}</span><input
-      class="input"
-      bind:value={name}
-      maxlength="60"
-      required
-    /></label
-  >
+  <label class="field">
+    <span>{t('auth.token_name')}</span><input class="input" bind:value={name} maxlength="60" required />
+  </label>
   <fieldset class="scopes">
     <legend>{t('auth.token_scopes')}</legend>
     {#each choices as m (m)}
-      <label
-        ><span>{m}</span>
+      <label>
+        <span>{m}</span>
         <select
           class="input"
           value={access[m] ?? 'none'}
@@ -109,19 +104,19 @@
           <option value="none">{t('auth.access_none')}</option>
           <option value="read">{t('auth.access_read')}</option>
           <option value="write">{t('auth.access_write')}</option>
-        </select></label
-      >
+        </select>
+      </label>
     {/each}
   </fieldset>
-  <label class="field"
-    ><span>{t('auth.token_expiry_days')}</span><input
+  <label class="field">
+    <span>{t('auth.token_expiry_days')}</span><input
       class="input"
       type="number"
       min="0"
       max="3650"
       bind:value={days}
-    /></label
-  >
+    />
+  </label>
   <button class="btn btn-primary" type="submit">{t('auth.create_token')}</button>
 </form>
 

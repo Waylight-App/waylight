@@ -102,7 +102,7 @@ func (uc *setupAccount) Execute(ctx context.Context, req SetupRequest) (SessionR
 		return SessionResponse{}, err
 	}
 	uc.deps.Limiter.Succeeded(req.ClientKey, domain.OwnerID)
-	uc.observer.AccountCreated(ctx, req.Profile)
+	uc.observer.AccountCreated(ctx, req.Profile, req.OnlineExamples)
 	client := domain.NewClient(req.UserAgent, req.ClientKey)
 	uc.deps.Events.loginSucceeded(ctx, domain.OwnerID, client, "setup")
 	return uc.deps.issuer().issue(ctx, domain.OwnerID, client)
