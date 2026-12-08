@@ -14,6 +14,7 @@ var germanAlerts = map[string]string{
 	"To-do due on {dueDate} (in {days} days).": "To-do fällig am {dueDate} (in {days} Tagen).",
 
 	"A private contract": "Ein privater Vertrag",
+	"A private to-do":    "Ein privates To-do",
 	"Cancel by {deadlineDate} to end the contract on {endDate}.":                                          "Bis {deadlineDate} kündigen, damit der Vertrag am {endDate} endet.",
 	"Cancel by {deadlineDate} to end the contract on {endDate}. Otherwise it renews for 1 month.":         "Bis {deadlineDate} kündigen, damit der Vertrag am {endDate} endet. Sonst verlängert er sich um 1 Monat.",
 	"Cancel by {deadlineDate} to end the contract on {endDate}. Otherwise it renews for {months} months.": "Bis {deadlineDate} kündigen, damit der Vertrag am {endDate} endet. Sonst verlängert er sich um {months} Monate.",

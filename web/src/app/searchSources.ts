@@ -35,7 +35,7 @@ function systemSource(c: Container): SearchSource {
     id: 'system',
     cacheMs: 10_000,
     async resolve(m) {
-      const s = await c.system.snapshot();
+      const s = await (await c.use('system')).snapshot();
       const base = { intent: m.intent.id, widgetKind: 'system', at: new Date() };
       switch (m.intent.id) {
         case 'system.cpu':
@@ -105,12 +105,12 @@ function dockerSource(c: Container): SearchSource {
   return {
     id: 'docker',
     async entities() {
-      const list = await c.docker.containers();
+      const list = await (await c.use('docker')).containers();
       return list.containers.map((x) => ({ kind: 'container', id: x.id, name: x.name }));
     },
     async resolve(m) {
       const base = { intent: m.intent.id, widgetKind: 'docker', at: new Date() };
-      const list = await c.docker.containers();
+      const list = await (await c.use('docker')).containers();
       if (m.intent.id === 'docker.overview') {
         return {
           ...base,
@@ -128,7 +128,7 @@ function dockerSource(c: Container): SearchSource {
         return { ...base, kind: 'text', title: target?.name ?? '', text: t('smart.container_gone') };
       if (m.intent.id === 'docker.restart') {
         const action = m.slots['action']?.type === 'action' ? m.slots['action'].action : 'restart';
-        const allowed = dockerCanAct(await c.docker.actions().catch(() => null), ct.name);
+        const allowed = dockerCanAct(await (await c.use('docker')).actions().catch(() => null), ct.name);
         if (action !== 'restart' || !allowed) {
           return {
             ...base,
@@ -153,7 +153,7 @@ function dockerSource(c: Container): SearchSource {
           ],
         };
       }
-      const updates = await c.docker.updates().catch(() => null);
+      const updates = await (await c.use('docker')).updates().catch(() => null);
       const update = updates?.find((u) => u.containers.includes(ct.name) && u.status === 'update_available');
       return {
         ...base,
@@ -167,7 +167,7 @@ function dockerSource(c: Container): SearchSource {
       };
     },
     async execute(item) {
-      await c.docker.restart(item.target.name);
+      await (await c.use('docker')).restart(item.target.name);
     },
   };
 }

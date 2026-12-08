@@ -11,6 +11,7 @@
   import QuickAddEvent from './QuickAddEvent.svelte';
   import ListRow from '../../../shared/ui/ListRow.svelte';
   import SplitView from './SplitView.svelte';
+  import SharedCalendars from './SharedCalendars.svelte';
   import { useHeaderAction } from '../../../shared/ui/widgetHeaderAction';
 
   /** Props of the calendar widget. */
@@ -134,6 +135,9 @@
       {/each}
     </ul>
   {/if}
+{/if}
+{#if !unconfigured && !(error && !loaded)}
+  <SharedCalendars {calendar} {reload} />
 {/if}
 {#if adding}
   <QuickAddEvent {calendar} date={adding} onclose={() => (adding = null)} oncreated={() => reload++} />

@@ -78,7 +78,7 @@ func TestASharedAccountIsRefreshedAsItsOwner(t *testing.T) {
 	api := &fakeAPI{}
 	uc := NewCalendar(Deps{Repo: &memRepo{}, Source: &fakeSource{}, Writer: &fakeWriter{}, Subscriptions: &memSubs{}, Feeds: &fakeFeeds{},
 		IDs: &seqIDs{}, Clock: clk{}, Accounts: repo, API: api, OAuth: oa,
-		SharedAccounts: repo, SharingOn: func(context.Context) bool { return true }})
+		SharedAccounts: repo, AccountSharingOn: func(context.Context) bool { return true }})
 
 	ben := kernel.WithPrincipal(context.Background(), kernel.Principal{AccountID: "ben", Role: "member"})
 	res, err := uc.Upcoming(ben, 7)

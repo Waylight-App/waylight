@@ -1,6 +1,8 @@
+import type { ShareGroup } from '../../../shared/sharing/sharing';
 import {
   type CalendarEvent,
   type CalendarSettings,
+  type SharedCalendar,
   type CalendarSubscription,
   monthGrid,
   type NewEventInput,
@@ -21,6 +23,7 @@ import type {
 export interface Agenda {
   events: CalendarEvent[];
   error: string;
+  shared: SharedCalendar[];
 }
 
 /** The outcome of connecting by server address (#588). */
@@ -50,6 +53,8 @@ export interface CalendarGateway {
   addSubscription(input: SubscriptionInput): Promise<CalendarSubscription>;
   updateSubscription(id: string, input: SubscriptionInput): Promise<CalendarSubscription>;
   deleteSubscription(id: string): Promise<void>;
+  /** Groups the account may share a subscription with. */
+  shareGroups(): Promise<ShareGroup[]>;
   accounts(): Promise<CalendarAccounts>;
   startSignIn(
     provider: CalendarProvider,
@@ -154,6 +159,15 @@ export class CalendarUseCases {
 
   deleteSubscription(id: string): Promise<void> {
     return this.gateway.deleteSubscription(id);
+  }
+
+  shareGroups(): Promise<ShareGroup[]> {
+    return this.gateway.shareGroups();
+  }
+
+  /** The shared calendars of the agenda; a calendar widget marks them. */
+  async sharedCalendars(): Promise<SharedCalendar[]> {
+    return (await this.gateway.events(1)).shared;
   }
 
   /** Connected Google and Microsoft accounts (#282). */

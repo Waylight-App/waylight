@@ -10,6 +10,7 @@ export const section = defineSettingsSection({
   module: 'integrations',
   keywords: ['connections', 'services', 'access', 'key', 'verbindungen', 'dienste', 'zugang', 'schlüssel'],
   load: () => import('../../features/integrations').then((m) => m.ConnectionsManager),
+  needs: ['integrations'],
   props: (c) => ({
     connections: c.integrations,
     widgetName: (kind: string) => definitionFor(kind)?.type.title ?? kind,

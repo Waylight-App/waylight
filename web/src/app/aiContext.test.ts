@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildAiContext } from './aiContext';
-import type { Container } from './container';
+import { withServices } from './testing/withServices';
 
 describe('AI context (#162)', () => {
   it('lists only status lines of enabled modules and skips failing sources', async () => {
@@ -16,9 +16,9 @@ describe('AI context (#162)', () => {
       },
       docker: { containers: vi.fn().mockRejectedValue(new Error('no socket')) },
       timeline: { list: vi.fn() },
-    } as unknown as Container;
+    };
     const ctx = await buildAiContext(
-      c,
+      withServices(c),
       new Set(['system', 'services', 'docker']),
       new Date('2026-11-14T08:00:00Z'),
     );

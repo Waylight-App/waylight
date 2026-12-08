@@ -33,6 +33,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/chores/ui/ChoresWidget.svelte'),
       (_config, c) => ({ chores: c.chores }),
+      'chores',
     ),
   },
 ];

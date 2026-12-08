@@ -211,7 +211,7 @@ describe('built-in templates (#589)', () => {
     const loc = { lat: 53.1, lon: 8.2, label: 'Oldenburg' };
     await uc.createTabFromBuiltin('family', ' Family ', loc);
     expect(create).toHaveBeenCalledWith('family', 'Family', loc, undefined);
-    await uc.createTabFromBuiltin('family', 'Family', undefined, 'group:g1');
-    expect(create).toHaveBeenLastCalledWith('family', 'Family', undefined, 'group:g1');
+    await uc.createTabFromBuiltin('family', 'Family', undefined, { visibility: 'group:g1' });
+    expect(create).toHaveBeenLastCalledWith('family', 'Family', undefined, { visibility: 'group:g1' });
   });
 });

@@ -61,11 +61,18 @@ type EventView struct {
 	AllDay           bool
 }
 
+// SharedCalendar is a shared subscription and who sees it.
+type SharedCalendar struct {
+	Name, Visibility string
+}
+
 // AgendaResponse lists upcoming events.
 type AgendaResponse struct {
 	Events    []EventView
 	UpdatedAt time.Time
 	Error     string
+	// Shared lists the calendars of the agenda that others see too.
+	Shared []SharedCalendar
 }
 
 // Calendar is the input port of the module.
@@ -143,21 +150,22 @@ type SharedAccounts interface {
 }
 
 // SharedSubscriptions lists the subscriptions other accounts shared with
-// the principal (output port, team calendar #299).
+// the principal (output port).
 type SharedSubscriptions interface {
 	ListShared(ctx context.Context) ([]domain.Subscription, error)
 }
 
 // Deps bundles the output ports of the calendar module.
 type Deps struct {
-	// Shared and SharingOn add calendars others shared to a person's agenda
-	// while SharingOn says so (the ee/ team calendar); nil adds none.
-	Shared         SharedSubscriptions
-	SharedAccounts SharedAccounts
-	SharingOn      func(ctx context.Context) bool
-	Repo           SettingsRepository
-	Source         EventSource
-	Writer         EventWriter
+	// Shared adds the subscriptions others shared to a person's agenda.
+	Shared SharedSubscriptions
+	// SharedAccounts adds connected accounts others shared while
+	// AccountSharingOn says so (the ee/ team calendar); nil adds none.
+	SharedAccounts   SharedAccounts
+	AccountSharingOn func(ctx context.Context) bool
+	Repo             SettingsRepository
+	Source           EventSource
+	Writer           EventWriter
 	// Finder lets the setup assistant connect by server address; nil
 	// leaves only the form with calendar addresses.
 	Finder        CalendarFinder
@@ -202,10 +210,10 @@ type calendar struct {
 	// agendas caches the agenda per account whose calendars apply
 	// (kernel.Principal.SettingsAccount, ADR 0018).
 	agendas map[string]*agendaCache
-	// shared and sharingOn: see Deps.
-	shared         SharedSubscriptions
-	sharedAccounts SharedAccounts
-	sharingOn      func(ctx context.Context) bool
+	// shared, sharedAccounts and accountSharingOn: see Deps.
+	shared           SharedSubscriptions
+	sharedAccounts   SharedAccounts
+	accountSharingOn func(ctx context.Context) bool
 }
 
 // agendaCache is the cached agenda of one account and the period it covers.
@@ -241,7 +249,7 @@ func (uc *calendar) snapshot(ctx context.Context) (*AgendaResponse, time.Time, t
 func NewCalendar(d Deps) Service {
 	return &calendar{repo: d.Repo, source: d.Source, writer: d.Writer, finder: d.Finder, subs: d.Subscriptions, feeds: d.Feeds, ids: d.IDs, clock: d.Clock,
 		accounts: d.Accounts, api: d.API, oauth: d.OAuth, acc: accountState{pending: map[string]*pendingSignIn{}}, agendas: map[string]*agendaCache{},
-		shared: d.Shared, sharedAccounts: d.SharedAccounts, sharingOn: d.SharingOn, signIns: d.SignIns}
+		shared: d.Shared, sharedAccounts: d.SharedAccounts, accountSharingOn: d.AccountSharingOn, signIns: d.SignIns}
 }
 
 // sourceSet is everything the agenda is built from.
@@ -281,15 +289,14 @@ func (uc *calendar) sources(ctx context.Context) (sourceSet, error) {
 	return sourceSet{caldav: caldav, subs: subs, accounts: accounts}, nil
 }
 
-// sharedSubscriptions returns the calendars others shared with a person
-// while the team calendar is on. Guests, kiosk displays and background work
-// see the owner's calendars as before and nothing shared. They are never
-// part of a person's cached agenda: whether they show depends on the
-// person's groups and the licence at the time of the request, so they are
-// merged in per request (the feed itself is cached by the gateway).
+// sharedSubscriptions returns the calendars others shared with a person;
+// connected accounts only while the team calendar is on. Guests, kiosk
+// displays and background work see the owner's calendars as before and
+// nothing shared. They are never part of a person's cached agenda: whether
+// they show depends on the person's groups at the time of the request, so
+// they are merged in per request (the feed itself is cached by the gateway).
 func (uc *calendar) sharedSubscriptions(ctx context.Context) (sharedSet, error) {
-	p := kernel.PrincipalFrom(ctx)
-	if uc.sharingOn == nil || p.TabScoped() || p.IsSystem() || p.IsToken() || !uc.sharingOn(ctx) {
+	if !seesShared(ctx) {
 		return sharedSet{}, nil
 	}
 	var set sharedSet
@@ -300,7 +307,7 @@ func (uc *calendar) sharedSubscriptions(ctx context.Context) (sharedSet, error) 
 		}
 		set.subs = list
 	}
-	if uc.sharedAccounts != nil {
+	if uc.sharedAccounts != nil && uc.accountSharingOn != nil && uc.accountSharingOn(ctx) {
 		list, err := uc.sharedAccounts.ListSharedAccounts(ctx)
 		if err != nil {
 			return sharedSet{}, fmt.Errorf("list shared accounts: %w", err)
@@ -308,6 +315,34 @@ func (uc *calendar) sharedSubscriptions(ctx context.Context) (sharedSet, error) 
 		set.accounts = list
 	}
 	return set, nil
+}
+
+// seesShared reports whether the principal is a person who shares calendars.
+func seesShared(ctx context.Context) bool {
+	p := kernel.PrincipalFrom(ctx)
+	return !p.TabScoped() && !p.IsSystem() && !p.IsToken()
+}
+
+// sharedCalendars names the subscriptions in the agenda that are shared, own
+// and others', so the widget can say with whom.
+func (uc *calendar) sharedCalendars(ctx context.Context, others []domain.Subscription) []SharedCalendar {
+	if !seesShared(ctx) {
+		return nil
+	}
+	var out []SharedCalendar
+	mark := func(subs []domain.Subscription) {
+		for _, s := range subs {
+			if s.Visibility != "" && s.Visibility != kernel.Private {
+				out = append(out, SharedCalendar{Name: s.Name, Visibility: string(s.Visibility)})
+			}
+		}
+	}
+	// The marks are an addition: without them the agenda still stands.
+	if own, err := uc.subs.List(ctx); err == nil {
+		mark(own)
+	}
+	mark(others)
+	return out
 }
 
 // sharedSet is what others shared with a person.
@@ -321,6 +356,7 @@ func (s sharedSet) empty() bool { return len(s.subs) == 0 && len(s.accounts) == 
 // withShared adds the events of shared calendars between from and to to
 // res, sorted with the rest; a shared feed that fails is named in Error.
 func (uc *calendar) withShared(ctx context.Context, res AgendaResponse, shared sharedSet, from, to time.Time) AgendaResponse {
+	res.Shared = uc.sharedCalendars(ctx, shared.subs)
 	if shared.empty() {
 		return res
 	}

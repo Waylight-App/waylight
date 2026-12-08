@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Answer, ListAnswer } from '../../features/search/domain/smart/answer';
 import { type Entity, interpret, type Match, rank } from '../../features/search/domain/smart/intent';
 import type { SearchSource } from '../../features/search/usecase/smartSearch';
-import type { Container } from '../container';
+import { withServices } from '../testing/withServices';
 import { allIntents, contributions } from '../searchSources';
 import { eventsOnDay } from './calendar';
 
@@ -39,7 +39,7 @@ describe('module search contributions (#161)', () => {
     const ids = INTENTS.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const c of contributions) {
-      const id = c.source(fakeContainer() as unknown as Container, { widgetConfig: () => null }).id;
+      const id = c.source(withServices(fakeContainer()), { widgetConfig: () => null }).id;
       for (const i of c.intents) expect(i.source).toBe(id);
     }
   });
@@ -465,7 +465,7 @@ function setup(widgetConfig: (kind: string) => Record<string, unknown> | null = 
   const source = (module: string) => {
     const contribution = contributions.find((x) => x.module === module);
     if (!contribution) throw new Error(module);
-    return contribution.source(c as unknown as Container, { widgetConfig }) as SearchSource &
+    return contribution.source(withServices(c), { widgetConfig }) as SearchSource &
       Required<Pick<SearchSource, 'resolve'>>;
   };
   return { c, source };

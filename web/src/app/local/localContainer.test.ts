@@ -24,6 +24,23 @@ describe('createLocalContainer', () => {
   });
 });
 
+describe('local quick commands (#1014)', () => {
+  it('capture into the local store', async () => {
+    const c = createLocalContainer(new MemoryDocumentStore());
+    await c.quickActions.execute({ kind: 'todo', title: 'Water the plants', due: '' });
+    await c.quickActions.execute({ kind: 'note', title: 'Wifi code' });
+    await c.quickActions.execute({
+      kind: 'bookmark',
+      url: 'https://example.org',
+      title: 'Example',
+      folderId: '',
+    });
+    expect((await c.todos.list(false)).map((t) => t.title)).toEqual(['Water the plants']);
+    expect((await c.notes.list('all')).map((n) => n.title)).toEqual(['Wifi code']);
+    expect((await c.bookmarks.list()).bookmarks.map((b) => b.title)).toEqual(['Example']);
+  });
+});
+
 describe('local dashboard', () => {
   it('loads without a server', async () => {
     const c = createLocalContainer(new MemoryDocumentStore());

@@ -22,6 +22,7 @@ const refreshInterval = 15 * time.Minute
 // Module wires the calendar rings and implements modules.Module.
 type Module struct {
 	modules.Base
+	db       *sql.DB
 	uc       usecase.Service
 	handlers *controller.Handlers
 	subs     *controller.SubscriptionHandlers
@@ -42,16 +43,16 @@ func New(db *sql.DB, cipher gateway.Cipher, client *http.Client, clock kernel.Cl
 		sharing = NewSharing()
 	}
 	accounts := gateway.NewAccountRepository(db, cipher)
-	sharing.repo, sharing.accounts = subs, accounts
+	sharing.accounts = accounts
 	uc := usecase.NewCalendar(usecase.Deps{
-		Shared: subs, SharedAccounts: accounts, SharingOn: sharing.on,
+		Shared: subs, SharedAccounts: accounts, AccountSharingOn: sharing.on,
 		Repo: gateway.NewSettingsRepository(db, cipher), Source: caldav, Writer: caldav, Finder: caldav,
 		Subscriptions: subs, Feeds: gateway.NewFeed(client, loc, clock.Now),
 		IDs: ids, Clock: clock,
 		Accounts: accounts, API: gateway.NewAccountAPI(client), OAuth: newOAuthPort(client, publicURL, clock.Now),
 		SignIns: signIns,
 	})
-	return &Module{uc: uc, handlers: controller.NewHandlers(uc), subs: controller.NewSubscriptionHandlers(uc), accounts: controller.NewAccountHandlers(uc), clock: clock, loc: loc}
+	return &Module{db: db, uc: uc, handlers: controller.NewHandlers(uc), subs: controller.NewSubscriptionHandlers(uc), accounts: controller.NewAccountHandlers(uc), clock: clock, loc: loc}
 }
 
 // Name implements modules.Module.
@@ -95,6 +96,24 @@ func (m *Module) Jobs() []modules.Job {
 // briefing, ADR 0016).
 func (m *Module) Upcoming(ctx context.Context, days int) (usecase.AgendaResponse, error) {
 	return m.uc.Upcoming(ctx, days)
+}
+
+// ShareSubscription changes who sees one of the principal's own
+// subscriptions, for the household template.
+func (m *Module) ShareSubscription(ctx context.Context, id string, v kernel.Visibility) error {
+	return m.uc.ShareSubscription(ctx, id, v)
+}
+
+// CheckShareSubscription reports whether ShareSubscription would be
+// allowed.
+func (m *Module) CheckShareSubscription(ctx context.Context, id string, v kernel.Visibility) error {
+	return m.uc.CheckShareSubscription(ctx, id, v)
+}
+
+// ForgetAccount removes a deleted account's calendars, so nothing it shared
+// stays visible and no credentials of it are kept.
+func (m *Module) ForgetAccount(ctx context.Context, accountID string) error {
+	return gateway.DeleteOwnedBy(ctx, m.db, accountID)
 }
 
 // compactDays is how far ahead the compact state looks for the next event.

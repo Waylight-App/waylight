@@ -24,6 +24,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/proxmox/ui/ProxmoxWidget.svelte'),
       (config, c) => ({ config, proxmox: c.proxmox, connections: choicesOf(c) }),
+      'proxmox',
     ),
     settings: lazy(
       () => import('../../features/proxmox/ui/ProxmoxWidgetSettings.svelte'),

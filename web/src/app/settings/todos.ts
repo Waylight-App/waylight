@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'todos',
   area: 'dashboard',
   load: () => import('../../features/todos/ui/TodoSourcesSettings.svelte').then((m) => m.default),
+  needs: ['todoSources'],
   props: (c) => ({ sources: c.todoSources }),
 });

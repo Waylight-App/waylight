@@ -1319,7 +1319,11 @@ export const de: Record<BaseMessageKey, string> = {
   'sharing.shared_with_group': 'Geteilt mit {group}',
   'sharing.shared_with_everyone': 'Mit allen geteilt',
   'sharing.shared_with_a_group': 'Mit einer Gruppe geteilt',
-  'sharing.template_share': 'Wer Einkaufsliste und Pinnwand teilt',
+  'sharing.template_share': 'Wer Einkaufsliste, Pinnwand und Kalender teilt',
+  'sharing.template_calendar': 'Kalender, der mitgeteilt wird',
+  'sharing.template_no_calendar': 'Kein Kalender',
+  'sharing.template_calendar_hint':
+    'Zum Teilen eines Kalenders ein Abo unter Einstellungen → Kalender anlegen.',
   'auth.private_by_default': 'Meine neuen Einträge sind privat',
   'auth.private_by_default_hint':
     'Bisher waren deine Notizen, To-dos und Listen für alle auf dieser Instanz sichtbar. Mit Mitgliedern kannst du wählen, ob neue Einträge nur für dich sind. Bestehende Einträge bleiben, wie sie sind.',
@@ -1762,6 +1766,7 @@ export const de: Record<BaseMessageKey, string> = {
   'widget.backup-health.description': 'Ampel für die Sicherungen dieses Waylight: grün, gelb oder rot.',
   'app.loading_widget': 'Widget wird geladen …',
   'app.widget_failed_to_load': 'Dieses Widget konnte nicht geladen werden.',
+  'app.section_failed_to_load': 'Dieser Bereich konnte nicht geladen werden.',
   'app.retry': 'Erneut versuchen',
   'freshness.not_loaded': 'noch nicht geladen',
   'freshness.just_now': 'gerade aktualisiert',

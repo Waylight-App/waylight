@@ -49,7 +49,7 @@ export const search = defineSearch({
       const named = m.slots['place']?.type === 'place' ? m.slots['place'].text : '';
       let stop: { id: string; name: string } | null = null;
       if (named) {
-        const found = (await c.transit.searchStops(named))[0];
+        const found = (await (await c.use('transit')).searchStops(named))[0];
         if (!found)
           return { ...base, at: null, kind: 'text', title: named, text: t('transit.no_stops_found') };
         stop = found;
@@ -66,7 +66,9 @@ export const search = defineSearch({
           text: t('smart.which_stop'),
         };
       const now = new Date();
-      const deps = await c.transit.departures({ stopId: stop.id, stopName: stop.name, count: MAX_ITEMS });
+      const deps = await (
+        await c.use('transit')
+      ).departures({ stopId: stop.id, stopName: stop.name, count: MAX_ITEMS });
       return {
         ...base,
         at: now,

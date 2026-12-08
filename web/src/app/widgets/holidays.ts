@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/holidays/ui/HolidaysWidget.svelte'),
       (config, c) => ({ config, holidays: c.holidays }),
+      'holidays',
     ),
     settings: lazy(
       () => import('../../features/holidays/ui/HolidaysWidgetSettings.svelte'),

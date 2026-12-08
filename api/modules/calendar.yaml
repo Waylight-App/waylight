@@ -183,6 +183,7 @@ schemas:
       urlHint: { type: string, example: "https://calendar.example.com/…" }
       color: { type: string, example: "#3b6ef5" }
       refreshMinutes: { type: integer }
+      visibility: { type: string, description: "private, everyone or group:<id>" }
   CalendarSubscriptionInput:
     type: object
     required: [name]
@@ -191,6 +192,7 @@ schemas:
       url: { type: string, description: "https://, http:// or webcal://; required when adding" }
       color: { type: string, description: "#rrggbb, default #3b6ef5" }
       refreshMinutes: { type: integer, minimum: 15, maximum: 1440, default: 60 }
+      visibility: { type: string, description: "private, everyone or group:<id> (own groups; admins any group); omitted keeps the stored one, private for a new subscription" }
   CalendarSettings:
     type: object
     properties:
@@ -225,6 +227,10 @@ schemas:
             allDay: { type: boolean }
       updatedAt: { type: string, format: date-time }
       error: { type: string }
+      shared:
+        type: array
+        description: Subscriptions in this agenda that others see too, own and others'
+        items: { type: object, properties: { name: { type: string }, visibility: { type: string } } }
   CalendarAccount:
     type: object
     properties:

@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/briefing/ui/BriefingWidget.svelte'),
       (_config, c) => ({ briefing: c.briefing }),
+      'briefing',
     ),
   },
 ];

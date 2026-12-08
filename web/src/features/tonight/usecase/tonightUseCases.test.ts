@@ -44,7 +44,8 @@ describe('TonightUseCases.snapshot', () => {
 
 describe('TonightUseCases.agenda', () => {
   const plans = {
-    events: [{ title: 'Dentist', start: new Date(0) }],
+    calendarMissing: false,
+    events: [{ title: 'Dentist', start: new Date(0), end: new Date(0) }],
     todos: [{ title: 'Taxes', due: '2026-12-03' }],
     waste: [{ label: 'Paper', days: ['2026-12-03'] }],
     servicesDown: ['NAS'],
@@ -64,7 +65,8 @@ describe('TonightUseCases.agenda', () => {
     };
     const uc = new TonightUseCases(source({ health: () => Promise.resolve(health) }), agendaSource());
     expect(await uc.agenda({})).toEqual({
-      events: [{ title: 'Dentist', start: new Date(0) }],
+      calendarMissing: false,
+      events: [{ title: 'Dentist', start: new Date(0), end: new Date(0) }],
       todos: [{ title: 'Taxes', due: '2026-12-03' }],
       waste: [{ label: 'Paper', days: ['2026-12-03'] }],
       servicesDown: ['NAS'],

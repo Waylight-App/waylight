@@ -1,5 +1,5 @@
 import { t } from '../../shared/i18n';
-import { choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
+import { discoverOf, choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
 
 /** The FRITZ!Box call list, separate from the internet widget (#168). */
 export const widgets: WidgetDefinition[] = [
@@ -22,9 +22,10 @@ export const widgets: WidgetDefinition[] = [
       (config, c) => ({
         config,
         fritzbox: c.fritzbox,
-        discover: () => c.discovery.find('fritzbox'),
+        discover: () => discoverOf(c)('fritzbox'),
         connections: choicesOf(c),
       }),
+      'fritzbox',
     ),
     settings: lazy(
       () => import('../../features/fritzbox/ui/FritzBoxCallsSettings.svelte'),

@@ -2,7 +2,7 @@ import { t } from '../../shared/i18n';
 import { connectionParams } from '../../shared/connection/connection';
 import { compactSource } from '../../features/compact/domain/compact';
 import { parseWidgetConfig } from '../../features/smarthome/domain/smarthome';
-import { choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
+import { discoverOf, choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
 
 /** The smarthome widget. */
 export const widgets: WidgetDefinition[] = [
@@ -34,13 +34,15 @@ export const widgets: WidgetDefinition[] = [
       (config, c) => ({
         config,
         smarthome: c.smarthome,
-        discover: () => c.discovery.find('smarthome'),
+        discover: () => discoverOf(c)('smarthome'),
         connections: choicesOf(c),
       }),
+      'smarthome',
     ),
     settings: lazy(
       () => import('../../features/smarthome/ui/SmartHomeWidgetSettings.svelte'),
       (config, c) => ({ config, smarthome: c.smarthome, connections: choicesOf(c) }),
+      'smarthome',
     ),
   },
 ];

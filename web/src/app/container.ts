@@ -8,81 +8,52 @@ import { ShortcutRegistry } from '../shared/shortcuts/registry';
 import { QuickLinkTargets } from '../features/bookmarks/usecase/quickLinkTargets';
 import { QuickActionsUseCases } from '../features/quickactions/usecase/quickActionsUseCases';
 import { quickTargets } from './quickTargets';
-import { AdGuardApi } from '../features/adguard/adapter/api/adguardApi';
-import { AdGuardUseCases } from '../features/adguard/usecase/adguardUseCases';
-import { FritzBoxApi } from '../features/fritzbox/adapter/api/fritzboxApi';
-import { FritzBoxUseCases } from '../features/fritzbox/usecase/fritzboxUseCases';
 import { AttentionApi } from '../features/attention/adapter/api/attentionApi';
 import { AttentionUseCases } from '../features/attention/usecase/attentionUseCases';
-import { NextcloudApi } from '../features/nextcloud/adapter/api/nextcloudApi';
-import { NextcloudUseCases } from '../features/nextcloud/usecase/nextcloudUseCases';
-import { ShoppingApi } from '../features/shopping/adapter/api/shoppingApi';
-import { ShoppingUseCases } from '../features/shopping/usecase/shoppingUseCases';
-import { ParcelsApi } from '../features/parcels/adapter/api/parcelsApi';
-import { ParcelsUseCases } from '../features/parcels/usecase/parcelsUseCases';
-import { TransferApi } from '../features/transfer/adapter/api/transferApi';
-import { TransferUseCases } from '../features/transfer/usecase/transferUseCases';
-import { TimelineApi } from '../features/timeline/adapter/api/timelineApi';
-import { DiskHealthApi } from '../features/diskhealth/adapter/api/diskHealthApi';
-import { SpeedtestApi } from '../features/speedtest/adapter/api/speedtestApi';
-import { SpeedtestUseCases } from '../features/speedtest/usecase/speedtestUseCases';
-import { DiskHealthUseCases } from '../features/diskhealth/usecase/diskHealthUseCases';
-import { TimelineUseCases } from '../features/timeline/usecase/timelineUseCases';
-import { TransitApi } from '../features/transit/adapter/api/transitApi';
-import { TransitUseCases } from '../features/transit/usecase/transitUseCases';
-import { WasteApi } from '../features/waste/adapter/api/wasteApi';
-import { WasteUseCases } from '../features/waste/usecase/wasteUseCases';
-import { WireGuardApi } from '../features/wireguard/adapter/api/wireguardApi';
-import { WireGuardUseCases } from '../features/wireguard/usecase/wireguardUseCases';
 import { AppearanceApi } from '../features/appearance/adapter/api/appearanceApi';
 import { AppearanceUseCases } from '../features/appearance/usecase/appearanceUseCases';
 import { AuthApi } from '../features/auth/adapter/api/authApi';
 import { AuthUseCases } from '../features/auth/usecase/authUseCases';
 import { BrowserPasskeys } from '../features/auth/adapter/browser/webauthn';
-import { BackupApi } from '../features/backup/adapter/api/backupApi';
-import { BackupUseCases } from '../features/backup/usecase/backupUseCases';
-import { BackupMonitorApi } from '../features/backupmonitor/adapter/api/backupMonitorApi';
-import { BackupMonitorUseCases } from '../features/backupmonitor/usecase/backupMonitorUseCases';
 import { BookmarksApi } from '../features/bookmarks/adapter/api/bookmarksApi';
 import { BookmarksUseCases } from '../features/bookmarks/usecase/bookmarksUseCases';
-import { CalendarApi } from '../features/calendar/adapter/api/calendarApi';
-import { CalendarUseCases } from '../features/calendar/usecase/calendarUseCases';
 import { DashboardApi } from '../features/dashboard/adapter/api/dashboardApi';
 import { DashboardUseCases } from '../features/dashboard/usecase/dashboardUseCases';
-import { DockerApi } from '../features/docker/adapter/api/dockerApi';
-import { DockerUseCases } from '../features/docker/usecase/dockerUseCases';
 import { NotesApi } from '../features/notes/adapter/api/notesApi';
 import { NotesUseCases } from '../features/notes/usecase/notesUseCases';
-import { NotificationsApi } from '../features/notifications/adapter/api/notificationsApi';
-import { NotificationsUseCases } from '../features/notifications/usecase/notificationsUseCases';
 import { OnboardingApi } from '../features/onboarding/adapter/api/onboardingApi';
 import { OnboardingUseCases } from '../features/onboarding/usecase/onboardingUseCases';
-import { RssApi } from '../features/rss/adapter/api/rssApi';
-import { RssUseCases } from '../features/rss/usecase/rssUseCases';
 import { SearchApi } from '../features/search/adapter/api/searchApi';
 import { SearchUseCases } from '../features/search/usecase/searchUseCases';
 import { ServicesApi } from '../features/services/adapter/api/servicesApi';
 import { ServicesUseCases } from '../features/services/usecase/servicesUseCases';
-import { SystemApi } from '../features/system/adapter/api/systemApi';
-import { SystemUseCases } from '../features/system/usecase/systemUseCases';
 import { OfflineNotesGateway } from './offline/offlineNotes';
 import { OfflineTodosGateway } from './offline/offlineTodos';
 import { OfflineSync } from './offline/sync.svelte';
 import { IndexedDbOutboxStore } from '../shared/offline/adapter/outboxStore';
-import { TodoSourcesApi, TodosApi } from '../features/todos/adapter/api/todosApi';
-import { TodoSourcesUseCases, TodosUseCases } from '../features/todos/usecase/todosUseCases';
+import { TodosApi } from '../features/todos/adapter/api/todosApi';
+import { TodosUseCases } from '../features/todos/usecase/todosUseCases';
 import { WeatherApi } from '../features/weather/adapter/api/weatherApi';
 import { WeatherUseCases } from '../features/weather/usecase/weatherUseCases';
 import type { InfoResponse } from '../shared/api-client/generated/modules';
 import { FetchHttpClient } from '../shared/api-client/http';
 import type { ServiceFactory, Services } from './serviceKit';
+import { CompactApi } from '../features/compact/adapter/api/compactApi';
+import { CompactUseCases } from '../features/compact/usecase/compactUseCases';
+import { PasteApi, type PasteGateway } from '../shared/setup/paste';
+import { SignInApi, type SignInGateway } from '../shared/setup/signin';
 
-/** All use cases available to the UI. */
 /**
- * Everything the UI talks to. Features that register themselves from
- * src/app/services/<name>.ts (#193) add their fields through `Services`.
+ * Everything the UI talks to from the start. Features that register
+ * themselves from src/app/services/<name>.ts (#193) are loaded on first use
+ * (`use`), so their code stays out of the first chunk (ADR 0011).
  */
-export interface Container extends Services {
+export interface Container {
+  compact: CompactUseCases;
+  setupSignin: SignInGateway;
+  setupPaste: PasteGateway;
+  /** Loads a registered service once; the same instance on every call. */
+  use<K extends keyof Services>(key: K): Promise<Services[K]>;
   http: FetchHttpClient;
   /**
    * True in the browser extension's local mode (ADR 0019): no server, only
@@ -102,24 +73,8 @@ export interface Container extends Services {
   todos: TodosUseCases;
   /** The to-dos of a list: '' = built-in, else a connected list (#169). */
   todosFor: (source: string) => TodosUseCases;
-  todoSources: TodoSourcesUseCases;
-  rss: RssUseCases;
-  system: SystemUseCases;
-  docker: DockerUseCases;
-  adguard: AdGuardUseCases;
-  nextcloud: NextcloudUseCases;
   /** What needs the account's attention (#592). */
   attention: AttentionUseCases;
-  fritzbox: FritzBoxUseCases;
-  wireguard: WireGuardUseCases;
-  waste: WasteUseCases;
-  shopping: ShoppingUseCases;
-  transit: TransitUseCases;
-  parcels: ParcelsUseCases;
-  transfer: TransferUseCases;
-  timeline: TimelineUseCases;
-  diskhealth: DiskHealthUseCases;
-  speedtest: SpeedtestUseCases;
   /** Shared refresh scheduler of all widgets (#117). */
   refresh: RefreshScheduler;
   /** Global keyboard shortcuts (#95). */
@@ -128,11 +83,7 @@ export interface Container extends Services {
   quickLinks: QuickLinkTargets;
   /** Quick capture and palette commands (#105, #67). */
   quickActions: QuickActionsUseCases;
-  calendar: CalendarUseCases;
   onboarding: OnboardingUseCases;
-  backup: BackupUseCases;
-  backupMonitor: BackupMonitorUseCases;
-  notifications: NotificationsUseCases;
   /** Loads which backend modules and widget kinds are enabled. */
   enabledModules(): Promise<{
     modules: Set<string>;
@@ -141,25 +92,48 @@ export interface Container extends Services {
   }>;
 }
 
-const registered = import.meta.glob<{ service: ServiceFactory }>('./services/*.ts', { eager: true });
+const registered = import.meta.glob<{ service: ServiceFactory }>('./services/*.ts');
 
-/** Creates the services that registered themselves from src/app/services. */
-function createRegisteredServices(http: FetchHttpClient): Services {
-  return Object.fromEntries(
-    Object.values(registered).map(({ service }) => [service.key, service.create(http)]),
-  ) as unknown as Services;
+/** Replaces how single services are created (the extension's local mode). */
+export type ServiceOverrides = { [K in keyof Services]?: () => Services[K] };
+
+/** The loader of Container.use; a loaded service is also set on the target. */
+function serviceLoader(target: object, http: FetchHttpClient, overrides: ServiceOverrides): Container['use'] {
+  const cache = new Map<keyof Services, Promise<unknown>>();
+  return <K extends keyof Services>(key: K) => {
+    let service = cache.get(key);
+    if (!service) {
+      const override = overrides[key];
+      const load = override
+        ? Promise.resolve(override())
+        : (
+            registered[`./services/${key}.ts`]?.() ?? Promise.reject(new Error(`unknown service ${key}`))
+          ).then((m) => m.service.create(http));
+      service = load.then((created) => {
+        // Renderers read their services from the container once they are loaded.
+        Object.assign(target, { [key]: created });
+        return created;
+      });
+      // A failed chunk (e.g. offline after an update) can be retried.
+      service.catch(() => cache.delete(key));
+      cache.set(key, service);
+    }
+    return service as Promise<Services[K]>;
+  };
 }
 
 /** Builds the container. `onUnauthorized` fires when the session expired. */
-export function createContainer(onUnauthorized: () => void): Container {
+export function createContainer(onUnauthorized: () => void, overrides: ServiceOverrides = {}): Container {
   const http = new FetchHttpClient(onUnauthorized);
   // Offline editing of to-dos and notes (#80): their gateways record changes
   // made without a connection; the sync replays them when it is back.
   const offline = new OfflineSync(new IndexedDbOutboxStore());
   const localTodos = new TodosUseCases(new OfflineTodosGateway(new TodosApi(http), offline));
   const todoLists = new Map<string, TodosUseCases>();
-  const c: Omit<Container, 'quickActions'> = {
-    ...createRegisteredServices(http),
+  const c: Omit<Container, 'quickActions' | 'use'> = {
+    compact: new CompactUseCases(new CompactApi(http)),
+    setupSignin: new SignInApi(http),
+    setupPaste: new PasteApi(http),
     localMode: false,
     http,
     auth: new AuthUseCases(new AuthApi(http), http, new BrowserPasskeys()),
@@ -182,32 +156,12 @@ export function createContainer(onUnauthorized: () => void): Container {
       }
       return uc;
     },
-    todoSources: new TodoSourcesUseCases(new TodoSourcesApi(http)),
     offline,
-    rss: new RssUseCases(new RssApi(http)),
-    system: new SystemUseCases(new SystemApi(http)),
-    docker: new DockerUseCases(new DockerApi(http)),
-    adguard: new AdGuardUseCases(new AdGuardApi(http)),
-    nextcloud: new NextcloudUseCases(new NextcloudApi(http)),
     attention: new AttentionUseCases(new AttentionApi(http)),
-    fritzbox: new FritzBoxUseCases(new FritzBoxApi(http)),
-    wireguard: new WireGuardUseCases(new WireGuardApi(http)),
-    waste: new WasteUseCases(new WasteApi(http)),
-    shopping: new ShoppingUseCases(new ShoppingApi(http)),
-    transit: new TransitUseCases(new TransitApi(http)),
-    parcels: new ParcelsUseCases(new ParcelsApi(http)),
-    transfer: new TransferUseCases(new TransferApi(http)),
-    timeline: new TimelineUseCases(new TimelineApi(http)),
-    diskhealth: new DiskHealthUseCases(new DiskHealthApi(http)),
-    speedtest: new SpeedtestUseCases(new SpeedtestApi(http)),
     refresh: createRefreshScheduler(),
     shortcuts: new ShortcutRegistry(),
     quickLinks: new QuickLinkTargets((url) => window.open(url, '_blank', 'noopener,noreferrer')),
-    calendar: new CalendarUseCases(new CalendarApi(http)),
     onboarding: new OnboardingUseCases(new OnboardingApi(http)),
-    backup: new BackupUseCases(new BackupApi(http)),
-    backupMonitor: new BackupMonitorUseCases(new BackupMonitorApi(http)),
-    notifications: new NotificationsUseCases(new NotificationsApi(http)),
     async enabledModules() {
       const info = await http.get<InfoResponse>('/api/modules');
       return {
@@ -217,5 +171,8 @@ export function createContainer(onUnauthorized: () => void): Container {
       };
     },
   };
-  return { ...c, quickActions: new QuickActionsUseCases(quickTargets(c)) };
+  const container = { ...c } as Container;
+  container.use = serviceLoader(container, http, overrides);
+  container.quickActions = new QuickActionsUseCases(quickTargets(container));
+  return container;
 }

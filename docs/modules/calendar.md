@@ -6,6 +6,14 @@
 
 Everything lives under **Settings → Calendar**: the CalDAV addresses with user name and app password, the ICS subscriptions, and the connected Google and Microsoft accounts.
 
+## Share a calendar
+
+A subscription can be shared like a note: only you, everyone, or one of your groups (admins can pick any group). Choose it under **Settings → Calendar** when you add or edit the subscription. The others see its events in their calendar widget, with the calendar's name and colour. They cannot change it and never see its address, which may contain a private token. The widget names the shared calendars and says with whom.
+
+Shared calendars are added to each person's agenda when it is shown, with that person's groups at that moment, so leaving the group hides them at once. Guests, kiosk displays and API tokens see no calendars shared by others. CalDAV calendars cannot be shared. Connected Google and Microsoft accounts are shared through the [team calendar](../team-calendar.md).
+
+API tokens cannot change who sees a calendar. Removing an account also removes its calendars, including the ones it shared.
+
 ## Connecting Google Calendar or Microsoft 365
 
 Waylight signs in with an app registration of your own, the same way as for the [to-do lists](todos.md#connecting-microsoft-to-do-google-tasks-or-ticktick). There is no shared app run by the project, so no third party sits between you and your calendar.

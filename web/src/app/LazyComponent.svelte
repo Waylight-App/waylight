@@ -11,10 +11,12 @@
     type RefreshScheduler,
   } from '../shared/refresh';
   import type { Renderer } from './widgets';
+  import type { Container } from './container';
 
   /** Props: a lazily loaded component and its props (#116). */
   interface Props {
     renderer: Renderer;
+    container: Container;
     props: Record<string, unknown>;
     /** Shared scheduler; the wrapper reports the widget's viewport state (#117). */
     scheduler: RefreshScheduler;
@@ -23,7 +25,7 @@
     /** Name of the widget, used to announce failed updates (#113). */
     label?: string;
   }
-  let { renderer, props, scheduler, showStatus = true, label = '' }: Props = $props();
+  let { renderer, container, props, scheduler, showStatus = true, label = '' }: Props = $props();
 
   // Polling jobs of the widget learn whether its card is on screen.
   const handles: RefreshHandle[] = []; // not reactive on purpose
@@ -99,7 +101,7 @@
   let attempt = $state(0);
   const loading = $derived.by(() => {
     void attempt; // dependency: a retry loads again
-    return renderer.load();
+    return renderer.load(container);
   });
 </script>
 

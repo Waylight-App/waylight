@@ -8,6 +8,9 @@
     type SubscriptionInput,
   } from '../domain/calendar';
   import type { CalendarUseCases } from '../usecase/calendarUseCases';
+  import type { ShareGroup } from '../../../shared/sharing/sharing';
+  import SharedMark from '../../../shared/ui/SharedMark.svelte';
+  import VisibilitySelect from '../../../shared/ui/VisibilitySelect.svelte';
 
   /** Props of the ICS subscription management (#98). */
   interface Props {
@@ -20,6 +23,7 @@
   let editing = $state<CalendarSubscription | null>(null);
   let error = $state('');
   let busy = $state(false);
+  let groups = $state<ShareGroup[]>([]);
 
   const refreshLabel = (m: number) =>
     m < 60 ? t('calendar.refresh_minutes', { n: m }) : t('calendar.refresh_hours', { n: m / 60 });
@@ -40,11 +44,21 @@
     run(async () => {
       list = await calendar.subscriptions();
     });
+    calendar
+      .shareGroups()
+      .then((g) => (groups = g))
+      .catch(() => {}); // sharing with everyone needs no groups
   });
 
   function edit(s: CalendarSubscription) {
     editing = s;
-    form = { name: s.name, url: '', color: s.color, refreshMinutes: s.refreshMinutes };
+    form = {
+      name: s.name,
+      url: '',
+      color: s.color,
+      refreshMinutes: s.refreshMinutes,
+      visibility: s.visibility,
+    };
   }
 
   function reset() {
@@ -78,7 +92,10 @@
     <li>
       <span class="swatch" style:background={s.color} aria-hidden="true"></span>
       <span class="name"
-        >{s.name} <small class="muted">{s.urlHint} · {refreshLabel(s.refreshMinutes)}</small></span
+        >{s.name} <small class="muted">{s.urlHint} · {refreshLabel(s.refreshMinutes)}</small><SharedMark
+          visibility={s.visibility}
+          {groups}
+        /></span
       >
       <button
         class="btn btn-icon"
@@ -131,6 +148,7 @@
       {#each refreshChoices as m (m)}<option value={m}>{refreshLabel(m)}</option>{/each}
     </select></label
   >
+  <VisibilitySelect value={form.visibility} {groups} onchange={(v) => (form.visibility = v)} />
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <p>
     <button class="btn btn-primary" type="submit" disabled={busy}
