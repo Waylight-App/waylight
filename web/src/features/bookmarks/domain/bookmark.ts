@@ -11,6 +11,8 @@ export interface Bookmark {
   link: LinkStatus;
   /** A favicon is stored on the server. */
   hasIcon: boolean;
+  /** Equal for own bookmarks of the same address, '' without a duplicate (#991). */
+  duplicateGroup: string;
   /** ISO time the bookmark was added. */
   createdAt: string;
   /** "private", "everyone" or "group:<id>"; follows its folder (#298). */
@@ -134,6 +136,36 @@ export function sortBookmarks<T extends Pick<Bookmark, 'title' | 'createdAt'>>(
   if (sort === 'az') return [...list].sort(byTitle);
   const time = (b: T) => Date.parse(b.createdAt) || 0;
   return [...list].sort((a, b) => time(b) - time(a) || byTitle(a, b));
+}
+
+/**
+ * The form under which two bookmarks count as the same address, like the
+ * server's AddressKey: scheme and host without case, default port and
+ * trailing slashes ignored, query and fragment significant.
+ */
+export function addressKey(url: string): string {
+  try {
+    const u = new URL(url);
+    const user = u.username ? `${u.username}${u.password ? `:${u.password}` : ''}@` : '';
+    return `${u.protocol}//${user}${u.host}${u.pathname.replace(/\/+$/, '')}${u.search}${u.hash}`;
+  } catch {
+    return url;
+  }
+}
+
+/** Gives every bookmark that shares its address with another one the common group. */
+export function markDuplicates(list: readonly Bookmark[]): Bookmark[] {
+  const count = new Map<string, number>();
+  for (const b of list) count.set(addressKey(b.url), (count.get(addressKey(b.url)) ?? 0) + 1);
+  return list.map((b) => {
+    const key = addressKey(b.url);
+    return { ...b, duplicateGroup: (count.get(key) ?? 0) > 1 ? key : '' };
+  });
+}
+
+/** Orders bookmarks so that equal addresses are adjacent, keeping the order within a group. */
+export function groupDuplicates<T extends Pick<Bookmark, 'duplicateGroup'>>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => a.duplicateGroup.localeCompare(b.duplicateGroup));
 }
 
 /** Splits user input like "go, web #server" into tags. */

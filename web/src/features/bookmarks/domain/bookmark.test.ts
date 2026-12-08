@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addressKey,
   faviconUrl,
+  groupDuplicates,
   iconSrc,
   initials,
   linkProblem,
+  markDuplicates,
   parseBookmarksConfig,
   parseTags,
   sortBookmarks,
+  type Bookmark,
 } from './bookmark';
 
 describe('bookmarks domain', () => {
@@ -91,5 +95,28 @@ describe('initials (#817)', () => {
     expect(initials('docker-docs')).toBe('DD');
     expect(initials('  ')).toBe('?');
     expect(initials('Ölkännchen')).toBe('ÖL');
+  });
+});
+
+describe('duplicates (#991)', () => {
+  it('ignores case of scheme and host, the default port and a trailing slash', () => {
+    expect(addressKey('HTTPS://Example.org:443/a/')).toBe(addressKey('https://example.org/a'));
+    expect(addressKey('https://example.org/a?x=1')).not.toBe(addressKey('https://example.org/a?x=2'));
+    expect(addressKey('https://example.org/#/one')).not.toBe(addressKey('https://example.org/#/two'));
+    expect(addressKey('http://example.org')).not.toBe(addressKey('https://example.org'));
+  });
+
+  it('marks shared addresses and puts them next to each other', () => {
+    const mark = (id: string, url: string) => ({ id, url }) as Bookmark;
+    const marked = markDuplicates([
+      mark('1', 'https://b.example'),
+      mark('2', 'https://a.example'),
+      mark('3', 'https://B.example/'),
+      mark('4', 'https://a.example/'),
+      mark('5', 'https://c.example'),
+    ]);
+    expect(marked.find((b) => b.id === '5')?.duplicateGroup).toBe('');
+    const grouped = groupDuplicates(marked.filter((b) => b.duplicateGroup !== ''));
+    expect(grouped.map((b) => b.id)).toEqual(['2', '4', '1', '3']);
   });
 });

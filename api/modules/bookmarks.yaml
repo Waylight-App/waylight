@@ -50,7 +50,7 @@ paths:
         - { name: folder, in: query, schema: { type: string }, description: 'Folder ID, or "none" for bookmarks without folder' }
         - { name: tag, in: query, schema: { type: string } }
         - { name: q, in: query, schema: { type: string }, description: Text search in title, URL and description }
-        - { name: status, in: query, schema: { type: string, enum: [broken] }, description: Only bookmarks whose last link check failed }
+        - { name: status, in: query, schema: { type: string, enum: [broken, duplicate] }, description: 'broken: last link check failed; duplicate: own bookmarks that store an address more than once' }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BookmarkList" } } } }
     post:
@@ -147,6 +147,7 @@ schemas:
           hasIcon: { type: boolean, description: "A favicon is stored (GET /api/bookmarks/{id}/icon)" }
           visibility: { type: string, description: Follows the folder the bookmark is in }
           mine: { type: boolean, description: False for a bookmark shared with the viewer (read-only) }
+          duplicateGroup: { type: string, description: "Equal for the viewer's own bookmarks of the same address (scheme and host without case, default port and trailing slash ignored), empty without a duplicate; set in the list only" }
           link:
             type: object
             description: Result of the last link check

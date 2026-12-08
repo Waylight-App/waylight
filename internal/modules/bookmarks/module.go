@@ -24,6 +24,7 @@ type Module struct {
 	check    usecase.CheckLinks
 	config   usecase.Config
 	list     usecase.ListBookmarks
+	create   usecase.CreateBookmark
 }
 
 // Link is a bookmark found by Find.
@@ -72,11 +73,12 @@ func New(db *sql.DB, clock kernel.Clock, ids kernel.IDGenerator, client *http.Cl
 		d.Metadata, d.Checker = web, web
 	}
 	list := usecase.NewListBookmarks(d)
+	create := usecase.NewCreateBookmark(d)
 	return &Module{Transferable: modules.Transferable{DB: db, Tables: gateway.TransferTables}, seed: usecase.NewSeedSampleData(d), config: config,
-		list: list, check: usecase.NewCheckLinks(d), handlers: controller.NewHandlers(controller.UseCases{
+		list: list, create: create, check: usecase.NewCheckLinks(d), handlers: controller.NewHandlers(controller.UseCases{
 			GetSettings: usecase.NewGetSettings(d), SaveSettings: usecase.NewSaveSettings(d), Enrich: usecase.NewEnrichBookmark(d),
 			CheckLink: usecase.NewCheckLink(d), Icon: usecase.NewGetIcon(d),
-			List: list, Create: usecase.NewCreateBookmark(d), Update: usecase.NewUpdateBookmark(d),
+			List: list, Create: create, Update: usecase.NewUpdateBookmark(d),
 			Delete: usecase.NewDeleteBookmark(d), CreateFolder: usecase.NewCreateFolder(d),
 			RenameFolder: usecase.NewRenameFolder(d), ShareFolder: usecase.NewShareFolder(d), DeleteFolder: usecase.NewDeleteFolder(d),
 			Import: usecase.NewImportBookmarks(d),
