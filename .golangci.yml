@@ -61,9 +61,11 @@ linters:
           list-mode: strict
           files:
             - "**/internal/modules/*/usecase/**"
+            - "**/internal/shared/readcache/**"
           allow:
             - $gostd
             - waylight/internal/shared/kernel
+            - waylight/internal/shared/readcache
             - waylight/internal/modules
           deny:
             - pkg: net/http
