@@ -1753,6 +1753,7 @@ export const de: Record<BaseMessageKey, string> = {
   'widget.backup-health.description': 'Ampel für die Sicherungen dieses Waylight: grün, gelb oder rot.',
   'app.loading_widget': 'Widget wird geladen …',
   'app.widget_failed_to_load': 'Dieses Widget konnte nicht geladen werden.',
+  'app.section_failed_to_load': 'Dieser Bereich konnte nicht geladen werden.',
   'app.retry': 'Erneut versuchen',
   'freshness.not_loaded': 'noch nicht geladen',
   'freshness.just_now': 'gerade aktualisiert',

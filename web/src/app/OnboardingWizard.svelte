@@ -118,7 +118,10 @@
     widgetName: (kind) => definitionFor(kind)?.type.title ?? kind,
     widgetIcon: (kind) => definitionFor(kind)?.icon,
     setupHelp: async (kind) => {
-      const help = await (await container.use('help')).widget(kind).catch(() => undefined);
+      const help = await container
+        .use('help')
+        .then((h) => h.widget(kind))
+        .catch(() => undefined);
       return {
         needs: help?.setUp ?? definitionFor(kind)?.type.description ?? '',
         docsUrl: help?.docsUrl ?? DOCS_URL,

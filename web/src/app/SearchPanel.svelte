@@ -422,7 +422,8 @@
       void container
         .use('summary')
         .then((summary) => summary.available())
-        .then((ok) => (aiReady = ok));
+        .then((ok) => (aiReady = ok))
+        .catch(() => {}); // no AI answers then
   });
   const aiQuestion = $derived(
     aiReady && query.trim().startsWith('?') && query.trim().length > 3 ? query.trim() : '',

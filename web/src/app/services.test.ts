@@ -3,10 +3,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Services are part of the start-up code. If one imports a feature index that
- * also exports a Svelte component, that component (usually the settings UI)
- * lands in the initial bundle (#230). Services import adapter and use cases
- * directly instead.
+ * A service is loaded the first time something asks for it (#718). If one
+ * imports a feature index that also exports a Svelte component, that
+ * component (usually the settings UI) is loaded with it (#230). Services
+ * import adapter and use cases directly instead.
  */
 describe('service registrations (#230)', () => {
   it('never import a feature module that exports Svelte components', () => {

@@ -37,6 +37,8 @@
   import UnansweredSettings from '../features/search/ui/UnansweredSettings.svelte';
   import { ServicesManager } from '../features/services';
   import type { Container } from './container';
+  import type { Services } from './serviceKit';
+  import WithService from './WithService.svelte';
 
   /**
    * The content of one settings section. The built-in sections are wired
@@ -61,21 +63,28 @@
   // The wall tablet assistant (#680); the kiosk list is rebuilt after it created a display.
   let tabletAssistant = $state(false);
   let kioskList = $state(0);
+  // Only the sun schedule needs saved places, so the section does not wait for them.
+  let places = $state<Services['places']>();
+  $effect(() => {
+    if (id !== 'appearance' || !modules.has('places')) return;
+    container
+      .use('places')
+      .then((p) => (places = p))
+      .catch(() => {}); // the section works without them
+  });
   $effect(() => {
     if (!container.auth.guest) container.dashboard.load().then((tabs) => (guestTabs = tabs));
   });
 </script>
 
 {#if id === 'appearance'}
-  {#await container.use('places') then places}
-    <AppearanceSettings
-      appearance={container.appearance}
-      current={appearance}
-      onchange={onappearance}
-      {advanced}
-      places={modules.has('places') ? places : undefined}
-    />
-  {/await}
+  <AppearanceSettings
+    appearance={container.appearance}
+    current={appearance}
+    onchange={onappearance}
+    {advanced}
+    {places}
+  />
 {:else if id === 'search'}
   <SearchSettings search={container.search} keywordTargets={() => keywordTargets(container, modules)} />
   <CaptureBookmarklet />
@@ -84,20 +93,26 @@
 {:else if id === 'services'}
   <ServicesManager services={container.services} />
 {:else if id === 'feeds'}
-  {#await container.use('rss') then rss}
-    <FeedsManager {rss} />
-  {/await}
+  <WithService load={() => container.use('rss')}>
+    {#snippet children(rss)}
+      <FeedsManager {rss} />
+    {/snippet}
+  </WithService>
 {:else if id === 'folders'}
   <FoldersManager bookmarks={container.bookmarks} />
   {#if container.auth.admin}<BookmarkLinkSettings bookmarks={container.bookmarks} />{/if}
 {:else if id === 'calendar'}
-  {#await container.use('calendar') then calendar}
-    <CalendarSettings {calendar} />
-  {/await}
+  <WithService load={() => container.use('calendar')}>
+    {#snippet children(calendar)}
+      <CalendarSettings {calendar} />
+    {/snippet}
+  </WithService>
 {:else if id === 'transfer'}
-  {#await container.use('transfer') then transfer}
-    <TransferSettings {transfer} />
-  {/await}
+  <WithService load={() => container.use('transfer')}>
+    {#snippet children(transfer)}
+      <TransferSettings {transfer} />
+    {/snippet}
+  </WithService>
   {#if modules.has('bookmarks')}<BookmarkImport bookmarks={container.bookmarks} />{/if}
 {:else if id === 'security-log'}
   <SecurityLog auth={container.auth} />
@@ -145,84 +160,118 @@
     {/await}
   {/if}
 {:else if id === 'timeline'}
-  {#await container.use('timeline') then timeline}
-    <TimelineSettings {timeline} />
-  {/await}
+  <WithService load={() => container.use('timeline')}>
+    {#snippet children(timeline)}
+      <TimelineSettings {timeline} />
+    {/snippet}
+  </WithService>
 {:else if id === 'briefing'}
-  {#await container.use('briefing') then briefing}
-    <BriefingSettings {briefing} canPush={modules.has('notifications') && container.auth.admin} />
-  {/await}
+  <WithService load={() => container.use('briefing')}>
+    {#snippet children(briefing)}
+      <BriefingSettings {briefing} canPush={modules.has('notifications') && container.auth.admin} />
+    {/snippet}
+  </WithService>
 {:else if id === 'forecast'}
-  {#await container.use('system') then system}
-    <ForecastSettings {system} />
-  {/await}
+  <WithService load={() => container.use('system')}>
+    {#snippet children(system)}
+      <ForecastSettings {system} />
+    {/snippet}
+  </WithService>
 {:else if id === 'about'}
-  {#await container.use('system') then system}
-    <AboutSettings {system} />
-  {/await}
+  <WithService load={() => container.use('system')}>
+    {#snippet children(system)}
+      <AboutSettings {system} />
+    {/snippet}
+  </WithService>
 {:else if id === 'parcels'}
-  {#await container.use('parcels') then parcels}
-    <ParcelsSettings {parcels} />
-  {/await}
+  <WithService load={() => container.use('parcels')}>
+    {#snippet children(parcels)}
+      <ParcelsSettings {parcels} />
+    {/snippet}
+  </WithService>
 {:else if id === 'shopping'}
-  {#await Promise.all([container.use('shopping'), container.use('calendar')]) then [shopping, calendar]}
-    <ShoppingSettings
-      {shopping}
-      suggest={async () => {
-        const c = await calendar.settings();
-        return c.configured
-          ? { listUrl: suggestListUrl(c.calendarUrls[0] ?? ''), username: c.username }
-          : null;
-      }}
-    />
-  {/await}
+  <WithService load={() => Promise.all([container.use('shopping'), container.use('calendar')])}>
+    {#snippet children([shopping, calendar])}
+      <ShoppingSettings
+        {shopping}
+        suggest={async () => {
+          const c = await calendar.settings();
+          return c.configured
+            ? { listUrl: suggestListUrl(c.calendarUrls[0] ?? ''), username: c.username }
+            : null;
+        }}
+      />
+    {/snippet}
+  </WithService>
 {:else if id === 'waste'}
-  {#await container.use('waste') then waste}
-    <WasteSettings {waste} />
-  {/await}
+  <WithService load={() => container.use('waste')}>
+    {#snippet children(waste)}
+      <WasteSettings {waste} />
+    {/snippet}
+  </WithService>
 {:else if id === 'wireguard'}
-  {#await container.use('wireguard') then wireguard}
-    <WireGuardSettings {wireguard} />
-  {/await}
+  <WithService load={() => container.use('wireguard')}>
+    {#snippet children(wireguard)}
+      <WireGuardSettings {wireguard} />
+    {/snippet}
+  </WithService>
 {:else if id === 'fritzbox'}
-  {#await container.use('fritzbox') then fritzbox}
-    <FritzBoxSettings {fritzbox} />
-  {/await}
+  <WithService load={() => container.use('fritzbox')}>
+    {#snippet children(fritzbox)}
+      <FritzBoxSettings {fritzbox} />
+    {/snippet}
+  </WithService>
 {:else if id === 'nextcloud'}
-  {#await container.use('nextcloud') then nextcloud}
-    <NextcloudSettings {nextcloud} />
-  {/await}
+  <WithService load={() => container.use('nextcloud')}>
+    {#snippet children(nextcloud)}
+      <NextcloudSettings {nextcloud} />
+    {/snippet}
+  </WithService>
 {:else if id === 'docker-updates'}
-  {#await container.use('docker') then docker}
-    <ImageUpdateSettings {docker} />
-  {/await}
+  <WithService load={() => container.use('docker')}>
+    {#snippet children(docker)}
+      <ImageUpdateSettings {docker} />
+    {/snippet}
+  </WithService>
 {:else if id === 'speedtest'}
-  {#await container.use('speedtest') then speedtest}
-    <SpeedtestSettings {speedtest} />
-  {/await}
+  <WithService load={() => container.use('speedtest')}>
+    {#snippet children(speedtest)}
+      <SpeedtestSettings {speedtest} />
+    {/snippet}
+  </WithService>
 {:else if id === 'adguard'}
-  {#await container.use('adguard') then adguard}
-    <AdGuardSettings {adguard} />
-  {/await}
+  <WithService load={() => container.use('adguard')}>
+    {#snippet children(adguard)}
+      <AdGuardSettings {adguard} />
+    {/snippet}
+  </WithService>
 {:else if registered}
   <!-- Keyed so the previous section unmounts before the next one's props are computed. -->
   {#key registered.id}
-    {#await registered.load(container) then Section}
-      <Section {...registered.props(container, { modules, advanced })} />
-    {/await}
+    <WithService load={() => registered.load(container)}>
+      {#snippet children(Section)}
+        <Section {...registered.props(container, { modules, advanced })} />
+      {/snippet}
+    </WithService>
   {/key}
 {:else if id === 'notifications'}
-  {#await container.use('notifications') then notifications}
-    <NotificationSettings {notifications} />
-  {/await}
+  <WithService load={() => container.use('notifications')}>
+    {#snippet children(notifications)}
+      <NotificationSettings {notifications} />
+    {/snippet}
+  </WithService>
 {:else if id === 'backupmonitor'}
-  {#await container.use('backupMonitor') then backupMonitor}
-    <BackupSourcesManager {backupMonitor} />
-  {/await}
+  <WithService load={() => container.use('backupMonitor')}>
+    {#snippet children(backupMonitor)}
+      <BackupSourcesManager {backupMonitor} />
+    {/snippet}
+  </WithService>
 {:else if id === 'backups'}
-  {#await container.use('backup') then backup}
-    <BackupSettings backups={backup} />
-  {/await}
+  <WithService load={() => container.use('backup')}>
+    {#snippet children(backup)}
+      <BackupSettings backups={backup} />
+    {/snippet}
+  </WithService>
 {:else}
   {#if onrestarttour}
     <h3>{t('app.guided_tour')}</h3>
