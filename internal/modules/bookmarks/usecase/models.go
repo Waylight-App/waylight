@@ -14,6 +14,9 @@ type Filter struct {
 	Query    string
 	// Broken keeps only bookmarks whose last link check failed (#72).
 	Broken bool
+	// Duplicates keeps only the viewer's bookmarks that store an address
+	// more than once (#991).
+	Duplicates bool
 }
 
 // UnfiledFolderID selects bookmarks without folder in a Filter.
@@ -37,6 +40,9 @@ type BookmarkView struct {
 	Link domain.LinkStatus
 	// HasIcon reports whether a favicon is stored.
 	HasIcon bool
+	// DuplicateGroup is the address shared with another bookmark of the
+	// viewer, "" for a bookmark without duplicate; set by ListBookmarks.
+	DuplicateGroup string
 	// Visibility and Mine tell whether the bookmark is shared and whether
 	// the viewer may change it (ADR 0018, #298).
 	Visibility string

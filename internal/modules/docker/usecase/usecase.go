@@ -19,6 +19,7 @@ type ContainerSource interface {
 // ContainerView is a container at the use case boundary.
 type ContainerView struct {
 	ID, Name, Image, State, Status, Health, Project string
+	NeedsAttention                                  bool
 	Created                                         time.Time
 	Labels                                          map[string]string
 	// Ports and Addresses let other modules find services by container (#590).
@@ -30,7 +31,9 @@ type ContainerView struct {
 type ListResponse struct {
 	Containers                         []ContainerView
 	Total, Running, Stopped, Unhealthy int
-	UpdatedAt                          time.Time
+	// Failed counts the containers needing attention that do not run.
+	Failed    int
+	UpdatedAt time.Time
 	// Error is set when the last refresh failed; Containers then holds the
 	// last known state.
 	Error string
@@ -71,16 +74,20 @@ func (uc *containers) Refresh(ctx context.Context) error {
 		return fmt.Errorf("list containers: %w", err)
 	}
 	for _, c := range list {
+		// Neither a failure nor a recovery: nothing to report.
+		if c.StoppedOnPurpose() {
+			continue
+		}
 		uc.sink.Observe(ctx, kernel.Observation{Kind: "container", Key: c.Name, Label: c.Name,
 			Healthy: !c.NeedsAttention(), Detail: c.Status})
 	}
 	domain.SortForDisplay(list)
 	s := domain.Summarise(list)
-	res := ListResponse{Total: s.Total, Running: s.Running, Stopped: s.Stopped, Unhealthy: s.Unhealthy, UpdatedAt: uc.clock.Now()}
+	res := ListResponse{Total: s.Total, Running: s.Running, Stopped: s.Stopped, Unhealthy: s.Unhealthy, Failed: s.Failed, UpdatedAt: uc.clock.Now()}
 	for _, c := range list {
 		res.Containers = append(res.Containers, ContainerView{
 			ID: c.ID, Name: c.Name, Image: c.Image, State: c.State, Status: c.Status,
-			Health: string(c.Health()), Project: c.Project, Created: c.Created, Labels: c.Labels,
+			Health: string(c.Health()), NeedsAttention: c.NeedsAttention(), Project: c.Project, Created: c.Created, Labels: c.Labels,
 			Ports: c.Ports, Addresses: c.Addresses,
 		})
 	}

@@ -41,7 +41,7 @@ func (d BookmarkInputDTO) toInput() usecase.Input {
 func (h *Handlers) List(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	res, err := h.uc.List.Execute(r.Context(), usecase.Filter{FolderID: q.Get("folder"), Tag: q.Get("tag"), Query: q.Get("q"),
-		Broken: q.Get("status") == "broken"})
+		Broken: q.Get("status") == "broken", Duplicates: q.Get("status") == "duplicate"})
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return

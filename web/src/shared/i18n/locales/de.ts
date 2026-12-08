@@ -539,6 +539,10 @@ export const de: Record<BaseMessageKey, string> = {
   'bookmarks.description': 'Beschreibung',
   'bookmarks.broken_only': 'Nur defekte Links zeigen',
   'bookmarks.no_broken': 'Keine defekten Links',
+  'bookmarks.duplicates_only': 'Nur Dubletten zeigen',
+  'bookmarks.no_duplicates': 'Keine Dubletten',
+  'bookmarks.delete_named': '{title} löschen',
+  'bookmarks.no_folder': 'Ohne Ordner',
   'bookmarks.link_broken_code': 'Defekter Link, geprüft am {when}',
   'bookmarks.link_unreachable': 'Link nicht erreichbar, geprüft am {when}',
   'bookmarks.link_redirects': 'Leitet weiter zu {target}, geprüft am {when}',
@@ -593,6 +597,7 @@ export const de: Record<BaseMessageKey, string> = {
   'services.no_services_yet_add_them_under':
     'Noch keine Dienste. Füge sie unter Einstellungen → Dienste hinzu.',
   'services.latency_caption': 'Antwortzeit, 24 h',
+  'services.latency_window': '24 h',
   'services.latency_ms': '{value} ms',
   'services.latency_down': 'Ausgefallen',
   'services.latency_summary':

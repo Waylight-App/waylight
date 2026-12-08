@@ -9,6 +9,8 @@ export interface Container {
   state: string;
   status: string;
   health: Health;
+  /** Failed or unhealthy; the server decides, so containers stopped on purpose do not count. */
+  needsAttention: boolean;
   project: string;
 }
 
@@ -65,7 +67,7 @@ export function filterContainers(list: Container[], cfg: DockerConfig): Containe
   return list.filter(
     (c) =>
       (!cfg.project || c.project === cfg.project) &&
-      (!cfg.problemsOnly || indicator(c) !== 'ok') &&
+      (!cfg.problemsOnly || c.needsAttention) &&
       (!cfg.stoppedOnly || isStopped(c)),
   );
 }

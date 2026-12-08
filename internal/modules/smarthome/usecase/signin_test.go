@@ -15,6 +15,13 @@ type oneSignIn struct {
 	grant kernel.SignInGrant
 }
 
+func (o *oneSignIn) Peek(_ context.Context, id, service string) (kernel.SignInGrant, error) {
+	if o.id == "" || id != o.id || service != kernel.SignInHomeAssistant {
+		return kernel.SignInGrant{}, kernel.ErrSignInUnknown
+	}
+	return o.grant, nil
+}
+
 func (o *oneSignIn) Redeem(_ context.Context, id, service string) (kernel.SignInGrant, error) {
 	if o.id == "" || id != o.id || service != kernel.SignInHomeAssistant {
 		return kernel.SignInGrant{}, kernel.ErrSignInUnknown

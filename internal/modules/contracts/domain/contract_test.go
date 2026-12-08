@@ -103,3 +103,24 @@ func TestReminder(t *testing.T) {
 		t.Fatal("no reminder when switched off")
 	}
 }
+
+func TestRenewalsKeepTheDayAfterShortMonths(t *testing.T) {
+	c := Contract{TermEnd: time.Date(2026, 1, 31, 0, 0, 0, 0, time.UTC), RenewMonths: 1}
+	for day, want := range map[string]string{"2026-02-01": "2026-02-28", "2026-03-01": "2026-03-31", "2026-05-01": "2026-05-31"} {
+		today, _ := time.Parse(time.DateOnly, day)
+		if got := c.TermOn(today).End.Format(time.DateOnly); got != want {
+			t.Errorf("on %s: term ends %s, want %s", day, got, want)
+		}
+	}
+}
+
+func TestAReminderFewDaysOffCountsForTheDeadline(t *testing.T) {
+	c := Contract{TermEnd: time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC), RenewMonths: 3, RemindDays: 14}
+	today := time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC)
+	for reminded, due := range map[string]bool{"": true, "2026-12-01": false, "2026-08-31": true} {
+		c.RemindedFor = reminded
+		if got := c.ReminderDue(today); got != due {
+			t.Errorf("reminded %q: due %v", reminded, got)
+		}
+	}
+}

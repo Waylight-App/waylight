@@ -281,7 +281,17 @@ func (uc *signIns) Callback(ctx context.Context, state, code, providerError stri
 	return nil
 }
 
+func (uc *signIns) Peek(ctx context.Context, id, service string) (kernel.SignInGrant, error) {
+	return uc.grant(ctx, id, service, false)
+}
+
 func (uc *signIns) Redeem(ctx context.Context, id, service string) (kernel.SignInGrant, error) {
+	return uc.grant(ctx, id, service, true)
+}
+
+// grant returns the grant of a finished sign-in of the asking account and
+// removes it when spend is set.
+func (uc *signIns) grant(ctx context.Context, id, service string, spend bool) (kernel.SignInGrant, error) {
 	acc, err := account(ctx)
 	if err != nil {
 		return kernel.SignInGrant{}, err
@@ -292,6 +302,8 @@ func (uc *signIns) Redeem(ctx context.Context, id, service string) (kernel.SignI
 	if s == nil || s.Status != domain.Ready || string(s.Service) != service {
 		return kernel.SignInGrant{}, kernel.ErrSignInUnknown
 	}
-	delete(uc.pending, id)
+	if spend {
+		delete(uc.pending, id)
+	}
 	return s.Grant, nil
 }

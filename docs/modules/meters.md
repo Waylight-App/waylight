@@ -25,7 +25,7 @@ The compact view names the meter that was read longest ago and how many days ago
 
 ## Who sees what
 
-New meters are shared with everyone, since meters belong to the household. The person who creates a meter can narrow this to themselves or a group. Everyone who sees a meter can add readings. Only the person who created the meter can change or remove it and remove its readings.
+New meters are shared with everyone, since meters belong to the household. The person who creates a meter can narrow this to themselves or a group. Everyone who sees a meter can add and remove readings, so a wrong value can be taken back. Only the person who created the meter can change or remove it.
 
 ## Configuration
 

@@ -528,6 +528,10 @@ export const en = {
   'bookmarks.description': 'Description',
   'bookmarks.broken_only': 'Show broken links only',
   'bookmarks.no_broken': 'No broken links',
+  'bookmarks.duplicates_only': 'Show duplicates only',
+  'bookmarks.no_duplicates': 'No duplicates',
+  'bookmarks.delete_named': 'Delete {title}',
+  'bookmarks.no_folder': 'No folder',
   'bookmarks.link_broken_code': 'Broken link, checked {when}',
   'bookmarks.link_unreachable': 'Link not reachable, checked {when}',
   'bookmarks.link_redirects': 'Redirects to {target}, checked {when}',
@@ -580,6 +584,7 @@ export const en = {
   'services.defaults_to_the_url': 'defaults to the address',
   'services.no_services_yet_add_them_under': 'No services yet. Add them under Settings → Services.',
   'services.latency_caption': 'Response time, 24 h',
+  'services.latency_window': '24 h',
   'services.latency_ms': '{value} ms',
   'services.latency_down': 'Down',
   'services.latency_summary':
