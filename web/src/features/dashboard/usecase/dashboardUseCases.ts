@@ -6,6 +6,8 @@ import {
   type TabTemplate,
   type BuiltinTemplate,
   type TemplateLocation,
+  type TemplateShare,
+  type ShareCalendar,
   validateBackground,
   validateRules,
   validateTabName,
@@ -15,7 +17,7 @@ import {
 } from '../domain/dashboard';
 import { collides, findFreeSpot, type LayoutItem, sameLayout } from '../domain/layout';
 import type { MobileItem } from '../domain/mobile';
-import type { ShareGroup, Visibility } from '../../../shared/sharing/sharing';
+import type { ShareGroup } from '../../../shared/sharing/sharing';
 import { sizeRect, type WidgetSize } from '../domain/sizes';
 import type { Zone } from '../domain/zones';
 import type { DashboardGateway } from './ports';
@@ -187,21 +189,26 @@ export class DashboardUseCases {
   /**
    * Creates a tab from a built-in template, with its phone layout; the
    * location fills its weather widgets, and for a template that needs
-   * "share" the visibility says who shares its list and board (#871).
+   * "share" the share says who sees its list, board and calendar (#871).
    */
   createTabFromBuiltin(
     id: string,
     name: string,
     location?: TemplateLocation,
-    visibility?: Visibility,
+    share?: TemplateShare,
   ): Promise<Tab> {
     if (!this.gateway.createTabFromBuiltin) return Promise.reject(new Error('templates need a server'));
-    return this.gateway.createTabFromBuiltin(id, name.trim(), location, visibility);
+    return this.gateway.createTabFromBuiltin(id, name.trim(), location, share);
   }
 
   /** Groups the account may share with; none without a server. */
   async shareGroups(): Promise<ShareGroup[]> {
     return (await this.gateway.shareGroups?.()) ?? [];
+  }
+
+  /** The account's calendar subscriptions a template can share; none without a server. */
+  async shareCalendars(): Promise<ShareCalendar[]> {
+    return (await this.gateway.shareCalendars?.()) ?? [];
   }
 
   /**

@@ -1,4 +1,5 @@
 import type { HttpClient } from '../../../../shared/api-client/http';
+import { fetchShareGroups, type ShareGroup } from '../../../../shared/sharing/sharing';
 import type {
   AgendaDTO,
   ConnectDTO,
@@ -53,6 +54,12 @@ const toEvent = (d: EventDTO): CalendarEvent => ({
   end: d.allDay ? parseLocalDate(d.end) : new Date(d.end),
 });
 
+const toAgenda = (d: AgendaDTO): Agenda => ({
+  events: d.events.map(toEvent),
+  error: d.error,
+  shared: d.shared.map((c) => ({ ...c })),
+});
+
 /** CalendarGateway backed by the REST API. */
 export class CalendarApi implements CalendarGateway {
   constructor(private readonly http: HttpClient) {}
@@ -76,15 +83,19 @@ export class CalendarApi implements CalendarGateway {
   }
   async events(days: number): Promise<Agenda> {
     const d = await this.http.get<AgendaDTO>(`/api/calendar/events?days=${days}`);
-    return { events: d.events.map(toEvent), error: d.error };
+    return toAgenda(d);
   }
   async range(from: Date, to: Date): Promise<Agenda> {
     const q = new URLSearchParams({ from: from.toISOString(), to: to.toISOString() });
     const d = await this.http.get<AgendaDTO>(`/api/calendar/events?${q}`);
-    return { events: d.events.map(toEvent), error: d.error };
+    return toAgenda(d);
   }
   async create(input: NewEventDTO): Promise<CalendarEvent> {
     return toEvent(await this.http.post<EventDTO>('/api/calendar/events', input));
+  }
+
+  shareGroups(): Promise<ShareGroup[]> {
+    return fetchShareGroups(this.http);
   }
 
   async accounts(): Promise<CalendarAccounts> {

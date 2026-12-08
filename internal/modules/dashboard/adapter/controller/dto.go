@@ -104,6 +104,9 @@ type BuiltinTabDTO struct {
 	// Visibility is who sees the shared records of a template that needs
 	// "share" ("everyone" or "group:<id>"); omitted shares nothing.
 	Visibility string `json:"visibility,omitempty"`
+	// Calendar is the id of an own calendar subscription to share the same
+	// way; omitted shares no calendar.
+	Calendar string `json:"calendar,omitempty"`
 }
 
 // LocationDTO is a place for the weather widgets of a template.

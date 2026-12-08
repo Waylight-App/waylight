@@ -40,17 +40,30 @@ type BuiltinTemplates interface {
 	List() []BuiltinTemplate
 	// CreateTab adds a tab built from the template to the account's
 	// dashboard; widgets of disabled modules are left out. loc fills the
-	// weather widgets; nil leaves them to be set up. share is who sees the
-	// shared records of a template that needs "share"; empty shares nothing.
-	CreateTab(ctx context.Context, id, name string, loc *Location, share string) (TabResponse, error)
+	// weather widgets; nil leaves them to be set up. share applies to a
+	// template that needs "share".
+	CreateTab(ctx context.Context, id, name string, loc *Location, share Share) (TabResponse, error)
 }
 
-// SharedSetup prepares the shared records a widget of a household template
-// shows (output port, #871): for example the shopping list everyone in the
-// group ticks off. It returns values to merge into the widget's settings;
-// kinds it does not know return nil. The composition root implements it, so
-// the dashboard imports no other module.
-type SharedSetup func(ctx context.Context, kind, tabName string, v kernel.Visibility) (map[string]any, error)
+// Share is what a household template shares and with whom.
+type Share struct {
+	// Visibility is "everyone" or "group:<id>"; empty shares nothing.
+	Visibility string
+	// Calendar is the applier's calendar subscription to share; optional.
+	Calendar string
+}
+
+// SharedSetup prepares the shared records of a household template (output
+// port, #871). The composition root implements it, so the dashboard imports
+// no other module.
+type SharedSetup interface {
+	// Widget prepares what a widget shows, for example the shopping list
+	// everyone in the group ticks off, and returns values to merge into its
+	// settings; kinds it does not know return nil.
+	Widget(ctx context.Context, kind, tabName string, v kernel.Visibility) (map[string]any, error)
+	// Calendar shares one of the principal's calendar subscriptions.
+	Calendar(ctx context.Context, subscriptionID string, v kernel.Visibility) error
+}
 
 // needShare is the template need that asks who sees the shared records.
 const needShare = "share"
@@ -74,7 +87,7 @@ func NewBuiltinTemplates(deps Deps, list []BuiltinTemplate, merge ConfigMerger, 
 
 func (uc *builtinTemplates) List() []BuiltinTemplate { return uc.list }
 
-func (uc *builtinTemplates) CreateTab(ctx context.Context, id, name string, loc *Location, share string) (TabResponse, error) {
+func (uc *builtinTemplates) CreateTab(ctx context.Context, id, name string, loc *Location, share Share) (TabResponse, error) {
 	i := slices.IndexFunc(uc.list, func(t BuiltinTemplate) bool { return t.ID == id })
 	if i < 0 {
 		return TabResponse{}, ErrBuiltinNotFound
@@ -86,12 +99,18 @@ func (uc *builtinTemplates) CreateTab(ctx context.Context, id, name string, loc 
 	// Checked like any other share before anything is created: own groups,
 	// any group for admins (ADR 0018).
 	var visibility kernel.Visibility
-	if share != "" && slices.Contains(uc.list[i].Needs, needShare) {
-		v, err := kernel.CheckShare(kernel.PrincipalFrom(ctx), share)
+	if share.Visibility != "" && slices.Contains(uc.list[i].Needs, needShare) {
+		v, err := kernel.CheckShare(kernel.PrincipalFrom(ctx), share.Visibility)
 		if err != nil {
 			return TabResponse{}, err
 		}
 		visibility = v
+		// First, so an unknown subscription creates nothing.
+		if share.Calendar != "" && uc.shared != nil {
+			if err := uc.shared.Calendar(ctx, share.Calendar, v); err != nil {
+				return TabResponse{}, err
+			}
+		}
 	}
 	tabs, err := uc.deps.Tabs.ListTabs(ctx)
 	if err != nil {
@@ -166,7 +185,7 @@ func (uc *builtinTemplates) withShared(ctx context.Context, kind, tabName, confi
 	if v == "" || uc.shared == nil {
 		return config, nil
 	}
-	values, err := uc.shared(ctx, kind, tabName, v)
+	values, err := uc.shared.Widget(ctx, kind, tabName, v)
 	if err != nil {
 		return "", err
 	}

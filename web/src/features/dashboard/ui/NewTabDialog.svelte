@@ -2,7 +2,7 @@
   import { t, type MessageKey } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
   import Modal from '../../../shared/ui/Modal.svelte';
-  import type { BuiltinTemplate, Tab, TabTemplate } from '../domain/dashboard';
+  import type { BuiltinTemplate, ShareCalendar, Tab, TabTemplate } from '../domain/dashboard';
   import type { DashboardUseCases } from '../usecase/dashboardUseCases';
   import { groupVisibility, type ShareGroup } from '../../../shared/sharing/sharing';
 
@@ -21,6 +21,8 @@
   let error = $state('');
   let groups = $state<ShareGroup[]>([]);
   let share = $state('');
+  let calendars = $state<ShareCalendar[]>([]);
+  let calendar = $state('');
 
   // Built-in templates (#589) are offered next to the account's own; their
   // ids carry a prefix so the two never collide.
@@ -41,17 +43,22 @@
     uc.shareGroups()
       .then((g) => (groups = g))
       .catch(() => {});
+    uc.shareCalendars()
+      .then((c) => (calendars = c))
+      .catch(() => {}); // the calendar module may be off
   });
 
   const chosenBuiltin = $derived(builtins.find((b) => BUILTIN + b.id === templateId));
   const needsShare = $derived(chosenBuiltin?.needs.includes('share') ?? false);
   // A household template shares its list and board with the group named
   // like it (Family), or with everyone when there is no such group (#871).
+  // Calendars are private, so only one named like the template is preselected.
   $effect(() => {
     if (!chosenBuiltin) return;
     const title = builtinTitle(chosenBuiltin).toLowerCase();
     const named = groups.find((g) => g.name.toLowerCase() === title);
     share = named ? groupVisibility(named.id) : 'everyone';
+    calendar = calendars.find((c) => c.name.toLowerCase() === title)?.id ?? '';
   });
 
   function create(): Promise<Tab> {
@@ -61,7 +68,7 @@
         templateId.slice(BUILTIN.length),
         name || (tpl ? builtinTitle(tpl) : ''),
         undefined,
-        needsShare ? share : undefined,
+        needsShare ? { visibility: share, calendar: calendar || undefined } : undefined,
       );
     }
     return templateId ? uc.createTabFromTemplate(templateId, name) : uc.createTab(name);
@@ -135,6 +142,17 @@
           <option value="everyone">{t('sharing.everyone')}</option>
         </select></label
       >
+      {#if calendars.length}
+        <label class="field"
+          ><span>{t('sharing.template_calendar')}</span>
+          <select class="input" bind:value={calendar}>
+            <option value="">{t('sharing.template_no_calendar')}</option>
+            {#each calendars as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+          </select></label
+        >
+      {:else}
+        <p class="muted">{t('sharing.template_calendar_hint')}</p>
+      {/if}
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="btn btn-primary" type="submit">{t('dashboard.create')}</button>

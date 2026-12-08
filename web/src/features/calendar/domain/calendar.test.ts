@@ -98,7 +98,13 @@ describe('groupByDay', () => {
 
 describe('subscription validation', () => {
   it('requires a name and an http(s) or webcal URL for new subscriptions', () => {
-    const base = { name: 'Uni', url: 'webcal://uni.example/a.ics', color: '#aa0000', refreshMinutes: 60 };
+    const base = {
+      name: 'Uni',
+      url: 'webcal://uni.example/a.ics',
+      color: '#aa0000',
+      refreshMinutes: 60,
+      visibility: 'private',
+    };
     expect(validateSubscription(base, true)).toBeNull();
     expect(validateSubscription({ ...base, name: ' ' }, true)).not.toBeNull();
     expect(validateSubscription({ ...base, url: '' }, true)).not.toBeNull();

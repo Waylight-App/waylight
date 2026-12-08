@@ -14,13 +14,16 @@ import (
 type SubscriptionView struct {
 	ID, Name, URLHint, Color string
 	RefreshMinutes           int
+	Visibility               string
 }
 
 // SubscriptionInput carries the editable fields; an empty URL keeps the
-// stored one when updating.
+// stored one when updating, and an empty visibility the stored one (private
+// for a new subscription).
 type SubscriptionInput struct {
 	Name, URL, Color string
 	RefreshMinutes   int
+	Visibility       string
 }
 
 // Subscriptions is the input port for ICS subscriptions (#98).
@@ -29,6 +32,9 @@ type Subscriptions interface {
 	AddSubscription(ctx context.Context, in SubscriptionInput) (SubscriptionView, error)
 	UpdateSubscription(ctx context.Context, id string, in SubscriptionInput) (SubscriptionView, error)
 	DeleteSubscription(ctx context.Context, id string) error
+	// ShareSubscription changes who sees one of the principal's own
+	// subscriptions: private, everyone or one of its groups.
+	ShareSubscription(ctx context.Context, id string, v kernel.Visibility) error
 }
 
 // ListSubscriptions implements Subscriptions.
@@ -58,6 +64,9 @@ func (uc *calendar) AddSubscription(ctx context.Context, in SubscriptionInput) (
 	if err != nil {
 		return SubscriptionView{}, err
 	}
+	if s.Visibility, err = sharedAs(ctx, in.Visibility, s.Visibility); err != nil {
+		return SubscriptionView{}, err
+	}
 	return uc.saveSubscription(ctx, s, true)
 }
 
@@ -75,7 +84,31 @@ func (uc *calendar) UpdateSubscription(ctx context.Context, id string, in Subscr
 	if err != nil {
 		return SubscriptionView{}, err
 	}
+	if s.Visibility, err = sharedAs(ctx, in.Visibility, old.Visibility); err != nil {
+		return SubscriptionView{}, err
+	}
 	return uc.saveSubscription(ctx, s, s.URL != old.URL)
+}
+
+// sharedAs checks a submitted visibility; empty or unchanged keeps the
+// current one, so editing stays possible after leaving the group.
+func sharedAs(ctx context.Context, raw string, current kernel.Visibility) (kernel.Visibility, error) {
+	if raw == "" || kernel.Visibility(raw) == current {
+		return current, nil
+	}
+	return kernel.CheckShare(kernel.PrincipalFrom(ctx), raw)
+}
+
+// ShareSubscription implements Subscriptions.
+func (uc *calendar) ShareSubscription(ctx context.Context, id string, v kernel.Visibility) error {
+	s, err := uc.subs.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if s.Visibility, err = sharedAs(ctx, string(v), s.Visibility); err != nil {
+		return err
+	}
+	return uc.subs.Save(ctx, s)
 }
 
 // DeleteSubscription implements Subscriptions.
@@ -107,5 +140,5 @@ func (uc *calendar) saveSubscription(ctx context.Context, s domain.Subscription,
 func minutes(n int) time.Duration { return time.Duration(n) * time.Minute }
 
 func subscriptionView(s domain.Subscription) SubscriptionView {
-	return SubscriptionView{ID: s.ID, Name: s.Name, URLHint: s.URLHint(), Color: s.Color, RefreshMinutes: int(s.RefreshInterval / time.Minute)}
+	return SubscriptionView{ID: s.ID, Name: s.Name, URLHint: s.URLHint(), Color: s.Color, RefreshMinutes: int(s.RefreshInterval / time.Minute), Visibility: string(s.Visibility)}
 }

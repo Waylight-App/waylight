@@ -66,7 +66,7 @@ core or answer outside requests (`sso/`, `ldap/`, `teamwiki/`, `slackcmd/`,
 | `teamtabs/` | Dashboard tabs shared by admins ([#295](https://github.com/Waylight-App/waylight/issues/295)) | [team-tabs.md](../docs/team-tabs.md) |
 | `announcements/` | Notices for the whole instance ([#297](https://github.com/Waylight-App/waylight/issues/297)) | [announcements.md](../docs/announcements.md) |
 | `absences/` | Absences ([#299](https://github.com/Waylight-App/waylight/issues/299)) | [absences.md](../docs/absences.md) |
-| `teamcalendar/` | Calendars shared with a group ([#299](https://github.com/Waylight-App/waylight/issues/299)) | [team-calendar.md](../docs/team-calendar.md) |
+| `teamcalendar/` | Connected calendar accounts shared with a group ([#299](https://github.com/Waylight-App/waylight/issues/299)) | [team-calendar.md](../docs/team-calendar.md) |
 | `sso/` | Single sign-on for members with group mapping ([#302](https://github.com/Waylight-App/waylight/issues/302)) | [single-sign-on-members.md](../docs/single-sign-on-members.md) |
 | `audit/` | Audit log ([#303](https://github.com/Waylight-App/waylight/issues/303)) | [audit-log.md](../docs/audit-log.md) |
 | `policies/` | Admin policies ([#304](https://github.com/Waylight-App/waylight/issues/304)) | [admin-policies.md](../docs/admin-policies.md) |

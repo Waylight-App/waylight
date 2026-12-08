@@ -162,6 +162,8 @@ export interface CalendarSubscription {
   urlHint: string;
   color: string;
   refreshMinutes: number;
+  /** Who else sees its events: "private", "everyone" or "group:<id>" (ADR 0018). */
+  visibility: string;
 }
 
 /** Editable fields; an empty URL keeps the stored one when updating. */
@@ -170,6 +172,13 @@ export interface SubscriptionInput {
   url: string;
   color: string;
   refreshMinutes: number;
+  visibility: string;
+}
+
+/** A shared calendar of the agenda and who sees it. */
+export interface SharedCalendar {
+  name: string;
+  visibility: string;
 }
 
 /** Refresh intervals offered in the settings, in minutes. */
@@ -181,6 +190,7 @@ export const emptySubscription = (): SubscriptionInput => ({
   url: '',
   color: '#3b6ef5',
   refreshMinutes: 60,
+  visibility: 'private',
 });
 
 /** Validates a subscription form; the URL is required only for new ones. */

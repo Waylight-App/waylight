@@ -49,6 +49,11 @@ export interface SubscriptionInputDTO {
   url: string;
   color: string;
   refreshMinutes: number /* int */;
+  /**
+   * Visibility is "private", "everyone" or "group:<id>"; empty keeps the
+   * stored one (private for a new subscription).
+   */
+  visibility?: string;
 }
 /**
  * AccountCalendarDTO is a calendar of a connected account (#282).

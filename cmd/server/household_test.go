@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -54,10 +55,20 @@ func TestFamilyTemplateSharing(t *testing.T) {
 		t.Fatalf("carl's lists after a refused share: %v", carlLists)
 	}
 
+	// Anna's calendar subscription, shared by the template below.
+	var cal obj
+	a.json(http.MethodPost, "/api/calendar/subscriptions", obj{"name": "Family", "url": up.URL + "/holidays.ics?token=secret"},
+		http.StatusCreated, &cal)
+	calID := cal["id"].(string)
+	// Nobody shares someone else's subscription.
+	c.do(http.MethodPost, "/api/dashboard/templates/builtin/family/tabs",
+		obj{"name": "Family", "visibility": "everyone", "calendar": calID}, http.StatusNotFound)
+
 	// Anna applies the template: one list for the group, current for her,
 	// and the board widget defaults to the group.
 	var annaTab obj
-	a.json(http.MethodPost, "/api/dashboard/templates/builtin/family/tabs", obj{"name": "Family", "visibility": share}, http.StatusCreated, &annaTab)
+	a.json(http.MethodPost, "/api/dashboard/templates/builtin/family/tabs", obj{"name": "Family", "visibility": share, "calendar": calID},
+		http.StatusCreated, &annaTab)
 	boardShared := false
 	for _, w := range annaTab["widgets"].([]any) {
 		wm := w.(map[string]any)
@@ -86,6 +97,18 @@ func TestFamilyTemplateSharing(t *testing.T) {
 	if len(bens["lists"].([]any)) != 1 || bens["current"] != id || bens["lists"].([]any)[0].(map[string]any)["mine"] != false {
 		t.Fatalf("ben's lists: %v", bens)
 	}
+
+	// The group sees the calendar and with whom it is shared, never its
+	// address; carl sees nothing.
+	for name, cl := range map[string]*client{"anna": a, "ben": b} {
+		body := string(cl.do(http.MethodGet, "/api/calendar/events?days=7", nil, http.StatusOK))
+		if !strings.Contains(body, `"shared":[{"name":"Family","visibility":"`+share+`"}]`) || strings.Contains(body, "secret") {
+			t.Fatalf("%s's agenda: %s", name, body)
+		}
+	}
+	c.do(http.MethodGet, "/api/calendar/events?days=7", nil, http.StatusNotFound)
+	// Only the owner changes who sees it.
+	b.do(http.MethodPut, "/api/calendar/subscriptions/"+calID, obj{"name": "Mine", "visibility": "everyone"}, http.StatusNotFound)
 
 	// Members of the group add, tick off and remove items.
 	var milk, bread obj

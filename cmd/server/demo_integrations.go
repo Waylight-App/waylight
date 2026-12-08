@@ -134,7 +134,7 @@ func seedDemoIntegrations(ctx context.Context, handler http.Handler) error {
 		}
 	}
 	if _, err := c.ensure("/api/calendar/subscriptions", "name", "Family", map[string]any{
-		"name": "Family", "url": demo.FamilyCalendarURL, "color": "#e9a41f", "refreshMinutes": 60}); err != nil {
+		"name": "Family", "url": demo.FamilyCalendarURL, "color": "#e9a41f", "refreshMinutes": 60, "visibility": "everyone"}); err != nil {
 		return fmt.Errorf("demo integration: %w", err)
 	}
 	for _, p := range demo.DHLParcels {

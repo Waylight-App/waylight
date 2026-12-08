@@ -42,9 +42,9 @@ func New(db *sql.DB, cipher gateway.Cipher, client *http.Client, clock kernel.Cl
 		sharing = NewSharing()
 	}
 	accounts := gateway.NewAccountRepository(db, cipher)
-	sharing.repo, sharing.accounts = subs, accounts
+	sharing.accounts = accounts
 	uc := usecase.NewCalendar(usecase.Deps{
-		Shared: subs, SharedAccounts: accounts, SharingOn: sharing.on,
+		Shared: subs, SharedAccounts: accounts, AccountSharingOn: sharing.on,
 		Repo: gateway.NewSettingsRepository(db, cipher), Source: caldav, Writer: caldav, Finder: caldav,
 		Subscriptions: subs, Feeds: gateway.NewFeed(client, loc, clock.Now),
 		IDs: ids, Clock: clock,
@@ -95,6 +95,12 @@ func (m *Module) Jobs() []modules.Job {
 // briefing, ADR 0016).
 func (m *Module) Upcoming(ctx context.Context, days int) (usecase.AgendaResponse, error) {
 	return m.uc.Upcoming(ctx, days)
+}
+
+// ShareSubscription changes who sees one of the principal's own
+// subscriptions, for the household template.
+func (m *Module) ShareSubscription(ctx context.Context, id string, v kernel.Visibility) error {
+	return m.uc.ShareSubscription(ctx, id, v)
 }
 
 // compactDays is how far ahead the compact state looks for the next event.
