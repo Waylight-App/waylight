@@ -84,7 +84,9 @@ example.
     an `index.ts` that exports the public API.
 
 11. **Registration**, each in a file of its own:
-    `web/src/app/services/quotes.ts` (the service in the container),
+    `web/src/app/services/quotes.ts` (the service, named after its key and
+    loaded when something first asks for it, so the widget and the settings
+    section list it in their needs),
     `web/src/app/widgets/quotes.ts` (the widget, its picker category and
     icon) and, if the module has settings, `web/src/app/settings/quotes.ts`.
     A settings section without an `area` lands in *Connections & services*;
