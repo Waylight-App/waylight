@@ -157,12 +157,14 @@ func pinnedTLS(pin []byte) *tls.Config {
 		// pinned fingerprint instead, so only that certificate passes.
 		InsecureSkipVerify: true, //nolint:gosec // replaced by certificate pinning below
 		VerifyConnection: func(cs tls.ConnectionState) error {
+			// Typed like a failed chain check, so callers can name the cause.
+			mismatch := &tls.CertificateVerificationError{UnverifiedCertificates: cs.PeerCertificates, Err: errFingerprint}
 			if len(cs.PeerCertificates) == 0 {
-				return errFingerprint
+				return mismatch
 			}
 			sum := sha256.Sum256(cs.PeerCertificates[0].Raw)
 			if subtle.ConstantTimeCompare(sum[:], pin) != 1 {
-				return errFingerprint
+				return mismatch
 			}
 			return nil
 		},
@@ -304,10 +306,6 @@ func IntegrationDialTLS(ctx context.Context, address, fingerprint string) (net.C
 	conn := tls.Client(raw, cfg)
 	if err := conn.HandshakeContext(ctx); err != nil {
 		_ = raw.Close()
-		if errors.Is(err, errFingerprint) {
-			// Told apart from other failures like any rejected certificate.
-			err = &tls.CertificateVerificationError{Err: err}
-		}
 		return nil, err
 	}
 	return conn, nil

@@ -49,7 +49,7 @@ func ShowcaseLayout(weatherConfig string) []SampleTab {
 		tab("Server", []lead{{"speedtest", 8}, {"backup-status", 4}},
 			[]string{"system", "docker", "diskhealth"},
 			"services", "status-overview", "adguard", "proxmox", "wireguard", "releases", "nextcloud", "fritzbox", "fritzbox-calls",
-			"arr", "downloads", "uptimekuma", "reverseproxy", "truenas", "apiwidget", "smarthome", "phonelist", "grafana-panel", "grafana-alerts"),
+			"arr", "downloads", "uptimekuma", "reverseproxy", "truenas", "portainer", "apiwidget", "smarthome", "phonelist", "grafana-panel", "grafana-alerts"),
 	}
 }
 

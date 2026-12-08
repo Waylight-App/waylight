@@ -142,4 +142,10 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_08f7a91881c6888d: 'Der Name muss zwischen 1 und {max} Zeichen lang sein.',
   // The note may be at most {max} characters long.
   srv_a74781cc76f8b386: 'Die Notiz darf höchstens {max} Zeichen lang sein.',
+  // A certificate fingerprint needs an https:// address.
+  srv_ec006828a76da1d6: 'Ein Zertifikats-Fingerabdruck braucht eine https://-Adresse.',
+  // The certificate fingerprint has to be a SHA-256 value of 64 hexadecimal characters.
+  srv_8e9acd088a8a4a71: 'Der Zertifikat-Fingerabdruck muss ein SHA-256-Wert aus 64 Hexadezimalzeichen sein.',
+  // {name} could not be read. Test its connection to see why.
+  srv_0ea1d54b19feca03: '{name} konnte nicht gelesen werden. Teste die Verbindung, um den Grund zu sehen.',
 };

@@ -2,6 +2,7 @@
 
 /** English backend messages by kernel.MessageKey; translations live in i18n/locales/server-de/. */
 export const serverMessages = {
+  srv_ec006828a76da1d6: "A certificate fingerprint needs an https:// address.",
   srv_607f6c84226cd658: "Connections to this address are not allowed.",
   srv_08ee030d3497c389: "Done: {title}",
   srv_22fc413ef29251fa: "Enter a date like 2026-12-24.",
@@ -28,6 +29,7 @@ export const serverMessages = {
   srv_4210fb1d03642aa8: "The address or account changed: enter the password or token again.",
   srv_002f05fb5e25a457: "The background must be an http(s) image address, an uploaded picture or a built-in background.",
   srv_20acfac607ed684f: "The calendar link must start with https://, http:// or webcal://.",
+  srv_8e9acd088a8a4a71: "The certificate fingerprint has to be a SHA-256 value of 64 hexadecimal characters.",
   srv_32f1f2343e831224: "The certificate is not trusted. Use the http:// address in your home network, or give the service a certificate this server trusts.",
   srv_73afeaf5a99f225a: "The certificate of the server is not trusted.",
   srv_7441a46151ee9363: "The connection does not exist.",
@@ -66,6 +68,7 @@ export const serverMessages = {
   srv_8fe21afcca496dfb: "Username and app password are required.",
   srv_eceee41d79cdfdb2: "Wake-on-LAN is disabled in the demo.",
   srv_40623194d868a5f0: "Weekdays are 0 (Sunday) to 6.",
+  srv_0ea1d54b19feca03: "{name} could not be read. Test its connection to see why.",
 } as const;
 
 /** Key of a backend message. */

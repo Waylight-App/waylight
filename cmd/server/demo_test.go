@@ -148,6 +148,15 @@ func TestDemoMode(t *testing.T) {
 	if nas.PoolTotal != 2 || nas.Troubled != 1 || nas.AlertTotal != 2 {
 		t.Errorf("truenas: %+v", nas)
 	}
+	var containers struct {
+		Environments []struct {
+			State string `json:"state"`
+		} `json:"environments"`
+	}
+	c.json(http.MethodGet, "/api/portainer/overview", nil, http.StatusOK, &containers)
+	if len(containers.Environments) != 3 || containers.Environments[0].State != "down" {
+		t.Errorf("portainer: %+v", containers)
+	}
 	// Visitors still cannot store credentials of their own.
 	c.do(http.MethodPut, "/api/immich/settings", obj{"url": demo.ImmichURL, "apiKey": "visitor-key"}, http.StatusForbidden)
 

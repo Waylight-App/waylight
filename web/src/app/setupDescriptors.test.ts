@@ -6,6 +6,7 @@ import { downloadsSetup } from '../features/downloads/ui/downloadsSetup';
 import { uptimeKumaSetup } from '../features/uptimekuma/ui/uptimeKumaSetup';
 import { reverseProxySetup } from '../features/reverseproxy/ui/reverseProxySetup';
 import { trueNasSetup } from '../features/truenas/ui/trueNasSetup';
+import { portainerSetup } from '../features/portainer/ui/portainerSetup';
 import { fritzboxSetup } from '../features/fritzbox/ui/fritzboxSetup';
 import { fuelSetup } from '../features/fuel/ui/fuelSetup';
 import { grafanaSetup } from '../features/grafana/ui/grafanaSetup';
@@ -30,6 +31,7 @@ const descriptors: Record<string, SetupDescriptor> = {
   'uptime kuma': uptimeKumaSetup(stub),
   'reverse proxy': reverseProxySetup(stub),
   truenas: trueNasSetup(stub),
+  portainer: portainerSetup(stub),
   fritzbox: fritzboxSetup(stub, false),
   'fritzbox calls': fritzboxSetup(stub, true),
   fuel: fuelSetup(stub, () => Promise.resolve([])),

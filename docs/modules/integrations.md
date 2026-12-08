@@ -42,6 +42,7 @@ connection is read when a widget asks, at most as often as the job runs
 | qBittorrent / SABnzbd | `GET /api/downloads/queue` (`connection` repeated; merges the usable connections, or every download client connection when none is usable) |
 | Uptime Kuma | `GET /api/uptimekuma/monitors` (`connection` repeated; merges the usable connections, or every Uptime Kuma connection when none is usable) |
 | Traefik / Nginx Proxy Manager | `GET /api/reverseproxy/overview` (`connection` repeated; merges the usable connections, or every reverse proxy connection when none is usable) |
+| Portainer | `GET /api/portainer/overview` (`connection` repeated; merges the usable connections, or every Portainer connection when none is usable) |
 | TrueNAS | `GET /api/truenas/overview` (`connection` repeated; merges the usable connections, or every TrueNAS connection when none is usable) |
 | Grafana | `GET /api/grafana/alerts`, `GET /api/grafana/dashboards`, `GET /api/grafana/dashboards/{uid}/panels`, `GET /api/grafana/render/{uid}/{panel}`, `GET /api/grafana/data/{uid}/{panel}` |
 
@@ -87,6 +88,7 @@ credential fields they need. `GET /api/integrations/services` lists them:
 | `pihole` | Pi-hole | *`username`*, **`password`** |
 | `traefik` | Traefik | *`username`*, ***`password`*** |
 | `nginxproxymanager` | Nginx Proxy Manager | `username` (email), **`password`** |
+| `portainer` | Portainer | **`token`**, *`fingerprint`* |
 | `truenas` | TrueNAS | `username`, **`apiKey`**, *`fingerprint`* |
 | `qbittorrent` | qBittorrent | `username`, **`password`** |
 | `sabnzbd` | SABnzbd | **`apiKey`** |

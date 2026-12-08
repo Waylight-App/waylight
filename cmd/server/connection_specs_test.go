@@ -44,7 +44,7 @@ func TestConnectionSpecs(t *testing.T) {
 	}
 	slices.Sort(got)
 	want := []string{"adguard", "fritzbox", "grafana", "homeassistant", "immich", "jellyfin", "nextcloud", "nginxproxymanager", "pihole",
-		"plex", "prowlarr", "proxmox", "qbittorrent", "radarr", "sabnzbd", "sonarr", "speedtest", "tankerkoenig", "traefik", "truenas", "uptimekuma"}
+		"plex", "portainer", "prowlarr", "proxmox", "qbittorrent", "radarr", "sabnzbd", "sonarr", "speedtest", "tankerkoenig", "traefik", "truenas", "uptimekuma"}
 	if !slices.Equal(got, want) {
 		t.Errorf("services:\n got  %v\n want %v", got, want)
 	}

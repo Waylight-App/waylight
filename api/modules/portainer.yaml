@@ -1,0 +1,35 @@
+tags:
+  - name: portainer
+
+paths:
+  /api/portainer/overview:
+    get:
+      tags: [portainer]
+      summary: Environments of Portainer and their containers (cached for 30 seconds)
+      parameters:
+        - { name: connection, in: query, required: false, style: form, explode: true, schema: { type: array, maxItems: 100, items: { type: string } }, description: "Named Portainer connections the widget chose (integrations), repeated; unusable ones are skipped, and without a usable one every Portainer connection is merged. At most 10 are read." }
+      responses:
+        "200":
+          description: OK; connections that could not be read are marked as failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sources: { type: array, items: { type: object, properties: { name: { type: string }, failed: { type: boolean } } } }
+                  environments:
+                    type: array
+                    description: "At most 20 per connection; unreachable ones first, then unreadable ones, then those with problems"
+                    items:
+                      type: object
+                      properties:
+                        source: { type: string }
+                        name: { type: string }
+                        state: { type: string, enum: [down, unreadable, ok, unsupported] }
+                        countsOnly: { type: boolean, description: "Edge environment: counts of the last snapshot, no container list" }
+                        running: { type: integer }
+                        stopped: { type: integer, description: Containers that do not run }
+                        unhealthy: { type: integer }
+                        containers: { type: array, maxItems: 50, description: Troubled ones first, items: { type: object, properties: { name: { type: string }, state: { type: string, description: "Docker state, such as running or exited" }, status: { type: string, description: In the words of Docker }, health: { type: string, enum: [none, healthy, unhealthy, starting] }, needsAttention: { type: boolean } } } }
+                  omittedEnvironments: { type: integer, description: Environments beyond those listed }
+        "404": { description: No connection set up, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorBody" } } } }
