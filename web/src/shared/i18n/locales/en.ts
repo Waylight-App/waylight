@@ -584,6 +584,7 @@ export const en = {
   'services.defaults_to_the_url': 'defaults to the address',
   'services.no_services_yet_add_them_under': 'No services yet. Add them under Settings → Services.',
   'services.latency_caption': 'Response time, 24 h',
+  'services.latency_window': '24 h',
   'services.latency_ms': '{value} ms',
   'services.latency_down': 'Down',
   'services.latency_summary':
