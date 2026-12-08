@@ -80,8 +80,9 @@
 
 <div class="grid" role="grid" aria-label={label} bind:this={grid}>
   <div class="row" role="row">
-    {#each weekdays as w (w.long)}<span class="wd" role="columnheader" aria-label={w.long}>{w.short}</span
-      >{/each}
+    {#each weekdays as w (w.long)}<span class="wd" role="columnheader" aria-label={w.long}>
+        {w.short}
+      </span>{/each}
   </div>
   {#each rows as row (row[0]?.key)}
     <div class="row" role="row">
@@ -105,9 +106,9 @@
           <span class="num" aria-hidden="true">{c.date.getDate()}</span>
           {#if titles}
             <span class="titles" aria-hidden="true">
-              {#each events.slice(0, 3) as e, i (i)}<span class="title" style:--event-color={e.color || null}
-                  >{e.summary}</span
-                >{/each}
+              {#each events.slice(0, 3) as e, i (i)}<span class="title" style:--event-color={e.color || null}>
+                  {e.summary}
+                </span>{/each}
             </span>
           {/if}
           <span class="dots" class:with-titles={titles} aria-hidden="true">

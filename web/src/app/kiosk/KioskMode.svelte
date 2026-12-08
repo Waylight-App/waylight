@@ -102,9 +102,10 @@
 </script>
 
 {#if !fullscreen && typeof document !== 'undefined' && document.fullscreenEnabled}
-  <button class="btn fullscreen" type="button" onclick={enterFullscreen}
-    ><Icon name="expand" size={16} /> {t('kiosk.fullscreen')}</button
-  >
+  <button class="btn fullscreen" type="button" onclick={enterFullscreen}>
+    <Icon name="expand" size={16} />
+    {t('kiosk.fullscreen')}
+  </button>
 {/if}
 {#if night}<div class="night" aria-hidden="true"></div>{/if}
 

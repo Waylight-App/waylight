@@ -56,42 +56,43 @@
 <ul class="list">
   {#each windows as w (w.id)}
     <li>
-      <span
-        ><strong>{w.scope.join(', ')}</strong> · {time(w.start)} – {time(w.end)}{#if w.note}
-          · {w.note}{/if}</span
-      >
-      <button class="btn" type="button" onclick={() => end(w.id)}>{t('notifications.end_maintenance')}</button
-      >
+      <span>
+        <strong>{w.scope.join(', ')}</strong> · {time(w.start)} – {time(w.end)}{#if w.note}
+          · {w.note}{/if}
+      </span>
+      <button class="btn" type="button" onclick={() => end(w.id)}>
+        {t('notifications.end_maintenance')}
+      </button>
     </li>
   {:else}
     <li class="muted">{t('notifications.no_maintenance')}</li>
   {/each}
 </ul>
 <form class="start" onsubmit={start}>
-  <label class="field"
-    ><span>{t('notifications.maintenance_scope')}</span><input
+  <label class="field">
+    <span>{t('notifications.maintenance_scope')}</span><input
       class="input"
       bind:value={scope}
       placeholder="service:NAS, container:nextcloud"
       required
-    /></label
-  >
-  <label class="field"
-    ><span>{t('notifications.maintenance_minutes')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('notifications.maintenance_minutes')}</span><input
       class="input"
       type="number"
       min="1"
       max="10080"
       bind:value={minutes}
-    /></label
-  >
-  <label class="field"
-    ><span>{t('notifications.maintenance_note')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('notifications.maintenance_note')}</span><input
       class="input"
       bind:value={note}
       maxlength="200"
-    /></label
-  >
+    />
+  </label>
   <button class="btn btn-primary" type="submit">{t('notifications.start_maintenance')}</button>
 </form>
 

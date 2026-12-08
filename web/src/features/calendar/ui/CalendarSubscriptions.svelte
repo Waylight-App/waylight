@@ -91,69 +91,73 @@
   {#each list as s (s.id)}
     <li>
       <span class="swatch" style:background={s.color} aria-hidden="true"></span>
-      <span class="name"
-        >{s.name} <small class="muted">{s.urlHint} · {refreshLabel(s.refreshMinutes)}</small><SharedMark
+      <span class="name">
+        {s.name} <small class="muted">{s.urlHint} · {refreshLabel(s.refreshMinutes)}</small><SharedMark
           visibility={s.visibility}
           {groups}
-        /></span
-      >
+        />
+      </span>
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('calendar.edit_subscription', { name: s.name })}
-        onclick={() => edit(s)}>✎</button
+        onclick={() => edit(s)}
       >
+        ✎
+      </button>
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('calendar.delete_subscription', { name: s.name })}
-        onclick={() => remove(s)}>✕</button
+        onclick={() => remove(s)}
       >
+        ✕
+      </button>
     </li>
   {/each}
 </ul>
 <form onsubmit={submit}>
   <div class="row">
-    <label class="field"
-      ><span>{t('calendar.subscription_name')}</span><input
+    <label class="field">
+      <span>{t('calendar.subscription_name')}</span><input
         class="input"
         bind:value={form.name}
         maxlength="60"
         required
-      /></label
-    >
-    <label class="field"
-      ><span>{t('calendar.subscription_color')}</span><input
+      />
+    </label>
+    <label class="field">
+      <span>{t('calendar.subscription_color')}</span><input
         class="input"
         type="color"
         bind:value={form.color}
-      /></label
-    >
+      />
+    </label>
   </div>
-  <label class="field"
-    ><span
-      >{editing
+  <label class="field">
+    <span>
+      {editing
         ? t('calendar.subscription_url_keep', { hint: editing.urlHint })
-        : t('calendar.subscription_url')}</span
-    ><input
+        : t('calendar.subscription_url')}
+    </span><input
       class="input"
       bind:value={form.url}
       required={!editing}
       autocomplete="off"
       placeholder="webcal://example.com/calendar.ics"
-    /></label
-  >
-  <label class="field"
-    ><span>{t('calendar.subscription_refresh')}</span><select class="input" bind:value={form.refreshMinutes}>
+    />
+  </label>
+  <label class="field">
+    <span>{t('calendar.subscription_refresh')}</span><select class="input" bind:value={form.refreshMinutes}>
       {#each refreshChoices as m (m)}<option value={m}>{refreshLabel(m)}</option>{/each}
-    </select></label
-  >
+    </select>
+  </label>
   <VisibilitySelect value={form.visibility} {groups} onchange={(v) => (form.visibility = v)} />
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <p>
-    <button class="btn btn-primary" type="submit" disabled={busy}
-      >{editing ? t('common.save') : t('calendar.add_subscription')}</button
-    >
+    <button class="btn btn-primary" type="submit" disabled={busy}>
+      {editing ? t('common.save') : t('calendar.add_subscription')}
+    </button>
     {#if editing}<button class="btn" type="button" onclick={reset}>{t('common.cancel')}</button>{/if}
   </p>
 </form>

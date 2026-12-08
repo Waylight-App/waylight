@@ -8,9 +8,9 @@
   {#key undoQueue.current.key}
     <div class="toast" data-testid="undo-toast">
       <span>{undoQueue.current.text}</span>
-      <button class="btn" type="button" aria-keyshortcuts="Control+Z" onclick={() => undoQueue.undo()}
-        >{t('dashboard.undo')}</button
-      >
+      <button class="btn" type="button" aria-keyshortcuts="Control+Z" onclick={() => undoQueue.undo()}>
+        {t('dashboard.undo')}
+      </button>
     </div>
   {/key}
 {/if}

@@ -76,8 +76,9 @@
         class="disk status-{d.status}"
         title={d.capacityBytes ? formatBytes(d.capacityBytes) : undefined}
       >
-        {#snippet lead()}<span class="lead"><StatusDot level={levels[d.status] ?? 'stopped'} /></span
-          >{/snippet}
+        {#snippet lead()}<span class="lead">
+            <StatusDot level={levels[d.status] ?? 'stopped'} />
+          </span>{/snippet}
         {d.model || d.device}
         {#snippet sub()}
           <span class="num">{facts(d)}</span>
@@ -87,8 +88,9 @@
             </ul>
           {/if}
         {/snippet}
-        {#snippet value()}<span class="state status-{d.status}">{t(`diskhealth.status.${d.status}`)}</span
-          >{/snippet}
+        {#snippet value()}<span class="state status-{d.status}">
+            {t(`diskhealth.status.${d.status}`)}
+          </span>{/snippet}
       </ListRow>
     {:else}
       <li class="muted">{t('diskhealth.no_disks')}</li>

@@ -105,8 +105,10 @@
       type="button"
       title={t('calendar.new_event')}
       aria-label={t('calendar.new_event')}
-      onclick={() => (adding = new Date())}>+</button
-    >{/if}
+      onclick={() => (adding = new Date())}
+    >
+      +
+    </button>{/if}
   {#if cfg.view === 'month'}
     <MonthView {calendar} weekStart={cfg.weekStart} {reload} onunconfigured={() => (unconfigured = true)} />
   {:else}
@@ -120,14 +122,15 @@
             urgent={isToday(day.date)}
             title={[e.location, e.calendar].filter(Boolean).join(' · ')}
           >
-            {#snippet lead()}<span class="time">{e.allDay ? t('calendar.all_day_short') : time(e.start)}</span
-              >{/snippet}
-            <span class="summary" class:colored={e.color !== ''} style:--event-color={e.color || null}
-              >{e.summary}</span
-            >
-            {#snippet value()}<span title={day.date.toLocaleDateString(intlLocale(), { dateStyle: 'full' })}
-                >{dayLabel(day.date)}</span
-              >{/snippet}
+            {#snippet lead()}<span class="time">
+                {e.allDay ? t('calendar.all_day_short') : time(e.start)}
+              </span>{/snippet}
+            <span class="summary" class:colored={e.color !== ''} style:--event-color={e.color || null}>
+              {e.summary}
+            </span>
+            {#snippet value()}<span title={day.date.toLocaleDateString(intlLocale(), { dateStyle: 'full' })}>
+                {dayLabel(day.date)}
+              </span>{/snippet}
           </ListRow>
         {/each}
       {:else}

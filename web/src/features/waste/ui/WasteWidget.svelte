@@ -52,9 +52,9 @@
 {#if unconfigured}
   <EmptyState text={t('waste.add_the_ics_link_of_your')}>
     {#if allowed}
-      <button class="btn btn-primary" type="button" onclick={() => (setupOpen = true)}
-        >{t('common.set_up')}</button
-      >
+      <button class="btn btn-primary" type="button" onclick={() => (setupOpen = true)}>
+        {t('common.set_up')}
+      </button>
     {/if}
   </EmptyState>
   {#if setupOpen}
@@ -77,9 +77,9 @@
   <ul class="types">
     {#each overview.types as t (t.label)}
       <ListRow nowrap class="type {isDueSoon(t, now) ? 'soon' : ''}" style="--type-color: {t.color}">
-        {#snippet lead()}<span class="icon" aria-hidden="true"
-            >{#if t.icon}{t.icon}{:else}<Icon name="trash" size={16} />{/if}</span
-          >{/snippet}
+        {#snippet lead()}<span class="icon" aria-hidden="true">
+            {#if t.icon}{t.icon}{:else}<Icon name="trash" size={16} />{/if}
+          </span>{/snippet}
         {t.label}
         {#snippet value()}
           <span class="when">

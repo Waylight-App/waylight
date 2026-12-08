@@ -18,10 +18,10 @@
     onsave({ zone });
   }}
 >
-  <label class="field"
-    ><span>{t('electricity.zone')}</span><select class="input" bind:value={zone}>
+  <label class="field">
+    <span>{t('electricity.zone')}</span><select class="input" bind:value={zone}>
       {#each ZONES as z (z)}<option value={z}>{zoneName(z)} ({z})</option>{/each}
-    </select></label
-  >
+    </select>
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

@@ -82,8 +82,9 @@
         class="btn"
         type="button"
         onclick={async () => (copied = await copyToClipboard(link?.url ?? ''))}
-        >{copied ? t('auth.kiosk_copied') : t('auth.kiosk_copy')}</button
       >
+        {copied ? t('auth.kiosk_copied') : t('auth.kiosk_copy')}
+      </button>
       <button class="btn" type="button" onclick={() => (link = null)}>{t('auth.kiosk_done')}</button>
     </p>
   </div>
@@ -94,16 +95,16 @@
     <li>
       <strong>{k.name}</strong>
       {#if k.disabled}<span class="muted">({t('auth.guest_disabled')})</span>{/if}
-      <span class="muted small"
-        >{k.lastUsedAt
+      <span class="muted small">
+        {k.lastUsedAt
           ? t('auth.kiosk_last_used', { time: k.lastUsedAt.toLocaleString(intlLocale()) })
-          : t('auth.kiosk_never_used')}</span
-      >
+          : t('auth.kiosk_never_used')}
+      </span>
       <fieldset>
         <legend class="muted">{t('auth.guest_tabs')}</legend>
         {#each tabs as tab (tab.id)}
-          <label
-            ><input
+          <label>
+            <input
               type="checkbox"
               checked={k.tabs.includes(tab.id)}
               onchange={(e) =>
@@ -114,8 +115,8 @@
                   }),
                 )}
             />
-            {tab.name}</label
-          >
+            {tab.name}
+          </label>
         {/each}
       </fieldset>
       <p class="muted small">
@@ -128,21 +129,24 @@
           class="btn"
           type="button"
           onclick={() => run(async () => show(k.name, await auth.renewKioskLink(k.id)))}
-          >{t('auth.kiosk_new_link')}</button
         >
+          {t('auth.kiosk_new_link')}
+        </button>
         <button
           class="btn"
           type="button"
           onclick={() => run(() => auth.updateKiosk(k.id, { ...input(k), disabled: !k.disabled }))}
-          >{k.disabled ? t('auth.guest_enable') : t('auth.guest_disable')}</button
         >
+          {k.disabled ? t('auth.guest_enable') : t('auth.guest_disable')}
+        </button>
         <button
           class="btn"
           type="button"
           onclick={() =>
             confirm(t('auth.kiosk_delete_confirm', { name: k.name })) && run(() => auth.deleteKiosk(k.id))}
-          >{t('auth.guest_delete')}</button
         >
+          {t('auth.guest_delete')}
+        </button>
       </p>
     </li>
   {:else}
@@ -161,56 +165,48 @@
   }}
 >
   <h3>{t('auth.kiosk_new')}</h3>
-  <label class="field"
-    ><span>{t('auth.kiosk_name')}</span><input
+  <label class="field">
+    <span>{t('auth.kiosk_name')}</span><input
       class="input"
       bind:value={form.name}
       placeholder="flur-tablet"
       required
-    /></label
-  >
+    />
+  </label>
   <fieldset>
     <legend>{t('auth.guest_tabs')}</legend>
     {#each tabs as tab (tab.id)}
-      <label
-        ><input
+      <label>
+        <input
           type="checkbox"
           checked={form.tabs.includes(tab.id)}
           onchange={(e) => (form.tabs = toggled(form.tabs, tab.id, e.currentTarget.checked))}
         />
-        {tab.name}</label
-      >
+        {tab.name}
+      </label>
     {/each}
   </fieldset>
-  <label class="field"
-    ><span>{t('auth.kiosk_rotation')}</span>
+  <label class="field">
+    <span>{t('auth.kiosk_rotation')}</span>
     <select class="input" bind:value={form.rotateSeconds}>
-      {#each ROTATIONS as s (s)}<option value={s}
-          >{s ? t('auth.kiosk_rotates', { n: s }) : t('auth.kiosk_no_rotation')}</option
-        >{/each}
+      {#each ROTATIONS as s (s)}<option value={s}>
+          {s ? t('auth.kiosk_rotates', { n: s }) : t('auth.kiosk_no_rotation')}
+        </option>{/each}
     </select>
   </label>
   <div class="row">
-    <label class="field"
-      ><span>{t('auth.kiosk_night_from')}</span><input
-        class="input"
-        type="time"
-        bind:value={form.nightFrom}
-      /></label
-    >
-    <label class="field"
-      ><span>{t('auth.kiosk_night_to')}</span><input
-        class="input"
-        type="time"
-        bind:value={form.nightTo}
-      /></label
-    >
+    <label class="field">
+      <span>{t('auth.kiosk_night_from')}</span><input class="input" type="time" bind:value={form.nightFrom} />
+    </label>
+    <label class="field">
+      <span>{t('auth.kiosk_night_to')}</span><input class="input" type="time" bind:value={form.nightTo} />
+    </label>
   </div>
   <label><input type="checkbox" bind:checked={form.largeText} /> {t('auth.kiosk_large_text')}</label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={!form.name || form.tabs.length === 0}
-    >{t('auth.kiosk_create')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={!form.name || form.tabs.length === 0}>
+    {t('auth.kiosk_create')}
+  </button>
 </form>
 
 <style>

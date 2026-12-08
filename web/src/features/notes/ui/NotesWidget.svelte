@@ -120,8 +120,10 @@
         class="btn btn-icon"
         type="button"
         aria-label={t('notes.new_note')}
-        onclick={() => (open = 'new')}><Icon name="plus" size={16} /></button
+        onclick={() => (open = 'new')}
       >
+        <Icon name="plus" size={16} />
+      </button>
     {/if}
   </div>
 {/if}
@@ -131,9 +133,9 @@
     {#each hits as h (h.id)}
       <ListRow>
         <button type="button" class="open" onclick={() => openHit(h.id)}>
-          <strong
-            >{#each h.title as s, i (i)}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}</strong
-          >
+          <strong>
+            {#each h.title as s, i (i)}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}
+          </strong>
         </button>
         {#snippet sub()}
           {#each h.snippet as s, i (i)}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}
@@ -156,10 +158,10 @@
     {#each shown as n (n.id)}
       <ListRow>
         <button type="button" class="open" onclick={() => (viewing = n)}>
-          <strong
-            >{#if n.pinned}<Icon name="pin" size={16} />
-            {/if}{n.title}</strong
-          >
+          <strong>
+            {#if n.pinned}<Icon name="pin" size={16} />
+            {/if}{n.title}
+          </strong>
         </button>
         {#snippet sub()}{excerpt(n.body)}{/snippet}
       </ListRow>
@@ -179,12 +181,12 @@
       {/key}
     {/if}
     <p class="actions">
-      <button class="btn" type="button" onclick={() => ((open = v), (viewing = null))}
-        >{t('notes.edit')}</button
-      >
-      <button class="btn" type="button" onclick={() => ((history = v), (viewing = null))}
-        >{t('notes.history')}</button
-      >
+      <button class="btn" type="button" onclick={() => ((open = v), (viewing = null))}>
+        {t('notes.edit')}
+      </button>
+      <button class="btn" type="button" onclick={() => ((history = v), (viewing = null))}>
+        {t('notes.history')}
+      </button>
     </p>
   </Modal>
 {/if}

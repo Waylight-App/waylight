@@ -91,26 +91,26 @@
     <ul class="links">
       {#each links as l (l.subject)}
         <li>
-          <span
-            >{l.email || provider}
-            <span class="muted small"
-              >{t('auth.linked_since', { date: l.linkedAt.toLocaleDateString(intlLocale()) })}</span
-            ></span
-          >
+          <span>
+            {l.email || provider}
+            <span class="muted small">
+              {t('auth.linked_since', { date: l.linkedAt.toLocaleDateString(intlLocale()) })}
+            </span>
+          </span>
           {#if l.onlySignIn}
             <span class="muted small">{t('auth.linked_only_sign_in')}</span>
           {:else}
-            <button class="btn" type="button" onclick={() => disconnect(l)}
-              >{t('auth.linked_disconnect')}</button
-            >
+            <button class="btn" type="button" onclick={() => disconnect(l)}>
+              {t('auth.linked_disconnect')}
+            </button>
           {/if}
         </li>
       {/each}
     </ul>
   {:else}
-    <button class="btn" type="button" disabled={busy} onclick={connect}
-      >{t('auth.linked_connect', { name: provider })}</button
-    >
+    <button class="btn" type="button" disabled={busy} onclick={connect}>
+      {t('auth.linked_connect', { name: provider })}
+    </button>
   {/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 {/if}

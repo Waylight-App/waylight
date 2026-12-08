@@ -83,9 +83,9 @@
       <Sparkline values={history.map((p) => p.disk)} max={100} label={t('system.disk_usage_over_24_hours')} />
     {/if}
     <p class="facts muted">
-      <span title={t('system.load_average_1_5_15_min')}
-        >{t('system.load', { value: snap.load.map((l) => l.toFixed(2)).join(' · ') })}</span
-      >
+      <span title={t('system.load_average_1_5_15_min')}>
+        {t('system.load', { value: snap.load.map((l) => l.toFixed(2)).join(' · ') })}
+      </span>
       {#if snap.temperature > 0}<span>{snap.temperature.toFixed(0)} °C</span>{/if}
     </p>
   </div>

@@ -56,9 +56,9 @@
     <p id="tab-rule-offer">{t('dashboard.offer_question', { name: tab.name })}</p>
     <div class="actions">
       {#each rulePresets(clientNetwork) as preset (preset)}
-        <button class="btn" type="button" disabled={busy} onclick={() => choose(preset)}
-          >{t(labels[preset], { network: clientNetwork })}</button
-        >
+        <button class="btn" type="button" disabled={busy} onclick={() => choose(preset)}>
+          {t(labels[preset], { network: clientNetwork })}
+        </button>
       {/each}
       <button class="btn" type="button" onclick={onclose}>{t('dashboard.offer_no')}</button>
     </div>

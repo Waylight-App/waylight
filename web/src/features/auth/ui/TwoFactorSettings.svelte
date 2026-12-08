@@ -56,12 +56,12 @@
     {#each recoveryCodes as c (c)}<li>{c}</li>{/each}
   </ul>
   <p>
-    <button class="btn" type="button" onclick={() => recoveryCodes && download(recoveryCodes)}
-      >{t('auth.download_codes')}</button
-    >
-    <button class="btn btn-primary" type="button" onclick={() => (recoveryCodes = null)}
-      >{t('auth.i_saved_them')}</button
-    >
+    <button class="btn" type="button" onclick={() => recoveryCodes && download(recoveryCodes)}>
+      {t('auth.download_codes')}
+    </button>
+    <button class="btn btn-primary" type="button" onclick={() => (recoveryCodes = null)}>
+      {t('auth.i_saved_them')}
+    </button>
   </p>
 {:else if status?.enabled}
   <p>
@@ -141,8 +141,10 @@
     onclick={() =>
       run(async () => {
         enrollment = await auth.startTwoFactor();
-      })}>{t('auth.set_up_two_factor_authentication')}</button
+      })}
   >
+    {t('auth.set_up_two_factor_authentication')}
+  </button>
 {/if}
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 

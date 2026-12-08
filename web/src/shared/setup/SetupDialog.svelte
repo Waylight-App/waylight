@@ -68,8 +68,10 @@
         class="btn btn-primary"
         type="submit"
         disabled={busy || !!missing}
-        aria-describedby={missing ? `${uid}-missing` : undefined}>{primary}</button
+        aria-describedby={missing ? `${uid}-missing` : undefined}
       >
+        {primary}
+      </button>
     </div>
   </form>
 </Modal>

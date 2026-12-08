@@ -20,9 +20,9 @@
   <img src={qrDataUrl(url, 4)} alt={t('auth.link_qr')} width="164" height="164" />
   <code>{url}</code>
   <p>
-    <button class="btn" type="button" onclick={async () => (copied = await copyToClipboard(url))}
-      >{copied ? t('auth.kiosk_copied') : t('auth.kiosk_copy')}</button
-    >
+    <button class="btn" type="button" onclick={async () => (copied = await copyToClipboard(url))}>
+      {copied ? t('auth.kiosk_copied') : t('auth.kiosk_copy')}
+    </button>
     <button class="btn" type="button" onclick={ondone}>{t('auth.kiosk_done')}</button>
   </p>
 </div>

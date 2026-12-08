@@ -45,8 +45,10 @@
             type="button"
             class="link"
             title={t('briefing.open_source')}
-            onclick={() => requestWidgetFocus(SOURCE_WIDGETS[s.kind])}>{sectionTitle(s.kind)}</button
+            onclick={() => requestWidgetFocus(SOURCE_WIDGETS[s.kind])}
           >
+            {sectionTitle(s.kind)}
+          </button>
         </h4>
         <ul>
           {#each s.items as item, i (i)}
@@ -54,18 +56,18 @@
             {@const detail = itemDetail(s.kind, item)}
             <ListRow>
               {#snippet lead()}{#if time}<span class="time">{time}</span>{/if}{/snippet}
-              <span class="item"
-                >{#if item.severity !== 'info'}<StatusDot
+              <span class="item">
+                {#if item.severity !== 'info'}<StatusDot
                     level={item.severity === 'critical' ? 'failed' : 'warning'}
                     label={t(
                       item.severity === 'critical'
                         ? 'briefing.severity_critical'
                         : 'briefing.severity_warning',
                     )}
-                  />{/if}<span class:critical={item.severity === 'critical'}
-                  >{s.kind === 'warnings' ? warningLabel(item.text) : item.text}</span
-                ></span
-              >
+                  />{/if}<span class:critical={item.severity === 'critical'}>
+                  {s.kind === 'warnings' ? warningLabel(item.text) : item.text}
+                </span>
+              </span>
               {#snippet value()}{#if detail}{detail}{/if}{/snippet}
             </ListRow>
           {/each}

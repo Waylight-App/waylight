@@ -48,31 +48,33 @@
 <ul class="list">
   {#each sources as s (s.id)}
     <li>
-      <span class="name"
-        >{s.name}
-        <span class="muted"
-          >{s.kind === 'check' ? t('backupmonitor.kind_check') : t('backupmonitor.kind_backup')} ·
+      <span class="name">
+        {s.name}
+        <span class="muted">
+          {s.kind === 'check' ? t('backupmonitor.kind_check') : t('backupmonitor.kind_backup')} ·
           {s.cron ? s.cron : t('backupmonitor.every_h', { hours: s.maxAgeHours })}{#if s.graceMinutes}
             · {t('backupmonitor.grace_short', { minutes: s.graceMinutes })}{/if}
-          · {t(`backupmonitor.state.${s.state}`)}</span
-        ></span
-      >
+          · {t(`backupmonitor.state.${s.state}`)}
+        </span>
+      </span>
       <button
         class="btn btn-icon"
         type="button"
         onclick={() =>
           confirm(t('backupmonitor.confirm_rotate', { name: s.name })) &&
           run(async () => (created = await backupMonitor.rotateToken(s.id)))}
-        >{t('backupmonitor.new_url')}</button
       >
+        {t('backupmonitor.new_url')}
+      </button>
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('backupmonitor.delete', { name: s.name })}
         onclick={() =>
           confirm(t('common.confirm_delete', { name: s.name })) && run(() => backupMonitor.delete(s.id))}
-        >✕</button
       >
+        ✕
+      </button>
     </li>
   {/each}
 </ul>
@@ -111,27 +113,27 @@
       required
     />
   {:else}
-    <label class="hours"
-      ><input
+    <label class="hours">
+      <input
         class="input"
         type="number"
         min="1"
         max="1440"
         bind:value={schedule.maxAgeHours}
         aria-label={t('backupmonitor.maximum_age_in_hours')}
-      /> h</label
-    >
+      /> h
+    </label>
   {/if}
-  <label class="hours"
-    >+<input
+  <label class="hours">
+    +<input
       class="input"
       type="number"
       min="0"
       max="10080"
       bind:value={schedule.graceMinutes}
       aria-label={t('backupmonitor.grace_minutes')}
-    /> min</label
-  >
+    /> min
+  </label>
   <button class="btn" type="submit">{t('backupmonitor.add')}</button>
 </form>
 {#if error}<p class="error" role="alert">{error}</p>{/if}

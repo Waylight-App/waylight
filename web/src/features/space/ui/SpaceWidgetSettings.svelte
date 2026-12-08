@@ -18,22 +18,22 @@
     onsave({ ...form });
   }}
 >
-  <label class="field"
-    ><span>{t('space.show')}</span><select class="input" bind:value={form.show}>
+  <label class="field">
+    <span>{t('space.show')}</span><select class="input" bind:value={form.show}>
       <option value="both">{t('space.show_both')}</option>
       <option value="launches">{t('space.show_launches')}</option>
       <option value="picture">{t('space.show_picture')}</option>
-    </select></label
-  >
+    </select>
+  </label>
   {#if form.show !== 'picture'}
-    <label class="field"
-      ><span>{t('space.count', { n: form.count })}</span><input
+    <label class="field">
+      <span>{t('space.count', { n: form.count })}</span><input
         type="range"
         min="1"
         max="10"
         bind:value={form.count}
-      /></label
-    >
+      />
+    </label>
   {/if}
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

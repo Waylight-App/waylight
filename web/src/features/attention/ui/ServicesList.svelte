@@ -91,15 +91,17 @@
             class:btn-primary={c.state === 'failing'}
             type="button"
             aria-label="{label(c)}: {nameOf(c.integration)}"
-            onclick={() => onopen(section)}>{label(c)}</button
+            onclick={() => onopen(section)}
           >
+            {label(c)}
+          </button>
         {/if}
       </li>
     {/each}
   </ul>
-  <button class="btn" type="button" disabled={checking} onclick={checkAll}
-    >{checking ? t('attention.loading') : t('services.check_all')}</button
-  >
+  <button class="btn" type="button" disabled={checking} onclick={checkAll}>
+    {checking ? t('attention.loading') : t('services.check_all')}
+  </button>
 {/if}
 
 <style>

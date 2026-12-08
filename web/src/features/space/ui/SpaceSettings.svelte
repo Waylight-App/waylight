@@ -41,15 +41,15 @@
   <label class="check"><input type="checkbox" bind:checked={launches} /> {t('space.launches_on')}</label>
   <label class="check"><input type="checkbox" bind:checked={picture} /> {t('space.picture_on')}</label>
   {#if picture}
-    <label class="field"
-      ><span>{t('space.nasa_key')}</span><input
+    <label class="field">
+      <span>{t('space.nasa_key')}</span><input
         class="input"
         type="password"
         autocomplete="off"
         bind:value={key}
         placeholder={hasKey ? t('space.nasa_key_stored') : 'DEMO_KEY'}
-      /></label
-    >
+      />
+    </label>
     <p class="muted small">{t('space.nasa_key_hint')}</p>
   {/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}

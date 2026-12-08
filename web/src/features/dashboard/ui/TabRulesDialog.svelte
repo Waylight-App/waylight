@@ -68,23 +68,23 @@
           <span>{t('dashboard.rule_days')}</span>
           <div class="days">
             {#each weekdays as day (day)}
-              <label
-                ><input
+              <label>
+                <input
                   type="checkbox"
                   checked={d.days.includes(day)}
                   onchange={(e) => toggleDay(d, day, e.currentTarget.checked)}
                 />
-                {dayName(day)}</label
-              >
+                {dayName(day)}
+              </label>
             {/each}
           </div>
         </div>
         <div class="field">
           <span>{t('dashboard.rule_time')}</span>
           <div class="times">
-            <label
-              >{t('dashboard.rule_from')} <input class="input time" type="time" bind:value={d.from} /></label
-            >
+            <label>
+              {t('dashboard.rule_from')} <input class="input time" type="time" bind:value={d.from} />
+            </label>
             <label>{t('dashboard.rule_to')} <input class="input time" type="time" bind:value={d.to} /></label>
           </div>
         </div>
@@ -98,18 +98,18 @@
             spellcheck="false"
           />
         </label>
-        <button class="btn" type="button" onclick={() => drafts.splice(i, 1)}
-          >{t('dashboard.remove_rule')}</button
-        >
+        <button class="btn" type="button" onclick={() => drafts.splice(i, 1)}>
+          {t('dashboard.remove_rule')}
+        </button>
       </fieldset>
     {:else}
       <p class="muted">{t('dashboard.no_rules')}</p>
     {/each}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <p class="actions">
-      <button class="btn" type="button" disabled={drafts.length >= MAX_TAB_RULES} onclick={add}
-        >{t('dashboard.add_rule')}</button
-      >
+      <button class="btn" type="button" disabled={drafts.length >= MAX_TAB_RULES} onclick={add}>
+        {t('dashboard.add_rule')}
+      </button>
       <button class="btn btn-primary" type="submit" disabled={busy}>{t('dashboard.save')}</button>
     </p>
   </form>

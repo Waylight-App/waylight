@@ -12,8 +12,8 @@
   let { value, groups, onchange, disabled = false }: Props = $props();
 </script>
 
-<label class="field visibility"
-  ><span>{t('sharing.label')}</span>
+<label class="field visibility">
+  <span>{t('sharing.label')}</span>
   <select class="input" {value} {disabled} onchange={(e) => onchange(e.currentTarget.value)}>
     <option value="private">{t('sharing.private')}</option>
     {#if isUnknownGroup(value, groups)}

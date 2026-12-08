@@ -152,10 +152,10 @@
     <span>{t('weather.forecast_days', { days: days })}</span>
     <input type="range" min="0" max="5" bind:value={days} />
   </label>
-  <label
-    ><input type="checkbox" bind:checked={showWarnings} />
-    {t('weather.show_official_weather_warnings_dwd_germa')}</label
-  >
+  <label>
+    <input type="checkbox" bind:checked={showWarnings} />
+    {t('weather.show_official_weather_warnings_dwd_germa')}
+  </label>
 {/if}
 {#if mode === 'tonight'}
   <label><input type="checkbox" bind:checked={showAgenda} /> {t('weather.tonight_show_agenda')}</label>
@@ -166,33 +166,33 @@
     <fieldset class="health">
       <legend>{t('weather.pollen_uv_dwd')}</legend>
       {#if optionsError}<p class="error">{optionsError}</p>{/if}
-      <label class="field"
-        ><span>{t('weather.pollen_region')}</span><select class="input" bind:value={pollenRegion}>
+      <label class="field">
+        <span>{t('weather.pollen_region')}</span><select class="input" bind:value={pollenRegion}>
           <option value={0}>{t('weather.none')}</option>
           {#each options?.regions ?? [] as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
-        </select></label
-      >
+        </select>
+      </label>
       {#if pollenRegion > 0}
         <div class="types" role="group" aria-label={t('weather.pollen_types')}>
           <span class="muted small">{t('weather.pollen_types_hint')}</span>
           {#each POLLEN_TYPES as p (p)}
-            <label
-              ><input
+            <label>
+              <input
                 type="checkbox"
                 checked={pollenTypes.includes(p)}
                 onchange={(e) => togglePollen(p, e.currentTarget.checked)}
               />
-              {t(`weather.pollen_${p}`)}</label
-            >
+              {t(`weather.pollen_${p}`)}
+            </label>
           {/each}
         </div>
       {/if}
-      <label class="field"
-        ><span>{t('weather.uv_city')}</span><select class="input" bind:value={uvCity}>
+      <label class="field">
+        <span>{t('weather.uv_city')}</span><select class="input" bind:value={uvCity}>
           <option value="">{t('weather.none')}</option>
           {#each options?.cities ?? [] as c (c)}<option value={c}>{c}</option>{/each}
-        </select></label
-      >
+        </select>
+      </label>
     </fieldset>
   {/if}
 {/if}

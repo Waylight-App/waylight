@@ -60,14 +60,16 @@
   {#if allowed}
     {@render children?.()}
     {#each saved as c (c.id)}
-      <button class="btn btn-primary" type="button" onclick={() => void connections?.choose(c.id)}
-        >{t('setup.use_connection', { name: c.name })}</button
-      >
+      <button class="btn btn-primary" type="button" onclick={() => void connections?.choose(c.id)}>
+        {t('setup.use_connection', { name: c.name })}
+      </button>
     {/each}
     <button
       class={saved.length || children ? 'btn' : 'btn btn-primary'}
       type="button"
-      onclick={() => (open = true)}>{label ?? t('setup.connect')}</button
+      onclick={() => (open = true)}
     >
+      {label ?? t('setup.connect')}
+    </button>
   {/if}
 </EmptyState>

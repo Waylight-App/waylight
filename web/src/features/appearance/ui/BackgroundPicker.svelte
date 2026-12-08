@@ -129,38 +129,34 @@
     {#if tab}
       <fieldset class="scope">
         <legend class="sr-only">{t('appearance.background_scope')}</legend>
-        <label
-          ><input
+        <label>
+          <input
             type="radio"
             name="bg-scope"
             checked={scope === 'global'}
             onchange={() => switchScope('global')}
           />
-          {t('appearance.background_scope_global')}</label
-        >
-        <label
-          ><input
-            type="radio"
-            name="bg-scope"
-            checked={scope === 'tab'}
-            onchange={() => switchScope('tab')}
-          />
-          {t('appearance.background_scope_tab', { name: tab.name })}</label
-        >
+          {t('appearance.background_scope_global')}
+        </label>
+        <label>
+          <input type="radio" name="bg-scope" checked={scope === 'tab'} onchange={() => switchScope('tab')} />
+          {t('appearance.background_scope_tab', { name: tab.name })}
+        </label>
       </fieldset>
     {/if}
 
     <div class="preview" style:background-image={preview ?? 'none'} aria-live="polite">
-      {#if !preview}<span
-          >{scope === 'tab' ? t('appearance.background_none_tab') : t('appearance.background_default')}</span
-        >{/if}
+      {#if !preview}<span>
+          {scope === 'tab' ? t('appearance.background_none_tab') : t('appearance.background_default')}
+        </span>{/if}
     </div>
     {#if overridden}
       <p class="notice" role="note">
         {t('appearance.background_overridden', { name: tab?.name ?? '' })}
-        <label class="check"
-          ><input type="checkbox" bind:checked={clearTab} /> {t('appearance.background_clear_tab')}</label
-        >
+        <label class="check">
+          <input type="checkbox" bind:checked={clearTab} />
+          {t('appearance.background_clear_tab')}
+        </label>
       </p>
     {/if}
 
@@ -198,8 +194,10 @@
             type="button"
             class="btn btn-icon remove"
             aria-label={t('appearance.background_delete')}
-            onclick={() => remove(b.id, b.url)}>✕</button
+            onclick={() => remove(b.id, b.url)}
           >
+            ✕
+          </button>
         </li>
       {/each}
       <li>
@@ -220,16 +218,16 @@
     <h3>{t('appearance.background_url')}</h3>
     <div class="url">
       <input class="input" type="url" bind:value={url} placeholder="https://…" maxlength="2048" />
-      <button class="btn" type="button" onclick={useUrl} disabled={!url.trim()}
-        >{t('appearance.background_use_url')}</button
-      >
+      <button class="btn" type="button" onclick={useUrl} disabled={!url.trim()}>
+        {t('appearance.background_use_url')}
+      </button>
     </div>
 
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="actions">
-      <button class="btn" type="button" onclick={() => (value = '')} disabled={value === ''}
-        >{scope === 'tab' ? t('appearance.background_reset_tab') : t('appearance.background_reset')}</button
-      >
+      <button class="btn" type="button" onclick={() => (value = '')} disabled={value === ''}>
+        {scope === 'tab' ? t('appearance.background_reset_tab') : t('appearance.background_reset')}
+      </button>
       <button class="btn btn-primary" type="button" onclick={save} disabled={busy}>{t('common.save')}</button>
     </div>
   </div>

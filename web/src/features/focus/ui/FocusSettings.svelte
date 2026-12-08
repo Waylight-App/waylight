@@ -50,9 +50,10 @@
     <span>{t('focus.long_every')}</span>
     <input class="input" type="number" min="1" max="12" bind:value={form.longEvery} />
   </label>
-  <label
-    ><input type="checkbox" bind:checked={form.notify} onchange={toggleNotify} /> {t('focus.notify')}</label
-  >
+  <label>
+    <input type="checkbox" bind:checked={form.notify} onchange={toggleNotify} />
+    {t('focus.notify')}
+  </label>
   {#if hint}<p class="muted" role="status">{hint}</p>{/if}
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

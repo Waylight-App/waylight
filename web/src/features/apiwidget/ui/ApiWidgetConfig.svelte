@@ -31,11 +31,11 @@
       onsave({ endpointId });
     }}
   >
-    <label class="field"
-      ><span>{t('apiwidget.choose_endpoint')}</span><select class="input" bind:value={endpointId} required>
+    <label class="field">
+      <span>{t('apiwidget.choose_endpoint')}</span><select class="input" bind:value={endpointId} required>
         {#each endpoints ?? [] as e (e.id)}<option value={e.id}>{e.name}</option>{/each}
-      </select></label
-    >
+      </select>
+    </label>
     <p><button class="btn btn-primary" type="submit" disabled={!endpointId}>{t('common.save')}</button></p>
   </form>
 {/if}

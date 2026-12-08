@@ -18,14 +18,14 @@
     onsave({ ...form });
   }}
 >
-  <label class="field"
-    ><span>{t('releases.weeks')}</span><input
+  <label class="field">
+    <span>{t('releases.weeks')}</span><input
       class="input"
       type="number"
       min="1"
       max="12"
       bind:value={form.weeks}
-    /></label
-  >
+    />
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

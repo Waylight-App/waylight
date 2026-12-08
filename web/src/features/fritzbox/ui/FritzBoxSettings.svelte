@@ -43,34 +43,34 @@
   {t('fritzbox.connection_state_and_throughput_work_wit')}
 </p>
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('fritzbox.fritz_box_address_tr_064_port')}</span><input
+  <label class="field">
+    <span>{t('fritzbox.fritz_box_address_tr_064_port')}</span><input
       class="input"
       type="url"
       bind:value={url}
       placeholder="http://192.168.178.1:49000"
-    /></label
-  >
+    />
+  </label>
   <PlainHttpWarning {url} />
-  <label class="field"
-    ><span>{t('fritzbox.username_optional')}</span><input
+  <label class="field">
+    <span>{t('fritzbox.username_optional')}</span><input
       class="input"
       bind:value={username}
       autocomplete="off"
-    /></label
-  >
+    />
+  </label>
   <label class="field">
-    <span
-      >{t('fritzbox.password', {
+    <span>
+      {t('fritzbox.password', {
         value: hasPassword ? t('common.keep_stored') : t('common.optional'),
-      })}</span
-    >
+      })}
+    </span>
     <input class="input" type="password" bind:value={password} autocomplete="new-password" />
   </label>
   <p class="muted">{t('fritzbox.the_password_is_stored_encrypted_and')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

@@ -78,57 +78,61 @@
         class="btn btn-icon"
         type="button"
         aria-label={t('arr.edit', { name: i.name })}
-        onclick={() => edit(i)}>✎</button
+        onclick={() => edit(i)}
       >
+        ✎
+      </button>
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('arr.delete', { name: i.name })}
-        onclick={() => remove(i)}>✕</button
+        onclick={() => remove(i)}
       >
+        ✕
+      </button>
     </li>
   {/each}
 </ul>
 <form onsubmit={submit}>
   <div class="row">
-    <label class="field"
-      ><span>{t('arr.app')}</span><select class="input" bind:value={form.app}>
+    <label class="field">
+      <span>{t('arr.app')}</span><select class="input" bind:value={form.app}>
         {#each arrApps as a (a)}<option value={a}>{appName(a)}</option>{/each}
-      </select></label
-    >
-    <label class="field"
-      ><span>{t('arr.name')}</span><input
+      </select>
+    </label>
+    <label class="field">
+      <span>{t('arr.name')}</span><input
         class="input"
         bind:value={form.name}
         maxlength="40"
         placeholder={appName(form.app)}
-      /></label
-    >
+      />
+    </label>
   </div>
-  <label class="field"
-    ><span>URL</span><input
+  <label class="field">
+    <span>URL</span><input
       class="input"
       type="url"
       bind:value={form.url}
       required
       placeholder="http://192.168.1.2:{defaultPort(form.app)}"
-    /></label
-  >
-  <label class="field"
-    ><span>{t('arr.api_key', { value: editing ? t('common.keep_stored') : '' })}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('arr.api_key', { value: editing ? t('common.keep_stored') : '' })}</span><input
       class="input"
       type="password"
       bind:value={form.apiKey}
       autocomplete="new-password"
       required={!editing}
-    /></label
-  >
+    />
+  </label>
   <p class="muted">{t('arr.key_hint')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <p>
-    <button class="btn btn-primary" type="submit" disabled={busy}
-      >{busy ? t('common.testing') : editing ? t('common.save') : t('arr.add')}</button
-    >
+    <button class="btn btn-primary" type="submit" disabled={busy}>
+      {busy ? t('common.testing') : editing ? t('common.save') : t('arr.add')}
+    </button>
     {#if editing}<button class="btn" type="button" onclick={reset}>{t('common.cancel')}</button>{/if}
   </p>
 </form>

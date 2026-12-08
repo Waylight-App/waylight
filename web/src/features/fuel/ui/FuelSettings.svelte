@@ -114,9 +114,9 @@
     <ul class="results">
       {#each results as r, i (i)}
         <li>
-          <button class="btn" type="button" onclick={() => choose(r)}
-            >{r.name}{r.region ? `, ${r.region}` : ''}</button
-          >
+          <button class="btn" type="button" onclick={() => choose(r)}>
+            {r.name}{r.region ? `, ${r.region}` : ''}
+          </button>
         </li>
       {/each}
     </ul>
@@ -130,30 +130,30 @@
   </p>
   {#if !searchPlaces}
     <div class="row">
-      <label class="field"
-        ><span>{t('fuel.lat')}</span><input class="input" type="number" step="any" bind:value={lat} /></label
-      >
-      <label class="field"
-        ><span>{t('fuel.lon')}</span><input class="input" type="number" step="any" bind:value={lon} /></label
-      >
+      <label class="field">
+        <span>{t('fuel.lat')}</span><input class="input" type="number" step="any" bind:value={lat} />
+      </label>
+      <label class="field">
+        <span>{t('fuel.lon')}</span><input class="input" type="number" step="any" bind:value={lon} />
+      </label>
     </div>
   {/if}
   <div class="row">
-    <label class="field"
-      ><span>{t('fuel.fuel')}</span><select class="input" bind:value={fuelType}>
+    <label class="field">
+      <span>{t('fuel.fuel')}</span><select class="input" bind:value={fuelType}>
         {#each fuelTypes as f (f)}<option value={f}>{fuelName(f)}</option>{/each}
-      </select></label
-    >
-    <label class="field"
-      ><span>{t('fuel.radius')}</span><input
+      </select>
+    </label>
+    <label class="field">
+      <span>{t('fuel.radius')}</span><input
         class="input"
         type="number"
         min="1"
         max="25"
         step="0.5"
         bind:value={radiusKm}
-      /></label
-    >
+      />
+    </label>
   </div>
   <label class="field">
     <span>{t('fuel.api_key', { value: hasApiKey ? t('common.keep_stored') : '' })}</span>
@@ -168,9 +168,9 @@
   <p class="muted">{t('fuel.key_hint')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>
 
 <style>

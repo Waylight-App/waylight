@@ -63,16 +63,16 @@
 </script>
 
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>URL</span><input class="input" bind:value={form.url} required placeholder="https://…" /></label
-  >
-  <label class="field"
-    ><span>{t('bookmarks.title_optional')}</span><input
+  <label class="field">
+    <span>URL</span><input class="input" bind:value={form.url} required placeholder="https://…" />
+  </label>
+  <label class="field">
+    <span>{t('bookmarks.title_optional')}</span><input
       class="input"
       bind:value={form.title}
       maxlength="200"
-    /></label
-  >
+    />
+  </label>
   <label class="field">
     <span>{t('bookmarks.folder')}</span>
     <select class="input" bind:value={form.folderId}>
@@ -80,31 +80,31 @@
       {#each folders as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
     </select>
   </label>
-  <label class="field"
-    ><span>{t('bookmarks.tags_comma_separated')}</span><input
+  <label class="field">
+    <span>{t('bookmarks.tags_comma_separated')}</span><input
       class="input"
       bind:value={form.tags}
       placeholder={t('bookmarks.dev_docs')}
-    /></label
-  >
-  <label class="field"
-    ><span>{t('bookmarks.description')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('bookmarks.description')}</span><input
       class="input"
       bind:value={form.description}
       maxlength="1000"
-    /></label
-  >
+    />
+  </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if info}<p class="muted" role="status">{info}</p>{/if}
   <p class="actions">
     <button class="btn btn-primary" type="submit">{t('bookmarks.save')}</button>
     {#if bookmark}
-      <button class="btn" type="button" disabled={busy} onclick={() => action('enrich')}
-        >{t('bookmarks.fetch_title_icon')}</button
-      >
-      <button class="btn" type="button" disabled={busy} onclick={() => action('check')}
-        >{t('bookmarks.check_link')}</button
-      >
+      <button class="btn" type="button" disabled={busy} onclick={() => action('enrich')}>
+        {t('bookmarks.fetch_title_icon')}
+      </button>
+      <button class="btn" type="button" disabled={busy} onclick={() => action('check')}>
+        {t('bookmarks.check_link')}
+      </button>
     {/if}
   </p>
 </form>

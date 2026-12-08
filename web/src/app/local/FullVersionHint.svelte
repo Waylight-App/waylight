@@ -65,9 +65,9 @@
   <p class="hint" role="note">
     <span>{t('full_version.short')}</span>
     <a href={serverGuide} target="_blank" rel="noopener noreferrer">{t('full_version.learn_more')}</a>
-    <button class="btn btn-icon" type="button" aria-label={t('full_version.dismiss')} onclick={dismiss}
-      >✕</button
-    >
+    <button class="btn btn-icon" type="button" aria-label={t('full_version.dismiss')} onclick={dismiss}>
+      ✕
+    </button>
   </p>
 {/if}
 

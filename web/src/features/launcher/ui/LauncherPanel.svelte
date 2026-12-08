@@ -99,9 +99,9 @@
       <header>
         <h3 id="launcher-services">{t('launcher.services')}</h3>
         {#if view.services.more}
-          <button type="button" class="more" onclick={() => (expanded = new Set([...expanded, 'services']))}
-            >{t('launcher.show_all_services', { n: view.services.total })}</button
-          >
+          <button type="button" class="more" onclick={() => (expanded = new Set([...expanded, 'services']))}>
+            {t('launcher.show_all_services', { n: view.services.total })}
+          </button>
         {/if}
       </header>
       {#if view.services.items.length === 0}
@@ -136,9 +136,9 @@
       <header>
         <h3 id="launcher-bookmarks">{t('launcher.bookmarks')}</h3>
         {#if view.bookmarks.more}
-          <button type="button" class="more" onclick={() => (expanded = new Set([...expanded, 'bookmarks']))}
-            >{t('launcher.show_all_bookmarks', { n: view.bookmarks.total })}</button
-          >
+          <button type="button" class="more" onclick={() => (expanded = new Set([...expanded, 'bookmarks']))}>
+            {t('launcher.show_all_bookmarks', { n: view.bookmarks.total })}
+          </button>
         {/if}
       </header>
       {#if view.bookmarks.items.length === 0}
@@ -153,8 +153,8 @@
               <li>
                 <a class="link" {href} target="_blank" rel="noopener noreferrer">
                   <!-- The favicon covers the initial; a failed load removes it (#858). -->
-                  <span class="avatar" aria-hidden="true"
-                    >{initial(b.title)}{#if b.icon}<img
+                  <span class="avatar" aria-hidden="true">
+                    {initial(b.title)}{#if b.icon}<img
                         src={b.icon}
                         alt=""
                         width="16"
@@ -162,8 +162,8 @@
                         loading="lazy"
                         referrerpolicy="no-referrer"
                         onerror={(e) => (e.currentTarget as HTMLImageElement).remove()}
-                      />{/if}</span
-                  >
+                      />{/if}
+                  </span>
                   <!-- The name comes first and wraps; the folder goes below it (#858). -->
                   <span class="text">
                     <span class="title">{b.title}</span>
@@ -179,11 +179,10 @@
   {/if}
 
   <footer>
-    <span
-      >{t('launcher.footer_before')}
-      <button type="button" class="settings-link" onclick={onsettings}>{t('launcher.footer_link')}</button
-      ></span
-    >
+    <span>
+      {t('launcher.footer_before')}
+      <button type="button" class="settings-link" onclick={onsettings}>{t('launcher.footer_link')}</button>
+    </span>
     <span class="muted">{t('launcher.footer_ctrl_k')}</span>
   </footer>
 </div>

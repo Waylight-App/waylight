@@ -50,9 +50,9 @@
   {t('backup.backups_are_created_automatically_interv')}
 </p>
 <p>
-  <button class="btn btn-primary" type="button" disabled={busy} onclick={backupNow}
-    >{busy ? t('backup.creating') : t('backup.back_up_now')}</button
-  >
+  <button class="btn btn-primary" type="button" disabled={busy} onclick={backupNow}>
+    {busy ? t('backup.creating') : t('backup.back_up_now')}
+  </button>
 </p>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 <ul class="list">

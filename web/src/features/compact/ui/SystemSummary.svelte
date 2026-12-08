@@ -33,9 +33,9 @@
       </li>
     {/each}
   </ul>
-  <button class="btn" type="button" aria-expanded={!collapsed} onclick={ontoggle}
-    >{t(collapsed ? 'compact.show_all' : 'compact.collapse')}</button
-  >
+  <button class="btn" type="button" aria-expanded={!collapsed} onclick={ontoggle}>
+    {t(collapsed ? 'compact.show_all' : 'compact.collapse')}
+  </button>
 </div>
 
 <style>

@@ -91,14 +91,15 @@
             disabled={busy !== ''}
             aria-pressed={e.action === 'toggle' ? isOn(e) : undefined}
             onclick={() => act(e)}
-            >{busy === e.id
+          >
+            {busy === e.id
               ? '…'
               : e.action === 'press'
                 ? t('smarthome.press')
                 : isOn(e)
                   ? t('smarthome.turn_off')
-                  : t('smarthome.turn_on')}</button
-          >
+                  : t('smarthome.turn_on')}
+          </button>
         {/if}
       </li>
     {/each}

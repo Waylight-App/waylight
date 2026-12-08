@@ -735,8 +735,10 @@
             aria-expanded={popover === 'launcher'}
             aria-label={t('launcher.title')}
             title={t('launcher.title')}
-            onclick={() => toggle('launcher')}><Icon name="grid" size={16} /></button
+            onclick={() => toggle('launcher')}
           >
+            <Icon name="grid" size={16} />
+          </button>
         {/if}
         {#if !container.auth.guest && !simpleView && !dashboardManaged}
           <button
@@ -746,8 +748,10 @@
             aria-pressed={editing}
             aria-label={t('app.edit_layout')}
             title={t('app.edit_layout')}
-            onclick={() => (editing = !editing)}><Icon name={editing ? 'done' : 'pencil'} size={16} /></button
+            onclick={() => (editing = !editing)}
           >
+            <Icon name={editing ? 'done' : 'pencil'} size={16} />
+          </button>
         {/if}
         <AccountMenu
           initial={accountInitial}

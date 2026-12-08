@@ -79,12 +79,12 @@
   )}
 </p>
 <div class="modes" role="radiogroup" aria-label={t('waste.source')}>
-  <label class:active={mode === 'url'}
-    ><input type="radio" bind:group={mode} value="url" />{t('waste.source_url')}</label
-  >
-  <label class:active={mode === 'file'}
-    ><input type="radio" bind:group={mode} value="file" />{t('waste.source_file')}</label
-  >
+  <label class:active={mode === 'url'}>
+    <input type="radio" bind:group={mode} value="url" />{t('waste.source_url')}
+  </label>
+  <label class:active={mode === 'file'}>
+    <input type="radio" bind:group={mode} value="file" />{t('waste.source_file')}
+  </label>
 </div>
 {#if mode === 'file'}
   <section class="file" aria-label={t('waste.source_file')}>
@@ -103,32 +103,32 @@
         </p>{/if}
     {/if}
     <div class="row">
-      <label class="btn"
-        >{file ? t('waste.file_replace') : t('waste.file_choose')}<input
+      <label class="btn">
+        {file ? t('waste.file_replace') : t('waste.file_choose')}<input
           bind:this={picker}
           class="file-input"
           type="file"
           accept=".ics,text/calendar"
           disabled={busy}
           onchange={upload}
-        /></label
-      >
-      {#if file}<button class="btn" type="button" disabled={busy} onclick={remove}
-          >{t('waste.file_remove')}</button
-        >{/if}
+        />
+      </label>
+      {#if file}<button class="btn" type="button" disabled={busy} onclick={remove}>
+          {t('waste.file_remove')}
+        </button>{/if}
     </div>
   </section>
 {/if}
 <form onsubmit={submit}>
   {#if mode === 'url'}
-    <label class="field"
-      ><span>{t('waste.ics_link')}</span><input
+    <label class="field">
+      <span>{t('waste.ics_link')}</span><input
         class="input"
         bind:value={url}
         placeholder="https://…/abfuhrkalender.ics"
         required
-      /></label
-    >
+      />
+    </label>
   {/if}
   <fieldset>
     <legend>{t('waste.rules_optional')}</legend>
@@ -159,19 +159,21 @@
           class="btn btn-icon"
           type="button"
           aria-label={t('waste.remove_rule')}
-          onclick={() => rules.splice(i, 1)}>✕</button
+          onclick={() => rules.splice(i, 1)}
         >
+          ✕
+        </button>
       </div>
     {/each}
-    <button class="btn" type="button" onclick={() => rules.push(emptyRule())} disabled={rules.length >= 20}
-      >{t('waste.add_rule')}</button
-    >
+    <button class="btn" type="button" onclick={() => rules.push(emptyRule())} disabled={rules.length >= 20}>
+      {t('waste.add_rule')}
+    </button>
   </fieldset>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy || (mode === 'file' && !file)}
-    >{busy ? t('common.loading') : mode === 'url' ? t('common.test_save') : t('waste.save_rules')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy || (mode === 'file' && !file)}>
+    {busy ? t('common.loading') : mode === 'url' ? t('common.test_save') : t('waste.save_rules')}
+  </button>
 </form>
 <WasteReminder {waste} />
 

@@ -166,9 +166,9 @@
               </label>
             {/if}
             <button class="btn btn-primary" type="submit" disabled={busy}>{t('common.save')}</button>
-            <button class="btn" type="button" onclick={() => (editing = null)}
-              >{t('integrations.cancel')}</button
-            >
+            <button class="btn" type="button" onclick={() => (editing = null)}>
+              {t('integrations.cancel')}
+            </button>
           </form>
         {:else if editing?.kind === 'credential' && editing.id === c.id}
           <form class="row" onsubmit={(e) => saveCredential(e, c)}>
@@ -184,48 +184,54 @@
               </label>
             {/each}
             <button class="btn btn-primary" type="submit" disabled={busy}>{t('common.save')}</button>
-            <button class="btn" type="button" onclick={() => (editing = null)}
-              >{t('integrations.cancel')}</button
-            >
+            <button class="btn" type="button" onclick={() => (editing = null)}>
+              {t('integrations.cancel')}
+            </button>
           </form>
         {:else}
           <div class="text">
             <strong>{c.name}</strong>
             <span class="muted">{c.url}</span>
             <span class="muted small">{stateText(states[c.id])}</span>
-            <span class="muted small"
-              >{c.usedBy.length
+            <span class="muted small">
+              {c.usedBy.length
                 ? t('integrations.used_by', { list: uses(c).join(', ') })
-                : t('integrations.unused')}</span
-            >
+                : t('integrations.unused')}
+            </span>
           </div>
           <div class="actions">
             <button
               class="btn"
               type="button"
               aria-label={t('integrations.check_connection', { name: c.name })}
-              onclick={() => check(c)}>{t('integrations.check')}</button
+              onclick={() => check(c)}
             >
+              {t('integrations.check')}
+            </button>
             <button
               class="btn"
               type="button"
               aria-label={t('integrations.edit_connection', { name: c.name })}
               onclick={() => (editing = { kind: 'details', id: c.id, name: c.name, url: c.url })}
-              >{t('integrations.edit')}</button
             >
+              {t('integrations.edit')}
+            </button>
             <button
               class="btn"
               type="button"
               aria-label={t('integrations.replace_connection', { name: c.name })}
               onclick={() => (editing = { kind: 'credential', id: c.id, credential: {} })}
-              >{t('integrations.replace')}</button
             >
+              {t('integrations.replace')}
+            </button>
             <button
               class="btn btn-danger"
               type="button"
               aria-label={t('integrations.remove_connection', { name: c.name })}
-              onclick={() => remove(c)}>{t('integrations.remove')}</button
+              onclick={() => remove(c)}
             >
+              {t('integrations.remove')}
+            </button>
           </div>
         {/if}
       </li>

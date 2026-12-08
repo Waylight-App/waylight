@@ -82,17 +82,21 @@
     class="btn btn-icon"
     type="button"
     aria-label={t('meals.previous_week')}
-    onclick={() => (start = addDays(start, -7))}>‹</button
+    onclick={() => (start = addDays(start, -7))}
   >
-  <button class="btn" type="button" onclick={() => (start = weekStart(new Date()))}
-    >{t('meals.this_week')}</button
-  >
+    ‹
+  </button>
+  <button class="btn" type="button" onclick={() => (start = weekStart(new Date()))}>
+    {t('meals.this_week')}
+  </button>
   <button
     class="btn btn-icon"
     type="button"
     aria-label={t('meals.next_week')}
-    onclick={() => (start = addDays(start, 7))}>›</button
+    onclick={() => (start = addDays(start, 7))}
   >
+    ›
+  </button>
 </div>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 {#if notice}<p class="muted" role="status">{notice}</p>{/if}
@@ -105,8 +109,10 @@
           class="btn btn-icon"
           type="button"
           aria-label={t('meals.add_on', { day: dayLabel(day.date) })}
-          onclick={() => (editing = { entry: null, date: day.date })}>+</button
+          onclick={() => (editing = { entry: null, date: day.date })}
         >
+          +
+        </button>
       </div>
       <ul class="entries">
         {#each day.entries as e (e.id)}
@@ -125,22 +131,28 @@
                     type="button"
                     aria-label={t('meals.add_to_shopping', { dish: e.dish })}
                     title={t('meals.add_to_shopping', { dish: e.dish })}
-                    onclick={() => shop(e)}><Icon name="cart" size={16} /></button
+                    onclick={() => shop(e)}
                   >
+                    <Icon name="cart" size={16} />
+                  </button>
                 {/if}
                 {#if e.mine}
                   <button
                     class="btn btn-icon"
                     type="button"
                     aria-label={t('meals.edit_named', { dish: e.dish })}
-                    onclick={() => (editing = { entry: e, date: e.date })}>✎</button
+                    onclick={() => (editing = { entry: e, date: e.date })}
                   >
+                    ✎
+                  </button>
                   <button
                     class="btn btn-icon"
                     type="button"
                     aria-label={t('meals.remove', { dish: e.dish })}
-                    onclick={() => remove(e)}>✕</button
+                    onclick={() => remove(e)}
                   >
+                    ✕
+                  </button>
                 {/if}
               </span>
             {/snippet}

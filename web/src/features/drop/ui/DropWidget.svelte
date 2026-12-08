@@ -91,16 +91,16 @@
       <select class="input" bind:value={expiry} aria-label={t('drop.expiry')}>
         {#each EXPIRIES as h (h)}<option value={h}>{t(`drop.expiry_${h}`)}</option>{/each}
       </select>
-      <label class="btn"
-        >{t('drop.file')}<input
+      <label class="btn">
+        {t('drop.file')}<input
           class="file"
           bind:this={picker}
           type="file"
           multiple
           disabled={busy}
           onchange={() => files(picker?.files).then(() => picker && (picker.value = ''))}
-        /></label
-      >
+        />
+      </label>
       <button class="btn btn-primary" type="submit" disabled={busy || !text.trim()}>{t('drop.drop')}</button>
     </div>
   </form>
@@ -131,22 +131,23 @@
             class="btn btn-icon"
             href={drop.fileUrl(i.id)}
             download={i.fileName}
-            aria-label={t('drop.download', { name: i.fileName })}><Icon name="download" size={16} /></a
+            aria-label={t('drop.download', { name: i.fileName })}
           >
+            <Icon name="download" size={16} />
+          </a>
         {:else}
-          <button class="btn btn-icon" type="button" aria-label={t('drop.copy')} onclick={() => copy(i)}
-            >{#if copied === i.id}<Icon name="done" size={16} />{:else}<Icon
-                name="copy"
-                size={16}
-              />{/if}</button
-          >
+          <button class="btn btn-icon" type="button" aria-label={t('drop.copy')} onclick={() => copy(i)}>
+            {#if copied === i.id}<Icon name="done" size={16} />{:else}<Icon name="copy" size={16} />{/if}
+          </button>
         {/if}
         <button
           class="btn btn-icon"
           type="button"
           aria-label={t('drop.delete')}
-          onclick={() => run(() => drop.remove(i.id))}>✕</button
+          onclick={() => run(() => drop.remove(i.id))}
         >
+          ✕
+        </button>
       {/snippet}
     </ListRow>
   {:else}

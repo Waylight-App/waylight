@@ -103,15 +103,19 @@
           rel="noopener noreferrer"
           title={cfg.compact ? itemMeta(item, !!cfg.feedId, now) : undefined}
           onclick={() => open(item)}
-          onauxclick={() => open(item)}>{item.title}</a
+          onauxclick={() => open(item)}
         >
+          {item.title}
+        </a>
       {:else}
         <button
           class="linklike"
           type="button"
           title={cfg.compact ? itemMeta(item, !!cfg.feedId, now) : undefined}
-          onclick={() => open(item)}>{item.title}</button
+          onclick={() => open(item)}
         >
+          {item.title}
+        </button>
       {/if}
       {#snippet sub()}{#if !cfg.compact}{itemMeta(item, !!cfg.feedId, now)}{/if}{/snippet}
       {#snippet trail()}
@@ -126,21 +130,22 @@
                 : t('readlater.read_later')}
               aria-label={t('readlater.read_later_item', { title: item.title })}
               onclick={() => saveForLater(item)}
-              >{#if savedLater.includes(item.id)}<Icon name="done" size={16} />{:else}<Icon
+            >
+              {#if savedLater.includes(item.id)}<Icon name="done" size={16} />{:else}<Icon
                   name="bookmark"
                   size={16}
-                />{/if}</button
-            >
+                />{/if}
+            </button>
           {/if}
           {#if canSummarise && summarizer && item.link}
             {@const link = item.link}
-            <span class="summarise"
-              ><SummaryBox
+            <span class="summarise">
+              <SummaryBox
                 compact
                 label={t('ai_summary.summarise_item', { title: item.title })}
                 run={() => summarizer.link(link)}
-              /></span
-            >
+              />
+            </span>
           {/if}
         </span>
       {/snippet}

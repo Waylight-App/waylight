@@ -44,13 +44,13 @@
       <span class="name">{f.name} <span class="muted">({f.count})</span></span>
       {#if !f.mine}
         {@const via = sharedVia(f.visibility, groups)}
-        <span class="muted small"
-          >{via === null
+        <span class="muted small">
+          {via === null
             ? t('bookmarks.shared_with_you')
             : 'group' in via
               ? t('bookmarks.shared_with_you_via', { group: via.group })
-              : t('bookmarks.shared_with_you_everyone')}</span
-        >
+              : t('bookmarks.shared_with_you_everyone')}
+        </span>
       {:else}
         <VisibilitySelect
           value={f.visibility}
@@ -64,16 +64,20 @@
           onclick={() => {
             const n = prompt(t('bookmarks.folder_name'), f.name);
             if (n) run(() => bookmarks.renameFolder(f.id, n));
-          }}>✎</button
+          }}
         >
+          ✎
+        </button>
         <button
           class="btn btn-icon"
           type="button"
           aria-label={t('bookmarks.delete', { name: f.name })}
           onclick={() =>
             confirm(t('bookmarks.confirm_delete_folder', { name: f.name })) &&
-            run(() => bookmarks.deleteFolder(f.id))}>✕</button
+            run(() => bookmarks.deleteFolder(f.id))}
         >
+          ✕
+        </button>
       {/if}
     </li>
   {/each}
