@@ -33,7 +33,8 @@ reminder of its own.
 
 Every contract gets its reminder, private ones included. There are no
 channels per account yet, so reminders go to the instance's notifications.
-For a contract the admin cannot see, the reminder says "A private contract"
+For a contract that is neither the admin's own nor shared with everyone,
+the reminder says "A private contract"
 with the dates, without the name. Reminders of contracts that are not shared
 with everyone stay out of the timeline, which every account can read.
 

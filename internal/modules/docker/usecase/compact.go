@@ -18,7 +18,7 @@ func CompactState(res ListResponse) kernel.CompactState {
 		state.Detail = kernel.NewText("Docker is not reachable")
 	case res.Failed > 0:
 		state.Level = kernel.CompactAttention
-		state.Detail = kernel.NewTextf("{count} need attention", "count", res.Unhealthy+res.Failed)
+		state.Detail = kernel.NewTextf("Need attention: {count}", "count", res.Unhealthy+res.Failed)
 	case res.Unhealthy > 0:
 		state.Level = kernel.CompactAttention
 		state.Detail = kernel.NewTextf("{count} unhealthy", "count", res.Unhealthy)

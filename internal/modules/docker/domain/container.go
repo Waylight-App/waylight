@@ -78,6 +78,13 @@ const (
 	exitSIGTERM = 143
 )
 
+// StoppedOnPurpose reports whether a stop signal ended the container and
+// nothing brought it back.
+func (c Container) StoppedOnPurpose() bool {
+	code, ok := c.ExitCode()
+	return c.State == "exited" && ok && (code == exitSIGKILL || code == exitSIGTERM)
+}
+
 // NeedsAttention reports whether the container failed: unhealthy,
 // restarting, dead, or exited with an error. A one-off container that
 // finished cleanly (Exited (0)) or one that was only created is no
@@ -91,7 +98,7 @@ func (c Container) NeedsAttention() bool {
 		return true
 	case "exited":
 		code, ok := c.ExitCode()
-		return !ok || (code != 0 && code != exitSIGKILL && code != exitSIGTERM)
+		return !ok || (code != 0 && !c.StoppedOnPurpose())
 	}
 	return false // created, paused, removing
 }

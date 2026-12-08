@@ -199,7 +199,17 @@ func (c Contract) Soon(day time.Time) bool {
 // ReminderDue reports whether a reminder should go out on day: inside the
 // reminder period and not yet sent for this deadline.
 func (c Contract) ReminderDue(day time.Time) bool {
-	return c.Soon(day) && c.RemindedFor != c.TermOn(day).Deadline.Format(time.DateOnly)
+	return c.Soon(day) && !c.remindedFor(c.TermOn(day).Deadline)
+}
+
+// sameDeadlineSlack is how far a recorded reminder may lie from a deadline
+// and still be about it. Stored dates can differ by a few days from the ones
+// computed here around short months; two terms are at least a month apart.
+const sameDeadlineSlack = 4 * 24 * time.Hour
+
+func (c Contract) remindedFor(deadline time.Time) bool {
+	reminded, err := time.Parse(time.DateOnly, c.RemindedFor)
+	return err == nil && reminded.Sub(deadline).Abs() <= sameDeadlineSlack
 }
 
 // TermEndDate is the entered end of term as YYYY-MM-DD.

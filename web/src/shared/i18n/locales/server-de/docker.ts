@@ -36,5 +36,5 @@ export const serverDe: Record<ServerMessageKey, string> = {
   // The containers on your server and whether they are running and healthy.
   srv_0e68c0f80b18e068: 'Die Container auf deinem Server und ob sie laufen und gesund sind.',
   // {count} need attention
-  srv_26647c4f46fada36: '{count} brauchen Aufmerksamkeit',
+  srv_26647c4f46fada36: 'Aufmerksamkeit nötig: {count}',
 };

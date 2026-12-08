@@ -74,6 +74,10 @@ func (uc *containers) Refresh(ctx context.Context) error {
 		return fmt.Errorf("list containers: %w", err)
 	}
 	for _, c := range list {
+		// Neither a failure nor a recovery: nothing to report.
+		if c.StoppedOnPurpose() {
+			continue
+		}
 		uc.sink.Observe(ctx, kernel.Observation{Kind: "container", Key: c.Name, Label: c.Name,
 			Healthy: !c.NeedsAttention(), Detail: c.Status})
 	}

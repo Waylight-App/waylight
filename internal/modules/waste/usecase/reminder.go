@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"waylight/internal/modules/waste/domain"
@@ -22,19 +23,23 @@ const (
 type Reminders interface {
 	Reminder(ctx context.Context) (domain.Reminder, error)
 	SaveReminder(ctx context.Context, enabled bool, at string) (domain.Reminder, error)
-	// Send is run by the background job every minute; it looks at each
-	// collection day once and sends the reminder for it through the
-	// notification channels.
+	// Send is run by the background job every minute; it sends the
+	// reminder once per collection day through the notification channels.
 	Send(ctx context.Context) error
 }
 
-// ReminderRepository persists the reminder and the collection day it last
-// looked at (output port). Without a stored row it returns domain.DefaultReminder.
+// ReminderRepository persists the reminder and the day it was last sent
+// for (output port). Without a stored row it returns domain.DefaultReminder.
 type ReminderRepository interface {
-	LoadReminder(ctx context.Context) (r domain.Reminder, checkedFor time.Time, err error)
+	LoadReminder(ctx context.Context) (r domain.Reminder, sentFor time.Time, err error)
 	SaveReminder(ctx context.Context, r domain.Reminder) error
-	MarkReminderChecked(ctx context.Context, day time.Time) error
+	MarkReminderSent(ctx context.Context, day time.Time) error
 }
+
+// emptyRecheck is how long a day without a collection is left alone, so the
+// job does not fetch the calendar every minute but a late entry is still
+// announced.
+const emptyRecheck = time.Hour
 
 type reminders struct {
 	repo   ReminderRepository
@@ -42,6 +47,11 @@ type reminders struct {
 	alerts kernel.AlertSink
 	clock  kernel.Clock
 	loc    *time.Location
+
+	mu sync.Mutex
+	// emptyDay had no collection at the last look; the calendar is not
+	// asked about it again before lookAgain.
+	emptyDay, lookAgain time.Time
 }
 
 // NewReminders returns the reminder use cases; the dates come from waste,
@@ -71,14 +81,26 @@ func (uc *reminders) SaveReminder(ctx context.Context, enabled bool, at string) 
 	return r, nil
 }
 
+func (uc *reminders) recentlyEmpty(day time.Time) bool {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+	return uc.emptyDay.Equal(day) && uc.clock.Now().Before(uc.lookAgain)
+}
+
+func (uc *reminders) rememberEmpty(day time.Time) {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+	uc.emptyDay, uc.lookAgain = day, uc.clock.Now().Add(emptyRecheck)
+}
+
 // Send implements Reminders.
 func (uc *reminders) Send(ctx context.Context) error {
-	r, checkedFor, err := uc.repo.LoadReminder(ctx)
+	r, sentFor, err := uc.repo.LoadReminder(ctx)
 	if err != nil {
 		return fmt.Errorf("load reminder: %w", err)
 	}
-	day, due := r.Due(uc.clock.Now().In(uc.loc), checkedFor)
-	if !due {
+	day, due := r.Due(uc.clock.Now().In(uc.loc), sentFor)
+	if !due || uc.recentlyEmpty(day) {
 		return nil
 	}
 	o, err := uc.waste.Upcoming(ctx)
@@ -89,17 +111,16 @@ func (uc *reminders) Send(ctx context.Context) error {
 		return fmt.Errorf("upcoming collections: %w", err)
 	}
 	title, body, ok := domain.ReminderText(o.Types, day)
-	if !ok && o.Error != "" {
-		return nil // a calendar that did not load says nothing about the day
-	}
-	// Recorded also without a collection, so the calendar is not fetched
-	// again every minute, and before sending, so a failed write cannot
-	// repeat the message.
-	if err := uc.repo.MarkReminderChecked(ctx, day); err != nil {
-		return fmt.Errorf("mark reminder checked: %w", err)
-	}
 	if !ok {
+		// A calendar that did not load says nothing about the day.
+		if o.Error == "" {
+			uc.rememberEmpty(day)
+		}
 		return nil
+	}
+	// Marked first: a failed write must not send the message every minute.
+	if err := uc.repo.MarkReminderSent(ctx, day); err != nil {
+		return fmt.Errorf("mark reminder sent: %w", err)
 	}
 	uc.alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: title, Body: body, Link: reminderLink, Topic: reminderTopic})
 	return nil

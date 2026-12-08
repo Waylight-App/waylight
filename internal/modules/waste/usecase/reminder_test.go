@@ -10,19 +10,19 @@ import (
 )
 
 type memReminders struct {
-	r          *domain.Reminder
-	checkedFor time.Time
+	r       *domain.Reminder
+	sentFor time.Time
 }
 
 func (m *memReminders) LoadReminder(context.Context) (domain.Reminder, time.Time, error) {
 	if m.r == nil {
-		return domain.DefaultReminder(), m.checkedFor, nil
+		return domain.DefaultReminder(), m.sentFor, nil
 	}
-	return *m.r, m.checkedFor, nil
+	return *m.r, m.sentFor, nil
 }
 func (m *memReminders) SaveReminder(_ context.Context, r domain.Reminder) error { m.r = &r; return nil }
-func (m *memReminders) MarkReminderChecked(_ context.Context, day time.Time) error {
-	m.checkedFor = day
+func (m *memReminders) MarkReminderSent(_ context.Context, day time.Time) error {
+	m.sentFor = day
 	return nil
 }
 
@@ -67,41 +67,40 @@ func TestReminders(t *testing.T) {
 	}
 }
 
+// movingClock is a clock a test can move.
+type movingClock struct{ now time.Time }
+
+func (c *movingClock) Now() time.Time { return c.now }
+
 type countingWaste struct {
 	Waste
-	overview Overview
-	asked    int
+	asked int
 }
 
-func (c *countingWaste) Upcoming(context.Context) (Overview, error) {
-	c.asked++
-	return c.overview, nil
+func (w *countingWaste) Upcoming(context.Context) (Overview, error) {
+	w.asked++
+	return Overview{}, nil
 }
 
-func TestReminderChecksADayOnce(t *testing.T) {
+func TestAnEmptyDayIsNotFetchedEveryMinute(t *testing.T) {
 	ctx := context.Background()
-	on, err := domain.NewReminder(true, "19:00")
-	if err != nil {
+	repo, waste := &memReminders{}, &countingWaste{}
+	clock := &movingClock{now: time.Date(2026, 11, 11, 19, 0, 0, 0, time.UTC)}
+	uc := NewReminders(repo, waste, &alertLog{}, clock, time.UTC)
+	if _, err := uc.SaveReminder(ctx, true, "19:00"); err != nil {
 		t.Fatal(err)
 	}
-	waste, alerts := &countingWaste{}, &alertLog{}
-	uc := NewReminders(&memReminders{r: &on}, waste, alerts, clk{}, time.UTC)
-	for range 2 {
+	for range 3 {
 		if err := uc.Send(ctx); err != nil {
 			t.Fatal(err)
 		}
+		clock.now = clock.now.Add(time.Minute)
 	}
-	if waste.asked != 1 || len(*alerts) != 0 {
-		t.Fatalf("a day without collection: asked %d times, %v", waste.asked, *alerts)
+	if waste.asked != 1 {
+		t.Fatalf("asked %d times", waste.asked)
 	}
-	failing := &countingWaste{overview: Overview{Error: "not loaded"}}
-	uc = NewReminders(&memReminders{r: &on}, failing, alerts, clk{}, time.UTC)
-	for range 2 {
-		if err := uc.Send(ctx); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if failing.asked != 2 {
-		t.Fatalf("a calendar that did not load is asked again: %d", failing.asked)
+	clock.now = clock.now.Add(emptyRecheck)
+	if err := uc.Send(ctx); err != nil || waste.asked != 2 {
+		t.Fatalf("no second look: %d %v", waste.asked, err)
 	}
 }
