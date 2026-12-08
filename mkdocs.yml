@@ -108,6 +108,7 @@ nav:
           - qBittorrent, SABnzbd: modules/downloads.md
           - Uptime Kuma: modules/uptimekuma.md
           - Traefik, Nginx Proxy Manager: modules/reverseproxy.md
+          - TrueNAS: modules/truenas.md
           - Shopping list: modules/shopping.md
           - Space: modules/space.md
           - Sports: modules/sports.md

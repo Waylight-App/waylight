@@ -34,6 +34,10 @@ func classify(importPath string) pkgInfo {
 	if rel == "internal/shared/kernel" {
 		return pkgInfo{ring: ringKernel}
 	}
+	// Shared by use cases, so it is held to their rules.
+	if rel == "internal/shared/readcache" {
+		return pkgInfo{ring: ringUseCase}
+	}
 	parts := strings.Split(rel, "/")
 	if len(parts) < 3 || parts[0] != "internal" || parts[1] != "modules" {
 		return pkgInfo{ring: ringOther}
@@ -134,6 +138,8 @@ func TestAllowedRules(t *testing.T) {
 		{"waylight/internal/modules/notes/adapter/gateway", "waylight/internal/modules/notes/usecase", true},
 		{"waylight/internal/modules/notes", "waylight/internal/platform/httpclient", true},
 		{"waylight/internal/shared/kernel", "waylight/internal/shared/httpapi", false},
+		{"waylight/internal/modules/notes/usecase", "waylight/internal/shared/readcache", true},
+		{"waylight/internal/modules/notes/domain", "waylight/internal/shared/readcache", false},
 	}
 	for _, c := range cases {
 		if got, _ := allowed(classify(c.pkg), c.imp); got != c.want {

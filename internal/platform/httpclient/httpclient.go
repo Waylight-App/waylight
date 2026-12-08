@@ -139,12 +139,33 @@ func WithInsecureTLS() Option { return func(o *options) { o.insecureSkipVerify =
 // certificate such as Proxmox VE: safer than WithInsecureTLS because any
 // other certificate is rejected. An invalid fingerprint rejects everything.
 func WithPinnedCertificate(fingerprint string) Option {
-	return func(o *options) {
-		fp, err := hex.DecodeString(strings.ReplaceAll(strings.TrimSpace(fingerprint), ":", ""))
-		if err != nil || len(fp) != sha256.Size {
-			fp = make([]byte, sha256.Size) // matches no certificate
-		}
-		o.pinnedSHA256 = fp
+	return func(o *options) { o.pinnedSHA256 = parseFingerprint(fingerprint) }
+}
+
+func parseFingerprint(fingerprint string) []byte {
+	fp, err := hex.DecodeString(strings.ReplaceAll(strings.TrimSpace(fingerprint), ":", ""))
+	if err != nil || len(fp) != sha256.Size {
+		return make([]byte, sha256.Size) // matches no certificate
+	}
+	return fp
+}
+
+// pinnedTLS accepts exactly the certificate whose SHA-256 sum is pin.
+func pinnedTLS(pin []byte) *tls.Config {
+	return &tls.Config{
+		// The chain is not verified against CAs; VerifyConnection checks the
+		// pinned fingerprint instead, so only that certificate passes.
+		InsecureSkipVerify: true, //nolint:gosec // replaced by certificate pinning below
+		VerifyConnection: func(cs tls.ConnectionState) error {
+			if len(cs.PeerCertificates) == 0 {
+				return errFingerprint
+			}
+			sum := sha256.Sum256(cs.PeerCertificates[0].Raw)
+			if subtle.ConstantTimeCompare(sum[:], pin) != 1 {
+				return errFingerprint
+			}
+			return nil
+		},
 	}
 }
 
@@ -162,22 +183,7 @@ func New(opts ...Option) *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	switch {
 	case o.pinnedSHA256 != nil:
-		pin := o.pinnedSHA256
-		transport.TLSClientConfig = &tls.Config{
-			// The chain is not verified against CAs; VerifyConnection checks
-			// the pinned fingerprint instead, so only that certificate passes.
-			InsecureSkipVerify: true, //nolint:gosec // replaced by certificate pinning below
-			VerifyConnection: func(cs tls.ConnectionState) error {
-				if len(cs.PeerCertificates) == 0 {
-					return errFingerprint
-				}
-				sum := sha256.Sum256(cs.PeerCertificates[0].Raw)
-				if subtle.ConstantTimeCompare(sum[:], pin) != 1 {
-					return errFingerprint
-				}
-				return nil
-			},
-		}
+		transport.TLSClientConfig = pinnedTLS(o.pinnedSHA256)
 	case o.insecureSkipVerify:
 		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec // explicit opt-in for LAN health checks
 	}
@@ -275,4 +281,34 @@ func (b *limitedBody) Close() error { return b.rc.Close() }
 func IntegrationDialContext(ctx context.Context, network, address string) (net.Conn, error) {
 	d := &net.Dialer{Timeout: 10 * time.Second, Control: integrationControl}
 	return d.DialContext(ctx, network, address)
+}
+
+// IntegrationDialTLS is IntegrationDialContext with TLS, for integrations
+// that speak a protocol of their own over it, such as WebSocket (#967). The
+// certificate is verified against the system CAs, or pinned as by
+// WithPinnedCertificate when a fingerprint is given.
+func IntegrationDialTLS(ctx context.Context, address, fingerprint string) (net.Conn, error) {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return nil, err
+	}
+	cfg := &tls.Config{}
+	if fingerprint != "" {
+		cfg = pinnedTLS(parseFingerprint(fingerprint))
+	}
+	cfg.ServerName = host
+	raw, err := IntegrationDialContext(ctx, "tcp", address)
+	if err != nil {
+		return nil, err
+	}
+	conn := tls.Client(raw, cfg)
+	if err := conn.HandshakeContext(ctx); err != nil {
+		_ = raw.Close()
+		if errors.Is(err, errFingerprint) {
+			// Told apart from other failures like any rejected certificate.
+			err = &tls.CertificateVerificationError{Err: err}
+		}
+		return nil, err
+	}
+	return conn, nil
 }

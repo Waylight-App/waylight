@@ -2,15 +2,14 @@ package usecase
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
-	"sync"
 	"time"
 
 	"waylight/internal/modules/downloads/domain"
 	"waylight/internal/shared/kernel"
+	"waylight/internal/shared/readcache"
 )
 
 const (
@@ -53,34 +52,26 @@ type Deps struct {
 	Log         *slog.Logger
 }
 
-// reading is the latest answer of one client, or the one being fetched.
-type reading struct {
-	// done is closed once the fields below are set.
-	done    chan struct{}
-	snap    domain.Snapshot
-	err     error
-	expires time.Time
-}
-
-func (r *reading) expired(now time.Time) bool {
-	select {
-	case <-r.done:
-		return !now.Before(r.expires)
-	default:
-		return false
-	}
-}
-
 type downloads struct {
-	d  Deps
-	mu sync.Mutex
-	// cache is keyed by the whole source, so a changed address or
-	// credential starts afresh.
-	cache map[domain.Source]*reading
+	d     Deps
+	cache *readcache.Cache[domain.Source, domain.Snapshot]
 }
 
 // New returns the use cases.
-func New(d Deps) Downloads { return &downloads{d: d, cache: map[domain.Source]*reading{}} }
+func New(d Deps) Downloads {
+	uc := &downloads{d: d}
+	uc.cache = readcache.New(readcache.Config[domain.Source, domain.Snapshot]{
+		TTL: queueTTL, RefusedBackoff: refusedBackoff, Timeout: fetchTimeout, Clock: d.Clock,
+		Fetch: func(ctx context.Context, s domain.Source) (domain.Snapshot, error) {
+			return d.Clients[s.Client].Snapshot(ctx, s)
+		},
+		// Logged once per outage; a widget asks every few seconds.
+		Failed: func(ctx context.Context, s domain.Source, err error) {
+			d.Log.WarnContext(ctx, "downloads: client not readable", "connection", s.Name, "client", string(s.Client), "err", err)
+		},
+	})
+	return uc
+}
 
 // Queue implements Downloads. Clients are asked in parallel; one that fails
 // is marked and does not hide the others.
@@ -96,19 +87,9 @@ func (uc *downloads) Queue(ctx context.Context, connectionIDs []string) (domain.
 	if len(sources) == 0 {
 		return domain.Overview{}, domain.ErrNotConfigured
 	}
-	readings := make([]*reading, len(sources))
-	for i, s := range sources {
-		readings[i] = uc.read(ctx, s)
-	}
-	snaps := make([]domain.Snapshot, len(sources))
-	errs := make([]error, len(sources))
-	for i, r := range readings {
-		select {
-		case <-r.done:
-			snaps[i], errs[i] = r.snap, r.err
-		case <-ctx.Done():
-			return domain.Overview{}, ctx.Err()
-		}
+	snaps, errs, err := uc.cache.All(ctx, sources)
+	if err != nil {
+		return domain.Overview{}, err
 	}
 	return domain.Merge(sources, snaps, errs), nil
 }
@@ -122,49 +103,4 @@ func (uc *downloads) resolve(ctx context.Context, ids []string) []domain.Source 
 		}
 	}
 	return sources
-}
-
-// read returns the current reading of s and starts one when there is none.
-// Only the cache is locked, so a client that hangs delays nobody else.
-func (uc *downloads) read(ctx context.Context, s domain.Source) *reading {
-	uc.mu.Lock()
-	defer uc.mu.Unlock()
-	now := uc.d.Clock.Now()
-	last, ok := uc.cache[s]
-	if ok && !last.expired(now) {
-		return last
-	}
-	// An expired reading is finished, so its error can be read.
-	failedBefore := ok && last.err != nil
-	// Changed and removed connections go once nobody asked for them for a
-	// while; others keep their last answer, so an outage is logged once.
-	for key, r := range uc.cache {
-		if r.expired(now.Add(-refusedBackoff)) {
-			delete(uc.cache, key)
-		}
-	}
-	r := &reading{done: make(chan struct{})}
-	uc.cache[s] = r
-	go uc.fetch(context.WithoutCancel(ctx), s, r, failedBefore)
-	return r
-}
-
-// fetch fills r. The context is detached from the request, so a client that
-// gives up does not leave a failure for the others.
-func (uc *downloads) fetch(ctx context.Context, s domain.Source, r *reading, failedBefore bool) {
-	ctx, cancel := context.WithTimeout(ctx, fetchTimeout)
-	defer cancel()
-	snap, err := uc.d.Clients[s.Client].Snapshot(ctx, s)
-	ttl := queueTTL
-	if errors.Is(err, kernel.ErrTargetAuth) {
-		ttl = refusedBackoff
-	}
-	// Logged once per outage; a widget asks every few seconds.
-	if err != nil && !failedBefore {
-		uc.d.Log.WarnContext(ctx, "downloads: client not readable", "connection", s.Name, "client", string(s.Client), "err", err)
-	}
-	uc.mu.Lock()
-	defer uc.mu.Unlock()
-	r.snap, r.err, r.expires = snap, err, uc.d.Clock.Now().Add(ttl)
-	close(r.done)
 }

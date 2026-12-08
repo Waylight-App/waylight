@@ -86,6 +86,7 @@ modules in detail.
 | qBittorrent, SABnzbd (`downloads`) | The download queue with progress and speed, read-only. [Details](modules/downloads.md) |
 | Uptime Kuma (`uptimekuma`) | Your monitors with their up or down state, read-only; down monitors are on the attention list. [Details](modules/uptimekuma.md) |
 | Traefik, Nginx Proxy Manager (`reverseproxy`) | Hosts and routers, errors and expiring certificates, read-only. [Details](modules/reverseproxy.md) |
+| TrueNAS (`truenas`) | Storage pools with usage and state, and active alerts, read-only. [Details](modules/truenas.md) |
 | Jellyfin, Plex (`media`) | What is playing now and what was added recently, with posters. [Details](modules/media.md) |
 | Immich (`immich`) | Library size and today's "on this day" memories. [Details](modules/immich.md) |
 | Music releases (`releases`) | New albums and singles of artists you follow, from MusicBrainz. [Details](modules/releases.md) |

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/netip"
 	"os"
@@ -518,6 +519,9 @@ type outbound struct {
 	integration, backupRemote *http.Client
 	// pinned builds clients that trust one certificate fingerprint (Proxmox).
 	pinned func(fingerprint string) *http.Client
+	// dialTLS opens connections for integrations with a protocol of their
+	// own over TLS (TrueNAS), pinning the fingerprint when one is given.
+	dialTLS func(ctx context.Context, address, fingerprint string) (net.Conn, error)
 }
 
 // bookmarkFetchTimeout bounds title, favicon and link check requests.
@@ -533,6 +537,7 @@ func newOutbound(cfg config.Config, clk clock.System, cipher secretStore) outbou
 			secrets:        demo.ReadOnlySecrets{Inner: cipher},
 			integration:    &http.Client{Transport: demo.Transport{Now: clk.Now}, Timeout: healthCheckTimeout},
 			backupRemote:   &http.Client{Transport: demo.Transport{Now: clk.Now}, Timeout: healthCheckTimeout},
+			dialTLS:        demo.DialTrueNAS,
 			pinned: func(string) *http.Client {
 				return &http.Client{Transport: demo.Transport{Now: clk.Now}, Timeout: healthCheckTimeout}
 			},
@@ -548,6 +553,7 @@ func newOutbound(cfg config.Config, clk clock.System, cipher secretStore) outbou
 		integration:    httpclient.New(httpclient.WithIntegrationGuard()),
 		backupRemote: httpclient.New(httpclient.WithIntegrationGuard(),
 			httpclient.WithMaxResponseBytes(backup.MaxRestoreBytes)),
+		dialTLS: httpclient.IntegrationDialTLS,
 		pinned: func(fp string) *http.Client {
 			return httpclient.New(httpclient.WithPinnedCertificate(fp), httpclient.WithIntegrationGuard())
 		},

@@ -2,15 +2,14 @@ package usecase
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
-	"sync"
 	"time"
 
 	"waylight/internal/modules/uptimekuma/domain"
 	"waylight/internal/shared/kernel"
+	"waylight/internal/shared/readcache"
 )
 
 const (
@@ -52,34 +51,24 @@ type Deps struct {
 	Log         *slog.Logger
 }
 
-// reading is the latest answer of one instance, or the one being fetched.
-type reading struct {
-	// done is closed once the fields below are set.
-	done     chan struct{}
-	monitors []domain.Monitor
-	err      error
-	expires  time.Time
-}
-
-func (r *reading) expired(now time.Time) bool {
-	select {
-	case <-r.done:
-		return !now.Before(r.expires)
-	default:
-		return false
-	}
-}
-
 type monitoring struct {
-	d  Deps
-	mu sync.Mutex
-	// cache is keyed by the whole source, so a changed address or key
-	// starts afresh.
-	cache map[domain.Source]*reading
+	d     Deps
+	cache *readcache.Cache[domain.Source, []domain.Monitor]
 }
 
 // New returns the use cases.
-func New(d Deps) Monitoring { return &monitoring{d: d, cache: map[domain.Source]*reading{}} }
+func New(d Deps) Monitoring {
+	uc := &monitoring{d: d}
+	uc.cache = readcache.New(readcache.Config[domain.Source, []domain.Monitor]{
+		TTL: cacheTTL, RefusedBackoff: refusedBackoff, Timeout: fetchTimeout, Clock: d.Clock,
+		Fetch: d.Reader.Monitors,
+		// Logged once per outage; a widget asks every half minute.
+		Failed: func(ctx context.Context, s domain.Source, err error) {
+			d.Log.WarnContext(ctx, "uptimekuma: instance not readable", "connection", s.Name, "err", err)
+		},
+	})
+	return uc
+}
 
 // Monitors implements Monitoring. Instances are asked in parallel; one that
 // fails is marked and does not hide the others.
@@ -95,19 +84,9 @@ func (uc *monitoring) Monitors(ctx context.Context, connectionIDs []string) (dom
 	if len(sources) == 0 {
 		return domain.Overview{}, domain.ErrNotConfigured
 	}
-	readings := make([]*reading, len(sources))
-	for i, s := range sources {
-		readings[i] = uc.read(ctx, s)
-	}
-	monitors := make([][]domain.Monitor, len(sources))
-	errs := make([]error, len(sources))
-	for i, r := range readings {
-		select {
-		case <-r.done:
-			monitors[i], errs[i] = r.monitors, r.err
-		case <-ctx.Done():
-			return domain.Overview{}, ctx.Err()
-		}
+	monitors, errs, err := uc.cache.All(ctx, sources)
+	if err != nil {
+		return domain.Overview{}, err
 	}
 	return domain.Merge(sources, monitors, errs), nil
 }
@@ -121,49 +100,4 @@ func (uc *monitoring) resolve(ctx context.Context, ids []string) []domain.Source
 		}
 	}
 	return sources
-}
-
-// read returns the current reading of s and starts one when there is none.
-// Only the cache is locked, so an instance that hangs delays nobody else.
-func (uc *monitoring) read(ctx context.Context, s domain.Source) *reading {
-	uc.mu.Lock()
-	defer uc.mu.Unlock()
-	now := uc.d.Clock.Now()
-	last, ok := uc.cache[s]
-	if ok && !last.expired(now) {
-		return last
-	}
-	// An expired reading is finished, so its error can be read.
-	failedBefore := ok && last.err != nil
-	for key, r := range uc.cache {
-		// Kept for a while after expiring, so an outage stays known; then
-		// changed and removed connections are dropped.
-		if r.expired(now.Add(-refusedBackoff)) {
-			delete(uc.cache, key)
-		}
-	}
-	r := &reading{done: make(chan struct{})}
-	uc.cache[s] = r
-	go uc.fetch(context.WithoutCancel(ctx), s, r, failedBefore)
-	return r
-}
-
-// fetch fills r. The context is detached from the request, so a caller that
-// gives up does not leave a failure for the others.
-func (uc *monitoring) fetch(ctx context.Context, s domain.Source, r *reading, failedBefore bool) {
-	ctx, cancel := context.WithTimeout(ctx, fetchTimeout)
-	defer cancel()
-	monitors, err := uc.d.Reader.Monitors(ctx, s)
-	ttl := cacheTTL
-	if errors.Is(err, kernel.ErrTargetAuth) {
-		ttl = refusedBackoff
-	}
-	// Logged once per outage; a widget asks every half minute.
-	if err != nil && !failedBefore {
-		uc.d.Log.WarnContext(ctx, "uptimekuma: instance not readable", "connection", s.Name, "err", err)
-	}
-	uc.mu.Lock()
-	defer uc.mu.Unlock()
-	r.monitors, r.err, r.expires = monitors, err, uc.d.Clock.Now().Add(ttl)
-	close(r.done)
 }

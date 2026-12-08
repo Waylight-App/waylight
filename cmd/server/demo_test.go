@@ -139,6 +139,15 @@ func TestDemoMode(t *testing.T) {
 	if edge.Total != 6 || edge.Errors != 1 || edge.Expiring != 1 {
 		t.Errorf("reverse proxies: %+v", edge)
 	}
+	var nas struct {
+		PoolTotal  int `json:"poolTotal"`
+		Troubled   int `json:"troubled"`
+		AlertTotal int `json:"alertTotal"`
+	}
+	c.json(http.MethodGet, "/api/truenas/overview", nil, http.StatusOK, &nas)
+	if nas.PoolTotal != 2 || nas.Troubled != 1 || nas.AlertTotal != 2 {
+		t.Errorf("truenas: %+v", nas)
+	}
 	// Visitors still cannot store credentials of their own.
 	c.do(http.MethodPut, "/api/immich/settings", obj{"url": demo.ImmichURL, "apiKey": "visitor-key"}, http.StatusForbidden)
 
