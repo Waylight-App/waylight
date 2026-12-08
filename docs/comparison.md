@@ -48,7 +48,7 @@ many languages, a UI editor *and* a YAML file, or a static deployment.
 [public demo](https://demo.getwaylight.app/)): notes, to-dos and
 calendar that sync via CalDAV, shopping list, parcels, transit, weather
 warnings, next to Docker, AdGuard Home, WireGuard, Fritz!Box and backups —
-with optional two-factor login and passkeys, a strict least-privilege design and a very
+with built-in two-factor login, a strict least-privilege design and a very
 small footprint.
 
 ## Where Waylight is weaker (today)
