@@ -213,6 +213,7 @@ export const en = {
   'parcels.mail_user': 'User name',
   'parcels.mail_password': 'App password {value}',
   'parcels.mail_folder': 'Folder',
+  'parcels.mail_folder_placeholder': 'Parcels',
   'parcels.mail_interval': 'Check',
   'parcels.every_minutes': 'every {n} minutes',
   'parcels.every_hours': 'every {n} h',

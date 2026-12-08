@@ -216,6 +216,7 @@ export const de: Record<BaseMessageKey, string> = {
   'parcels.mail_user': 'Benutzername',
   'parcels.mail_password': 'App-Passwort {value}',
   'parcels.mail_folder': 'Ordner',
+  'parcels.mail_folder_placeholder': 'Pakete',
   'parcels.mail_interval': 'Prüfen',
   'parcels.every_minutes': 'alle {n} Minuten',
   'parcels.every_hours': 'alle {n} Std.',
