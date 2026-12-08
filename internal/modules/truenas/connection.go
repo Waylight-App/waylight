@@ -64,8 +64,6 @@ func explain(err error) error {
 		return domain.ErrCertificate
 	case errors.As(err, &plain):
 		return domain.ErrNoTLS
-	case errors.Is(err, kernel.ErrTargetAuth):
-		return domain.ErrRefused
 	}
 	return kernel.SetupFailure(title, err)
 }

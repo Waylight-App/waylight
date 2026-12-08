@@ -97,7 +97,10 @@
         {#each overview.alerts as a, i (i)}
           <li>
             <StatusDot level={levels[a.severity]} label={t(`truenas.severity.${a.severity}`)} />
-            <span class="text" title={withSource(a.text, a.source)}>{a.text}</span>
+            <span class="text" title={withSource(a.text, a.source)}>
+              {#if overview.sources.length > 1}<span class="muted">{a.source}:</span>{/if}
+              {a.text}
+            </span>
           </li>
         {/each}
       </ul>

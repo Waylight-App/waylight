@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"net"
 	"net/http"
 	"net/url"
@@ -195,8 +196,8 @@ func handshakeError(ctx context.Context, conn *boundedConn, cause error) error {
 	case status == http.StatusTooManyRequests:
 		return domain.ErrBusy
 	case status == http.StatusUnauthorized, status == http.StatusForbidden:
-		// Something in front of TrueNAS wants a sign-in of its own.
-		return fmt.Errorf("%w (%d)", kernel.ErrTargetAuth, status)
+		// No key was sent yet; the refusal is kept like one of the key.
+		return fmt.Errorf("%w (%d): %w", domain.ErrAccessDenied, status, kernel.ErrTargetAuth)
 	case status == http.StatusNotFound:
 		return domain.ErrNoAPI
 	}
@@ -304,11 +305,14 @@ func callError(method string, e rpcError) error {
 	return fmt.Errorf("%w (%s: code %d, %.20q)", domain.ErrUnreadable, method, e.Code, e.Data.Name)
 }
 
-var tags = regexp.MustCompile(`<[^>]*>`)
+// tags are the markup alert texts carry; other angle brackets are part of the
+// message, such as in a threshold or an address.
+var tags = regexp.MustCompile(`(?i)</?(?:a|b|br|code|em|i|li|ol|p|pre|strong|ul)(?:\s[^<>]*)?/?>`)
 
-// plain removes the markup and line breaks some alert texts carry.
+// plain removes the markup, entities and line breaks of an alert text.
 func plain(text string) string {
-	return strings.Join(strings.Fields(tags.ReplaceAllString(text, " ")), " ")
+	// Tags first, so that escaped brackets stay.
+	return strings.Join(strings.Fields(html.UnescapeString(tags.ReplaceAllString(text, " "))), " ")
 }
 
 func shorten(text string, limit int) string {

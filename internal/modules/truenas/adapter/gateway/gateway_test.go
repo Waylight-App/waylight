@@ -90,6 +90,18 @@ func TestSnapshot(t *testing.T) {
 	}
 }
 
+func TestPlainKeepsBracketsThatAreNoMarkup(t *testing.T) {
+	for in, want := range map[string]string{
+		`Pool <b>tank</b> is full.<br/>Free space:<ul><li>&lt; 5 %</li></ul>`: "Pool tank is full. Free space: < 5 %",
+		`See <a href="https://example.org">the notes</a> &amp; act.`:          "See the notes & act.",
+		"Temperature > 50 and < 60 from <admin@example.lan>.":                 "Temperature > 50 and < 60 from <admin@example.lan>.",
+	} {
+		if got := plain(in); got != want {
+			t.Errorf("%q: %q", in, got)
+		}
+	}
+}
+
 func TestFailures(t *testing.T) {
 	login := func(responseType string) answers {
 		return answers{"auth.login_ex": `"result":{"response_type":"` + responseType + `"}`}
@@ -134,7 +146,7 @@ func TestFailures(t *testing.T) {
 func TestRefusedUpgrades(t *testing.T) {
 	for status, want := range map[int]error{
 		http.StatusInternalServerError: domain.ErrServer, http.StatusBadGateway: domain.ErrServer,
-		http.StatusTooManyRequests: domain.ErrBusy, http.StatusForbidden: kernel.ErrTargetAuth,
+		http.StatusTooManyRequests: domain.ErrBusy, http.StatusUnauthorized: domain.ErrAccessDenied, http.StatusForbidden: domain.ErrAccessDenied,
 		http.StatusNotFound: domain.ErrNoAPI, http.StatusOK: kernel.ErrTargetWrongService,
 	} {
 		srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -144,7 +156,8 @@ func TestRefusedUpgrades(t *testing.T) {
 			w.WriteHeader(status)
 		}))
 		_, err := NewClient(dial).Snapshot(context.Background(), domain.Source{URL: srv.URL + "/nas", Username: "a", APIKey: "b"})
-		if !errors.Is(err, want) {
+		// A denial is backed off like a refused key.
+		if !errors.Is(err, want) || errors.Is(want, domain.ErrAccessDenied) != errors.Is(err, kernel.ErrTargetAuth) {
 			t.Errorf("%d: %v", status, err)
 		}
 		srv.Close()

@@ -33,6 +33,7 @@ var (
 	ErrNeedsHTTPS         = kernel.NewPublicError(kernel.ErrInvalid, "The address must start with https://. TrueNAS revokes API keys that are sent without encryption.")
 	ErrInvalidFingerprint = kernel.NewPublicError(kernel.ErrInvalid, "The certificate fingerprint has to be a SHA-256 value of 64 hexadecimal characters.")
 	ErrCertificate        = kernel.NewPublicError(kernel.ErrInvalid, "The certificate of TrueNAS is not trusted. Check the SHA-256 fingerprint, or give TrueNAS a certificate this server trusts.")
+	ErrAccessDenied       = kernel.NewPublicError(kernel.ErrInvalid, "Access was denied before the sign-in. Check what protects this address, such as a proxy in front of TrueNAS.")
 	ErrNoTLS              = kernel.NewPublicError(kernel.ErrInvalid, "This address does not speak https, which TrueNAS needs. Check the port.")
 	ErrNoAPI              = kernel.NewPublicError(kernel.ErrInvalid, "No TrueNAS API was found at this address. TrueNAS 25.04 or newer is needed.")
 	ErrStandby            = kernel.NewPublicError(kernel.ErrInvalid, "This is the standby node of a high-availability system. Use the shared address.")
@@ -59,8 +60,16 @@ type Source struct {
 // wrong with the rest is up to Problem, so that a saved connection with a
 // faulty sign-in is reported instead of left out.
 func NewSource(name, rawURL, username, apiKey, fingerprint string) (Source, error) {
-	rawURL = strings.TrimRight(strings.TrimSpace(rawURL), "/")
+	rawURL = strings.TrimSpace(rawURL)
 	u, err := url.Parse(rawURL)
+	if err == nil {
+		// A pasted address of the web interface leads to the system behind it.
+		if i := strings.Index(u.Path+"/", "/ui/"); i >= 0 {
+			u.Path, u.RawPath, u.RawQuery, u.Fragment, u.ForceQuery = u.Path[:i], "", "", "", false
+			rawURL = u.String()
+		}
+	}
+	rawURL = strings.TrimRight(rawURL, "/")
 	// Credentials in the address would be stored and logged unencrypted.
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return Source{}, kernel.NewValidationError("url", "The address must look like https://nas.example.lan.")

@@ -47,15 +47,38 @@ func TestExplainDoesNotSuggestPlainHTTP(t *testing.T) {
 	for want, err := range map[*kernel.PublicError]error{
 		domain.ErrCertificate: fmt.Errorf("connect: %w", &tls.CertificateVerificationError{Err: errors.New("unknown")}),
 		domain.ErrNoTLS:       fmt.Errorf("connect: %w", tls.RecordHeaderError{}),
-		domain.ErrRefused:     kernel.ErrTargetAuth,
 		domain.ErrServer:      fmt.Errorf("%w (502)", domain.ErrServer),
 	} {
 		if got := explain(err); !errors.Is(got, want) {
 			t.Errorf("%v: %v", err, got)
 		}
 	}
+	denied := fmt.Errorf("%w (403): %w", domain.ErrAccessDenied, kernel.ErrTargetAuth)
+	if got := explain(denied); !errors.Is(got, domain.ErrAccessDenied) {
+		t.Errorf("denied: %v", got)
+	}
 	if got := explain(&net.DNSError{}); got == nil || explain(nil) != nil {
 		t.Errorf("dns: %v", got)
+	}
+}
+
+func TestStatusNamesTheSystemAmongSeveral(t *testing.T) {
+	two := []domain.SourceStatus{{Name: "Home"}, {Name: "Office"}}
+	refused := fmt.Errorf("%w: %w", domain.ErrRefused, kernel.ErrTargetAuth)
+	for want, o := range map[string]domain.Overview{
+		"Pools with problems: tank (Office).": {Sources: two, Troubled: 1, Pools: []domain.Pool{{Source: "Office", Name: "tank"}}},
+		"TrueNAS alert: Office: Drive failed.": {Sources: two, Urgent: 1,
+			Alerts: []domain.Alert{{Source: "Office", Text: "Drive failed."}}},
+		"Office could not be read. Test its connection to see why.": {Sources: []domain.SourceStatus{{Name: "Home"}, {Name: "Office", Err: refused}}},
+	} {
+		got := modules.StatusOf(trouble(o), domain.ErrNotConfigured)
+		if got.Reason == nil || got.Reason.Message != want {
+			t.Errorf("%q: %+v", want, got.Reason)
+		}
+	}
+	got := modules.StatusOf(trouble(domain.Overview{Sources: []domain.SourceStatus{{Name: "Home"}, {Name: "Office", Err: refused}}}), domain.ErrNotConfigured)
+	if got.Action != modules.ActionFix {
+		t.Errorf("action: %v", got.Action)
 	}
 }
 
@@ -83,8 +106,8 @@ func TestStatusReportsPoolsAlertsAndFailures(t *testing.T) {
 		"notices": {notes, modules.StateOK, "", ""},
 		"pools":   {pools, modules.StateFailing, modules.ActionCheck, "Pools with problems: a, b, c +1."},
 		"alerts":  {alerts, modules.StateFailing, modules.ActionCheck, "TrueNAS alert: Drive sda failed. +1"},
-		"refused": {failing(errors.New("x"), fmt.Errorf("%w: %w", domain.ErrRefused, kernel.ErrTargetAuth)), modules.StateFailing, modules.ActionFix, domain.ErrRefused.Message},
-		"large":   {failing(nil, domain.ErrAnswerTooLarge), modules.StateFailing, modules.ActionCheck, domain.ErrAnswerTooLarge.Message},
+		"refused": {failing(fmt.Errorf("%w: %w", domain.ErrRefused, kernel.ErrTargetAuth)), modules.StateFailing, modules.ActionFix, domain.ErrRefused.Message},
+		"large":   {failing(domain.ErrAnswerTooLarge), modules.StateFailing, modules.ActionCheck, domain.ErrAnswerTooLarge.Message},
 	}
 	for name, tc := range cases {
 		got := modules.StatusOf(trouble(tc.o), domain.ErrNotConfigured)

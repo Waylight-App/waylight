@@ -82,6 +82,19 @@ export function validateSetup(s: TrueNasSetup): string | null {
   return null;
 }
 
+/** Cuts a pasted address of the web interface down to the system behind it. */
+function systemAddress(url: string): string {
+  try {
+    const u = new URL(url);
+    const parts = u.pathname.split('/');
+    const ui = parts.indexOf('ui');
+    return ui < 0 ? url : u.origin + parts.slice(0, ui).join('/');
+  } catch {
+    // The server names what is wrong with it.
+    return url;
+  }
+}
+
 /** The connection for a setup, named after the product or numbered when that name is taken. */
 export function connectionDraft(s: TrueNasSetup, taken: readonly string[]): ConnectionDraft {
   const used = new Set(taken.map((n) => n.toLowerCase()));
@@ -90,7 +103,7 @@ export function connectionDraft(s: TrueNasSetup, taken: readonly string[]): Conn
   const credential: Record<string, string> = { username: s.username.trim(), apiKey: s.apiKey.trim() };
   const fingerprint = s.fingerprint.trim();
   if (fingerprint) credential['fingerprint'] = fingerprint;
-  return { service: 'truenas', name, url: s.url.trim(), credential };
+  return { service: 'truenas', name, url: systemAddress(s.url.trim()), credential };
 }
 
 /** Why the first read of a new connection shows nothing, or null. */

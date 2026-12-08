@@ -22,6 +22,20 @@ func TestNewSource(t *testing.T) {
 	}
 }
 
+func TestAPastedInterfaceAddressIsCut(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://nas.example.lan/ui":                    "https://nas.example.lan",
+		"https://nas.example.lan/ui/storage?pool=1#top": "https://nas.example.lan",
+		"https://home.example.lan/nas/ui/dashboard/":    "https://home.example.lan/nas",
+		"https://home.example.lan/uix/":                 "https://home.example.lan/uix",
+		"https://ui":                                    "https://ui",
+	} {
+		if s, err := NewSource("", in, "a", "b", ""); err != nil || s.URL != want {
+			t.Errorf("%s: %q, %v", in, s.URL, err)
+		}
+	}
+}
+
 func TestProblems(t *testing.T) {
 	cases := map[string]struct {
 		url, user, key, fingerprint string

@@ -54,4 +54,9 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_c15cb1daef1137fb: 'TrueNAS braucht den Benutzernamen des API-Schlüssels und den Schlüssel.',
   // TrueNAS refuses further requests for now. Try again later.
   srv_0fc5b4779c1e3c7a: 'TrueNAS lehnt vorerst weitere Anfragen ab. Versuche es später erneut.',
+  // Access was denied before the sign-in. Check what protects this address, such as a proxy in front of TrueNAS.
+  srv_7b8c46dc6199fc19:
+    'Der Zugriff wurde schon vor der Anmeldung abgelehnt. Prüfe, was diese Adresse schützt, etwa ein Proxy vor TrueNAS.',
+  // {name} could not be read. Test its connection to see why.
+  srv_0ea1d54b19feca03: '{name} konnte nicht gelesen werden. Teste die Verbindung, um den Grund zu sehen.',
 };

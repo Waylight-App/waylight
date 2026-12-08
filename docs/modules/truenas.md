@@ -24,7 +24,8 @@ changes anything at TrueNAS.
    for that user, under _My API Keys_ in the top toolbar or from the user in
    _Credentials → Users_, and copy it.
 3. Choose **Connect** in the widget and enter the address, for example
-   `https://nas.example.lan`, the user name and the key.
+   `https://nas.example.lan`, the user name and the key. An address copied from
+   the web interface works too; `/ui` and what follows is ignored.
 
 TrueNAS comes with a self-signed certificate. Enter its SHA-256 fingerprint to
 trust exactly that certificate; your browser shows it in the certificate

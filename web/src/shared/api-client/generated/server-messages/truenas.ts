@@ -2,6 +2,7 @@
 
 /** English backend messages by kernel.MessageKey; translations live in i18n/locales/server-de/. */
 export const serverMessages = {
+  srv_7b8c46dc6199fc19: "Access was denied before the sign-in. Check what protects this address, such as a proxy in front of TrueNAS.",
   srv_27a202f80b9a1387: "Choose Connect in the widget and enter the https address of TrueNAS, a user name and its API key.",
   srv_60705307fba2480e: "No TrueNAS API was found at this address. TrueNAS 25.04 or newer is needed.",
   srv_5c70e9d2381b61bb: "No TrueNAS connection is set up yet.",
@@ -22,6 +23,7 @@ export const serverMessages = {
   srv_800d64237ea67fd1: "TrueNAS does not accept the API key. Check the user name and the key; a revoked or expired key has to be renewed in TrueNAS.",
   srv_c15cb1daef1137fb: "TrueNAS needs the user name of the API key and the key.",
   srv_0fc5b4779c1e3c7a: "TrueNAS refuses further requests for now. Try again later.",
+  srv_0ea1d54b19feca03: "{name} could not be read. Test its connection to see why.",
 } as const;
 
 /** Key of a backend message. */

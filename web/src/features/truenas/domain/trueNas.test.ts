@@ -53,6 +53,13 @@ describe('TrueNAS setup', () => {
     expect(draft.credential).toEqual({ username: 'monitor', apiKey: '1-key' });
   });
 
+  it('cuts a pasted address of the web interface', () => {
+    const address = (url: string) => connectionDraft({ ...setup, url }, []).url;
+    expect(address('https://nas.example.lan/ui/storage?pool=1')).toBe('https://nas.example.lan');
+    expect(address('https://home.example.lan/nas/ui/')).toBe('https://home.example.lan/nas');
+    expect(address('https://home.example.lan/uix')).toBe('https://home.example.lan/uix');
+  });
+
   it('reports a failed first read', () => {
     const o = { sources: [], pools: [], poolTotal: 0, troubled: 0, alerts: [], alertTotal: 0 };
     expect(readProblem(o)).toBeNull();

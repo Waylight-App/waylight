@@ -26,14 +26,19 @@ func (m *Module) ConnectionStatus(ctx context.Context) modules.ConnectionStatus 
 }
 
 // trouble picks what to report: pools with problems, then alerts, then a
-// refused key, since it needs the person to act, then any other failure.
+// refusal, since it needs the person to act, then any other failure.
 // Troubled pools and urgent alerts are listed first, so the counts index
-// them.
+// them. With several connections the system is named.
 func trouble(o domain.Overview) error {
+	several := len(o.Sources) > 1
 	if o.Troubled > 0 {
 		names := make([]string, 0, maxNamed)
 		for _, p := range o.Pools[:min(o.Troubled, maxNamed, len(o.Pools))] {
-			names = append(names, p.Name)
+			name := p.Name
+			if several {
+				name += " (" + p.Source + ")"
+			}
+			names = append(names, name)
 		}
 		list := strings.Join(names, ", ")
 		if more := o.Troubled - len(names); more > 0 {
@@ -43,19 +48,34 @@ func trouble(o domain.Overview) error {
 	}
 	if o.Urgent > 0 && len(o.Alerts) > 0 {
 		text := o.Alerts[0].Text
+		if several {
+			text = o.Alerts[0].Source + ": " + text
+		}
 		if o.Urgent > 1 {
 			text += fmt.Sprintf(" +%d", o.Urgent-1)
 		}
 		return kernel.NewPublicErrorf(kernel.ErrUnavailable, "TrueNAS alert: {text}", "text", text)
 	}
-	var first error
+	var first *domain.SourceStatus
 	for _, s := range o.Sources {
 		if errors.Is(s.Err, kernel.ErrTargetAuth) {
-			return fmt.Errorf("%w: %w", explain(s.Err), kernel.ErrTargetAuth)
+			return fmt.Errorf("%w: %w", failure(s, several), kernel.ErrTargetAuth)
 		}
-		if first == nil {
-			first = s.Err
+		if first == nil && s.Err != nil {
+			first = &s
 		}
 	}
-	return explain(first)
+	if first == nil {
+		return nil
+	}
+	return failure(*first, several)
+}
+
+// failure words why one system was not read. Among several it names the
+// system instead: a translated reason cannot carry the name.
+func failure(s domain.SourceStatus, several bool) error {
+	if several {
+		return kernel.NewPublicErrorf(kernel.ErrUnavailable, "{name} could not be read. Test its connection to see why.", "name", s.Name)
+	}
+	return explain(s.Err)
 }
