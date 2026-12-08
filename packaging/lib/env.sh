@@ -18,16 +18,22 @@ waylight_value() {
 
 # waylight_url_suffix prints ":<port>" unless the service listens on 80.
 waylight_url_suffix() {
-	listen=$(waylight_value LISTEN_ADDR)
+	listen=$(waylight_listen_addr)
 	port=${listen##*:}
 	case "$port" in
-	"" | 80) ;;
+	80) ;;
 	*) echo ":$port" ;;
 	esac
 }
 
+# waylight_listen_addr prints the configured LISTEN_ADDR, or the default of
+# the service when none is set.
+waylight_listen_addr() {
+	listen=$(waylight_value LISTEN_ADDR)
+	echo "${listen:-:8090}"
+}
+
 # waylight_setup_status prints pending, done or unknown (service not up).
 waylight_setup_status() {
-	listen=$(waylight_value LISTEN_ADDR)
-	env LISTEN_ADDR="${listen:-:8090}" waylight setup-status 2>/dev/null || echo unknown
+	env LISTEN_ADDR="$(waylight_listen_addr)" waylight setup-status 2>/dev/null || echo unknown
 }

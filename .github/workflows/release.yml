@@ -111,6 +111,9 @@ jobs:
             *[!0-9.]*|"") echo "tag $GITHUB_REF_NAME is not x.y.z; keeping the manifest version" ;;
             *) node -e 'const fs=require("fs");const m=JSON.parse(fs.readFileSync("manifest.json"));m.version=process.argv[1];fs.writeFileSync("manifest.json",JSON.stringify(m,null,2)+"\n")' "$version" ;;
           esac
+          # The local mode (ADR 0019) bundles the web app.
+          (cd ../web && npm ci --no-audit --no-fund && npm run build:extension)
+          node scripts/app.mjs
           npm test && npm run check && npm run build
           gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
       - name: Submit the extension to addons.mozilla.org (#290)
