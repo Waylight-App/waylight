@@ -121,3 +121,17 @@ func TestAnUnreadablePolicyRefusesInsteadOfDroppingTheRules(t *testing.T) {
 		t.Fatal("a password was accepted without the policy")
 	}
 }
+
+func TestStatusAgreesWithTheMaximumSessionAge(t *testing.T) {
+	e := newEnv().withAccount()
+	ps := withPolicy(e, Policy{MaxSessionAge: 8 * time.Hour})
+	res, _ := NewLogin(e.deps).Execute(ctx, LoginRequest{Password: goodPassword, ClientKey: "ip"})
+	status := NewGetStatusWithPolicies(e.accounts, e.sessions, e.clock, ps, nil)
+	if s, err := status.Execute(ctx, StatusRequest{SessionToken: res.SessionToken}); err != nil || !s.Authenticated {
+		t.Fatalf("within the maximum age: %+v %v", s, err)
+	}
+	e.clock.now = e.clock.now.Add(8 * time.Hour)
+	if s, err := status.Execute(ctx, StatusRequest{SessionToken: res.SessionToken}); err != nil || s.Authenticated || s.CSRFToken != "" {
+		t.Fatalf("after the maximum age: %+v %v", s, err)
+	}
+}

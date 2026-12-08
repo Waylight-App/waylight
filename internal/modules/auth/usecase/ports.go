@@ -35,7 +35,8 @@ type Authenticate interface {
 	Execute(ctx context.Context, req AuthenticateRequest) (AuthenticateResponse, error)
 }
 
-// ChangePassword replaces the password and ends all other sessions.
+// ChangePassword replaces the password and ends all other sessions. The
+// response has no session token when the caller's app session stays.
 type ChangePassword interface {
 	Execute(ctx context.Context, req ChangePasswordRequest) (SessionResponse, error)
 }

@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 
 	"waylight/internal/modules/auth/domain"
 )
@@ -50,13 +51,13 @@ func (uc *sso) completeSignUp(ctx context.Context, token, clientKey string, id d
 	if _, err := uc.deps.Identities.Find(ctx, id.Issuer, id.Subject); err == nil {
 		return SessionResponse{}, domain.ErrSignUpIdentityTaken
 	}
-	a, err := uc.inviteSignUp().CreateFromInvite(ctx, token, clientKey, client)
-	if err != nil {
-		return SessionResponse{}, err
-	}
-	link := domain.IdentityLink{AccountID: a.ID(), Issuer: id.Issuer, Subject: id.Subject, Email: id.Email,
+	link := domain.IdentityLink{Issuer: id.Issuer, Subject: id.Subject, Email: id.Email,
 		CreatedAt: uc.deps.Clock.Now(), OnlySignIn: true}
-	if err := uc.deps.Identities.Add(ctx, link); err != nil {
+	a, err := uc.inviteSignUp().CreateFromInvite(ctx, token, clientKey, client, link)
+	if errors.Is(err, domain.ErrIdentityTaken) {
+		return SessionResponse{}, domain.ErrSignUpIdentityTaken // a parallel sign-up was faster
+	}
+	if err != nil {
 		return SessionResponse{}, err
 	}
 	uc.deps.Events.record(ctx, domain.EventIdentityLinked, a.ID(), client, id.Email)

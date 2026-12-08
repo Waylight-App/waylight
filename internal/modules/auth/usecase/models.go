@@ -104,8 +104,10 @@ type AuthenticateResponse struct {
 type ChangePasswordRequest struct {
 	CurrentPassword string
 	NewPassword     string
-	ClientKey       string
-	UserAgent       string
+	// SessionToken is the caller's, so an app can keep its session.
+	SessionToken string
+	ClientKey    string
+	UserAgent    string
 }
 
 // SessionView describes an active session in the session overview.

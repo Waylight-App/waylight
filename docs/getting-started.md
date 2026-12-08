@@ -20,8 +20,7 @@ page describes.
 You need Docker with the Compose plugin. The repository is only used for
 `compose.yaml`, the example configuration and a few optional helper scripts;
 the image itself comes from `ghcr.io/waylight-app/waylight` (amd64 and
-arm64). The previous name `ghcr.io/itadori26/waylight` stays available as an
-alias with the same tags.
+arm64).
 
 ```sh
 git clone https://github.com/Waylight-App/waylight.git

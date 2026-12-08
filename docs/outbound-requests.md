@@ -1,7 +1,8 @@
 # Outbound requests
 
-Waylight sends no telemetry and contacts no server of its own. It only
-talks to services you set up or switch on. This page lists every outside
+Waylight sends no telemetry. It talks to services you set up or switch on,
+with two exceptions described below: the example feeds of a fresh
+installation and the push relay of the mobile app. This page lists every outside
 connection, when it happens and how often, so you can check the claim and
 plan your firewall.
 
@@ -48,6 +49,21 @@ stored encrypted.
 | IMAP inboxes (mail widget) | Only after you add an account: one TLS connection per account while a mail widget is shown, at most every two minutes; headers only, read-only ([details](modules/mail.md)). |
 | Microsoft To Do, Google Tasks, TickTick | Only after you sign in with your own app registration: the sign-in and token renewal at the provider (`login.microsoftonline.com`, `oauth2.googleapis.com`, `ticktick.com`), and the list (`graph.microsoft.com`, `tasks.googleapis.com`, `api.ticktick.com`) while a to-do widget shows it, at most every 30 seconds, plus one request per change ([details](modules/todos.md)). |
 | IMAP mailbox (parcels) | One folder, read-only over TLS, at the interval you choose. Off by default ([details](parcels-mail.md)). |
+
+## Example feeds
+
+After the setup, a fresh installation subscribes to two example feeds, the Go
+Blog (`go.dev`) and the Hacker News front page (`hnrss.org`), and fetches them
+like any other feed. Delete them in the feed settings, set `SAMPLE_FEEDS` to
+other addresses, or set `SAMPLE_DATA=false` before the setup.
+
+## Push relay of the Waylight app
+
+Only after you add the notification channel *Waylight app*: messages for your
+phone go to `push.getwaylight.app`, run by the Waylight project, when they are
+sent. They are encrypted for the phone, so the relay cannot read them.
+`PUSH_RELAY_URL` names another relay or, set to `off`, disables the channel
+([details](notifications.md#waylight-app)).
 
 ## Public services
 
