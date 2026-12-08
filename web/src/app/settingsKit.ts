@@ -5,6 +5,7 @@
 import type { Component } from 'svelte';
 import type { MessageKey } from '../shared/i18n';
 import type { Container } from './container';
+import type { Services } from './serviceKit';
 import type { SettingsArea } from './settingsNav';
 
 /** What the dialog knows besides the container. */
@@ -39,15 +40,19 @@ export interface SettingsSection {
   advanced?: boolean;
   /** Fields that count as advanced; searchable only while shown (#602). */
   advancedFields?: readonly MessageKey[];
-  load: () => Promise<Component<Record<string, unknown>>>;
+  load: (container: Container) => Promise<Component<Record<string, unknown>>>;
   props: (container: Container, context: SettingsContext) => Record<string, unknown>;
 }
 
 /**
  * Type-checks the props against the component and erases the type for the
- * registry (the same approach as lazy() in widgetKit.ts).
+ * registry (the same approach as lazy() in widgetKit.ts). `needs` names the
+ * services the props read; they are loaded together with the component.
  */
-export function defineSettingsSection<P extends object>(def: {
+export function defineSettingsSection<P extends object, K extends keyof Services = never>({
+  needs = [],
+  ...def
+}: {
   id: string;
   label: MessageKey;
   module?: string;
@@ -58,7 +63,14 @@ export function defineSettingsSection<P extends object>(def: {
   advanced?: boolean;
   advancedFields?: readonly MessageKey[];
   load: () => Promise<Component<P>>;
-  props: (container: Container, context: SettingsContext) => P;
+  needs?: K[];
+  props: (container: Container & Pick<Services, K>, context: SettingsContext) => P;
 }): SettingsSection {
-  return def as unknown as SettingsSection;
+  return {
+    ...def,
+    load: async (container: Container) => {
+      const [component] = await Promise.all([def.load(), ...needs.map((k) => container.use(k))]);
+      return component;
+    },
+  } as unknown as SettingsSection;
 }

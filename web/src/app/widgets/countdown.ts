@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/countdown/ui/CountdownWidget.svelte'),
       (config, c) => ({ config, countdown: c.countdown }),
+      'countdown',
     ),
     settings: lazy(
       () => import('../../features/countdown/ui/CountdownSettings.svelte'),

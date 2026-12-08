@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'birthdays',
   area: 'dashboard',
   load: () => import('../../features/birthdays').then((m) => m.BirthdaysSettings),
+  needs: ['birthdays'],
   props: (c) => ({ birthdays: c.birthdays, admin: c.auth.admin }),
 });

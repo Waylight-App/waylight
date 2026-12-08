@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/readlater/ui/ReadLaterWidget.svelte'),
       (config, c) => ({ config, readlater: c.readlater }),
+      'readlater',
     ),
     settings: lazy(
       () => import('../../features/readlater/ui/ReadLaterWidgetSettings.svelte'),

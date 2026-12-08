@@ -216,6 +216,7 @@
     {@const def = definitionFor(widget.kind)}
     {#if def}
       <LazyComponent
+        {container}
         renderer={def.view}
         props={{ ...def.view.props(widget.config, container), onsave: save }}
         scheduler={container.refresh}
@@ -251,6 +252,7 @@
     {@const module = compactModule(widget)}
     {#if def?.compactView && module}
       <LazyComponent
+        {container}
         renderer={def.compactView}
         props={{ ...def.compactView.props(widget.config, container), strip: opts.strip }}
         scheduler={container.refresh}
@@ -258,6 +260,7 @@
       />
     {:else if def && module}
       <LazyComponent
+        {container}
         renderer={compactView}
         props={{
           ...compactView.props(widget.config, container),
@@ -277,6 +280,7 @@
     {@const def = definitionFor(widget.kind)}
     {#if def?.settings}
       <LazyComponent
+        {container}
         renderer={def.settings}
         props={{ ...def.settings.props(widget.config, container), onsave: save }}
         scheduler={container.refresh}

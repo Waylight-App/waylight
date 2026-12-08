@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/phonelist/ui/PhonelistWidget.svelte'),
       (config, c) => ({ config, phonelist: c.phonelist, admin: c.auth.admin }),
+      'phonelist',
     ),
     settings: lazy(
       () => import('../../features/phonelist/ui/PhonelistWidgetSettings.svelte'),

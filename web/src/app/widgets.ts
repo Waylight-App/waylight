@@ -5,7 +5,7 @@ import { t } from '../shared/i18n';
  * other; this file is the only place that combines them.
  */
 import type { IconName } from '../shared/ui/icons/paths';
-import { choicesOf, lazy, type Renderer, type WidgetDefinition } from './widgetKit';
+import { discoverOf, choicesOf, lazy, type Renderer, type WidgetDefinition } from './widgetKit';
 import { connectionParams } from '../shared/connection/connection';
 import { compactSource } from '../features/compact/domain/compact';
 import { parseWeatherConfig } from '../features/weather/domain/weather';
@@ -70,6 +70,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     settings: lazy(
       () => import('../features/weather/ui/WeatherSettings.svelte'),
       (config, c) => ({ config, weather: c.weather, places: c.places }),
+      'places',
     ),
   },
   {
@@ -98,6 +99,7 @@ const legacyDefinitions: WidgetDefinition[] = [
         mode: 'radar' as const,
         places: c.places,
       }),
+      'places',
     ),
   },
   {
@@ -184,6 +186,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/notes/ui/NotesWidget.svelte'),
       (config, c) => ({ config, notes: c.notes, summarizer: c.summary }),
+      'summary',
     ),
     settings: lazy(
       () => import('../features/notes/ui/NotesWidgetSettings.svelte'),
@@ -214,10 +217,12 @@ const legacyDefinitions: WidgetDefinition[] = [
         todos: c.todosFor(typeof config['source'] === 'string' ? config['source'] : ''),
         sources: c.todoSources,
       }),
+      'todoSources',
     ),
     settings: lazy(
       () => import('../features/todos/ui/TodosWidgetSettings.svelte'),
       (config, c) => ({ config, sources: c.todoSources }),
+      'todoSources',
     ),
   },
   {
@@ -237,10 +242,14 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/rss/ui/RssWidget.svelte'),
       (config, c) => ({ config, rss: c.rss, readLater: c.readlater, summarizer: c.summary }),
+      'rss',
+      'readlater',
+      'summary',
     ),
     settings: lazy(
       () => import('../features/rss/ui/RssWidgetSettings.svelte'),
       (config, c) => ({ config, rss: c.rss }),
+      'rss',
     ),
   },
   {
@@ -263,7 +272,8 @@ const legacyDefinitions: WidgetDefinition[] = [
     compactExample: () => t('compact.example.calendar'),
     view: lazy(
       () => import('../features/calendar/ui/CalendarWidget.svelte'),
-      (config, c) => ({ config, calendar: c.calendar, discover: () => c.discovery.find('calendar') }),
+      (config, c) => ({ config, calendar: c.calendar, discover: () => discoverOf(c)('calendar') }),
+      'calendar',
     ),
     settings: lazy(
       () => import('../features/calendar/ui/CalendarWidgetSettings.svelte'),
@@ -287,6 +297,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/system/ui/SystemWidget.svelte'),
       (_config, c) => ({ system: c.system }),
+      'system',
     ),
   },
   {
@@ -308,10 +319,12 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/docker/ui/DockerWidget.svelte'),
       (config, c) => ({ config, docker: c.docker }),
+      'docker',
     ),
     settings: lazy(
       () => import('../features/docker/ui/DockerWidgetSettings.svelte'),
       (config, c) => ({ config, docker: c.docker }),
+      'docker',
     ),
   },
   {
@@ -339,9 +352,10 @@ const legacyDefinitions: WidgetDefinition[] = [
       (config, c) => ({
         config,
         adguard: c.adguard,
-        discover: () => c.discovery.find('adguard'),
+        discover: () => discoverOf(c)('adguard'),
         connections: choicesOf(c),
       }),
+      'adguard',
     ),
     settings: lazy(
       () => import('../features/adguard/ui/AdGuardWidgetSettings.svelte'),
@@ -365,6 +379,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/nextcloud/ui/NextcloudWidget.svelte'),
       (config, c) => ({ nextcloud: c.nextcloud, config, connections: choicesOf(c) }),
+      'nextcloud',
     ),
     settings: lazy(
       () => import('../shared/connection/ConnectionSettings.svelte'),
@@ -390,9 +405,10 @@ const legacyDefinitions: WidgetDefinition[] = [
       (config, c) => ({
         config,
         fritzbox: c.fritzbox,
-        discover: () => c.discovery.find('fritzbox'),
+        discover: () => discoverOf(c)('fritzbox'),
         connections: choicesOf(c),
       }),
+      'fritzbox',
     ),
     settings: lazy(
       () => import('../features/fritzbox/ui/FritzBoxWidgetSettings.svelte'),
@@ -418,6 +434,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/wireguard/ui/WireGuardWidget.svelte'),
       (_config, c) => ({ wireguard: c.wireguard }),
+      'wireguard',
     ),
   },
   {
@@ -437,6 +454,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/waste/ui/WasteWidget.svelte'),
       (_config, c) => ({ waste: c.waste }),
+      'waste',
     ),
   },
   {
@@ -456,6 +474,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/shopping/ui/ShoppingWidget.svelte'),
       (_config, c) => ({ shopping: c.shopping }),
+      'shopping',
     ),
   },
   {
@@ -475,10 +494,13 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/transit/ui/TransitWidget.svelte'),
       (config, c) => ({ config, transit: c.transit }),
+      'transit',
     ),
     settings: lazy(
       () => import('../features/transit/ui/TransitWidgetSettings.svelte'),
       (config, c) => ({ config, transit: c.transit, places: c.places }),
+      'transit',
+      'places',
     ),
   },
   {
@@ -500,6 +522,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/parcels/ui/ParcelsWidget.svelte'),
       (_config, c) => ({ parcels: c.parcels }),
+      'parcels',
     ),
   },
   {
@@ -522,6 +545,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/backupmonitor/ui/BackupStatusWidget.svelte'),
       (_config, c) => ({ backupMonitor: c.backupMonitor }),
+      'backupMonitor',
     ),
   },
   {
@@ -541,6 +565,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/timeline/ui/TimelineWidget.svelte'),
       (config, c) => ({ config, timeline: c.timeline }),
+      'timeline',
     ),
   },
   {
@@ -563,6 +588,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/diskhealth/ui/DiskHealthWidget.svelte'),
       (_config, c) => ({ diskhealth: c.diskhealth }),
+      'diskhealth',
     ),
   },
   {
@@ -584,6 +610,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     view: lazy(
       () => import('../features/speedtest/ui/SpeedtestWidget.svelte'),
       (config, c) => ({ speedtest: c.speedtest, config, connections: choicesOf(c) }),
+      'speedtest',
     ),
     settings: lazy(
       () => import('../shared/connection/ConnectionSettings.svelte'),

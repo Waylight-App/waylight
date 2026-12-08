@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'smarthome',
   homelab: true,
   load: () => import('../../features/smarthome').then((m) => m.SmartHomeSettings),
+  needs: ['smarthome'],
   props: (c) => ({ smarthome: c.smarthome }),
 });

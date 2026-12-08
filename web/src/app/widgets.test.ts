@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { withServices } from './testing/withServices';
 import { definitionFor, widgetDefinitions } from './widgets';
 
 describe('widget registry (#116)', () => {
@@ -6,9 +7,9 @@ describe('widget registry (#116)', () => {
     for (const def of widgetDefinitions) {
       for (const r of [def.view, def.settings]) {
         if (!r) continue;
-        const first = await r.load();
+        const first = await r.load(withServices({}));
         expect(first, def.type.kind).toBeTypeOf('function');
-        expect(await r.load()).toBe(first);
+        expect(await r.load(withServices({}))).toBe(first);
       }
     }
   });

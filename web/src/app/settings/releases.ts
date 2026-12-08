@@ -5,5 +5,6 @@ export const section = defineSettingsSection({
   label: 'settings.section.releases',
   module: 'releases',
   load: () => import('../../features/releases').then((m) => m.ReleasesSettings),
+  needs: ['releases'],
   props: (c) => ({ releases: c.releases }),
 });

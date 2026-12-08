@@ -20,10 +20,12 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/mail/ui/MailWidget.svelte'),
       (config, c) => ({ config, mail: c.mail }),
+      'mail',
     ),
     settings: lazy(
       () => import('../../features/mail/ui/MailWidgetSettings.svelte'),
       (config, c) => ({ config, mail: c.mail }),
+      'mail',
     ),
   },
 ];

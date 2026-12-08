@@ -26,6 +26,7 @@ export const widgets: WidgetDefinition[] = [
         searchPlaces: (q: string) => c.weather.searchPlaces(q),
         connections: choicesOf(c),
       }),
+      'fuel',
     ),
     settings: lazy(
       () => import('../../features/fuel/ui/FuelWidgetSettings.svelte'),

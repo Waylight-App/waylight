@@ -67,13 +67,15 @@
 </script>
 
 {#if id === 'appearance'}
-  <AppearanceSettings
-    appearance={container.appearance}
-    current={appearance}
-    onchange={onappearance}
-    {advanced}
-    places={modules.has('places') ? container.places : undefined}
-  />
+  {#await container.use('places') then places}
+    <AppearanceSettings
+      appearance={container.appearance}
+      current={appearance}
+      onchange={onappearance}
+      {advanced}
+      places={modules.has('places') ? places : undefined}
+    />
+  {/await}
 {:else if id === 'search'}
   <SearchSettings search={container.search} keywordTargets={() => keywordTargets(container, modules)} />
   <CaptureBookmarklet />
@@ -82,14 +84,20 @@
 {:else if id === 'services'}
   <ServicesManager services={container.services} />
 {:else if id === 'feeds'}
-  <FeedsManager rss={container.rss} />
+  {#await container.use('rss') then rss}
+    <FeedsManager {rss} />
+  {/await}
 {:else if id === 'folders'}
   <FoldersManager bookmarks={container.bookmarks} />
   {#if container.auth.admin}<BookmarkLinkSettings bookmarks={container.bookmarks} />{/if}
 {:else if id === 'calendar'}
-  <CalendarSettings calendar={container.calendar} />
+  {#await container.use('calendar') then calendar}
+    <CalendarSettings {calendar} />
+  {/await}
 {:else if id === 'transfer'}
-  <TransferSettings transfer={container.transfer} />
+  {#await container.use('transfer') then transfer}
+    <TransferSettings {transfer} />
+  {/await}
   {#if modules.has('bookmarks')}<BookmarkImport bookmarks={container.bookmarks} />{/if}
 {:else if id === 'security-log'}
   <SecurityLog auth={container.auth} />
@@ -137,53 +145,84 @@
     {/await}
   {/if}
 {:else if id === 'timeline'}
-  <TimelineSettings timeline={container.timeline} />
+  {#await container.use('timeline') then timeline}
+    <TimelineSettings {timeline} />
+  {/await}
 {:else if id === 'briefing'}
-  <BriefingSettings
-    briefing={container.briefing}
-    canPush={modules.has('notifications') && container.auth.admin}
-  />
+  {#await container.use('briefing') then briefing}
+    <BriefingSettings {briefing} canPush={modules.has('notifications') && container.auth.admin} />
+  {/await}
 {:else if id === 'forecast'}
-  <ForecastSettings system={container.system} />
+  {#await container.use('system') then system}
+    <ForecastSettings {system} />
+  {/await}
 {:else if id === 'about'}
-  <AboutSettings system={container.system} />
+  {#await container.use('system') then system}
+    <AboutSettings {system} />
+  {/await}
 {:else if id === 'parcels'}
-  <ParcelsSettings parcels={container.parcels} />
+  {#await container.use('parcels') then parcels}
+    <ParcelsSettings {parcels} />
+  {/await}
 {:else if id === 'shopping'}
-  <ShoppingSettings
-    shopping={container.shopping}
-    suggest={async () => {
-      const c = await container.calendar.settings();
-      return c.configured ? { listUrl: suggestListUrl(c.calendarUrls[0] ?? ''), username: c.username } : null;
-    }}
-  />
+  {#await Promise.all([container.use('shopping'), container.use('calendar')]) then [shopping, calendar]}
+    <ShoppingSettings
+      {shopping}
+      suggest={async () => {
+        const c = await calendar.settings();
+        return c.configured
+          ? { listUrl: suggestListUrl(c.calendarUrls[0] ?? ''), username: c.username }
+          : null;
+      }}
+    />
+  {/await}
 {:else if id === 'waste'}
-  <WasteSettings waste={container.waste} />
+  {#await container.use('waste') then waste}
+    <WasteSettings {waste} />
+  {/await}
 {:else if id === 'wireguard'}
-  <WireGuardSettings wireguard={container.wireguard} />
+  {#await container.use('wireguard') then wireguard}
+    <WireGuardSettings {wireguard} />
+  {/await}
 {:else if id === 'fritzbox'}
-  <FritzBoxSettings fritzbox={container.fritzbox} />
+  {#await container.use('fritzbox') then fritzbox}
+    <FritzBoxSettings {fritzbox} />
+  {/await}
 {:else if id === 'nextcloud'}
-  <NextcloudSettings nextcloud={container.nextcloud} />
+  {#await container.use('nextcloud') then nextcloud}
+    <NextcloudSettings {nextcloud} />
+  {/await}
 {:else if id === 'docker-updates'}
-  <ImageUpdateSettings docker={container.docker} />
+  {#await container.use('docker') then docker}
+    <ImageUpdateSettings {docker} />
+  {/await}
 {:else if id === 'speedtest'}
-  <SpeedtestSettings speedtest={container.speedtest} />
+  {#await container.use('speedtest') then speedtest}
+    <SpeedtestSettings {speedtest} />
+  {/await}
 {:else if id === 'adguard'}
-  <AdGuardSettings adguard={container.adguard} />
+  {#await container.use('adguard') then adguard}
+    <AdGuardSettings {adguard} />
+  {/await}
 {:else if registered}
   <!-- Keyed so the previous section unmounts before the next one's props are computed. -->
   {#key registered.id}
-    {#await registered.load() then Section}
+    {#await registered.load(container) then Section}
       <Section {...registered.props(container, { modules, advanced })} />
     {/await}
   {/key}
 {:else if id === 'notifications'}
-  <NotificationSettings notifications={container.notifications} />
+  {#await container.use('notifications') then notifications}
+    <NotificationSettings {notifications} />
+  {/await}
 {:else if id === 'backupmonitor'}
-  <BackupSourcesManager backupMonitor={container.backupMonitor} />
+  {#await container.use('backupMonitor') then backupMonitor}
+    <BackupSourcesManager {backupMonitor} />
+  {/await}
 {:else if id === 'backups'}
-  <BackupSettings backups={container.backup} />
+  {#await container.use('backup') then backup}
+    <BackupSettings backups={backup} />
+  {/await}
 {:else}
   {#if onrestarttour}
     <h3>{t('app.guided_tour')}</h3>

@@ -236,8 +236,9 @@
       const type = definitionFor(kind)?.type;
       return type ? { title: type.title, keywords: type.keywords } : undefined;
     };
-    container.help
-      .answer(q, describe)
+    container
+      .use('help')
+      .then((help) => help.answer(q, describe))
       .then((topics) => {
         if (!stale) helpTopics = topics;
       })
@@ -306,8 +307,9 @@
       return;
     }
     wikiTimer = setTimeout(() => {
-      container.wiki
-        .search(wq)
+      container
+        .use('wiki')
+        .then((wiki) => wiki.search(wq))
         .then((r) => {
           if (q !== query) return;
           wikiFailed = r.failed;
@@ -417,14 +419,17 @@
   $effect(() => {
     // The summary uses the instance's language model; admins only (ADR 0018).
     if (modules.has('summary') && container.auth.admin)
-      void container.summary.available().then((ok) => (aiReady = ok));
+      void container
+        .use('summary')
+        .then((summary) => summary.available())
+        .then((ok) => (aiReady = ok));
   });
   const aiQuestion = $derived(
     aiReady && query.trim().startsWith('?') && query.trim().length > 3 ? query.trim() : '',
   );
   const askAi = (onChunk: (text: string) => void, signal: AbortSignal) =>
-    buildAiContext(container, modules).then((context) =>
-      container.summary.ask(aiQuestion, context, onChunk, signal),
+    buildAiContext(container, modules).then(async (context) =>
+      (await container.use('summary')).ask(aiQuestion, context, onChunk, signal),
     );
 
   $effect(() => {

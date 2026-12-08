@@ -10,7 +10,7 @@ export async function buildAiContext(c: Container, modules: Set<string>, now = n
   const time = (d: Date) => d.toISOString().slice(0, 16).replace('T', ' ');
   if (modules.has('system')) {
     parts.push(
-      c.system
+      (await c.use('system'))
         .snapshot()
         .then((s) => [
           `host: cpu ${Math.round(s.cpuPercent)} %, memory ${Math.round(s.memory.percent)} %, load ${s.load[0].toFixed(2)}`,
@@ -26,7 +26,7 @@ export async function buildAiContext(c: Container, modules: Set<string>, now = n
   }
   if (modules.has('docker')) {
     parts.push(
-      c.docker
+      (await c.use('docker'))
         .containers()
         .then((l) =>
           l.containers.map(
@@ -37,7 +37,7 @@ export async function buildAiContext(c: Container, modules: Set<string>, now = n
   }
   if (modules.has('timeline')) {
     parts.push(
-      c.timeline
+      (await c.use('timeline'))
         .list({ source: '', severity: '', limit: 40 })
         .then((events) =>
           events.map((e) => `${time(e.at)} ${e.severity} ${e.source} ${e.subject}: ${e.message}`),
