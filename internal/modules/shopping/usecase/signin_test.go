@@ -14,6 +14,13 @@ type oneSignIn struct {
 	grant kernel.SignInGrant
 }
 
+func (o *oneSignIn) Peek(_ context.Context, id, service string) (kernel.SignInGrant, error) {
+	if o.id == "" || id != o.id || service != kernel.SignInNextcloud {
+		return kernel.SignInGrant{}, kernel.ErrSignInUnknown
+	}
+	return o.grant, nil
+}
+
 func (o *oneSignIn) Redeem(_ context.Context, id, service string) (kernel.SignInGrant, error) {
 	if o.id == "" || id != o.id || service != kernel.SignInNextcloud {
 		return kernel.SignInGrant{}, kernel.ErrSignInUnknown
@@ -37,6 +44,10 @@ func TestSaveWithSignIn(t *testing.T) {
 	signIns.id = "s2"
 	if _, err := uc.SaveSettings(ctx, SettingsInput{ListURL: "https://cloud.example.evil/remote.php/x/", SignIn: "s2"}); !errors.Is(err, errListElsewhere) {
 		t.Fatalf("a host that only starts like the signed-in one: %v", err)
+	}
+	// The refusals did not spend the sign-in.
+	if signIns.id != "s2" {
+		t.Fatalf("sign-in spent: %q", signIns.id)
 	}
 	signIns.id = "s3"
 	if _, err := uc.SaveSettings(ctx, SettingsInput{ListURL: "https://cloud.example/remote.php/dav/calendars/anna/shopping/", SignIn: "s3"}); err != nil {

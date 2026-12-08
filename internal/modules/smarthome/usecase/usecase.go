@@ -16,6 +16,10 @@ import (
 // demand only, so nothing is polled while no widget is open.
 const statesTTL = 10 * time.Second
 
+// maxCachedStates bounds the cached lists, one per connection and one for
+// the module settings.
+const maxCachedStates = 16
+
 // MaxEntitiesPerWidget bounds a widget's entity list.
 const MaxEntitiesPerWidget = 50
 
@@ -42,8 +46,9 @@ type EntityView struct {
 
 // SmartHome is the input port of the module (#49). The methods that talk
 // to the hub take the named connection the widget chose (#610); an empty
-// connectionID, or a connection that is not usable, uses the module
-// settings.
+// connectionID uses the module settings, and a connection that is not
+// usable fails with domain.ErrUnknownConnection, so nothing ever acts on
+// another hub than the chosen one.
 type SmartHome interface {
 	Settings(ctx context.Context) (SettingsView, error)
 	SaveSettings(ctx context.Context, in SettingsInput) (SettingsView, error)
@@ -59,8 +64,7 @@ type SmartHome interface {
 }
 
 // Connections resolves a named connection of the integrations module to
-// settings (output port, #610). Any error means the module settings are
-// used instead.
+// settings (output port, #610).
 type Connections interface {
 	Settings(ctx context.Context, id string) (domain.Settings, error)
 }
@@ -188,15 +192,19 @@ func (uc *smartHome) input(ctx context.Context, in SettingsInput) (domain.Settin
 	return domain.NewSettings(in.URL, in.Token)
 }
 
-// load returns the settings of the named connection, or the module
-// settings with a valid access token while that connection does not exist
-// or is not usable. A connection holds a pasted long-lived token: the copy
+// load returns the settings of the named connection, or without one the
+// module settings with a valid access token. A connection holds a pasted long-lived token: the copy
 // skips signed-in settings, so only the module settings are ever renewed.
 func (uc *smartHome) load(ctx context.Context, connectionID string) (domain.Settings, error) {
-	if connectionID != "" && uc.d.Conns != nil {
-		if s, err := uc.d.Conns.Settings(ctx, connectionID); err == nil {
-			return s, nil
+	if connectionID != "" {
+		if uc.d.Conns == nil {
+			return domain.Settings{}, domain.ErrUnknownConnection
 		}
+		s, err := uc.d.Conns.Settings(ctx, connectionID)
+		if err != nil {
+			return domain.Settings{}, fmt.Errorf("%w: %w", domain.ErrUnknownConnection, err)
+		}
+		return s, nil
 	}
 	s, err := uc.d.Repo.Load(ctx)
 	if err != nil {
@@ -322,8 +330,22 @@ func (uc *smartHome) current(ctx context.Context, connectionID string) ([]domain
 	if err != nil {
 		return nil, kernel.NewPublicError(kernel.ErrUnavailable, "Home Assistant is not reachable.")
 	}
-	uc.states[connectionID] = cachedStates{states: states, fetched: now}
+	uc.cache(connectionID, cachedStates{states: states, fetched: now})
 	return states, nil
+}
+
+// cache stores c, making room by dropping the oldest list; uc.mu is held.
+func (uc *smartHome) cache(connectionID string, c cachedStates) {
+	if _, ok := uc.states[connectionID]; !ok && len(uc.states) >= maxCachedStates {
+		oldest, first := "", true
+		for id, other := range uc.states {
+			if first || other.fetched.Before(uc.states[oldest].fetched) {
+				oldest, first = id, false
+			}
+		}
+		delete(uc.states, oldest)
+	}
+	uc.states[connectionID] = c
 }
 
 func (uc *smartHome) invalidate() {

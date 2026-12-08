@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -71,14 +73,14 @@ func TestProvisioningNeedsMembersSwitchedOn(t *testing.T) {
 func TestProvisioningKeepsGroupsInStep(t *testing.T) {
 	_, groups, p := provisioningEnv(t)
 	id, _ := p.CreateMember(ctx, "anna")
-	if err := p.UpdateGroups(ctx, id, []string{"Office", "Sales"}, nil); err != nil {
+	if _, err := p.UpdateGroups(ctx, id, []string{"Office", "Sales"}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if got := groupNamesOf(groups, id); !slices.Equal(got, []string{"Office", "Sales"}) {
 		t.Fatalf("after join: %v", got)
 	}
 	// Names match without regard to case, so the provider's spelling does not duplicate groups.
-	if err := p.UpdateGroups(ctx, id, []string{"office"}, []string{"Sales"}); err != nil {
+	if _, err := p.UpdateGroups(ctx, id, []string{"office"}, []string{"Sales"}); err != nil {
 		t.Fatal(err)
 	}
 	if got := groupNamesOf(groups, id); !slices.Equal(got, []string{"Office"}) {
@@ -113,7 +115,7 @@ func TestProvisioningLeavesTheOwnerAlone(t *testing.T) {
 	if err := p.SetDisabled(ctx, domain.OwnerID, true); err == nil {
 		t.Fatal("owner disabled through the provider")
 	}
-	if err := p.UpdateGroups(ctx, domain.OwnerID, []string{"Office"}, nil); err == nil {
+	if _, err := p.UpdateGroups(ctx, domain.OwnerID, []string{"Office"}, nil); err == nil {
 		t.Fatal("owner's groups changed through the provider")
 	}
 }
@@ -214,5 +216,29 @@ func TestProvisioningTakesBackOnlyTheAdminRoleItGave(t *testing.T) {
 	}
 	if _, err := p.SetAdmin(ctx, id, true, "elsewhere"); err == nil {
 		t.Fatal("unknown source accepted")
+	}
+}
+
+// A provider's group names are not under the instance's control, so none of
+// them may fail the sync.
+func TestProvisioningSkipsInvalidAndSurplusGroups(t *testing.T) {
+	_, groups, p := provisioningEnv(t)
+	id, _ := p.CreateMember(ctx, "anna")
+	joined, err := p.UpdateGroups(ctx, id, []string{strings.Repeat("x", 41), "Office"}, nil)
+	if err != nil || !slices.Equal(joined, []string{"Office"}) {
+		t.Fatalf("joined %v: %v", joined, err)
+	}
+	if got := groupNamesOf(groups, id); !slices.Equal(got, []string{"Office"}) {
+		t.Fatalf("groups %v", got)
+	}
+	many := make([]string, domain.MaxGroups+5)
+	for i := range many {
+		many[i] = "group-" + strconv.Itoa(i)
+	}
+	if _, err := p.UpdateGroups(ctx, id, many, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(groups.groups) != domain.MaxGroups {
+		t.Fatalf("created %d groups", len(groups.groups))
 	}
 }

@@ -52,6 +52,8 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_71b0db214ed1ca3d: 'Der Server ist nicht erreichbar. Bitte Adresse und Port prüfen.',
   // The server did not answer in time.
   srv_5cd46d3ed824e037: 'Der Server hat nicht rechtzeitig geantwortet.',
+  // The server is busy. Please try again in a moment.
+  srv_590f9b4746841b17: 'Der Server ist gerade ausgelastet. Bitte gleich noch einmal versuchen.',
   // The server rejected the login. Check user name, password or token.
   srv_d6ecea29338eeff4:
     'Der Server hat die Anmeldung abgelehnt. Bitte Benutzername, Passwort oder Token prüfen.',
@@ -136,4 +138,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_243981d781275d3a: 'Uhrzeit und Datum, auf Wunsch in einer anderen Zeitzone.',
   // The note may be at most 500 characters long.
   srv_279687ba82800dcf: 'Die Notiz darf höchstens 500 Zeichen lang sein.',
+  // The connection does not exist.
+  srv_7441a46151ee9363: 'Die Verbindung gibt es nicht.',
 };

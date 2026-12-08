@@ -106,11 +106,9 @@ In edit mode you can:
 
 ## Templates
 
-On the first sign-in, while the dashboard is still empty or holds only the
-example tabs of the sample data, Waylight asks **What do you use Waylight
-for?** and offers four templates, each with a small preview of its layout and
-the widgets it contains. The guided tour starts once the question is
-answered.
+Waylight has four templates. The setup wizard on the first sign-in offers
+Family, Homelab and Work while the dashboard is still empty or holds only the
+example tabs of the sample data. All four are available when you add a tab.
 
 | Template | Today | My things | System (admins) |
 | --- | --- | --- | --- |
@@ -125,19 +123,17 @@ in the Today zone, and every row of a zone fills the full width: Family adds
 small tiles beside it and medium tiles below, Homelab and Work pair it with
 half-width tiles, and the services span the System zone.
 Status widgets in the System zone feed the attention line.
-Every template asks for a location first (search or *Use my
-location*; *Set it up later* skips it), because the Tonight card shows its
-weather. Widgets that need a service or a
+The Tonight card shows the weather of your place, which you set in the setup
+wizard or on the widget. Widgets that need a service or a
 setting show *Set up* or what is missing. Kiosk mode, night dimming and large
 text for a wall tablet are set on the kiosk display itself;
 [Set up a wall tablet](accounts.md#setting-up-a-wall-tablet) does both in
 one go.
 
-With sample data, a template replaces the example tabs and removes the
-example services; the example to-dos, notes and bookmarks stay. *Keep the
-example dashboard* keeps the example tabs as ordinary tabs, and so does
-closing the dialog. *Start with an empty dashboard* removes them and the
-example services (with sample data) or just closes the question.
+In the wizard, a template can be trimmed or extended widget by widget before
+it is created. With sample data, a template or *Empty* replaces the example
+tabs and removes the example services; the example to-dos, notes and
+bookmarks stay. Skipping the step keeps the example tabs.
 
 Example services are checked like your own but do not count towards the
 status pill, the summary of the services widget or the attention line. Until

@@ -132,7 +132,7 @@ func (r *Repository) Delete(ctx context.Context, id string) error {
 
 // MarkReminded implements usecase.Repository.
 //
-//archtest:all-owners the reminder job records a sent reminder on contracts the admin sees but may not own
+//archtest:all-owners the reminder job records a sent reminder on contracts of any account
 func (r *Repository) MarkReminded(ctx context.Context, id, deadline string) error {
 	if _, err := r.db.ExecContext(ctx, `UPDATE contracts_items SET reminded_for = ? WHERE id = ?`, deadline, id); err != nil {
 		return fmt.Errorf("mark contract reminded: %w", err)

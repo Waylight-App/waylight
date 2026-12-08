@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"waylight/internal/modules/auth/domain"
+	"waylight/internal/shared/kernel"
 )
 
 // Provisioning manages member accounts on behalf of an identity provider
@@ -22,8 +23,11 @@ type Provisioning interface {
 	// its password is random and never shown. A taken name gets a number.
 	CreateMember(ctx context.Context, name string) (accountID string, err error)
 	// UpdateGroups adds the member to the named groups (creating missing
-	// ones) and removes them from the named groups to leave.
-	UpdateGroups(ctx context.Context, accountID string, join, leave []string) error
+	// ones) and removes them from the named groups to leave. A missing group
+	// whose name is invalid, or that would exceed domain.MaxGroups, is
+	// skipped: the provider's groups must not stop a sign-in. joined lists
+	// the names from join the member is in, also when a later step fails.
+	UpdateGroups(ctx context.Context, accountID string, join, leave []string) (joined []string, err error)
 	// SetDisabled locks a member out or lets them in again.
 	SetDisabled(ctx context.Context, accountID string, disabled bool) error
 	// EndSessions signs the member out everywhere.
@@ -156,16 +160,16 @@ func accountName(raw string) string {
 }
 
 // UpdateGroups implements Provisioning.
-func (uc provisioning) UpdateGroups(ctx context.Context, accountID string, join, leave []string) error {
+func (uc provisioning) UpdateGroups(ctx context.Context, accountID string, join, leave []string) (joined []string, err error) {
 	if uc.deps.Groups == nil {
-		return nil
+		return nil, nil
 	}
 	if _, err := uc.member(ctx, accountID); err != nil {
-		return err
+		return nil, err
 	}
 	groups, err := uc.deps.Groups.List(ctx)
 	if err != nil {
-		return fmt.Errorf("list groups: %w", err)
+		return nil, fmt.Errorf("list groups: %w", err)
 	}
 	byName := map[string]domain.Group{}
 	for _, g := range groups {
@@ -174,22 +178,30 @@ func (uc provisioning) UpdateGroups(ctx context.Context, accountID string, join,
 	for _, name := range join {
 		g, ok := byName[strings.ToLower(name)]
 		if !ok {
+			if len(byName) >= domain.MaxGroups {
+				continue
+			}
 			created, err := domain.NewGroup(uc.deps.IDs.NewID(), name, []string{accountID}, uc.deps.Clock.Now())
+			if errors.Is(err, kernel.ErrInvalid) {
+				continue
+			}
 			if err != nil {
-				return err
+				return joined, err
 			}
 			if err := uc.deps.Groups.Create(ctx, created); err != nil {
-				return err
+				return joined, err
 			}
 			byName[strings.ToLower(name)] = created
+			joined = append(joined, name)
 			continue
 		}
 		if !slices.Contains(g.Accounts(), accountID) {
 			g.SetAccounts(append(g.Accounts(), accountID))
 			if err := uc.deps.Groups.Update(ctx, g); err != nil {
-				return err
+				return joined, err
 			}
 		}
+		joined = append(joined, name)
 	}
 	for _, name := range leave {
 		g, ok := byName[strings.ToLower(name)]
@@ -198,10 +210,10 @@ func (uc provisioning) UpdateGroups(ctx context.Context, accountID string, join,
 		}
 		g.SetAccounts(slices.DeleteFunc(g.Accounts(), func(id string) bool { return id == accountID }))
 		if err := uc.deps.Groups.Update(ctx, g); err != nil {
-			return err
+			return joined, err
 		}
 	}
-	return nil
+	return joined, nil
 }
 
 // SetDisabled implements Provisioning.
@@ -300,7 +312,7 @@ func (uc provisioning) DeleteMember(ctx context.Context, accountID string) error
 		return err
 	}
 	uc.deps.Hooks.accountDeleted(ctx, m.ID())
-	uc.deps.Events.record(ctx, domain.EventMemberChanged, m.ID(), domain.Client{}, "deleted "+m.Name()+" through directory provisioning")
+	uc.deps.Events.record(ctx, domain.EventMemberChanged, m.ID(), domain.Client{}, "deleted "+m.Name()+" through an identity provider")
 	return nil
 }
 

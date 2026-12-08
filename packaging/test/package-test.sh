@@ -50,6 +50,7 @@ echo "$token" | grep -Eq '^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){4}$' || fail "u
 
 step "setup token helper"
 waylight-setup-token | grep -q "Token  $token" || fail "waylight-setup-token does not show the token"
+waylight-setup-token | grep -q "\.local:8090 " || fail "address without the default port"
 [ -f /usr/lib/systemd/system/waylight-setup-info.timer ] || fail "setup info timer missing"
 [ -L /etc/systemd/system/timers.target.wants/waylight-setup-info.timer ] || fail "setup info timer not enabled"
 
@@ -94,5 +95,7 @@ echo "SETUP_TOKEN=my-own-setup-token-123" >>$conf/waylight.env
 ! grep -q '^SECRET_KEY=' $conf/secret.env 2>/dev/null || fail "key generated although one is configured"
 ! grep -q '^SETUP_TOKEN=' $conf/secret.env 2>/dev/null || fail "token generated although one is configured"
 waylight-setup-token | grep -q "Token  my-own-setup-token-123" || fail "configured token not shown"
+echo "LISTEN_ADDR=:80" >>$conf/waylight.env
+waylight-setup-token | grep -q "\.local " || fail "port 80 shown in the address"
 
 printf '\nOK: all package tests passed\n'

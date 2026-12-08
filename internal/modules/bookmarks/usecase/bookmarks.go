@@ -70,6 +70,12 @@ func (uc *listBookmarks) Execute(ctx context.Context, f Filter) (ListResponse, e
 			return ListResponse{}, fmt.Errorf("list icons: %w", err)
 		}
 	}
+	// Only the viewer's own bookmarks are compared: shared ones cannot be
+	// deleted by them.
+	principal := kernel.PrincipalFrom(ctx)
+	duplicates := domain.DuplicateAddresses(slices.DeleteFunc(slices.Clone(all), func(b domain.Bookmark) bool {
+		return !b.Access().Mine(principal)
+	}))
 	res := ListResponse{Bookmarks: []BookmarkView{}, Folders: []FolderView{}, Tags: []TagView{}}
 	perFolder := map[string]int{}
 	perTag := map[string]int{}
@@ -78,8 +84,9 @@ func (uc *listBookmarks) Execute(ctx context.Context, f Filter) (ListResponse, e
 		for _, t := range b.Tags() {
 			perTag[t]++
 		}
-		if matches(b, f) && (!f.Broken || statuses[b.ID()].State == domain.LinkBroken) {
+		if matches(b, f) && (!f.Broken || statuses[b.ID()].State == domain.LinkBroken) && (!f.Duplicates || duplicates[b.ID()] != "") {
 			v := toView(ctx, b)
+			v.DuplicateGroup = duplicates[b.ID()]
 			v.Link, v.HasIcon = statuses[b.ID()], icons[b.ID()]
 			res.Bookmarks = append(res.Bookmarks, v)
 		}

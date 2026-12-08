@@ -1,12 +1,14 @@
 <script lang="ts">
+  import DOMPurify from 'dompurify';
   import { intlLocale, t } from '../../../shared/i18n';
   import Modal from '../../../shared/ui/Modal.svelte';
   import type { Article } from '../domain/readlater';
 
   /**
    * Reader view of a saved article (#99). The copy was sanitised on the
-   * server (allowlist rebuild); the app's CSP blocks inline scripts and
-   * foreign images on top of that.
+   * server (allowlist rebuild) and is sanitised again here, so a gap there
+   * does not reach the page; the app's CSP blocks inline scripts and foreign
+   * images on top of that.
    */
   interface Props {
     article: Article;
@@ -14,6 +16,9 @@
     onarchive: () => void;
   }
   let { article, onclose, onarchive }: Props = $props();
+  const content = $derived(
+    DOMPurify.sanitize(article.content, { USE_PROFILES: { html: true }, ADD_ATTR: ['target'] }),
+  );
   const saved = $derived(
     article.savedAt.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }),
   );
@@ -27,9 +32,9 @@
     · <a href={article.url} target="_blank" rel="noopener noreferrer">{t('readlater.original')}</a>
   </p>
   {#if article.content}
-    <!-- Sanitised on the server: only allowlisted elements, http(s) links, stored images. -->
+    <!-- Sanitised on the server and in the script above. -->
     <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-    <article class="reader">{@html article.content}</article>
+    <article class="reader">{@html content}</article>
   {:else}
     <p class="muted">{article.error || t('readlater.no_copy')}</p>
   {/if}
