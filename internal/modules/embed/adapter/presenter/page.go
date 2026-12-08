@@ -3,7 +3,7 @@ package presenter
 import (
 	"crypto/sha256"
 	"encoding/base64"
-	"html/template"
+	"html"
 	"io"
 
 	"waylight/internal/modules/embed/domain"
@@ -16,11 +16,6 @@ const sandbox = "allow-scripts allow-same-origin allow-forms allow-popups allow-
 
 const style = "html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;border:0;width:100%;height:100%}"
 
-var page = template.Must(template.New("frame").Parse(`<!doctype html>
-<html><head><meta charset="utf-8"><title>{{.Origin}}</title><style>` + style + `</style></head>
-<body><iframe src="{{.URL}}" title="{{.Origin}}" sandbox="` + sandbox + `" allow="fullscreen" referrerpolicy="no-referrer"></iframe></body></html>
-`))
-
 // Policy is the Content-Security-Policy of the frame document: it loads
 // nothing but its own style and frames of the one origin, which also stops
 // the framed page from navigating to Waylight or anywhere else.
@@ -30,7 +25,14 @@ func Policy(origin string) string {
 		"frame-src " + origin + "; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox " + sandbox
 }
 
-// Page writes the frame document for a.
+// Page writes the frame document for a. It escapes by hand because
+// html/template adds megabytes to the binary (ADR 0011); both values only
+// appear in quoted attributes and element text.
 func Page(w io.Writer, a domain.Address) error {
-	return page.Execute(w, struct{ URL, Origin string }{a.URL(), a.Origin()})
+	url, origin := html.EscapeString(a.URL()), html.EscapeString(a.Origin())
+	_, err := io.WriteString(w, `<!doctype html>
+<html><head><meta charset="utf-8"><title>`+origin+`</title><style>`+style+`</style></head>
+<body><iframe src="`+url+`" title="`+origin+`" sandbox="`+sandbox+`" allow="fullscreen" referrerpolicy="no-referrer"></iframe></body></html>
+`)
+	return err
 }
