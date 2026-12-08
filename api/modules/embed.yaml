@@ -1,0 +1,11 @@
+paths:
+  /api/embed/widgets/{id}:
+    get:
+      tags: [embed]
+      summary: Document that frames the page of an embed widget; its Content-Security-Policy allows that origin only
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, description: Widget ID }
+      responses:
+        "200": { description: The frame document, content: { text/html: {} } }
+        "422": { description: The stored address cannot be framed }
+        "404": { $ref: "#/components/responses/NotFound" }

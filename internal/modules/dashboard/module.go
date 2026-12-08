@@ -201,6 +201,13 @@ func (m *Module) WidgetConfig(ctx context.Context, kind string) map[string]any {
 	return cfg
 }
 
+// Widget returns kind and settings of a widget on a tab the account of ctx
+// may see (the embed widget frames the address stored there, #990).
+func (m *Module) Widget(ctx context.Context, id string) (kind, config string, err error) {
+	w, err := m.scope.Widget(ctx, id)
+	return w.Kind, w.Config, err
+}
+
 // TabIDs returns all tab ids (used for the display of an appliance, #140).
 func (m *Module) TabIDs(ctx context.Context) ([]string, error) { return m.scope.TabIDs(ctx) }
 

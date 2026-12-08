@@ -6,6 +6,8 @@ package modules
 //
 //nolint:gosec // G101: widget help texts that mention keys and passwords, no credentials
 var helpDE = map[string]string{
+	"Another web page inside the widget, such as a graph panel, a camera view or a map.":                                                                                "Eine andere Webseite im Widget, etwa ein Diagramm, ein Kamerabild oder eine Karte.",
+	"Open the widget settings and enter the address of the page.":                                                                                                       "Gib in den Widget-Einstellungen die Adresse der Seite ein.",
 	"The time and date, optionally in another time zone.":                                                                                                               "Uhrzeit und Datum, auf Wunsch in einer anderen Zeitzone.",
 	"Open the widget settings to pick a time zone, a 12-hour clock, seconds, the date or the week number.":                                                              "In den Widget-Einstellungen wählst du Zeitzone, 12-Stunden-Uhr, Sekunden, Datum oder Kalenderwoche.",
 	"Who is away: on holiday, sick, working remotely or away for another reason.":                                                                                       "Wer abwesend ist: im Urlaub, krank, mobil arbeitend oder aus einem anderen Grund weg.",
