@@ -86,7 +86,7 @@
     <div class="grid">
       <label class="field">
         <span>{t('parcels.mail_folder')}</span>
-        <input class="input" bind:value={form.folder} placeholder="Pakete" />
+        <input class="input" bind:value={form.folder} placeholder={t('parcels.mail_folder_placeholder')} />
       </label>
       <label class="field">
         <span>{t('parcels.mail_interval')}</span>
