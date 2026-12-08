@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'grafana',
   homelab: true,
   load: () => import('../../features/grafana').then((m) => m.GrafanaSettings),
+  needs: ['grafana'],
   props: (c) => ({ grafana: c.grafana }),
 });

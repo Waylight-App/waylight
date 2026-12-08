@@ -34,7 +34,7 @@ export const search = defineSearch({
     cacheMs: 300_000,
     async resolve(m) {
       const cfg = parseConfig(ctx.widgetConfig('sports') ?? {});
-      const o = await c.sports.overview(cfg.league, cfg.team);
+      const o = await (await c.use('sports')).overview(cfg.league, cfg.team);
       const when = (d: Date) =>
         d.toLocaleString(intlLocale(), {
           weekday: 'short',

@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/releases/ui/ReleasesWidget.svelte'),
       (config, c) => ({ config, releases: c.releases }),
+      'releases',
     ),
     settings: lazy(
       () => import('../../features/releases/ui/ReleasesWidgetSettings.svelte'),

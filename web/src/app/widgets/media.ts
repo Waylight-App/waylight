@@ -1,5 +1,5 @@
 import { t } from '../../shared/i18n';
-import { choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
+import { discoverOf, choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
 
 /** The media widget. */
 export const widgets: WidgetDefinition[] = [
@@ -22,9 +22,10 @@ export const widgets: WidgetDefinition[] = [
       (config, c) => ({
         config,
         media: c.media,
-        discover: () => c.discovery.find('media'),
+        discover: () => discoverOf(c)('media'),
         connections: choicesOf(c),
       }),
+      'media',
     ),
     settings: lazy(
       () => import('../../features/media/ui/MediaWidgetSettings.svelte'),

@@ -1,5 +1,5 @@
 import { t } from '../../shared/i18n';
-import { choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
+import { discoverOf, choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
 
 /** The Immich widget. */
 export const widgets: WidgetDefinition[] = [
@@ -22,9 +22,10 @@ export const widgets: WidgetDefinition[] = [
       (config, c) => ({
         config,
         immich: c.immich,
-        discover: () => c.discovery.find('immich'),
+        discover: () => discoverOf(c)('immich'),
         connections: choicesOf(c),
       }),
+      'immich',
     ),
     settings: lazy(
       () => import('../../features/immich/ui/ImmichWidgetSettings.svelte'),

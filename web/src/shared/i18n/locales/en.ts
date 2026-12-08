@@ -1723,6 +1723,7 @@ export const en = {
   'widget.backup-health.description': 'Traffic light for the backups of this Waylight: green, amber or red.',
   'app.loading_widget': 'Loading widget…',
   'app.widget_failed_to_load': 'This widget could not be loaded.',
+  'app.section_failed_to_load': 'This section could not be loaded.',
   'app.retry': 'Retry',
   'freshness.not_loaded': 'not loaded yet',
   'freshness.just_now': 'updated just now',

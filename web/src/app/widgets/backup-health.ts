@@ -23,6 +23,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/backup/ui/BackupHealthWidget.svelte'),
       (_config, c) => ({ backups: c.backup }),
+      'backup',
     ),
   },
 ];

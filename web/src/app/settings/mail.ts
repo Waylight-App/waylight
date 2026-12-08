@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'mail',
   area: 'dashboard',
   load: () => import('../../features/mail/ui/MailSettings.svelte').then((m) => m.default),
+  needs: ['mail'],
   props: (c) => ({ mail: c.mail }),
 });

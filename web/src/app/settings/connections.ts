@@ -10,6 +10,7 @@ export const section = defineSettingsSection({
   module: 'places',
   keywords: ['places', 'location', 'address', 'orte', 'standort', 'adresse'],
   load: () => import('../../features/places').then((m) => m.PlacesManager),
+  needs: ['places'],
   props: (c, ctx) => ({
     places: c.places,
     // The weather provider is the geocoder; without it a place comes from

@@ -200,9 +200,11 @@
     const sources: StatusSources = {
       twoFactor:
         shown('account') && !auth.kiosk && !container.localMode ? () => auth.twoFactorStatus() : undefined,
-      channels: shown('notifications') ? () => container.notifications.channels() : undefined,
-      backups: shown('backups') ? () => container.backup.status() : undefined,
-      version: shown('about') ? () => container.system.version() : undefined,
+      channels: shown('notifications')
+        ? async () => (await container.use('notifications')).channels()
+        : undefined,
+      backups: shown('backups') ? async () => (await container.use('backup')).status() : undefined,
+      version: shown('about') ? async () => (await container.use('system')).version() : undefined,
       connections: areas
         .find((a) => a.id === 'connections')
         ?.sections.filter((s) => !NOT_INTEGRATIONS.has(s.id)).length,

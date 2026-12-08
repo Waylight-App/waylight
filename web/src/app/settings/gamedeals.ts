@@ -5,5 +5,6 @@ export const section = defineSettingsSection({
   label: 'settings.section.gamedeals',
   module: 'gamedeals',
   load: () => import('../../features/gamedeals').then((m) => m.GameDealsSettings),
+  needs: ['gamedeals'],
   props: (c) => ({ gamedeals: c.gamedeals }),
 });

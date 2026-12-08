@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'space',
   area: 'dashboard',
   load: () => import('../../features/space').then((m) => m.SpaceSettings),
+  needs: ['space'],
   props: (c) => ({ space: c.space }),
 });

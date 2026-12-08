@@ -22,10 +22,12 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/focus/ui/FocusWidget.svelte'),
       (config, c) => ({ config, focus: c.focus }),
+      'focus',
     ),
     settings: lazy(
       () => import('../../features/focus/ui/FocusSettings.svelte'),
       (config, c) => ({ config, focus: c.focus }),
+      'focus',
     ),
   },
 ];

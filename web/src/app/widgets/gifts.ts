@@ -11,7 +11,11 @@ function birthdaySource(c: Container): BirthdaySource {
   return {
     async upcoming() {
       if (!(await c.enabledModules()).modules.has('birthdays')) return [];
-      return (await c.birthdays.upcoming(0)).map((b) => ({ name: b.name, next: b.next, inDays: b.inDays }));
+      return (await (await c.use('birthdays')).upcoming(0)).map((b) => ({
+        name: b.name,
+        next: b.next,
+        inDays: b.inDays,
+      }));
     },
   };
 }
@@ -47,6 +51,8 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/gifts/ui/GiftsWidget.svelte'),
       (_config, c) => ({ gifts: c.gifts, birthdays: birthdaySource(c) }),
+      'gifts',
+      'birthdays',
     ),
   },
 ];

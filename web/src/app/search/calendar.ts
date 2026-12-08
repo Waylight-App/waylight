@@ -52,7 +52,7 @@ export const search = defineSearch({
       const offset = m.slots['day']?.type === 'day' ? m.slots['day'].offset : 0;
       const now = new Date();
       const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-      const agenda = await c.calendar.events(offset + 1);
+      const agenda = await (await c.use('calendar')).events(offset + 1);
       return {
         kind: 'list',
         intent: m.intent.id,

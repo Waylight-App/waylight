@@ -39,6 +39,7 @@ export const widgets: WidgetDefinition[] = [
     settings: lazy(
       () => import('../../features/weather/ui/WeatherSettings.svelte'),
       (config, c) => ({ config, weather: c.weather, mode: 'tonight' as const, places: c.places }),
+      'places',
     ),
   },
 ];

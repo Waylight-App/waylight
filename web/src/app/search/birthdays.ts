@@ -27,7 +27,7 @@ export const search = defineSearch({
     id: 'birthdays',
     cacheMs: 600_000,
     async resolve(m) {
-      const list = await c.birthdays.upcoming(MAX_ITEMS);
+      const list = await (await c.use('birthdays')).upcoming(MAX_ITEMS);
       return {
         kind: 'list',
         intent: m.intent.id,
