@@ -83,6 +83,7 @@ modules in detail.
 | Nextcloud (`nextcloud`) | Version, your quota and, for admins, free space, users and app updates. |
 | Speedtest (`speedtest`) | Results from an existing [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) with sparklines and an alert below a threshold. |
 | Sonarr, Radarr, Prowlarr (`arr`) | Upcoming episodes and films, the download queue and health warnings. [Details](modules/arr.md) |
+| qBittorrent, SABnzbd (`downloads`) | The download queue with progress and speed, read-only. [Details](modules/downloads.md) |
 | Jellyfin, Plex (`media`) | What is playing now and what was added recently, with posters. [Details](modules/media.md) |
 | Immich (`immich`) | Library size and today's "on this day" memories. [Details](modules/immich.md) |
 | Music releases (`releases`) | New albums and singles of artists you follow, from MusicBrainz. [Details](modules/releases.md) |

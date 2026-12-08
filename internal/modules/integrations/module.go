@@ -207,3 +207,19 @@ func (m *Module) ResolveConnection(ctx context.Context, service, id string) (mod
 	}
 	return modules.ResolvedConnection{Name: c.Name, URL: c.URL, Credential: maps.Clone(c.Credential)}, nil
 }
+
+// ConnectionIDs implements modules.ConnectionDirectory: the connections of
+// the service, whether or not their credential is complete.
+func (m *Module) ConnectionIDs(ctx context.Context, service string) ([]string, error) {
+	list, err := m.repo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, c := range list {
+		if c.Service == service {
+			out = append(out, c.ID)
+		}
+	}
+	return out, nil
+}

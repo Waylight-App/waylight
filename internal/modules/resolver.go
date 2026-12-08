@@ -24,17 +24,25 @@ type ConnectionResolver interface {
 	ResolveConnection(ctx context.Context, service, id string) (ResolvedConnection, error)
 }
 
+// ConnectionDirectory also lists the connections of a service, for modules
+// that keep no settings of their own and so read every connection unless a
+// widget chose some.
+type ConnectionDirectory interface {
+	ConnectionResolver
+	ConnectionIDs(ctx context.Context, service string) ([]string, error)
+}
+
 // LateResolver forwards to a resolver set after the modules are built: the
 // integrations module needs the other modules' specs, so it is built after
 // the modules that read through it. Until Set, and when the integrations
 // module is switched off, every lookup answers ErrNoConnection.
 type LateResolver struct {
 	mu sync.RWMutex
-	r  ConnectionResolver
+	r  ConnectionDirectory
 }
 
 // Set installs the resolver.
-func (l *LateResolver) Set(r ConnectionResolver) {
+func (l *LateResolver) Set(r ConnectionDirectory) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.r = r
@@ -49,4 +57,15 @@ func (l *LateResolver) ResolveConnection(ctx context.Context, service, id string
 		return ResolvedConnection{}, ErrNoConnection
 	}
 	return r.ResolveConnection(ctx, service, id)
+}
+
+// ConnectionIDs implements ConnectionDirectory; there are none until Set.
+func (l *LateResolver) ConnectionIDs(ctx context.Context, service string) ([]string, error) {
+	l.mu.RLock()
+	r := l.r
+	l.mu.RUnlock()
+	if r == nil {
+		return nil, nil
+	}
+	return r.ConnectionIDs(ctx, service)
 }

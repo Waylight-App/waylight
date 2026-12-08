@@ -33,6 +33,7 @@ stored encrypted.
 | Home Assistant | `/api/states` while a smart home widget is open, at most every ten seconds. After signing in from the setup assistant, `/auth/token` to renew the access token shortly before it expires (every 30 minutes while the widget is in use). |
 | Proxmox VE | `/api2/json/cluster/resources` every 30 seconds. |
 | Sonarr, Radarr, Prowlarr | While an arr widget is open, at most once a minute. |
+| qBittorrent, SABnzbd | While a downloads widget is open, at most every five seconds (the widget asks every ten); when the connection status is checked. |
 | Jellyfin, Plex | While a media widget is open, at most every 15 seconds. |
 | Immich | While an Immich widget is open, at most every five minutes. |
 | Speedtest Tracker | Every ten minutes. |

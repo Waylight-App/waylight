@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { arrSetup } from '../features/arr/ui/arrSetup';
 import { adguardSetup } from '../features/adguard/ui/adguardSetup';
 import { calendarSetup } from '../features/calendar/ui/calendarSetup';
+import { downloadsSetup } from '../features/downloads/ui/downloadsSetup';
 import { fritzboxSetup } from '../features/fritzbox/ui/fritzboxSetup';
 import { fuelSetup } from '../features/fuel/ui/fuelSetup';
 import { grafanaSetup } from '../features/grafana/ui/grafanaSetup';
@@ -22,6 +23,7 @@ const descriptors: Record<string, SetupDescriptor> = {
   'adguard home': adguardSetup(stub, 'adguard'),
   pihole: adguardSetup(stub, 'pihole'),
   calendar: calendarSetup(stub),
+  downloads: downloadsSetup(stub),
   fritzbox: fritzboxSetup(stub, false),
   'fritzbox calls': fritzboxSetup(stub, true),
   fuel: fuelSetup(stub, () => Promise.resolve([])),

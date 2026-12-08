@@ -1,0 +1,22 @@
+tags:
+  - name: downloads
+
+paths:
+  /api/downloads/queue:
+    get:
+      tags: [downloads]
+      summary: Download queue of qBittorrent and SABnzbd (cached for five seconds)
+      parameters:
+        - { name: connection, in: query, required: false, style: form, explode: true, schema: { type: array, maxItems: 10, items: { type: string } }, description: "Named qBittorrent or SABnzbd connections the widget chose (integrations), repeated; unusable ones are skipped, and without a usable one every download client connection is merged" }
+      responses:
+        "200":
+          description: OK; clients that did not answer are marked as failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sources: { type: array, items: { type: object, properties: { name: { type: string }, speed: { type: integer, description: Bytes per second }, failed: { type: boolean } } } }
+                  downloads: { type: array, maxItems: 20, items: { type: object, properties: { source: { type: string }, name: { type: string }, state: { type: string, enum: [downloading, checking, stalled, queued, paused] }, progress: { type: number }, size: { type: integer, description: Bytes }, speed: { type: integer, description: "Bytes per second, 0 when unknown" }, timeLeftSeconds: { type: integer, description: 0 when unknown } } } }
+                  total: { type: integer, description: Downloads including those not listed }
+        "404": { description: No connection set up, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorBody" } } } }

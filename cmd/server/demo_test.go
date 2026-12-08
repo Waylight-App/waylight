@@ -114,6 +114,14 @@ func TestDemoMode(t *testing.T) {
 	if len(alerts.Alerts) != 2 {
 		t.Errorf("grafana alerts: %+v", alerts)
 	}
+	var queue struct {
+		Sources []obj `json:"sources"`
+		Total   int   `json:"total"`
+	}
+	c.json(http.MethodGet, "/api/downloads/queue", nil, http.StatusOK, &queue)
+	if len(queue.Sources) != 2 || queue.Total != 5 {
+		t.Errorf("download queue: %+v", queue)
+	}
 	// Visitors still cannot store credentials of their own.
 	c.do(http.MethodPut, "/api/immich/settings", obj{"url": demo.ImmichURL, "apiKey": "visitor-key"}, http.StatusForbidden)
 
