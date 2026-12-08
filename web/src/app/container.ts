@@ -173,8 +173,6 @@ export function createContainer(onUnauthorized: () => void, overrides: ServiceOv
   };
   const container = { ...c } as Container;
   container.use = serviceLoader(container, http, overrides);
-  container.quickActions = new QuickActionsUseCases(
-    quickTargets({ ...c, docker: () => container.use('docker') }),
-  );
+  container.quickActions = new QuickActionsUseCases(quickTargets(container));
   return container;
 }
