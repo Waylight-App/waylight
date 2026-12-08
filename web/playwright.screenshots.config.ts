@@ -19,7 +19,8 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: { baseURL: external ?? `http://127.0.0.1:${port}` },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // The demo dates its sample data in UTC, so the browser reads it in UTC too.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], locale: 'en-GB', timezoneId: 'UTC' } }],
   webServer: external
     ? undefined
     : {

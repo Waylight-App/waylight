@@ -48,14 +48,14 @@ The screenshots are taken from a demo instance with every release
 
 ## Quick start
 
-With Docker and the Compose plugin:
+With git, Docker and the Compose plugin:
 
 ```sh
 git clone https://github.com/Waylight-App/waylight.git
 cd waylight
 cp .env.example .env
 sed -i "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -base64 32)|" .env
-sudo docker compose up -d
+sudo docker compose up -d --wait
 sudo docker compose logs waylight | grep setup_token
 ```
 
