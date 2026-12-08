@@ -57,7 +57,8 @@ const toEvent = (d: EventDTO): CalendarEvent => ({
 const toAgenda = (d: AgendaDTO): Agenda => ({
   events: d.events.map(toEvent),
   error: d.error,
-  shared: d.shared.map((c) => ({ ...c })),
+  // Answers cached before calendars could be shared have no list.
+  shared: (d.shared ?? []).map((c) => ({ ...c })),
 });
 
 /** CalendarGateway backed by the REST API. */

@@ -20,13 +20,17 @@
   $effect(() => {
     void reload;
     // Polled like the events, so a calendar that is no longer shared loses
-    // its mark. Without the marks the widget still shows its events.
+    // its mark. Without the marks the widget still shows its events, so a
+    // failure here does not mark the widget as outdated.
     return poll(
       () =>
-        calendar.sharedCalendars().then(async (list) => {
-          if (list.length) groups = await calendar.shareGroups();
-          shared = list;
-        }),
+        calendar
+          .sharedCalendars()
+          .then(async (list) => {
+            if (list.length) groups = await calendar.shareGroups();
+            shared = list;
+          })
+          .catch(() => {}),
       POLL_MS,
     );
   });
