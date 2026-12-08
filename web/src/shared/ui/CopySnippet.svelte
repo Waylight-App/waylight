@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '../i18n';
+  import { copyToClipboard } from './clipboard';
 
   /** Props of a copy-ready code snippet. */
   interface Props {
@@ -9,16 +10,14 @@
   let { code, label }: Props = $props();
 
   let copied = $state(false);
+  let copyFailed = $state(false);
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      copied = true;
-      setTimeout(() => (copied = false), 2000);
-    } catch {
-      // Clipboard API unavailable (e.g. plain HTTP): the text stays selectable.
-      copied = false;
-    }
+    // A plain-HTTP page has no Clipboard API: the snippet stays selectable and
+    // the button says so instead of claiming success.
+    copied = await copyToClipboard(code);
+    copyFailed = !copied;
+    if (copied) setTimeout(() => (copied = false), 2000);
   }
 </script>
 
@@ -27,7 +26,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <pre aria-label={label} tabindex="0"><code>{code}</code></pre>
   <button class="btn" type="button" onclick={copy} aria-live="polite">
-    {copied ? t('common.copied') : t('common.copy')}
+    {copied ? t('common.copied') : copyFailed ? t('common.copy_failed') : t('common.copy')}
   </button>
 </figure>
 
