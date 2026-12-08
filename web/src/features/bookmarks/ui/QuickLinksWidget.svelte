@@ -57,8 +57,8 @@
           aria-keyshortcuts={key || undefined}
         >
           <!-- The favicon covers the initials; a failed load removes it. -->
-          <span class="icon" aria-hidden="true"
-            >{initials(b.title)}{#if icon}<img
+          <span class="icon" aria-hidden="true">
+            {initials(b.title)}{#if icon}<img
                 src={icon}
                 alt=""
                 width="16"
@@ -66,8 +66,8 @@
                 loading="lazy"
                 referrerpolicy="no-referrer"
                 onerror={(e) => (e.currentTarget as HTMLImageElement).remove()}
-              />{/if}</span
-          >
+              />{/if}
+          </span>
           <span class="name">{b.title}</span>
           {#if key}<kbd aria-hidden="true">{key}</kbd>{/if}
         </a>

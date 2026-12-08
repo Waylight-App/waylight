@@ -54,9 +54,9 @@
   <p class="head">
     <strong>{t('nextcloud.nextcloud', { value: shortVersion(status.version) })}</strong>
     {#if status.maintenance}<span class="badge warn">{t('nextcloud.maintenance')}</span>{/if}
-    {#if status.server?.appUpdates}<span class="badge"
-        >{t('nextcloud.app_updates', { appUpdates: status.server.appUpdates })}</span
-      >{/if}
+    {#if status.server?.appUpdates}<span class="badge">
+        {t('nextcloud.app_updates', { appUpdates: status.server.appUpdates })}
+      </span>{/if}
   </p>
   {#if status.quota.total > 0}
     <Meter
@@ -70,13 +70,14 @@
   {#if status.server}
     <div class="numbers">
       <div>
-        <strong>{formatBytes(status.server.freeSpace)}</strong><span class="muted">{t('nextcloud.free')}</span
-        >
+        <strong>{formatBytes(status.server.freeSpace)}</strong><span class="muted">
+          {t('nextcloud.free')}
+        </span>
       </div>
       <div>
-        <strong>{status.server.activeUsers1d}/{status.server.users}</strong><span class="muted"
-          >{t('nextcloud.active_today')}</span
-        >
+        <strong>{status.server.activeUsers1d}/{status.server.users}</strong><span class="muted">
+          {t('nextcloud.active_today')}
+        </span>
       </div>
       <div>
         <strong>{formatCount(status.server.files)}</strong><span class="muted">{t('nextcloud.files')}</span>

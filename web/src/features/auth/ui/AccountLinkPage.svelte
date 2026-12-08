@@ -70,9 +70,9 @@
     <button class="btn btn-primary" type="button" onclick={ondone}>{t('auth.link_to_login')}</button>
   {:else if info}
     {#if info.purpose === 'invite' && info.sso}
-      <button class="btn btn-primary wide" type="button" disabled={busy} onclick={signUpWithProvider}
-        >{t('auth.link_sign_up_with', { name: provider })}</button
-      >
+      <button class="btn btn-primary wide" type="button" disabled={busy} onclick={signUpWithProvider}>
+        {t('auth.link_sign_up_with', { name: provider })}
+      </button>
       <p class="divider"><span>{t('auth.or_with_password')}</span></p>
     {/if}
     <form onsubmit={submit}>

@@ -168,8 +168,10 @@
         type="button"
         aria-label={t('focus.reset')}
         title={t('focus.reset')}
-        onclick={() => act('reset')}><Icon name="history" size={16} /></button
+        onclick={() => act('reset')}
       >
+        <Icon name="history" size={16} />
+      </button>
     </div>
   </div>
   {#if error}<p class="error">{error}</p>{/if}
@@ -177,10 +179,9 @@
     <figure class="week" aria-label={t('focus.week_total', { n: total })}>
       {#each week as d, i (d.date)}
         <div class="day" title={t('focus.day_title', { n: d.sessions, minutes: d.minutes })}>
-          <span class="track"
-            ><span class="bar" class:best={i === best} style:height="{(d.sessions / max) * 100}%"
-            ></span></span
-          >
+          <span class="track">
+            <span class="bar" class:best={i === best} style:height="{(d.sessions / max) * 100}%"></span>
+          </span>
           <span class="label">{weekday(d.date)}</span>
         </div>
       {/each}

@@ -46,28 +46,28 @@
     load={connections}
     bind:value={() => connectionId, (id) => ((connectionId = id), (selected = []))}
   />
-  <label class="field"
-    ><span>{t('smarthome.search_entities')}</span><input
+  <label class="field">
+    <span>{t('smarthome.search_entities')}</span><input
       class="input"
       type="search"
       bind:value={query}
       placeholder="switch.coffee"
-    /></label
-  >
+    />
+  </label>
   <p class="muted">{t('smarthome.selected', { count: selected.length, max: MAX_ENTITIES })}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <ul class="pick">
     {#each shown as e (e.id)}
       <li>
-        <label
-          ><input
+        <label>
+          <input
             type="checkbox"
             checked={selected.includes(e.id)}
             disabled={!selected.includes(e.id) && selected.length >= MAX_ENTITIES}
             onchange={(ev) => toggle(e.id, ev.currentTarget.checked)}
           />
-          {e.name} <span class="muted">{e.id}</span></label
-        >
+          {e.name} <span class="muted">{e.id}</span>
+        </label>
       </li>
     {/each}
   </ul>

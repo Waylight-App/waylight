@@ -90,8 +90,10 @@
         <a
           href="https://github.com/Waylight-App/waylight/blob/main/docs/outbound-requests.md"
           target="_blank"
-          rel="noreferrer">{t('auth.online_examples_link')}</a
+          rel="noreferrer"
         >
+          {t('auth.online_examples_link')}
+        </a>
       </p>
     </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}

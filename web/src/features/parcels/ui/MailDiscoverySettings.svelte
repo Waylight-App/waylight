@@ -58,13 +58,16 @@
     <a
       href="https://github.com/Waylight-App/waylight/blob/main/docs/parcels-mail.md"
       target="_blank"
-      rel="noopener noreferrer">{t('parcels.mail_guide')}</a
+      rel="noopener noreferrer"
     >
+      {t('parcels.mail_guide')}
+    </a>
   </p>
   <form onsubmit={submit}>
-    <label class="check"
-      ><input type="checkbox" bind:checked={form.enabled} /> {t('parcels.mail_enabled')}</label
-    >
+    <label class="check">
+      <input type="checkbox" bind:checked={form.enabled} />
+      {t('parcels.mail_enabled')}
+    </label>
     <div class="grid">
       <label class="field">
         <span>{t('parcels.mail_host')}</span>
@@ -92,11 +95,11 @@
         <span>{t('parcels.mail_interval')}</span>
         <select class="input" bind:value={form.intervalMinutes}>
           {#each [5, 15, 30, 60, 180, 720, 1440] as m (m)}
-            <option value={m}
-              >{t(m < 60 ? 'parcels.every_minutes' : 'parcels.every_hours', {
+            <option value={m}>
+              {t(m < 60 ? 'parcels.every_minutes' : 'parcels.every_hours', {
                 n: m < 60 ? m : m / 60,
-              })}</option
-            >
+              })}
+            </option>
           {/each}
         </select>
       </label>

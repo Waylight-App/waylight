@@ -69,8 +69,10 @@
           {/if}
         </span>
       {/snippet}
-      {#snippet value()}<span class="cost">{money(c.costCents)} {t(`contracts.per.${c.period}`)}</span
-        >{/snippet}
+      {#snippet value()}<span class="cost">
+          {money(c.costCents)}
+          {t(`contracts.per.${c.period}`)}
+        </span>{/snippet}
       {#snippet trail()}
         {#if c.mine}
           <span class="actions">
@@ -78,14 +80,18 @@
               class="btn btn-icon"
               type="button"
               aria-label={t('contracts.edit_named', { name: c.name })}
-              onclick={() => (editing = c)}>✎</button
+              onclick={() => (editing = c)}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('contracts.remove', { name: c.name })}
-              onclick={() => remove(c)}>✕</button
+              onclick={() => remove(c)}
             >
+              ✕
+            </button>
           </span>
         {/if}
       {/snippet}

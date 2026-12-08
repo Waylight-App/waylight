@@ -64,8 +64,10 @@
           class="btn btn-icon"
           type="button"
           aria-label={t('search.delete_keyword', { keyword: k.keyword })}
-          onclick={() => ondelete(k.keyword)}>✕</button
+          onclick={() => ondelete(k.keyword)}
         >
+          ✕
+        </button>
       </li>
     {/each}
   </ul>

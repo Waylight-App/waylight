@@ -43,9 +43,10 @@
       <span>{t('birthdays.date')}</span>
       <input class="input" type="date" bind:value={form.date} required />
     </label>
-    <label class="check"
-      ><input type="checkbox" bind:checked={form.yearKnown} /> {t('birthdays.year_known')}</label
-    >
+    <label class="check">
+      <input type="checkbox" bind:checked={form.yearKnown} />
+      {t('birthdays.year_known')}
+    </label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="btn btn-primary" type="submit" disabled={busy}>{t('common.save')}</button>
   </form>

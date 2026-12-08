@@ -74,15 +74,15 @@
       {s.name}
       {#snippet value()}
         <!-- The value carries the word of the state wherever the state needs a look. -->
-        <span class="when" class:failed={s.state === 'failed'}
-          >{s.state === 'failed'
+        <span class="when" class:failed={s.state === 'failed'}>
+          {s.state === 'failed'
             ? t('backupmonitor.failed_ago', { time: ago(s.lastFailureAt, now) })
             : s.state === 'overdue'
               ? t('backupmonitor.overdue_ago', { time: ago(s.lastSuccessAt, now) })
               : s.state === 'waiting'
                 ? t(labels.waiting)
-                : ago(s.lastSuccessAt, now)}</span
-        >
+                : ago(s.lastSuccessAt, now)}
+        </span>
       {/snippet}
     </ListRow>
   {:else}

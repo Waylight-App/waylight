@@ -132,16 +132,16 @@
   {:else}
     <footer class="wz-foot">
       {#if index > 0}
-        <button class="wz-link" type="button" disabled={busy} onclick={() => go(index - 1)}
-          >{t('wizard.back')}</button
-        >
+        <button class="wz-link" type="button" disabled={busy} onclick={() => go(index - 1)}>
+          {t('wizard.back')}
+        </button>
       {:else}<span></span>{/if}
       <div class="wz-foot-end">
         {#if ctl.status}<span class="wz-status" role="status">{ctl.status}</span>{/if}
         <button class="wz-link" type="button" disabled={busy} onclick={skip}>{t('wizard.skip')}</button>
-        <button class="wz-btn" type="button" disabled={busy} onclick={() => void next()}
-          >{t('wizard.next')}</button
-        >
+        <button class="wz-btn" type="button" disabled={busy} onclick={() => void next()}>
+          {t('wizard.next')}
+        </button>
       </div>
     </footer>
   {/if}

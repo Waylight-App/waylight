@@ -111,17 +111,19 @@
     aria-label={t('phonelist.search')}
   />
   {#if admin}
-    <button class="btn btn-icon" type="button" aria-label={t('phonelist.add')} onclick={() => edit('new')}
-      >＋</button
-    >
+    <button class="btn btn-icon" type="button" aria-label={t('phonelist.add')} onclick={() => edit('new')}>
+      ＋
+    </button>
     <button
       class="btn btn-icon"
       type="button"
       aria-label={t('phonelist.download_csv')}
       title={t('phonelist.download_csv')}
       disabled={entries.length === 0}
-      onclick={downloadCsv}>⤓</button
+      onclick={downloadCsv}
     >
+      ⤓
+    </button>
   {/if}
 </div>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -166,9 +168,9 @@
       <button class="btn" type="button" onclick={() => (editing = null)}>{t('common.cancel')}</button>
       {#if editing !== 'new'}
         {@const target = editing}
-        <button class="btn btn-danger" type="button" onclick={() => remove(target)}
-          >{t('phonelist.delete')}</button
-        >
+        <button class="btn btn-danger" type="button" onclick={() => remove(target)}>
+          {t('phonelist.delete')}
+        </button>
       {/if}
     </div>
   </form>
@@ -198,11 +200,12 @@
                     : t('phonelist.copy', { phone: e.phone })}
                   title={copied === e.id ? t('phonelist.copied') : t('phonelist.copy', { phone: e.phone })}
                   onclick={() => copy(e)}
-                  >{#if copied === e.id}<Icon name="done" size={16} />{:else}<Icon
+                >
+                  {#if copied === e.id}<Icon name="done" size={16} />{:else}<Icon
                       name="copy"
                       size={16}
-                    />{/if}</button
-                >
+                    />{/if}
+                </button>
               </span>
             {/if}
             {#if e.email}<a href="mailto:{e.email}">{e.email}</a>{/if}
@@ -214,15 +217,19 @@
               class="book"
               title={t('phonelist.from_book')}
               aria-label={t('phonelist.from_book')}
-              role="img"><Icon name="user" size={16} /></span
+              role="img"
             >
+              <Icon name="user" size={16} />
+            </span>
           {:else if admin}
             <button
               class="btn btn-icon edit-btn"
               type="button"
               aria-label={t('phonelist.edit', { name: e.name })}
-              onclick={() => edit(e)}>✎</button
+              onclick={() => edit(e)}
             >
+              ✎
+            </button>
           {/if}
         {/snippet}
       </ListRow>

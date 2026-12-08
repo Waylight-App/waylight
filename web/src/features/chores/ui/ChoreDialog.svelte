@@ -105,8 +105,10 @@
           class="btn"
           type="button"
           aria-pressed={form.everyDays === days}
-          onclick={() => (form.everyDays = days)}>{presetLabel(days)}</button
+          onclick={() => (form.everyDays = days)}
         >
+          {presetLabel(days)}
+        </button>
       {/each}
     </div>
     <label class="field">

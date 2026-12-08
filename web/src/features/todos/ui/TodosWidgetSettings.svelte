@@ -30,14 +30,14 @@
     onsave({ showDone, ...(source ? { source } : {}) });
   }}
 >
-  <label class="field"
-    ><span>{t('todos.sources.list')}</span>
+  <label class="field">
+    <span>{t('todos.sources.list')}</span>
     <select class="input" bind:value={source}>
       <option value="">{t('todos.sources.local')}</option>
       {#each lists as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
-      {#if source && !lists.some((l) => l.id === source)}<option value={source}
-          >{t('todos.sources.missing')}</option
-        >{/if}
+      {#if source && !lists.some((l) => l.id === source)}<option value={source}>
+          {t('todos.sources.missing')}
+        </option>{/if}
     </select>
   </label>
   <p class="muted small">{t('todos.sources.widget_hint')}</p>

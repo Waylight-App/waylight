@@ -60,25 +60,25 @@ pveum user token add monitor@pve waylight --privsep 0`;
 <form onsubmit={submit}>
   <p class="muted">{t('proxmox.token_hint')}</p>
   <CopySnippet code={tokenSnippet} label={t('proxmox.token_hint')} />
-  <label class="field"
-    ><span>{t('proxmox.url')}</span><input
+  <label class="field">
+    <span>{t('proxmox.url')}</span><input
       class="input"
       type="url"
       bind:value={url}
       placeholder="https://192.168.1.10:8006"
       required
-    /></label
-  >
+    />
+  </label>
   <PlainHttpWarning {url} />
-  <label class="field"
-    ><span>{t('proxmox.token_id')}</span><input
+  <label class="field">
+    <span>{t('proxmox.token_id')}</span><input
       class="input"
       bind:value={tokenId}
       placeholder="monitor@pve!waylight"
       autocomplete="off"
       required
-    /></label
-  >
+    />
+  </label>
   <label class="field">
     <span>{t('proxmox.secret', { value: hasSecret ? t('common.keep_stored') : '' })}</span>
     <input
@@ -89,19 +89,19 @@ pveum user token add monitor@pve waylight --privsep 0`;
       required={!hasSecret}
     />
   </label>
-  <label class="field"
-    ><span>{t('proxmox.fingerprint')}</span><input
+  <label class="field">
+    <span>{t('proxmox.fingerprint')}</span><input
       class="input"
       bind:value={fingerprint}
       placeholder="AB:CD:…"
       autocomplete="off"
-    /></label
-  >
+    />
+  </label>
   <p class="muted">{t('proxmox.fingerprint_hint')}</p>
   <p class="muted">{t('proxmox.actions_hint')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

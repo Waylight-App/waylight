@@ -127,8 +127,9 @@
               rel="noopener noreferrer"
               title={u.newerTag ? t('docker.newer_tag', { tag: u.newerTag }) : t('docker.update_available')}
               aria-label={t('docker.update_available_for', { name: c.name })}
-              ><Icon name="upload" size={16} /></a
             >
+              <Icon name="upload" size={16} />
+            </a>
           {/if}
           {#if canAct(actions, c.name)}
             <button
@@ -137,8 +138,10 @@
               type="button"
               title={t('docker.show_logs')}
               aria-label={t('docker.logs_of', { name: c.name })}
-              onclick={() => showLogs(c.name)}><Icon name="note" size={16} /></button
+              onclick={() => showLogs(c.name)}
             >
+              <Icon name="note" size={16} />
+            </button>
             <button
               data-action
               class="btn btn-icon"
@@ -146,8 +149,10 @@
               title={t('docker.restart')}
               aria-label={t('docker.restart_2', { name: c.name })}
               disabled={busy === c.name}
-              onclick={() => restart(c.name)}><Icon name="repeat" size={16} /></button
+              onclick={() => restart(c.name)}
             >
+              <Icon name="repeat" size={16} />
+            </button>
           {/if}
         {/snippet}
       </ListRow>

@@ -179,16 +179,17 @@
         {t(roleTexts.admin.label)}
         <span class="muted small">{t(roleTexts.admin.hint)}</span>
         {#if m.roleSource === 'sso'}<span class="muted small">{t('auth.role_from_sso')}</span>{/if}
-        {#if m.roleSource === 'directory'}<span class="muted small">{t('auth.role_from_directory')}</span
-          >{/if}
+        {#if m.roleSource === 'directory'}<span class="muted small">
+            {t('auth.role_from_directory')}
+          </span>{/if}
       </label>
       {#if groupNames(m.groups)}<div class="muted small">
           {t('auth.member_groups', { groups: groupNames(m.groups) })}
         </div>{/if}
       <div class="row">
-        <button class="btn" type="button" onclick={() => run(() => auth.updateMember(m, !m.disabled))}
-          >{m.disabled ? t('auth.guest_enable') : t('auth.guest_disable')}</button
-        >
+        <button class="btn" type="button" onclick={() => run(() => auth.updateMember(m, !m.disabled))}>
+          {m.disabled ? t('auth.guest_enable') : t('auth.guest_disable')}
+        </button>
         <input
           class="input"
           type="password"
@@ -205,18 +206,21 @@
             run(async () => {
               await auth.updateMember(m, m.disabled, newPassword[m.id] ?? '');
               newPassword[m.id] = '';
-            })}>{t('auth.guest_set_password')}</button
+            })}
         >
-        <button class="btn" type="button" onclick={() => createResetLink(m)}
-          >{t('auth.reset_link_create')}</button
-        >
+          {t('auth.guest_set_password')}
+        </button>
+        <button class="btn" type="button" onclick={() => createResetLink(m)}>
+          {t('auth.reset_link_create')}
+        </button>
         <button
           class="btn btn-danger"
           type="button"
           onclick={() =>
             confirm(t('auth.member_delete_confirm', { name: m.name })) && run(() => auth.deleteMember(m.id))}
-          >{t('auth.guest_delete')}</button
         >
+          {t('auth.guest_delete')}
+        </button>
       </div>
     </li>
   {:else}
@@ -227,32 +231,27 @@
 {#if available}
   <form class="new" onsubmit={create}>
     <h3>{t('auth.new_member')}</h3>
-    <label class="field"
-      ><span>{t('auth.guest_name')}</span><input
-        class="input"
-        bind:value={name}
-        autocomplete="off"
-        required
-      /></label
-    >
-    <label class="field"
-      ><span>{t('auth.password_at_least_12_characters')}</span><input
+    <label class="field">
+      <span>{t('auth.guest_name')}</span><input class="input" bind:value={name} autocomplete="off" required />
+    </label>
+    <label class="field">
+      <span>{t('auth.password_at_least_12_characters')}</span><input
         class="input"
         type="password"
         autocomplete="new-password"
         bind:value={password}
         required
-      /></label
-    >
-    <label class="field"
-      ><span>{t('auth.repeat_password')}</span><input
+      />
+    </label>
+    <label class="field">
+      <span>{t('auth.repeat_password')}</span><input
         class="input"
         type="password"
         autocomplete="new-password"
         bind:value={confirmation}
         required
-      /></label
-    >
+      />
+    </label>
     <button class="btn btn-primary" type="submit">{t('auth.create_member')}</button>
   </form>
 {/if}
@@ -280,15 +279,15 @@
       <fieldset>
         <legend class="muted">{t('auth.group_accounts')}</legend>
         {#each accounts as a (a.id)}
-          <label
-            ><input
+          <label>
+            <input
               type="checkbox"
               checked={g.accounts.includes(a.id)}
               onchange={(e) =>
                 run(() => auth.updateGroup(g, g.name, toggled(g.accounts, a.id, e.currentTarget.checked)))}
             />
-            {a.name}</label
-          >
+            {a.name}
+          </label>
         {:else}
           <span class="muted">{t('auth.group_no_accounts')}</span>
         {/each}
@@ -298,8 +297,9 @@
         type="button"
         onclick={() =>
           confirm(t('auth.group_delete_confirm', { name: g.name })) && run(() => auth.deleteGroup(g.id))}
-        >{t('auth.group_delete')}</button
       >
+        {t('auth.group_delete')}
+      </button>
     </li>
   {:else}
     <li class="muted">{t('auth.no_groups')}</li>

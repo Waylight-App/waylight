@@ -75,7 +75,7 @@ jobs:
           loop=$(sudo losetup --find --show --partscan --read-only "$(cat deploy/raspberrypi/.work/last-image)")
           sudo mount -o ro "${loop}p2" "$RUNNER_TEMP/pi-root"
           echo "PI_ROOT=$RUNNER_TEMP/pi-root" >> "$GITHUB_ENV"
-      - uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ env.PI_ROOT }}
           format: spdx-json

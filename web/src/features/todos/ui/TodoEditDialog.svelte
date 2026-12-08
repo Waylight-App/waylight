@@ -122,25 +122,25 @@
             <option value="after">{t('todos.repeat_kind_after')}</option>
           </select>
           {#if kind !== ''}
-            <label class="inline"
-              >{kind === 'after' ? t('todos.after') : t('todos.every')}
+            <label class="inline">
+              {kind === 'after' ? t('todos.after') : t('todos.every')}
               <input class="input num" type="number" min="1" max={MAX_REPEAT_EVERY} bind:value={every} />
-              {unit}</label
-            >
+              {unit}
+            </label>
           {/if}
         </div>
         {#if kind === 'weekly'}
           <div class="days" role="group" aria-label={t('todos.weekdays')}>
             {#each weekdays as d (d)}
-              <label
-                ><input
+              <label>
+                <input
                   type="checkbox"
                   checked={days.includes(d)}
                   onchange={(ev) =>
                     (days = ev.currentTarget.checked ? [...days, d] : days.filter((x) => x !== d))}
                 />
-                {dayName(d)}</label
-              >
+                {dayName(d)}
+              </label>
             {/each}
           </div>
         {/if}
@@ -148,24 +148,25 @@
       </fieldset>{/if}
     {#if capabilities.reminders}<fieldset>
         <legend>{t('todos.reminder')}</legend>
-        <label class="inline"
-          ><input type="checkbox" bind:checked={remind} /> {t('todos.reminder_enable')}</label
-        >
+        <label class="inline">
+          <input type="checkbox" bind:checked={remind} />
+          {t('todos.reminder_enable')}
+        </label>
         {#if remind}
           <div class="row">
-            <label class="inline"
-              >{t('todos.at')} <input class="input" type="time" bind:value={at} required /></label
-            >
-            <label class="inline"
-              ><input
+            <label class="inline">
+              {t('todos.at')} <input class="input" type="time" bind:value={at} required />
+            </label>
+            <label class="inline">
+              <input
                 class="input num"
                 type="number"
                 min="0"
                 max={MAX_REMINDER_DAYS_BEFORE}
                 bind:value={daysBefore}
               />
-              {t('todos.days_before')}</label
-            >
+              {t('todos.days_before')}
+            </label>
           </div>
           <p class="muted small">{t('todos.reminder_hint')}</p>
         {/if}

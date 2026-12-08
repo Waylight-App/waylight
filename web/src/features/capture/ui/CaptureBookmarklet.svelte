@@ -13,9 +13,9 @@
   <!-- A javascript: link is the whole point of a bookmarklet; it only runs when the user clicks it in the bookmarks bar. -->
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
   <p>
-    <a class="btn" href={code} onclick={(e) => e.preventDefault()} draggable="true"
-      >{t('capture.bookmarklet_link')}</a
-    >
+    <a class="btn" href={code} onclick={(e) => e.preventDefault()} draggable="true">
+      {t('capture.bookmarklet_link')}
+    </a>
   </p>
   <CopySnippet {code} label={t('capture.bookmarklet_copy')} />
 </section>

@@ -18,13 +18,13 @@
     onsave({ count });
   }}
 >
-  <label class="field"
-    ><span>{t('readlater.count', { n: count })}</span><input
+  <label class="field">
+    <span>{t('readlater.count', { n: count })}</span><input
       type="range"
       min="1"
       max="30"
       bind:value={count}
-    /></label
-  >
+    />
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

@@ -87,10 +87,10 @@
   <span class="time">{time}</span>
   {#if temperature}
     <span class="sep" aria-hidden="true">·</span>
-    <span class="temperature"
-      ><WeatherIcon icon={temperature.icon} />
-      {t('app.greeting_temperature', { t: temperature.value })}</span
-    >
+    <span class="temperature">
+      <WeatherIcon icon={temperature.icon} />
+      {t('app.greeting_temperature', { t: temperature.value })}
+    </span>
   {/if}
   {#if due}
     <span class="sep" aria-hidden="true">·</span>

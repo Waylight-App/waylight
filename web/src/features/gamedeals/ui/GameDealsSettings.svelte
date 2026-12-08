@@ -38,32 +38,28 @@
 </script>
 
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('gamedeals.steam_id')}</span><input
+  <label class="field">
+    <span>{t('gamedeals.steam_id')}</span><input
       class="input"
       bind:value={form.steamId}
       placeholder="https://steamcommunity.com/profiles/7656119…"
       autocomplete="off"
-    /></label
-  >
+    />
+  </label>
   <p class="muted">{t('gamedeals.steam_hint')}</p>
   <div class="row">
-    <label class="field"
-      ><span>{t('gamedeals.country')}</span><input
-        class="input"
-        bind:value={form.country}
-        maxlength="2"
-      /></label
-    >
-    <label class="field"
-      ><span>{t('gamedeals.min_discount')}</span><input
+    <label class="field">
+      <span>{t('gamedeals.country')}</span><input class="input" bind:value={form.country} maxlength="2" />
+    </label>
+    <label class="field">
+      <span>{t('gamedeals.min_discount')}</span><input
         class="input"
         type="number"
         min="0"
         max="100"
         bind:value={form.minDiscount}
-      /></label
-    >
+      />
+    </label>
   </div>
   <label><input type="checkbox" bind:checked={form.epic} /> {t('gamedeals.epic')}</label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}

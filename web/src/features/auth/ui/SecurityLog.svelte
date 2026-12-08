@@ -34,27 +34,27 @@
 <p class="muted">{t('auth.security_log_hint')}</p>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 {#if types.length > 1}
-  <label class="field filter"
-    ><span>{t('auth.security_log_filter')}</span><select class="input" bind:value={type}>
+  <label class="field filter">
+    <span>{t('auth.security_log_filter')}</span><select class="input" bind:value={type}>
       <option value="">{t('auth.security_log_all')}</option>
       {#each types as ty (ty)}<option value={ty}>{t(eventLabel(ty))}</option>{/each}
-    </select></label
-  >
+    </select>
+  </label>
 {/if}
 <!-- Scrollable, so it must be reachable with the keyboard (WCAG 2.1.1, #113). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <ul class="events" tabindex="0" aria-label={t('settings.section.security_log')}>
   {#each shown as e (e.id)}
     <li class:warning={isWarning(e.type)}>
-      <span class="what"
-        >{t(eventLabel(e.type))}{#if e.detail}
-          · {e.detail}{/if}</span
-      >
-      <span class="muted small"
-        >{e.at.toLocaleString(intlLocale())}{#if e.ip}
+      <span class="what">
+        {t(eventLabel(e.type))}{#if e.detail}
+          · {e.detail}{/if}
+      </span>
+      <span class="muted small">
+        {e.at.toLocaleString(intlLocale())}{#if e.ip}
           · {e.ip}{/if}{#if e.userAgent}
-          · {describeUserAgent(e.userAgent)}{/if}</span
-      >
+          · {describeUserAgent(e.userAgent)}{/if}
+      </span>
     </li>
   {:else}
     <li class="muted">{t('auth.security_log_empty')}</li>

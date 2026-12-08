@@ -751,62 +751,60 @@
                     <span class="title">{row.item.title}</span>
                     {#if row.item.detail}<span class="muted detail">{row.item.detail}</span>{/if}
                   {:else if row.kind === 'keyword'}
-                    <span class="title"
-                      >{row.keyword.keyword} → {row.keyword.label || row.keyword.target}</span
-                    >
+                    <span class="title">
+                      {row.keyword.keyword} → {row.keyword.label || row.keyword.target}
+                    </span>
                     <kbd>Enter</kbd>
                   {:else if row.kind === 'address'}
                     <span class="title">{t('app.open_address', { address: displayAddress(row.url) })}</span>
                     <kbd>Enter</kbd>
                   {:else if row.kind === 'bang'}
                     <span class="title">!{row.bang.bang}</span>
-                    <span class="muted detail"
-                      >{row.bang.name}{row.bang.own ? ` · ${t('app.bang_own')}` : ''}</span
-                    >
+                    <span class="muted detail">
+                      {row.bang.name}{row.bang.own ? ` · ${t('app.bang_own')}` : ''}
+                    </span>
                   {:else if row.kind === 'timer'}
-                    <span class="title"
-                      >{row.request.kind === 'alarm'
+                    <span class="title">
+                      {row.request.kind === 'alarm'
                         ? t('timers.set_alarm', { time: clock(row.request.end) })
                         : t('timers.start_timer', {
                             duration: formatRemaining(row.request.end - Date.now()),
-                          })}{row.request.label ? ` · ${row.request.label}` : ''}</span
-                    >
-                    <span class="muted detail"
-                      >{row.request.tomorrow
+                          })}{row.request.label ? ` · ${row.request.label}` : ''}
+                    </span>
+                    <span class="muted detail">
+                      {row.request.tomorrow
                         ? t('timers.tomorrow')
                         : t('timers.ends_at', { time: clock(row.request.end) })}{notificationsBlocked
                         ? ` · ${t('timers.notifications_blocked')}`
-                        : ''}</span
-                    >
+                        : ''}
+                    </span>
                   {:else if row.kind === 'running'}
-                    <span class="title"
-                      >⏱ {timerTitle(row.timer)} · {formatRemaining(row.timer.end - now)}</span
-                    >
+                    <span class="title">
+                      ⏱ {timerTitle(row.timer)} · {formatRemaining(row.timer.end - now)}
+                    </span>
                     <span class="muted detail">{t('timers.enter_cancels')}</span>
                   {:else if row.kind === 'command'}
                     <span class="title">{commands?.title(row.match.spec)}</span>
                     {#if row.match.spec.shortcut}<kbd>{row.match.spec.shortcut}</kbd>{/if}
                   {:else if row.kind === 'help'}
                     <span class="title">{row.topic.title}{row.topic.kind ? '' : ' ↗'}</span>
-                    <span class="muted detail"
-                      >{row.topic.kind
-                        ? row.topic.detail
-                        : `${t('help.docs_page')} · ${row.topic.detail}`}</span
-                    >
+                    <span class="muted detail">
+                      {row.topic.kind ? row.topic.detail : `${t('help.docs_page')} · ${row.topic.detail}`}
+                    </span>
                   {:else if row.kind === 'plugin'}
                     <span class="title">{row.action.title()}</span>
                     {#if row.action.detail()}<span class="muted detail">{row.action.detail()}</span>{/if}
                   {:else if row.kind === 'action'}
                     <span class="title">{describeCommand(row.command, container.quickActions)}</span>
-                    <span class="muted detail"
-                      >{row.command.kind === 'restart' ? 'Docker' : 'Wake-on-LAN'}</span
-                    >
+                    <span class="muted detail">
+                      {row.command.kind === 'restart' ? 'Docker' : 'Wake-on-LAN'}
+                    </span>
                   {:else}
-                    <span class="title"
-                      >{engine
+                    <span class="title">
+                      {engine
                         ? t('app.search_web_with', { query: query.trim(), engine })
-                        : t('app.search_web', { query: query.trim() })}</span
-                    >
+                        : t('app.search_web', { query: query.trim() })}
+                    </span>
                     <kbd>Alt Enter</kbd>
                   {/if}
                 </div>
@@ -820,18 +818,18 @@
       {/if}
       {#if keywordItem}
         <form class="keyword-form" onsubmit={addKeyword}>
-          <label
-            >{t('search.add_keyword_prompt', { label: keywordItem.title })}
-            <input class="input" bind:value={keywordWord} maxlength="24" required /></label
-          >
+          <label>
+            {t('search.add_keyword_prompt', { label: keywordItem.title })}
+            <input class="input" bind:value={keywordWord} maxlength="24" required />
+          </label>
           <button class="btn" type="submit">{t('search.add')}</button>
           <button class="btn" type="button" onclick={() => (keywordItem = null)}>{t('common.cancel')}</button>
         </form>
       {:else if keywordFor}
         <p class="hint">
-          <button class="btn link" type="button" onclick={() => (keywordItem = keywordFor)}
-            >{t('search.add_keyword')}</button
-          >
+          <button class="btn link" type="button" onclick={() => (keywordItem = keywordFor)}>
+            {t('search.add_keyword')}
+          </button>
         </p>
       {/if}
       {#if aiQuestion}

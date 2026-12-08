@@ -149,14 +149,18 @@
         class="btn btn-icon"
         type="button"
         aria-label={t('meters.edit_named', { name: selected.name })}
-        onclick={() => (editing = selected)}>✎</button
+        onclick={() => (editing = selected)}
       >
+        ✎
+      </button>
       <button
         class="btn btn-icon"
         type="button"
         aria-label={t('meters.remove', { name: selected.name })}
-        onclick={() => removeMeter()}>✕</button
+        onclick={() => removeMeter()}
       >
+        ✕
+      </button>
     {/if}
   </div>
 
@@ -222,8 +226,10 @@
                 class="btn btn-icon"
                 type="button"
                 aria-label={t('meters.remove_reading', { date: date(r.day) })}
-                onclick={() => removeReading(r.day)}>✕</button
+                onclick={() => removeReading(r.day)}
               >
+                ✕
+              </button>
             {/snippet}
           </ListRow>
         {/each}

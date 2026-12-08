@@ -122,11 +122,11 @@
     <ForgotPassword {auth} onback={() => (forgot = false)} />
   {:else}
     {#if auth.sso.oidc && !ticket && !needsCode}
-      <a class="btn btn-primary wide" href="/api/auth/oidc/start"
-        >{#if auth.sso.buttonIcon}<SsoIcon icon={auth.sso.buttonIcon} />{/if}{auth.sso.buttonLabel
+      <a class="btn btn-primary wide" href="/api/auth/oidc/start">
+        {#if auth.sso.buttonIcon}<SsoIcon icon={auth.sso.buttonIcon} />{/if}{auth.sso.buttonLabel
           ? t('auth.sign_in_with_provider', { name: auth.sso.buttonLabel })
-          : t('auth.sign_in_with_sso')}</a
-      >
+          : t('auth.sign_in_with_sso')}
+      </a>
       {#if !passwordHidden}
         <p class="divider"><span>{t('auth.or_with_password')}</span></p>
       {/if}
@@ -137,8 +137,9 @@
         class="btn wide"
         type="button"
         onclick={() => (auth.demo ? (microsoftDemoNote = true) : (microsoftDialog = true))}
-        ><SsoIcon icon="microsoft" />{t('auth.ms_sign_in')}</button
       >
+        <SsoIcon icon="microsoft" />{t('auth.ms_sign_in')}
+      </button>
       {#if !passwordHidden && !auth.sso.oidc}
         <p class="divider"><span>{t('auth.or_with_password')}</span></p>
       {/if}
@@ -149,9 +150,9 @@
         <h2 id="demo-access">{t('auth.demo_access')}</h2>
         <p>{t('auth.demo_access_hint')}</p>
         <p class="demo-password"><code>{auth.demoPassword}</code></p>
-        <button class="btn" type="button" onclick={() => (password = auth.demoPassword)}
-          >{t('auth.demo_fill_in')}</button
-        >
+        <button class="btn" type="button" onclick={() => (password = auth.demoPassword)}>
+          {t('auth.demo_fill_in')}
+        </button>
       </section>
     {/if}
     <form onsubmit={submit}>
@@ -182,9 +183,9 @@
         />
       </label>
       {#if challenge}
-        <button class="btn btn-primary" type="button" disabled={busy} onclick={usePasskey}
-          >{t('auth.use_passkey')}</button
-        >
+        <button class="btn btn-primary" type="button" disabled={busy} onclick={usePasskey}>
+          {t('auth.use_passkey')}
+        </button>
         <p class="muted">{t('auth.or_enter_code')}</p>
       {/if}
       {#if needsCode || ticket}
@@ -204,15 +205,15 @@
       {/if}
       {#if error}<p class="error" role="alert" tabindex="-1" use:focusOnShow>{error}</p>{/if}
       {#if !passwordHidden || needsCode || ticket}
-        <button class="btn btn-primary wide" type="submit" disabled={busy}
-          >{needsCode || ticket ? t('auth.verify') : t('auth.log_in')}</button
-        >
+        <button class="btn btn-primary wide" type="submit" disabled={busy}>
+          {needsCode || ticket ? t('auth.verify') : t('auth.log_in')}
+        </button>
       {/if}
       {#if !needsCode && !auth.demo}
         <!-- A real second button, as large as the first: guests are people too (#513). -->
-        <button class="btn wide" type="button" onclick={() => ((asGuest = !asGuest), (error = ''))}
-          >{asGuest ? t('auth.sign_in_as_owner') : t('auth.sign_in_as_guest')}</button
-        >
+        <button class="btn wide" type="button" onclick={() => ((asGuest = !asGuest), (error = ''))}>
+          {asGuest ? t('auth.sign_in_as_owner') : t('auth.sign_in_as_guest')}
+        </button>
       {/if}
       {#if needsCode}
         <button
@@ -221,14 +222,16 @@
           onclick={() => {
             needsCode = false;
             code = error = '';
-          }}>{t('auth.back')}</button
+          }}
         >
+          {t('auth.back')}
+        </button>
       {/if}
       <!-- Members and guests only: the admin resets on the server. -->
       {#if asGuest && auth.passwordReset && !needsCode}
-        <button class="btn btn-icon" type="button" onclick={() => ((forgot = true), (error = ''))}
-          >{t('auth.forgot_password')}</button
-        >
+        <button class="btn btn-icon" type="button" onclick={() => ((forgot = true), (error = ''))}>
+          {t('auth.forgot_password')}
+        </button>
       {/if}
     </form>
   {/if}

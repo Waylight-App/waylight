@@ -93,20 +93,26 @@
               type="button"
               aria-pressed={n.pinned}
               aria-label={n.pinned ? t('board.unpin') : t('board.pin')}
-              onclick={() => pin(n)}><Icon name="pin" size={16} /></button
+              onclick={() => pin(n)}
             >
+              <Icon name="pin" size={16} />
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('board.edit')}
-              onclick={() => (editing = n)}>✎</button
+              onclick={() => (editing = n)}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('board.remove')}
-              onclick={() => remove(n)}>✕</button
+              onclick={() => remove(n)}
             >
+              ✕
+            </button>
           </span>
         {/if}
       {/snippet}

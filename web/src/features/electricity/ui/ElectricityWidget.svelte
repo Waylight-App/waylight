@@ -50,10 +50,10 @@
 {#if prices}
   <div class="head">
     {#if current}
-      <span class="now"
-        ><span class="muted">{t('electricity.now')}</span>
-        <strong>{formatCent(current.centPerKWh, intlLocale())}</strong></span
-      >
+      <span class="now">
+        <span class="muted">{t('electricity.now')}</span>
+        <strong>{formatCent(current.centPerKWh, intlLocale())}</strong>
+      </span>
     {/if}
     <span class="legend"><span class="swatch cheap"></span> {t('electricity.cheapest')}</span>
   </div>

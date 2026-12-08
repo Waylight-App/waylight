@@ -79,16 +79,16 @@
     void run(() => study.setTotalEcts(Number(total)));
   }}
 >
-  <label class="field"
-    ><span>{t('study.total_ects')}</span><input
+  <label class="field">
+    <span>{t('study.total_ects')}</span><input
       class="input"
       type="number"
       min="1"
       max="600"
       step="0.5"
       bind:value={total}
-    /></label
-  >
+    />
+  </label>
   <button class="btn" type="submit">{t('study.save')}</button>
 </form>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -96,45 +96,40 @@
 
 {#snippet editor()}
   <form class="editor" onsubmit={saveModule}>
-    <label class="field name"
-      ><span>{t('study.name')}</span><input
-        class="input"
-        bind:value={form.name}
-        maxlength="80"
-        required
-      /></label
-    >
-    <label class="field"
-      ><span>{t('study.ects')}</span><input
+    <label class="field name">
+      <span>{t('study.name')}</span><input class="input" bind:value={form.name} maxlength="80" required />
+    </label>
+    <label class="field">
+      <span>{t('study.ects')}</span><input
         class="input"
         type="number"
         min="0.5"
         max="60"
         step="0.5"
         bind:value={form.ects}
-      /></label
-    >
-    <label class="field"
-      ><span>{t('study.semester')}</span><select class="input" bind:value={form.semester}>
+      />
+    </label>
+    <label class="field">
+      <span>{t('study.semester')}</span><select class="input" bind:value={form.semester}>
         <option value={0}>{t('study.semester_none')}</option>
         {#each Array.from({ length: 20 }, (_, i) => i + 1) as s (s)}<option value={s}>{s}</option>{/each}
-      </select></label
-    >
-    <label class="field"
-      ><span>{t('study.status')}</span><select class="input" bind:value={form.status}>
+      </select>
+    </label>
+    <label class="field">
+      <span>{t('study.status')}</span><select class="input" bind:value={form.status}>
         {#each STATUSES as s (s)}<option value={s}>{statusLabel(s)}</option>{/each}
-      </select></label
-    >
+      </select>
+    </label>
     {#if form.status === 'passed'}
-      <label class="field"
-        ><span>{t('study.grade')}</span><input
+      <label class="field">
+        <span>{t('study.grade')}</span><input
           class="input"
           inputmode="decimal"
           value={form.grade ?? ''}
           placeholder={t('study.grade_none')}
           oninput={(e) => (form.grade = gradeValue(e.currentTarget.value))}
-        /></label
-      >
+        />
+      </label>
     {/if}
     <div class="actions">
       <button class="btn btn-primary" type="submit">{t('study.save')}</button>
@@ -171,14 +166,18 @@
               class="btn btn-icon"
               type="button"
               aria-label={t('study.edit', { name: m.name })}
-              onclick={() => edit(m)}>✎</button
+              onclick={() => edit(m)}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('study.delete', { name: m.name })}
-              onclick={() => remove(m)}>✕</button
+              onclick={() => remove(m)}
             >
+              ✕
+            </button>
           </td>
         </tr>
       {/if}

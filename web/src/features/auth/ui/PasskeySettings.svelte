@@ -86,17 +86,17 @@
   <ul class="list">
     {#each passkeys as p (p.id)}
       <li>
-        <span
-          ><strong>{p.name}</strong>
-          <span class="muted small"
-            >{t('auth.passkey_last_used', {
+        <span>
+          <strong>{p.name}</strong>
+          <span class="muted small">
+            {t('auth.passkey_last_used', {
               when: p.lastUsedAt ? p.lastUsedAt.toLocaleString(intlLocale()) : t('auth.token_never'),
-            })}</span
-          ></span
-        >
-        <button class="btn btn-danger" type="button" onclick={() => askRemove(p)}
-          >{t('auth.passkey_delete')}</button
-        >
+            })}
+          </span>
+        </span>
+        <button class="btn btn-danger" type="button" onclick={() => askRemove(p)}>
+          {t('auth.passkey_delete')}
+        </button>
       </li>
     {:else}
       <li class="muted">{t('auth.no_passkeys')}</li>

@@ -94,11 +94,9 @@
         <ul class="incidents">
           {#each incidents as i (i.id)}
             <li>
-              <span
-                >{when(i.start)} · {i.end
-                  ? formatDuration(i.durationSeconds)
-                  : t('services.incident_ongoing')}</span
-              >
+              <span>
+                {when(i.start)} · {i.end ? formatDuration(i.durationSeconds) : t('services.incident_ongoing')}
+              </span>
               {#if i.cause}<span class="muted small">{i.cause}</span>{/if}
             </li>
           {:else}

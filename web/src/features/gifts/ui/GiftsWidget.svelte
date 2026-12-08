@@ -79,8 +79,10 @@
         class="btn btn-icon"
         type="button"
         aria-label={t('gifts.add_for', { person: g.person })}
-        onclick={() => (editing = { idea: null, person: g.person })}>+</button
+        onclick={() => (editing = { idea: null, person: g.person })}
       >
+        +
+      </button>
     </h3>
     <ul>
       {#each g.ideas as idea (idea.id)}
@@ -106,23 +108,27 @@
               class="btn btn-icon"
               type="button"
               aria-label={t('gifts.edit_named', { title: idea.title })}
-              onclick={() => (editing = { idea, person: idea.person })}>✎</button
+              onclick={() => (editing = { idea, person: idea.person })}
             >
+              ✎
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('gifts.remove', { title: idea.title })}
-              onclick={() => remove(idea)}>✕</button
+              onclick={() => remove(idea)}
             >
+              ✕
+            </button>
           {/snippet}
         </ListRow>
       {/each}
     </ul>
   </section>
 {/each}
-<button class="btn add" type="button" onclick={() => (editing = { idea: null, person: '' })}
-  >+ {t('gifts.new')}</button
->
+<button class="btn add" type="button" onclick={() => (editing = { idea: null, person: '' })}>
+  + {t('gifts.new')}
+</button>
 
 {#if editing}
   <GiftDialog

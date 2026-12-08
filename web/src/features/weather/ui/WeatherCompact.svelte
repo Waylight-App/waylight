@@ -56,11 +56,11 @@
 <div class="compact" class:strip data-testid="weather-compact">
   <div class="label"><WidgetHeader title={t('widget.weather.title')} /></div>
   {#if forecast && now}
-    <span class="state"
-      ><span class="icon" data-icon={now.icon}><WeatherIcon icon={now.icon} /></span>{Math.round(
+    <span class="state">
+      <span class="icon" data-icon={now.icon}><WeatherIcon icon={now.icon} /></span>{Math.round(
         forecast.temperature,
-      )}°</span
-    >
+      )}°
+    </span>
     <span class="detail">{now.label}</span>
   {:else if failed}
     <span class="detail">{t('compact.unavailable')}</span>

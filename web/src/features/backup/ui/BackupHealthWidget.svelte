@@ -40,9 +40,9 @@
   <BackupHealthLight {status} {now} details />
 {/if}
 {#if openSettings}
-  <button type="button" class="btn open" onclick={() => openSettings('backups')}
-    >{t('backup.health.open')}</button
-  >
+  <button type="button" class="btn open" onclick={() => openSettings('backups')}>
+    {t('backup.health.open')}
+  </button>
 {/if}
 
 <style>

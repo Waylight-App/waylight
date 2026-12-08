@@ -184,8 +184,10 @@
       >
         {#if !tab.mine}<span class="team" aria-hidden="true"><Icon name="users" size={16} /></span>{/if}<span
           class="ico"
-          aria-hidden="true"><Icon name={tab.mine ? tabIcon(tab.name) : 'users'} size={16} /></span
-        ><span class="label">{tab.name}</span>
+          aria-hidden="true"
+        >
+          <Icon name={tab.mine ? tabIcon(tab.name) : 'users'} size={16} />
+        </span><span class="label">{tab.name}</span>
       </button>
       <!-- Team tabs (#295) are maintained by their owner only. -->
       {#if editing && tab.mine}
@@ -197,19 +199,21 @@
           title={t('dashboard.tab_actions', { name: tab.name })}
           aria-haspopup="menu"
           aria-expanded={menu?.tab.id === tab.id}
-          onclick={(e) => openMenu(tab, i, e.currentTarget)}>⋯</button
+          onclick={(e) => openMenu(tab, i, e.currentTarget)}
         >
+          ⋯
+        </button>
       {/if}
     </div>
   {/each}
   {#if editing}
     <button class="btn btn-icon" type="button" onclick={onadd}>{t('dashboard.tab')}</button>
   {:else if onwidgets}
-    <button type="button" class="name widgets" title={t('dashboard.widgets_nav_hint')} onclick={onwidgets}
-      ><span class="ico" aria-hidden="true"><Icon name="widgets" size={16} /></span><span class="label"
-        >{t('dashboard.widgets_nav')}</span
-      ></button
-    >
+    <button type="button" class="name widgets" title={t('dashboard.widgets_nav_hint')} onclick={onwidgets}>
+      <span class="ico" aria-hidden="true"><Icon name="widgets" size={16} /></span><span class="label">
+        {t('dashboard.widgets_nav')}
+      </span>
+    </button>
   {/if}
 </nav>
 {#if menu}
@@ -230,8 +234,10 @@
         role="menuitem"
         class:danger={item.danger}
         disabled={item.disabled}
-        onclick={() => choose(item)}>{item.label}</button
+        onclick={() => choose(item)}
       >
+        {item.label}
+      </button>
     {/each}
   </div>
 {/if}

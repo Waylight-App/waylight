@@ -17,9 +17,9 @@
       {#each shortcuts as s (s.id)}
         <tr>
           <td>
-            {#each s.display as k, i (k)}{#if i > 0}<span class="or"> {t('shortcuts.or')} </span>{/if}<kbd
-                >{k}</kbd
-              >{/each}
+            {#each s.display as k, i (k)}{#if i > 0}<span class="or"> {t('shortcuts.or')} </span>{/if}<kbd>
+                {k}
+              </kbd>{/each}
           </td>
           <td>{t(s.label as MessageKey)}</td>
         </tr>

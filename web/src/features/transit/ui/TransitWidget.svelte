@@ -55,9 +55,10 @@
   <ul class="deps">
     {#each departures as d, i (i)}
       <ListRow nowrap>
-        {#snippet lead()}<span class="line" class:cancelled={d.cancelled} title={d.mode}
-            ><Icon name="bus" size={16} /> {d.line}</span
-          >{/snippet}
+        {#snippet lead()}<span class="line" class:cancelled={d.cancelled} title={d.mode}>
+            <Icon name="bus" size={16} />
+            {d.line}
+          </span>{/snippet}
         <span class:cancelled={d.cancelled}>{d.headsign}{d.track ? ` · ${d.track}` : ''}</span>
         {#snippet value()}
           <span class="when" title={t('transit.planned', { value: time(d.planned) })}>

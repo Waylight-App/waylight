@@ -48,6 +48,11 @@ export default defineConfig({
     outDir: '../internal/platform/webui/dist',
     emptyOutDir: true,
     sourcemap: false,
+    // Avoiding redundant chunk loads pulls widget code into the shell chunk,
+    // which then exceeds the lazy chunk budget.
+    rolldownOptions: {
+      experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } },
+    },
   },
   server: {
     proxy: { '/api': backend, '/healthz': backend },

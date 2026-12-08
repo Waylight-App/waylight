@@ -78,8 +78,10 @@
         <button
           class="btn"
           type="button"
-          onclick={() => ((stop = { id: s.id, name: s.name }), (results = []))}>{s.name}</button
+          onclick={() => ((stop = { id: s.id, name: s.name }), (results = []))}
         >
+          {s.name}
+        </button>
       </li>
     {/each}
   </ul>

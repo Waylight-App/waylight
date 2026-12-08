@@ -71,17 +71,21 @@
     class="btn btn-icon"
     type="button"
     aria-label={t('calendar.previous_month')}
-    onclick={() => shift(-1)}>‹</button
+    onclick={() => shift(-1)}
   >
+    ‹
+  </button>
   <button
     class="title"
     type="button"
     title={t('calendar.back_to_today')}
-    onclick={() => ((selected = null), show(today))}>{title}</button
+    onclick={() => ((selected = null), show(today))}
   >
-  <button class="btn btn-icon" type="button" aria-label={t('calendar.next_month')} onclick={() => shift(1)}
-    >›</button
-  >
+    {title}
+  </button>
+  <button class="btn btn-icon" type="button" aria-label={t('calendar.next_month')} onclick={() => shift(1)}>
+    ›
+  </button>
 </div>
 {#if error}<p class="error small">{error}</p>{/if}
 <MonthGrid

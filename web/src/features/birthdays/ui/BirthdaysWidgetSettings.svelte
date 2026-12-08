@@ -18,14 +18,14 @@
     onsave({ limit: parseConfig({ limit }).limit });
   }}
 >
-  <label class="field"
-    ><span>{t('birthdays.limit')}</span><input
+  <label class="field">
+    <span>{t('birthdays.limit')}</span><input
       class="input"
       type="number"
       min="1"
       max="50"
       bind:value={limit}
-    /></label
-  >
+    />
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>

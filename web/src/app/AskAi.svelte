@@ -42,9 +42,10 @@
 
 <section class="ai" aria-label={t('ai_ask.title')}>
   {#if !asked}
-    <button class="btn" type="button" onclick={start}
-      ><Icon name="sparkles" size={16} /> {t('ai_ask.button')}</button
-    >
+    <button class="btn" type="button" onclick={start}>
+      <Icon name="sparkles" size={16} />
+      {t('ai_ask.button')}
+    </button>
     <span class="muted small">{t('ai_ask.hint')}</span>
   {:else}
     <p class="label muted small"><Icon name="sparkles" size={16} /> {t('ai_ask.generated')}</p>

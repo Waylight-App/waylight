@@ -79,15 +79,19 @@
               type="button"
               aria-label={t('dashboard.mobile_up', { name })}
               disabled={i === 0}
-              onclick={() => move(e, -1, name)}>↑</button
+              onclick={() => move(e, -1, name)}
             >
+              ↑
+            </button>
             <button
               class="btn btn-icon"
               type="button"
               aria-label={t('dashboard.mobile_down', { name })}
               disabled={i === visible.length - 1}
-              onclick={() => move(e, 1, name)}>↓</button
+              onclick={() => move(e, 1, name)}
             >
+              ↓
+            </button>
             <select
               class="input size"
               aria-label={t('dashboard.mobile_size', { name })}
@@ -110,15 +114,19 @@
                 type="button"
                 aria-label={t('dashboard.mobile_shorter', { name })}
                 disabled={e.rows <= 1}
-                onclick={() => onchange(updateMobile(layout, e.id, { rows: e.rows - 1 }))}>−</button
+                onclick={() => onchange(updateMobile(layout, e.id, { rows: e.rows - 1 }))}
               >
+                −
+              </button>
               <button
                 class="btn btn-icon"
                 type="button"
                 aria-label={t('dashboard.mobile_taller', { name })}
                 disabled={e.rows >= MAX_ROWS}
-                onclick={() => onchange(updateMobile(layout, e.id, { rows: e.rows + 1 }))}>+</button
+                onclick={() => onchange(updateMobile(layout, e.id, { rows: e.rows + 1 }))}
               >
+                +
+              </button>
             {/if}
             <label class="hide">
               <input

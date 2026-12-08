@@ -69,60 +69,61 @@
 
 <h3>{t('birthdays.import_title')}</h3>
 <p class="muted small">{t('birthdays.import_hint')}</p>
-<label class="btn file"
-  >{t('birthdays.import_button')}<input
+<label class="btn file">
+  {t('birthdays.import_button')}<input
     type="file"
     accept=".vcf,text/vcard,text/x-vcard"
     onchange={importFile}
-  /></label
->
+  />
+</label>
 {#if importError}<p class="error" role="alert">{importError}</p>{/if}
 {#if importMessage}<p class="muted" role="status">{importMessage}</p>{/if}
 
 <form onsubmit={submit}>
   <h3>{t('birthdays.book_title')}</h3>
   <p class="muted small">{t('birthdays.book_hint')}</p>
-  <label class="field"
-    ><span>{t('birthdays.book_url')} {t('common.optional')}</span><input
+  <label class="field">
+    <span>{t('birthdays.book_url')} {t('common.optional')}</span><input
       class="input"
       type="url"
       bind:value={cardDavUrl}
       placeholder="https://cloud.example.org/remote.php/dav/addressbooks/users/me/contacts/"
-    /></label
-  >
+    />
+  </label>
   {#if cardDavUrl.trim()}
-    <label class="field"
-      ><span>{t('birthdays.username')}</span><input
+    <label class="field">
+      <span>{t('birthdays.username')}</span><input
         class="input"
         autocomplete="username"
         bind:value={username}
-      /></label
-    >
-    <label class="field"
-      ><span>{t('birthdays.password')}</span><input
+      />
+    </label>
+    <label class="field">
+      <span>{t('birthdays.password')}</span><input
         class="input"
         type="password"
         autocomplete="off"
         bind:value={password}
         placeholder={hasPassword ? t('birthdays.password_stored') : ''}
-      /></label
-    >
+      />
+    </label>
   {/if}
 
   {#if admin}
     <h3>{t('birthdays.remind_title')}</h3>
-    <label class="check"
-      ><input type="checkbox" bind:checked={remindEnabled} /> {t('birthdays.remind_on')}</label
-    >
+    <label class="check">
+      <input type="checkbox" bind:checked={remindEnabled} />
+      {t('birthdays.remind_on')}
+    </label>
     {#if remindEnabled}
-      <label class="field time"
-        ><span>{t('birthdays.remind_at')}</span><input
+      <label class="field time">
+        <span>{t('birthdays.remind_at')}</span><input
           class="input"
           type="time"
           bind:value={remindAt}
           required
-        /></label
-      >
+        />
+      </label>
     {/if}
   {/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}

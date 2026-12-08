@@ -83,18 +83,18 @@
     <p class="detail">{answer.text}</p>
     <p class="chips">
       {#each answer.actions as a (a.action)}
-        <button type="button" class="btn btn-primary" onclick={() => confirm(a.confirm) && onexecute?.(a)}
-          >{a.label}</button
-        >
+        <button type="button" class="btn btn-primary" onclick={() => confirm(a.confirm) && onexecute?.(a)}>
+          {a.label}
+        </button>
       {/each}
     </p>
   {/if}
 
   {#if answer.copy !== undefined}
     <p class="chips">
-      <button type="button" class="btn chip" onclick={copy}
-        >{t(copied ? 'smart.copied' : 'smart.copy')}</button
-      >
+      <button type="button" class="btn chip" onclick={copy}>
+        {t(copied ? 'smart.copied' : 'smart.copy')}
+      </button>
       {#if answer.regenerate}
         <button type="button" class="btn chip" onclick={regenerate}>{t('tools.new')}</button>
       {/if}
@@ -103,9 +103,9 @@
   {/if}
 
   {#if answer.widgetKind && onopen}
-    <button type="button" class="btn btn-icon open" onclick={() => onopen?.(answer.widgetKind ?? '')}
-      >{t('smart.open_widget')}</button
-    >
+    <button type="button" class="btn btn-icon open" onclick={() => onopen?.(answer.widgetKind ?? '')}>
+      {t('smart.open_widget')}
+    </button>
   {/if}
 </article>
 

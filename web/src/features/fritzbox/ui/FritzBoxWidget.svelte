@@ -65,12 +65,12 @@
   <p class="head">
     <span class="dot" class:on={wan.connected} aria-hidden="true"></span>
     <strong>{wan.connected ? t('fritzbox.online') : t('fritzbox.offline')}</strong>
-    {#if show.showUptime && wan.connected && wan.uptimeSeconds}<span class="muted small"
-        >{t('fritzbox.for', { value: formatUptime(wan.uptimeSeconds) })}</span
-      >{/if}
-    {#if show.showIp && wan.externalIp}<span class="muted small ip" title={t('fritzbox.external_ip')}
-        >{wan.externalIp}</span
-      >{/if}
+    {#if show.showUptime && wan.connected && wan.uptimeSeconds}<span class="muted small">
+        {t('fritzbox.for', { value: formatUptime(wan.uptimeSeconds) })}
+      </span>{/if}
+    {#if show.showIp && wan.externalIp}<span class="muted small ip" title={t('fritzbox.external_ip')}>
+        {wan.externalIp}
+      </span>{/if}
   </p>
   {#if show.showRates && wan.throughputKnown}
     {#if wan.downstreamMaxBits > 0}

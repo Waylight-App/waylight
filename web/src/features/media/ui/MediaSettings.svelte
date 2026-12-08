@@ -51,26 +51,26 @@
 </script>
 
 <form onsubmit={submit}>
-  <label class="field"
-    ><span>{t('media.server')}</span><select class="input" bind:value={provider}>
+  <label class="field">
+    <span>{t('media.server')}</span><select class="input" bind:value={provider}>
       {#each ['jellyfin', 'plex'] as const as p (p)}<option value={p}>{providerName(p)}</option>{/each}
-    </select></label
-  >
-  <label class="field"
-    ><span>{t('media.url', { name: providerName(provider) })}</span><input
+    </select>
+  </label>
+  <label class="field">
+    <span>{t('media.url', { name: providerName(provider) })}</span><input
       class="input"
       type="url"
       bind:value={url}
       placeholder={provider === 'plex' ? 'http://192.168.1.2:32400' : 'http://192.168.1.2:8096'}
       required
-    /></label
-  >
+    />
+  </label>
   <label class="field">
-    <span
-      >{t(provider === 'plex' ? 'media.plex_token' : 'media.jellyfin_key', {
+    <span>
+      {t(provider === 'plex' ? 'media.plex_token' : 'media.jellyfin_key', {
         value: keepToken ? t('common.keep_stored') : '',
-      })}</span
-    >
+      })}
+    </span>
     <input
       class="input"
       type="password"
@@ -82,7 +82,7 @@
   <p class="muted">{t(provider === 'plex' ? 'media.plex_hint' : 'media.jellyfin_hint')}</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>

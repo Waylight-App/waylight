@@ -51,17 +51,19 @@
 <ul class="list">
   {#each accounts as a (a.id)}
     <li>
-      <span class="what"
-        ><strong>{a.name}</strong><span class="muted small">{a.username} · {a.host} · {a.folder}</span></span
-      >
+      <span class="what">
+        <strong>{a.name}</strong><span class="muted small">{a.username} · {a.host} · {a.folder}</span>
+      </span>
       <button
         class="btn btn-icon"
         type="button"
         disabled={busy}
         aria-label={t('mail.remove', { name: a.name })}
         title={t('mail.remove', { name: a.name })}
-        onclick={() => run(async () => (await mail.deleteAccount(a.id), await load()))}>✕</button
+        onclick={() => run(async () => (await mail.deleteAccount(a.id), await load()))}
       >
+        ✕
+      </button>
     </li>
   {:else}
     <li class="muted">{t('mail.no_accounts')}</li>
@@ -79,59 +81,54 @@
     });
   }}
 >
-  <label class="field"
-    ><span>{t('mail.name')}</span><input
-      class="input"
-      bind:value={form.name}
-      maxlength="60"
-      required
-    /></label
-  >
+  <label class="field">
+    <span>{t('mail.name')}</span><input class="input" bind:value={form.name} maxlength="60" required />
+  </label>
   <div class="row">
-    <label class="field grow"
-      ><span>{t('mail.host')}</span><input
+    <label class="field grow">
+      <span>{t('mail.host')}</span><input
         class="input"
         bind:value={form.host}
         placeholder="imap.example.com"
         required
-      /></label
-    >
-    <label class="field port"
-      ><span>{t('mail.port')}</span><input
+      />
+    </label>
+    <label class="field port">
+      <span>{t('mail.port')}</span><input
         class="input"
         type="number"
         min="1"
         max="65535"
         bind:value={form.port}
-      /></label
-    >
+      />
+    </label>
   </div>
-  <label class="field"
-    ><span>{t('mail.username')}</span><input
+  <label class="field">
+    <span>{t('mail.username')}</span><input
       class="input"
       bind:value={form.username}
       autocomplete="off"
       required
-    /></label
-  >
-  <label class="field"
-    ><span>{t('mail.password')}</span><input
+    />
+  </label>
+  <label class="field">
+    <span>{t('mail.password')}</span><input
       class="input"
       type="password"
       bind:value={form.password}
       autocomplete="new-password"
       required
-    /></label
-  >
+    />
+  </label>
   <label class="field"><span>{t('mail.folder')}</span><input class="input" bind:value={form.folder} /></label>
-  <label class="field"
-    ><span>{t('mail.webmail')}</span><input
+  <label class="field">
+    <span>{t('mail.webmail')}</span><input
       class="input"
       type="url"
       bind:value={form.webmailUrl}
       placeholder="https://"
-    /></label
-  >
+    />
+  </label>
   <p><button class="btn btn-primary" type="submit" disabled={busy}>{t('mail.save')}</button></p>
 </form>
 {#if error}<p class="error" role="alert">{error}</p>{/if}

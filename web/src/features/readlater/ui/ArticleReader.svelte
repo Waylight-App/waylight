@@ -39,9 +39,9 @@
     <p class="muted">{article.error || t('readlater.no_copy')}</p>
   {/if}
   <p class="actions">
-    {#if article.status !== 'archived'}<button class="btn" type="button" onclick={onarchive}
-        >{t('readlater.archive')}</button
-      >{/if}
+    {#if article.status !== 'archived'}<button class="btn" type="button" onclick={onarchive}>
+        {t('readlater.archive')}
+      </button>{/if}
   </p>
 </Modal>
 

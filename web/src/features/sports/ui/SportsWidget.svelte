@@ -85,11 +85,11 @@
       <thead><tr><th></th><th></th><th>{t('sports.goal_diff')}</th><th>{t('sports.points')}</th></tr></thead>
       <tbody>
         {#each o.table as s (s.team.id)}
-          <tr
-            ><td>{s.position}.</td><td class="name">{s.team.shortName}</td><td>{signed(s.goalDiff)}</td><td
-              ><strong>{s.points}</strong></td
-            ></tr
-          >
+          <tr>
+            <td>{s.position}.</td><td class="name">{s.team.shortName}</td><td>{signed(s.goalDiff)}</td><td>
+              <strong>{s.points}</strong>
+            </td>
+          </tr>
         {/each}
       </tbody>
     </table>

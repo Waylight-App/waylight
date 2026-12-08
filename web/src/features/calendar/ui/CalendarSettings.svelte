@@ -59,20 +59,20 @@
   <p class="muted">
     {t('calendar.nextcloud_open_the_calendar_app_click')}
   </p>
-  <label class="field"
-    ><span>{t('calendar.username')}</span><input
+  <label class="field">
+    <span>{t('calendar.username')}</span><input
       class="input"
       bind:value={username}
       autocomplete="off"
       required
-    /></label
-  >
+    />
+  </label>
   <label class="field">
-    <span
-      >{t('calendar.app_password', {
+    <span>
+      {t('calendar.app_password', {
         value: hasPassword ? t('common.keep_stored') : '',
-      })}</span
-    >
+      })}
+    </span>
     <input
       class="input"
       type="password"
@@ -83,9 +83,9 @@
   </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if message}<p class="muted">{message}</p>{/if}
-  <button class="btn btn-primary" type="submit" disabled={busy}
-    >{busy ? t('common.testing') : t('common.test_save')}</button
-  >
+  <button class="btn btn-primary" type="submit" disabled={busy}>
+    {busy ? t('common.testing') : t('common.test_save')}
+  </button>
 </form>
 
 <CalendarSubscriptions {calendar} />

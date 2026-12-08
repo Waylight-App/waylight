@@ -147,29 +147,33 @@
         {:else}
           <div class="text">
             <strong>{place.name}</strong>
-            <span class="muted"
-              >{place.label ||
-                t('places.coordinates', { lat: place.lat.toFixed(3), lon: place.lon.toFixed(3) })}</span
-            >
-            <span class="muted small"
-              >{place.usedBy.length
+            <span class="muted">
+              {place.label ||
+                t('places.coordinates', { lat: place.lat.toFixed(3), lon: place.lon.toFixed(3) })}
+            </span>
+            <span class="muted small">
+              {place.usedBy.length
                 ? t('places.used_by', { list: uses(place).join(', ') })
-                : t('places.unused')}</span
-            >
+                : t('places.unused')}
+            </span>
           </div>
           <div class="actions">
             <button
               class="btn"
               type="button"
               aria-label={t('places.rename_place', { name: place.name })}
-              onclick={() => (renaming = { id: place.id, name: place.name })}>{t('places.rename')}</button
+              onclick={() => (renaming = { id: place.id, name: place.name })}
             >
+              {t('places.rename')}
+            </button>
             <button
               class="btn btn-danger"
               type="button"
               aria-label={t('places.remove_place', { name: place.name })}
-              onclick={() => remove(place)}>{t('places.remove')}</button
+              onclick={() => remove(place)}
             >
+              {t('places.remove')}
+            </button>
           </div>
         {/if}
       </li>
@@ -205,9 +209,9 @@
       <ul class="results">
         {#each results as r (`${r.lat},${r.lon}`)}
           <li>
-            <button class="btn" type="button" onclick={() => ((pending = { ...r }), (results = []))}
-              >{r.label || r.name}</button
-            >
+            <button class="btn" type="button" onclick={() => ((pending = { ...r }), (results = []))}>
+              {r.label || r.name}
+            </button>
           </li>
         {/each}
       </ul>
@@ -218,8 +222,10 @@
     type="button"
     disabled={locating}
     aria-describedby="places-location-hint"
-    onclick={locate}>{locating ? t('places.locating') : t('places.my_location')}</button
+    onclick={locate}
   >
+    {locating ? t('places.locating') : t('places.my_location')}
+  </button>
   <p class="muted small" id="places-location-hint">{t('places.picker_location_hint')}</p>
 {/if}
 {#if error}<p class="error" role="alert">{error}</p>{/if}

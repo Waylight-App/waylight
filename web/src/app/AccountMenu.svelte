@@ -71,8 +71,8 @@
 
 <div class="account">
   <!-- The tour points at this button for "Settings", and for "Edit mode" where the edit button of the top bar is hidden. -->
-  <span data-tour="settings"
-    ><button
+  <span data-tour="settings">
+    <button
       bind:this={trigger}
       class="trigger"
       type="button"
@@ -85,11 +85,11 @@
       onclick={() => (open = !open)}
     >
       <!-- Without a greeting name there is no initial; the person icon keeps the circle from looking empty. -->
-      <span class="avatar" aria-hidden="true"
-        >{#if initial}{initial}{:else}<Icon name="user" size={16} />{/if}</span
-      >
-    </button></span
-  >
+      <span class="avatar" aria-hidden="true">
+        {#if initial}{initial}{:else}<Icon name="user" size={16} />{/if}
+      </span>
+    </button>
+  </span>
   {#if open}
     <div
       id="account-menu"

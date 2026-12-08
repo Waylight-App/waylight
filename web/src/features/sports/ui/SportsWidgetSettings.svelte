@@ -34,16 +34,16 @@
     onsave({ league, ...(team > 0 ? { team } : {}) });
   }}
 >
-  <label class="field"
-    ><span>{t('sports.league')}</span><select class="input" bind:value={league} onchange={() => (team = 0)}>
+  <label class="field">
+    <span>{t('sports.league')}</span><select class="input" bind:value={league} onchange={() => (team = 0)}>
       {#each leagues as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
-    </select></label
-  >
-  <label class="field"
-    ><span>{t('sports.team')}</span><select class="input" bind:value={team}>
+    </select>
+  </label>
+  <label class="field">
+    <span>{t('sports.team')}</span><select class="input" bind:value={team}>
       <option value={0}>{t('sports.no_team')}</option>
       {#each teams as tm (tm.id)}<option value={tm.id}>{tm.name}</option>{/each}
-    </select></label
-  >
+    </select>
+  </label>
   <p><button class="btn btn-primary" type="submit">{t('common.save')}</button></p>
 </form>
