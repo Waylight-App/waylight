@@ -1,18 +1,11 @@
-import type { BookmarksUseCases } from '../features/bookmarks/usecase/bookmarksUseCases';
-import type { DockerUseCases } from '../features/docker/usecase/dockerUseCases';
-import type { NotesUseCases } from '../features/notes/usecase/notesUseCases';
 import type { QuickTargets } from '../features/quickactions/usecase/quickActionsUseCases';
-import type { ServicesUseCases } from '../features/services/usecase/servicesUseCases';
-import type { TodosUseCases } from '../features/todos/usecase/todosUseCases';
+import type { Container } from './container';
 
-/** The features a quick command can reach (composition root, #105). */
-interface Features {
-  todos: TodosUseCases;
-  notes: NotesUseCases;
-  bookmarks: BookmarksUseCases;
-  docker: () => Promise<DockerUseCases>;
-  services: ServicesUseCases;
-}
+/**
+ * The features a quick command can reach (composition root, #105). They are
+ * read at call time, so a container that replaces them is followed.
+ */
+type Features = Pick<Container, 'todos' | 'notes' | 'bookmarks' | 'services' | 'use'>;
 
 /** Adapts the feature use cases to the quick actions port. */
 export function quickTargets(f: Features): QuickTargets {
@@ -25,10 +18,10 @@ export function quickTargets(f: Features): QuickTargets {
       f.bookmarks.save({ folderId, title, url, description: '', tags: [] }),
     deleteBookmark: (id) => f.bookmarks.delete(id),
     restartableContainers: async () => {
-      const a = await (await f.docker()).actions();
+      const a = await (await f.use('docker')).actions();
       return a.enabled ? a.containers : [];
     },
-    restartContainer: async (name) => (await f.docker()).restart(name),
+    restartContainer: async (name) => (await f.use('docker')).restart(name),
     wakeableServices: async () =>
       (await f.services.list()).filter((s) => s.mac !== '').map((s) => ({ id: s.id, name: s.name })),
     wakeService: (id) => f.services.wake(id),
