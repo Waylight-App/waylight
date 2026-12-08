@@ -222,7 +222,6 @@ against the current versions of the compared projects and update its date.
 
 The release workflow builds `linux/amd64` and `linux/arm64` images, pushes
 `ghcr.io/waylight-app/waylight:1.2.0`, `:1.2` and `:latest`, smoke-tests both
-architectures, copies the same tags to the legacy name
-`ghcr.io/itadori26/waylight`, attaches an SPDX SBOM and publishes release notes generated
+architectures, attaches an SPDX SBOM and publishes release notes generated
 from the Conventional Commit messages (`scripts/release-notes.sh`, also usable
 locally to preview the notes).
