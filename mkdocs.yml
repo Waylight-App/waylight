@@ -106,6 +106,7 @@ nav:
           - Read later: modules/readlater.md
           - Sonarr, Radarr, Prowlarr: modules/arr.md
           - qBittorrent, SABnzbd: modules/downloads.md
+          - Uptime Kuma: modules/uptimekuma.md
           - Shopping list: modules/shopping.md
           - Space: modules/space.md
           - Sports: modules/sports.md

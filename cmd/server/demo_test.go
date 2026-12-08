@@ -122,6 +122,14 @@ func TestDemoMode(t *testing.T) {
 	if len(queue.Sources) != 2 || queue.Total != 5 {
 		t.Errorf("download queue: %+v", queue)
 	}
+	var kuma struct {
+		Total int `json:"total"`
+		Down  int `json:"down"`
+	}
+	c.json(http.MethodGet, "/api/uptimekuma/monitors", nil, http.StatusOK, &kuma)
+	if kuma.Total != 6 || kuma.Down != 1 {
+		t.Errorf("uptime kuma: %+v", kuma)
+	}
 	// Visitors still cannot store credentials of their own.
 	c.do(http.MethodPut, "/api/immich/settings", obj{"url": demo.ImmichURL, "apiKey": "visitor-key"}, http.StatusForbidden)
 

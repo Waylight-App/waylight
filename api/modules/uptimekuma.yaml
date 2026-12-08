@@ -1,0 +1,23 @@
+tags:
+  - name: uptimekuma
+
+paths:
+  /api/uptimekuma/monitors:
+    get:
+      tags: [uptimekuma]
+      summary: Monitors of Uptime Kuma (cached for 30 seconds)
+      parameters:
+        - { name: connection, in: query, required: false, style: form, explode: true, schema: { type: array, maxItems: 10, items: { type: string } }, description: "Named Uptime Kuma connections the widget chose (integrations), repeated; unusable ones are skipped, and without a usable one every Uptime Kuma connection is merged" }
+      responses:
+        "200":
+          description: OK; instances that did not answer are marked as failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sources: { type: array, items: { type: object, properties: { name: { type: string }, failed: { type: boolean } } } }
+                  monitors: { type: array, maxItems: 50, description: The ones that are down first, items: { type: object, properties: { source: { type: string }, name: { type: string }, state: { type: string, enum: [down, pending, maintenance, up] } } } }
+                  total: { type: integer, description: Monitors including those not listed }
+                  down: { type: integer, description: Monitors that are down, listed or not }
+        "404": { description: No connection set up, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorBody" } } } }

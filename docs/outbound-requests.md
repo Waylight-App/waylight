@@ -34,6 +34,7 @@ stored encrypted.
 | Proxmox VE | `/api2/json/cluster/resources` every 30 seconds. |
 | Sonarr, Radarr, Prowlarr | While an arr widget is open, at most once a minute. |
 | qBittorrent, SABnzbd | While a downloads widget is open, at most every five seconds (the widget asks every ten); when the connection status is checked. |
+| Uptime Kuma | `/metrics` while an Uptime Kuma widget is open or the connection status is checked, at most every 30 seconds. |
 | Jellyfin, Plex | While a media widget is open, at most every 15 seconds. |
 | Immich | While an Immich widget is open, at most every five minutes. |
 | Speedtest Tracker | Every ten minutes. |

@@ -373,7 +373,7 @@ started, cannot be used.
 The dialog exists for Immich, Home Assistant, the Nextcloud calendar,
 Nextcloud, Grafana, Proxmox VE, Sonarr, Radarr and Prowlarr, Jellyfin and
 Plex, AdGuard Home, Pi-hole, Speedtest Tracker, the FRITZ!Box, fuel prices,
-qBittorrent and SABnzbd, and a CalDAV task list for the shopping list. Where one widget
+qBittorrent and SABnzbd, Uptime Kuma, and a CalDAV task list for the shopping list. Where one widget
 covers several products, the first step asks which one runs there. Proxmox
 usually runs with a self-signed certificate; pin it under Settings → Proxmox
 VE, the dialog does not ask for the fingerprint. Speedtest thresholds stay
@@ -420,8 +420,8 @@ bridge network the other sources still work.
 Besides Immich, Home Assistant and Nextcloud, the setup finds the
 FRITZ!Box (its TR-064 description on port 49000), Jellyfin (its public
 system info), Grafana (its health check) and AdGuard Home (its login page).
-Plex, Pi-hole, Proxmox VE, the *arr apps, qBittorrent, SABnzbd and Speedtest
-Tracker are entered by hand.
+Plex, Pi-hole, Proxmox VE, the *arr apps, qBittorrent, SABnzbd, Uptime Kuma
+and Speedtest Tracker are entered by hand.
 
 ## What needs your attention
 
@@ -429,7 +429,8 @@ Waylight keeps a list of what needs your attention: widgets on your own tabs
 that miss a setting (a departures widget without a stop) and services behind
 your widgets that are not set up or stopped answering (Immich, Home
 Assistant, Nextcloud, Grafana, the FRITZ!Box, Proxmox, the media server,
-Sonarr/Radarr/Prowlarr, qBittorrent/SABnzbd and Speedtest Tracker for now). Admins also see
+Sonarr/Radarr/Prowlarr, qBittorrent/SABnzbd, Uptime Kuma and Speedtest Tracker
+for now). Monitors that Uptime Kuma reports as down are listed too. Admins also see
 broken connections of the instance that none of their widgets use. Shared
 tabs of others and integrations you never set up are left out. Each entry
 names one thing to do, such as *choose a stop* or *check again*.

@@ -3,6 +3,7 @@ import { arrSetup } from '../features/arr/ui/arrSetup';
 import { adguardSetup } from '../features/adguard/ui/adguardSetup';
 import { calendarSetup } from '../features/calendar/ui/calendarSetup';
 import { downloadsSetup } from '../features/downloads/ui/downloadsSetup';
+import { uptimeKumaSetup } from '../features/uptimekuma/ui/uptimeKumaSetup';
 import { fritzboxSetup } from '../features/fritzbox/ui/fritzboxSetup';
 import { fuelSetup } from '../features/fuel/ui/fuelSetup';
 import { grafanaSetup } from '../features/grafana/ui/grafanaSetup';
@@ -24,6 +25,7 @@ const descriptors: Record<string, SetupDescriptor> = {
   pihole: adguardSetup(stub, 'pihole'),
   calendar: calendarSetup(stub),
   downloads: downloadsSetup(stub),
+  'uptime kuma': uptimeKumaSetup(stub),
   fritzbox: fritzboxSetup(stub, false),
   'fritzbox calls': fritzboxSetup(stub, true),
   fuel: fuelSetup(stub, () => Promise.resolve([])),
