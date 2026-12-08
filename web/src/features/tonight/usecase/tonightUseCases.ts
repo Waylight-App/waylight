@@ -22,7 +22,9 @@ export interface TonightSource {
 
 /** What the other features add to the outlook; a part is empty when its feature is off. */
 export interface TonightPlans {
-  /** Timed appointments of today and the next days. */
+  /** Whether the account could connect a calendar and has none. */
+  calendarMissing: boolean;
+  /** Appointments of today and the next days. */
   events: TonightEvent[];
   /** Open to-dos with a due date. */
   todos: TonightTodo[];
@@ -75,7 +77,14 @@ export class TonightUseCases {
       (plans ?? Promise.resolve(empty)).catch(() => empty),
       (this.source.health?.(config) ?? Promise.resolve(empty.health)).catch(() => empty.health),
     ]);
-    return { events: p.events, todos: p.todos, waste: p.waste, servicesDown: p.servicesDown, health };
+    return {
+      calendarMissing: p.calendarMissing,
+      events: p.events,
+      todos: p.todos,
+      waste: p.waste,
+      servicesDown: p.servicesDown,
+      health,
+    };
   }
 
   /** Follows newer observations of the card's place (#853). */

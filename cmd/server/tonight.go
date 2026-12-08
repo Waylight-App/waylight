@@ -61,23 +61,25 @@ func (a tonightAgenda) allowed(ctx context.Context, module string) bool {
 	return p.IsGuest() || p.IsKiosk() || a.mayRead == nil || a.mayRead(ctx, module)
 }
 
-// Events implements weather's AgendaSource: timed appointments only.
+// Events implements weather's AgendaSource. Only people who can connect a
+// calendar are told that none is connected, not guest or kiosk displays.
 func (a tonightAgenda) Events(ctx context.Context) ([]weatherdomain.AgendaEvent, error) {
 	if a.calendar == nil || !a.allowed(ctx, "calendar") {
 		return nil, nil
 	}
 	agenda, err := a.calendar.Upcoming(ctx, agendaCalendarDays)
 	if notConfigured(err) {
-		return nil, nil
+		if p := kernel.PrincipalFrom(ctx); p.IsGuest() || p.IsKiosk() {
+			return nil, nil
+		}
+		return nil, weatherdomain.ErrNoCalendar
 	}
 	if err != nil {
 		return nil, err
 	}
 	var out []weatherdomain.AgendaEvent
 	for _, e := range agenda.Events {
-		if !e.AllDay {
-			out = append(out, weatherdomain.AgendaEvent{Title: e.Summary, Start: e.Start})
-		}
+		out = append(out, weatherdomain.AgendaEvent{Title: e.Summary, Start: e.Start, End: e.End, AllDay: e.AllDay})
 	}
 	return out, nil
 }
