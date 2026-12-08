@@ -1271,6 +1271,7 @@ export const de: Record<BaseMessageKey, string> = {
   'app.demo_banner':
     'Demo: Probier alles aus – Änderungen werden regelmäßig zurückgesetzt, Verbindungen zeigen Beispieldaten.',
   'common.copy': 'Kopieren',
+  'common.copy_failed': 'Kopieren fehlgeschlagen',
   'common.copied': 'Kopiert',
   'common.why_extra_step': 'Warum ist das ein extra Schritt?',
   'wireguard.setup_snippet': 'Export auf dem Host einrichten',

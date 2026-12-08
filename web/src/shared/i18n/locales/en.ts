@@ -1244,6 +1244,7 @@ export const en = {
     'This feature for organisations needs a licence key. Add one under Settings → Features for organisations.',
   'app.demo_banner': 'Demo: try everything — changes are reset regularly, connections show sample data.',
   'common.copy': 'Copy',
+  'common.copy_failed': 'Could not copy',
   'common.copied': 'Copied',
   'common.why_extra_step': 'Why is this an extra step?',
   'wireguard.setup_snippet': 'Set up the export on the host',

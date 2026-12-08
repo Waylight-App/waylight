@@ -4,6 +4,7 @@
   import { usePolling } from '../../../shared/refresh';
   import { intlLocale, t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
+  import { copyToClipboard } from '../../../shared/ui/clipboard';
   import {
     type DropItem,
     EXPIRIES,
@@ -28,6 +29,7 @@
   let busy = $state(false);
   let over = $state(false);
   let copied = $state('');
+  let copyFailed = $state('');
   let now = $state(new Date());
   let picker = $state<HTMLInputElement>();
 
@@ -60,9 +62,11 @@
   const files = (list: FileList | null | undefined) => run(() => drop.addFiles([...(list ?? [])], expiry));
 
   async function copy(item: DropItem) {
-    await navigator.clipboard?.writeText(item.text);
-    copied = item.id;
-    setTimeout(() => copied === item.id && (copied = ''), 1500);
+    const ok = await copyToClipboard(item.text);
+    copied = ok ? item.id : '';
+    copyFailed = ok ? '' : item.id;
+    if (ok) setTimeout(() => copied === item.id && (copied = ''), 1500);
+    else setTimeout(() => copyFailed === item.id && (copyFailed = ''), 2000);
   }
 </script>
 
@@ -134,7 +138,12 @@
             aria-label={t('drop.download', { name: i.fileName })}><Icon name="download" size={16} /></a
           >
         {:else}
-          <button class="btn btn-icon" type="button" aria-label={t('drop.copy')} onclick={() => copy(i)}
+          <button
+            class="btn btn-icon"
+            type="button"
+            aria-live="polite"
+            aria-label={copyFailed === i.id ? t('common.copy_failed') : t('drop.copy')}
+            onclick={() => copy(i)}
             >{#if copied === i.id}<Icon name="done" size={16} />{:else}<Icon
                 name="copy"
                 size={16}
