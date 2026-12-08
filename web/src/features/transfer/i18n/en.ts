@@ -14,12 +14,12 @@ export const en = {
     'Adds the service tiles, bookmarks and supported widgets of Homepage or Homarr. Nothing that exists is changed, so importing twice does no harm. You see a preview first.',
   'transfer.foreign_format': 'Dashboard',
   'transfer.foreign_homepage': 'Homepage (gethomepage.dev)',
-  'transfer.foreign_homarr': 'Homarr 0.x',
+  'transfer.foreign_homarr': 'Homarr',
   'transfer.foreign_choose': 'Choose files…',
   'transfer.foreign_hint_homepage':
     'Choose services.yaml, bookmarks.yaml and widgets.yaml from the Homepage config folder.',
   'transfer.foreign_hint_homarr':
-    'Choose the board file from Homarr’s data/configs folder. Homarr 1.x exports cannot be read.',
+    'Homarr 1.65 or newer: choose the backup ZIP from Manage, Tools, Backup. Homarr 0.x: choose the board file from data/configs.',
   'transfer.foreign_summary':
     'Adds {tiles} tiles, {bookmarks} bookmarks and {widgets} widgets; {skipped} already exist.',
   'transfer.foreign_tab': 'New tab: {tab}.',

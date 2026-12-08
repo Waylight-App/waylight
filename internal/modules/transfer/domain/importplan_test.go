@@ -1,8 +1,10 @@
 package domain
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestMergeTilesOnlyAdds(t *testing.T) {
@@ -49,5 +51,43 @@ func TestAddImportTab(t *testing.T) {
 	}
 	if name, n, _ := AddImportTab(map[string]any{}, ImportPlan{Source: "X"}, false, false, available); name != "" || n != 0 {
 		t.Fatal("nothing to place means no tab")
+	}
+}
+
+func TestBounded(t *testing.T) {
+	long := strings.Repeat("ä", 300)
+	p := ImportPlan{Source: "Homarr",
+		Tiles: []ImportTile{
+			{Name: long, URL: "https://user:secret@nas.example.org/x", Icon: "data:image/png;base64,AAAA", Description: long},
+			{Name: "Script", URL: "javascript:alert(1)"},
+			{Name: "Long", URL: "https://example.org/" + strings.Repeat("a", MaxImportURLBytes)},
+		},
+		Folders: []ImportFolder{{Links: []ImportLink{{Title: long, URL: "http://wiki.example.org"}, {URL: "file:///etc/passwd"}}}},
+		Widgets: make([]ImportWidget, MaxImportWidgets+1),
+	}.Bounded()
+	if len(p.Tiles) != 1 || p.Tiles[0].URL != "https://nas.example.org/x" || p.Tiles[0].Icon != "" ||
+		utf8.RuneCountInString(p.Tiles[0].Name) != 60 || utf8.RuneCountInString(p.Tiles[0].Description) != 200 {
+		t.Fatalf("tiles: %+v", p.Tiles)
+	}
+	if len(p.Folders) != 1 || p.Folders[0].Name != "Homarr" || len(p.Folders[0].Links) != 1 || len(p.Widgets) != MaxImportWidgets {
+		t.Fatalf("folders and widgets: %+v %d", p.Folders, len(p.Widgets))
+	}
+	if all := strings.Join(p.Warnings, "\n"); strings.Contains(all, "secret") || !strings.Contains(all, "password") || !strings.Contains(all, "Script skipped") {
+		t.Fatalf("warnings: %v", p.Warnings)
+	}
+	links := make([]ImportLink, MaxImportLinks+5)
+	for i := range links {
+		links[i] = ImportLink{URL: fmt.Sprintf("https://example.org/%d", i)}
+	}
+	p = ImportPlan{Folders: []ImportFolder{{Name: "A", Links: links}, {Name: "B", Links: links}}}.Bounded()
+	if len(p.Folders) != 1 || len(p.Folders[0].Links) != MaxImportLinks || len(p.Warnings) != 1 {
+		t.Fatalf("link limit: %d folders, %v", len(p.Folders), p.Warnings)
+	}
+}
+
+func TestCapWarnings(t *testing.T) {
+	got := CapWarnings(make([]string, maxImportWarnings+7))
+	if len(got) != maxImportWarnings+1 || got[maxImportWarnings] != "7 more notes are not listed." {
+		t.Fatalf("%d %q", len(got), got[len(got)-1])
 	}
 }

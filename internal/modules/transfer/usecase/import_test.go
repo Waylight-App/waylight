@@ -11,7 +11,9 @@ import (
 
 type planSource struct{ plan domain.ImportPlan }
 
-func (p planSource) Parse(map[string][]byte) (domain.ImportPlan, error) { return p.plan, nil }
+func (p planSource) Parse(context.Context, map[string][]byte) (domain.ImportPlan, error) {
+	return p.plan, nil
+}
 
 type fakeConfig struct {
 	Config

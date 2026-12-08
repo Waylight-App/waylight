@@ -39,15 +39,19 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_131e8662bd896c29: 'YAML-Aliase (*name) werden nicht unterstützt; schreibe den Wert aus.',
   // Choose at least one file.
   srv_d4e32079da1f8a6c: 'Wähle mindestens eine Datei.',
-  // The files are larger than 2 MB together.
-  srv_b080b45242740908: 'Die Dateien sind zusammen größer als 2 MB.',
-  // This is not a Homarr board file. Homarr 1.x exports cannot be read; use the board JSON of Homarr 0.x.
-  srv_d39ee18784bab42a:
-    'Das ist keine Homarr-Board-Datei. Exporte von Homarr 1.x lassen sich nicht lesen; nimm die Board-JSON von Homarr 0.x.',
+  // The files are larger than {limit} MB together.
+  srv_59c48f3fd926795f: 'Die Dateien sind zusammen größer als {limit} MB.',
+  // This is neither a Homarr backup (ZIP) nor a board file of Homarr 0.x.
+  srv_3faff45b9111036c: 'Das ist weder ein Homarr-Backup (ZIP) noch eine Board-Datei von Homarr 0.x.',
+  // This is not a readable Homarr backup. Download it in Homarr under Manage, Tools, Backup.
+  srv_da772bb84fd04bb3:
+    'Das ist kein lesbares Homarr-Backup. Lade es in Homarr unter „Manage“, „Tools“, „Backup“ herunter.',
+  // The database in the backup is larger than {limit} MB.
+  srv_75accc7cd5f66a5f: 'Die Datenbank im Backup ist größer als {limit} MB.',
   // Unknown import format.
   srv_91da20f0a1aee001: 'Unbekanntes Importformat.',
-  // Upload one Homarr board file (JSON).
-  srv_bf8a861f5dbe0e42: 'Lade eine Homarr-Board-Datei (JSON) hoch.',
+  // Upload one Homarr backup (ZIP) or board file (JSON).
+  srv_3a73d8c13df704b1: 'Lade ein Homarr-Backup (ZIP) oder eine Board-Datei (JSON) hoch.',
   // Upload services.yaml, bookmarks.yaml or widgets.yaml from Homepage.
   srv_b395afa091b77fe4: 'Lade services.yaml, bookmarks.yaml oder widgets.yaml aus Homepage hoch.',
   // {name} is not valid YAML: {reason}

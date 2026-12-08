@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"strings"
@@ -50,7 +51,7 @@ func parseFile(name string, data []byte) (*yaml.Node, error) {
 }
 
 // Parse implements usecase.ImportSource.
-func (Homepage) Parse(files map[string][]byte) (domain.ImportPlan, error) {
+func (Homepage) Parse(_ context.Context, files map[string][]byte) (domain.ImportPlan, error) {
 	plan := domain.ImportPlan{Source: "Homepage"}
 	known := false
 	for name, data := range files {

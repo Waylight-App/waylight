@@ -26,7 +26,9 @@ func (h *ForeignHandlers) Import(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "Send the files as multipart/form-data.")
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, domain.MaxConfigBytes)
+	limit := domain.UploadLimit(r.PathValue("format"))
+	tooLargeErr := kernel.NewValidationErrorf("file", "The files are larger than {limit} MB together.", "limit", limit>>20)
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	mr, err := r.MultipartReader()
 	if err != nil {
 		httpapi.WriteError(w, http.StatusBadRequest, "bad_request", "Invalid form data.")
@@ -40,7 +42,7 @@ func (h *ForeignHandlers) Import(w http.ResponseWriter, r *http.Request) {
 		}
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
-			httpapi.WriteDomainError(w, r, kernel.NewValidationError("file", "The files are larger than 2 MB together."))
+			httpapi.WriteDomainError(w, r, tooLargeErr)
 			return
 		}
 		if err != nil {
@@ -52,7 +54,7 @@ func (h *ForeignHandlers) Import(w http.ResponseWriter, r *http.Request) {
 		}
 		data, err := io.ReadAll(part)
 		if err != nil {
-			httpapi.WriteDomainError(w, r, kernel.NewValidationError("file", "The files are larger than 2 MB together."))
+			httpapi.WriteDomainError(w, r, tooLargeErr)
 			return
 		}
 		files[part.FileName()] = data

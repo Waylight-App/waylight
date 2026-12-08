@@ -14,6 +14,18 @@ const ConfigVersion = 1
 // MaxConfigBytes limits an uploaded config file.
 const MaxConfigBytes = 2 << 20
 
+// MaxBackupBytes limits an uploaded backup of another dashboard: a database
+// with its icon catalogue does not fit into MaxConfigBytes.
+const MaxBackupBytes = 32 << 20
+
+// UploadLimit returns how large the files of an import format may be together.
+func UploadLimit(format string) int64 {
+	if strings.EqualFold(format, "homarr") {
+		return MaxBackupBytes
+	}
+	return MaxConfigBytes
+}
+
 // SectionOrder is the order of the sections in an exported file and the
 // order in which an imported file is applied.
 var SectionOrder = []string{"appearance", "search", "services", "integrations", "bookmarks", "dashboard"}
