@@ -35,8 +35,8 @@ describe('local quick commands (#1014)', () => {
       title: 'Example',
       folderId: '',
     });
-    expect((await c.todos.list()).map((t) => t.title)).toEqual(['Water the plants']);
-    expect((await c.notes.list()).map((n) => n.title)).toEqual(['Wifi code']);
+    expect((await c.todos.list(false)).map((t) => t.title)).toEqual(['Water the plants']);
+    expect((await c.notes.list('all')).map((n) => n.title)).toEqual(['Wifi code']);
     expect((await c.bookmarks.list()).bookmarks.map((b) => b.title)).toEqual(['Example']);
   });
 });
