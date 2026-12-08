@@ -216,7 +216,11 @@
       aria-describedby={pasteQr ? `${uid}-qr` : undefined}
       onclick={pasteQr ? stopPaste : startPaste}
     >
-      <Icon name="smartphone" size={18} />{pasteQr ? t('setup.paste_cancel') : t('setup.paste')}
+      {#if pasteQr}
+        {t('setup.paste_cancel')}
+      {:else}
+        <Icon name="smartphone" size={16} />{t('setup.paste')}
+      {/if}
     </button>
   {/if}
 {/snippet}

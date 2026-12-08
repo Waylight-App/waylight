@@ -17,6 +17,7 @@ export const de: Record<keyof typeof en, string> = {
   'search.kw_query': 'Suche',
   'search.delete_keyword': 'Stichwort {keyword} löschen',
   'search.keyword_result': 'Dein Stichwort',
+  'search.loading': 'Ergebnisse werden geladen…',
   'search.add_keyword': 'Stichwort hinzufügen…',
   'search.add_keyword_prompt': 'Stichwort für „{label}“',
   'search.keyword_gone':

@@ -296,7 +296,7 @@
     height: 100%;
     padding: var(--space-2);
     border-radius: inherit;
-    background: var(--color-surface-2);
+    background: var(--color-icon-plate);
   }
   .tags {
     overflow: hidden;

@@ -117,6 +117,13 @@ describe('contrast on the cells inside the lit card (#768)', () => {
   });
 });
 
+describe('contrast of the night icon plate (#785)', () => {
+  // Site icons are artwork of any colour; black and white are the extremes.
+  it.each(['#000000', '#ffffff', dark['--color-surface'] ?? ''])('reaches 3:1 against %s', (colour) => {
+    expect(contrast(dark['--color-icon-plate'] ?? '#000', colour)).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('contrast of the high-contrast tokens (#681)', () => {
   const highLight = rules.get(":root:root:root[data-contrast='high']") ?? {};
   const highDark = { ...highLight, ...rules.get(":root:root:root[data-contrast='high'][data-theme='dark']") };
