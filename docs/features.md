@@ -85,6 +85,7 @@ modules in detail.
 | Sonarr, Radarr, Prowlarr (`arr`) | Upcoming episodes and films, the download queue and health warnings. [Details](modules/arr.md) |
 | qBittorrent, SABnzbd (`downloads`) | The download queue with progress and speed, read-only. [Details](modules/downloads.md) |
 | Uptime Kuma (`uptimekuma`) | Your monitors with their up or down state, read-only; down monitors are on the attention list. [Details](modules/uptimekuma.md) |
+| Traefik, Nginx Proxy Manager (`reverseproxy`) | Hosts and routers, errors and expiring certificates, read-only. [Details](modules/reverseproxy.md) |
 | Jellyfin, Plex (`media`) | What is playing now and what was added recently, with posters. [Details](modules/media.md) |
 | Immich (`immich`) | Library size and today's "on this day" memories. [Details](modules/immich.md) |
 | Music releases (`releases`) | New albums and singles of artists you follow, from MusicBrainz. [Details](modules/releases.md) |
