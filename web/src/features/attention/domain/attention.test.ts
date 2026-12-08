@@ -61,6 +61,7 @@ describe('sameItems', () => {
     const a = [item({})];
     expect(sameItems(a, [item({})])).toBe(true);
     expect(sameItems(a, [item({ action: 'fix' })])).toBe(false);
+    expect(sameItems(a, [item({ reason: { message: 'Down: NAS.', messageKey: 'srv_1' } })])).toBe(false);
     expect(sameItems(a, [])).toBe(false);
   });
 });

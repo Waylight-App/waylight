@@ -116,7 +116,11 @@ export function sameItems(a: readonly AttentionItem[], b: readonly AttentionItem
     a.length === b.length &&
     a.every(
       (x, i) =>
-        x.id === b[i]?.id && x.action === b[i]?.action && x.reason.messageKey === b[i]?.reason.messageKey,
+        x.id === b[i]?.id &&
+        x.action === b[i]?.action &&
+        x.reason.messageKey === b[i]?.reason.messageKey &&
+        // The English text carries the parameters, such as which monitors are down.
+        x.reason.message === b[i]?.reason.message,
     )
   );
 }

@@ -40,6 +40,7 @@ connection is read when a widget asks, at most as often as the job runs
 | AdGuard Home / Pi-hole | `GET /api/adguard/stats`, `GET /api/adguard/compact`, `POST /api/adguard/pause` (a connection of the provider asked for; acts on the same server) |
 | Sonarr / Radarr / Prowlarr | `GET /api/arr/overview` (`connection` repeated; merges the usable connections, or every instance of the module when none is usable) |
 | qBittorrent / SABnzbd | `GET /api/downloads/queue` (`connection` repeated; merges the usable connections, or every download client connection when none is usable) |
+| Uptime Kuma | `GET /api/uptimekuma/monitors` (`connection` repeated; merges the usable connections, or every Uptime Kuma connection when none is usable) |
 | Grafana | `GET /api/grafana/alerts`, `GET /api/grafana/dashboards`, `GET /api/grafana/dashboards/{uid}/panels`, `GET /api/grafana/render/{uid}/{panel}`, `GET /api/grafana/data/{uid}/{panel}` |
 
 ## Copy of the module settings
@@ -88,6 +89,7 @@ credential fields they need. `GET /api/integrations/services` lists them:
 | `sonarr`, `radarr`, `prowlarr` | Sonarr, Radarr, Prowlarr | **`apiKey`** |
 | `speedtest` | Speedtest Tracker | **`token`** |
 | `tankerkoenig` | Tankerkönig | **`apiKey`**; the address is fixed |
+| `uptimekuma` | Uptime Kuma | **`apiKey`** |
 
 A new connection must name one of these services and fill its required
 fields; fields the service does not know are refused. Connections of a

@@ -133,7 +133,8 @@ func seedDemoIntegrations(ctx context.Context, handler http.Handler) error {
 		credential         map[string]string
 	}{
 		{"qbittorrent", "qBittorrent", demo.QBittorrentURL, map[string]string{"username": "admin", "password": "demo-only"}},
-		{"sabnzbd", "SABnzbd", demo.SABnzbdURL, map[string]string{"apiKey": "demo-only-key"}}, //nolint:gosec // example credentials of the demo fixtures
+		{"sabnzbd", "SABnzbd", demo.SABnzbdURL, map[string]string{"apiKey": "demo-only-key"}},           //nolint:gosec // example credentials of the demo fixtures
+		{"uptimekuma", "Uptime Kuma", demo.UptimeKumaURL, map[string]string{"apiKey": "demo-only-key"}}, //nolint:gosec // example credentials of the demo fixtures
 	} {
 		if _, err := c.ensure("/api/integrations/connections", "name", in.name,
 			map[string]any{"service": in.service, "name": in.name, "url": in.url, "credential": in.credential}); err != nil {
