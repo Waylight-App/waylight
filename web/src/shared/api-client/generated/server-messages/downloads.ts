@@ -8,6 +8,7 @@ export const serverMessages = {
   srv_3b6e4aa369ddfacc: "No qBittorrent or SABnzbd connection is set up yet.",
   srv_028d63cd5bda5375: "SABnzbd refuses this host name. Add it to the host whitelist in SABnzbd or use the IP address.",
   srv_47896634632b8701: "The address must look like http://downloads.example.lan:8080.",
+  srv_80694361c9eb99ab: "The download queue is too large to read.",
   srv_c9b89bc9c6ebdda0: "The download queue of qBittorrent and SABnzbd, with progress and speed.",
   srv_a7cb24debdb2ce22: "The password or API key is required.",
   srv_bbab14a9b9366282: "qBittorrent does not accept the user name and password.",

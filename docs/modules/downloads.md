@@ -38,7 +38,8 @@ the IP address.
 - SABnzbd reports one speed for its whole queue, so single entries show none.
   Jobs that are being verified or unpacked have left the queue and are not
   listed.
-- At most 20 downloads are listed; the widget counts the rest.
+- At most 20 downloads are listed; the widget counts the rest. A queue whose
+  answer exceeds 16 MiB (qBittorrent) or 4 MiB (SABnzbd) is not read.
 
 ## Outbound requests
 
@@ -49,6 +50,9 @@ the connection status is checked, at most every five seconds:
   `GET /api/v2/torrents/info?filter=downloading`, `POST /api/v2/auth/logout`.
 - SABnzbd: `POST /api` with `mode=queue`; the key is sent in the body, not in
   the address.
+
+A refused password or key, and a ban by qBittorrent, are not retried for 15
+minutes unless the connection changes.
 
 ## API
 

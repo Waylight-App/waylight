@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { connectionDraft, parseWidgetConfig, validateSetup, type ClientSetup } from './downloads';
+import {
+  connectionDraft,
+  parseWidgetConfig,
+  timeLeftText,
+  validateSetup,
+  type ClientSetup,
+} from './downloads';
 
 const qb: ClientSetup = {
   client: 'qbittorrent',
@@ -32,5 +38,12 @@ describe('download client setup', () => {
   it('shows every connection unless some are chosen', () => {
     expect(parseWidgetConfig({}).connectionIds).toEqual([]);
     expect(parseWidgetConfig({ connectionIds: ['a'] }).connectionIds).toEqual(['a']);
+  });
+});
+
+describe('time left', () => {
+  it('never reads as zero minutes', () => {
+    expect(timeLeftText(59)).toBe('Under a minute left');
+    expect(timeLeftText(60)).toBe('1m left');
   });
 });

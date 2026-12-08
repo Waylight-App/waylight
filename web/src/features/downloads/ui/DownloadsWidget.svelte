@@ -3,8 +3,8 @@
   import { usePolling } from '../../../shared/refresh';
   import { t } from '../../../shared/i18n';
   import { ApiError, errorMessage } from '../../../shared/api-client/http';
-  import { formatBytes, formatUptime } from '../../../shared/ui/format';
-  import { type Download, type DownloadQueue, parseWidgetConfig } from '../domain/downloads';
+  import { formatBytes } from '../../../shared/ui/format';
+  import { type Download, type DownloadQueue, parseWidgetConfig, timeLeftText } from '../domain/downloads';
   import type { DownloadsUseCases } from '../usecase/downloadsUseCases';
   import { downloadsSetup } from './downloadsSetup';
 
@@ -40,9 +40,7 @@
   function detail(d: Download): string {
     const parts = [`${d.progress} %`, t(`downloads.state.${d.state}`)];
     if (d.speed > 0) parts.push(speed(d.speed));
-    if (d.timeLeftSeconds > 0) {
-      parts.push(t('downloads.time_left', { value: formatUptime(d.timeLeftSeconds) }));
-    }
+    if (d.timeLeftSeconds > 0) parts.push(timeLeftText(d.timeLeftSeconds));
     return parts.join(' · ');
   }
 </script>

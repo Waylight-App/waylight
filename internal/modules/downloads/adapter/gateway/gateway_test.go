@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -116,6 +117,7 @@ func TestErrorsNameTheCause(t *testing.T) {
 		"qb wrong password":     {domain.ClientQBittorrent, answer(200, "Fails."), kernel.ErrTargetAuth},
 		"qb 5.2 wrong password": {domain.ClientQBittorrent, answer(401, ""), kernel.ErrTargetAuth},
 		"qb banned":             {domain.ClientQBittorrent, answer(403, ""), domain.ErrBanned},
+		"qb banned is refused":  {domain.ClientQBittorrent, answer(403, ""), kernel.ErrTargetAuth},
 		"qb other page":         {domain.ClientQBittorrent, answer(200, "<html>"), kernel.ErrTargetWrongService},
 		"sab wrong key":         {domain.ClientSABnzbd, answer(403, "API Key Incorrect"), kernel.ErrTargetAuth},
 		"sab old wrong key":     {domain.ClientSABnzbd, answer(200, `{"status":false,"error":"API Key Incorrect"}`), kernel.ErrTargetAuth},
@@ -131,5 +133,20 @@ func TestErrorsNameTheCause(t *testing.T) {
 				t.Fatalf("got %v, want %v", err, tc.want)
 			}
 		})
+	}
+}
+
+func TestOversizedQueueIsNamed(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v2/torrents/info" {
+			_, _ = io.WriteString(w, `[{"name":"`+strings.Repeat("a", maxTorrentBytes))
+			return
+		}
+		_, _ = io.WriteString(w, "Ok.")
+	}))
+	defer srv.Close()
+	_, err := NewQBittorrent(srv.Client()).Snapshot(context.Background(), source(srv.URL))
+	if !errors.Is(err, domain.ErrQueueTooLarge) {
+		t.Fatalf("got %v", err)
 	}
 }

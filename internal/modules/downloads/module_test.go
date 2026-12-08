@@ -3,6 +3,7 @@ package downloads
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	"waylight/internal/modules"
@@ -47,5 +48,29 @@ func TestExplain(t *testing.T) {
 	}
 	if err := explain(domain.ClientSABnzbd, kernel.ErrTargetAuth); err == nil || errors.Is(err, domain.ErrLoginRefused) {
 		t.Errorf("key: %v", err)
+	}
+}
+
+func TestFailureAsksForAFixWhenTheSignInIsRefused(t *testing.T) {
+	refused := fmt.Errorf("%w (401)", kernel.ErrTargetAuth)
+	cases := map[string]struct {
+		sources []domain.SourceStatus
+		state   modules.State
+		action  modules.Action
+		reason  error
+	}{
+		"all answer": {[]domain.SourceStatus{{}}, modules.StateOK, "", nil},
+		"down":       {[]domain.SourceStatus{{Err: errors.New("dial")}}, modules.StateFailing, modules.ActionCheck, errClientDown},
+		"too large":  {[]domain.SourceStatus{{Err: domain.ErrQueueTooLarge}}, modules.StateFailing, modules.ActionCheck, domain.ErrQueueTooLarge},
+		"password": {[]domain.SourceStatus{{Err: errors.New("dial")}, {Client: domain.ClientQBittorrent, Err: refused}},
+			modules.StateFailing, modules.ActionFix, domain.ErrLoginRefused},
+		"banned": {[]domain.SourceStatus{{Client: domain.ClientQBittorrent, Err: fmt.Errorf("%w: %w", domain.ErrBanned, kernel.ErrTargetAuth)}},
+			modules.StateFailing, modules.ActionFix, domain.ErrBanned},
+	}
+	for name, tc := range cases {
+		got := modules.StatusOf(failure(tc.sources), domain.ErrNotConfigured)
+		if got.State != tc.state || got.Action != tc.action || (tc.reason != nil && !errors.Is(got.Reason, tc.reason)) {
+			t.Errorf("%s: %+v", name, got)
+		}
 	}
 }

@@ -32,4 +32,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
     'qBittorrent hat diesen Server nach zu vielen Fehlanmeldungen gesperrt. Warte oder starte qBittorrent neu.',
   // qBittorrent needs a user name.
   srv_1866b90eaf83096f: 'qBittorrent braucht einen Benutzernamen.',
+  // The download queue is too large to read.
+  srv_80694361c9eb99ab: 'Die Download-Warteschlange ist zu groß zum Auslesen.',
 };

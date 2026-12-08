@@ -39,7 +39,8 @@ type QueueDTO struct {
 func Queue(o domain.Overview) QueueDTO {
 	dto := QueueDTO{Sources: make([]SourceDTO, 0, len(o.Sources)), Downloads: make([]DownloadDTO, 0, len(o.Downloads)), Total: o.Total}
 	for _, s := range o.Sources {
-		dto.Sources = append(dto.Sources, SourceDTO(s))
+		// The reason stays on the server; it may name internal hosts.
+		dto.Sources = append(dto.Sources, SourceDTO{Name: s.Name, Speed: s.Speed, Failed: s.Err != nil})
 	}
 	for _, d := range o.Downloads {
 		// Rounded down, so a download never shows 100 % before it is done.

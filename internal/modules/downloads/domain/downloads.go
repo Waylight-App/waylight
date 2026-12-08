@@ -53,6 +53,9 @@ var ErrBanned = kernel.NewPublicError(kernel.ErrInvalid, "qBittorrent has blocke
 // ErrHostRefused is SABnzbd's protection against unknown host names.
 var ErrHostRefused = kernel.NewPublicError(kernel.ErrInvalid, "SABnzbd refuses this host name. Add it to the host whitelist in SABnzbd or use the IP address.")
 
+// ErrQueueTooLarge means a client's answer exceeds what is read.
+var ErrQueueTooLarge = kernel.NewPublicError(kernel.ErrUnavailable, "The download queue is too large to read.")
+
 // Source is one client to read.
 type Source struct {
 	Client Client
@@ -124,9 +127,11 @@ type Snapshot struct {
 
 // SourceStatus summarises one client.
 type SourceStatus struct {
+	Client Client
 	Name   string
 	Speed  int64
-	Failed bool
+	// Err is why the client could not be read, nil when it answered.
+	Err error
 }
 
 // Overview merges the queues of all asked clients.
@@ -138,11 +143,11 @@ type Overview struct {
 }
 
 // Merge combines the snapshots in source order and lists active downloads
-// first; failed[i] marks a source that did not answer.
-func Merge(sources []Source, snaps []Snapshot, failed []bool) Overview {
+// first; errs[i] is why source i did not answer.
+func Merge(sources []Source, snaps []Snapshot, errs []error) Overview {
 	var o Overview
 	for i, s := range sources {
-		o.Sources = append(o.Sources, SourceStatus{Name: s.Name, Speed: snaps[i].Speed, Failed: failed[i]})
+		o.Sources = append(o.Sources, SourceStatus{Client: s.Client, Name: s.Name, Speed: snaps[i].Speed, Err: errs[i]})
 		o.Downloads = append(o.Downloads, snaps[i].Downloads...)
 	}
 	slices.SortStableFunc(o.Downloads, func(a, b Download) int {

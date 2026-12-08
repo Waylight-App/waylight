@@ -11,6 +11,7 @@ export const de: Record<keyof typeof en, string> = {
   'downloads.unreachable': 'Nicht erreichbar',
   'downloads.speed': '{value}/s',
   'downloads.time_left': 'noch {value}',
+  'downloads.under_a_minute': 'noch unter 1 Minute',
   'downloads.state.downloading': 'Lädt',
   'downloads.state.checking': 'Wird vorbereitet',
   'downloads.state.stalled': 'Keine Quellen',

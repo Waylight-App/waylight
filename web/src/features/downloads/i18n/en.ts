@@ -8,6 +8,7 @@ export const en = {
   'downloads.unreachable': 'Not reachable',
   'downloads.speed': '{value}/s',
   'downloads.time_left': '{value} left',
+  'downloads.under_a_minute': 'Under a minute left',
   'downloads.state.downloading': 'Downloading',
   'downloads.state.checking': 'Preparing',
   'downloads.state.stalled': 'No sources',

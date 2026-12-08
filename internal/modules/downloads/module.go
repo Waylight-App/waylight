@@ -2,8 +2,10 @@ package downloads
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
-	"slices"
 
 	"waylight/internal/modules"
 	"waylight/internal/modules/downloads/adapter/controller"
@@ -28,7 +30,7 @@ func New(client *http.Client, conns modules.ConnectionDirectory, clock kernel.Cl
 		domain.ClientQBittorrent: gateway.NewQBittorrent(client),
 		domain.ClientSABnzbd:     gateway.NewSABnzbd(client),
 	}
-	uc := usecase.New(usecase.Deps{Connections: connections{conns}, Clients: clients, Clock: clock})
+	uc := usecase.New(usecase.Deps{Connections: connections{conns}, Clients: clients, Clock: clock, Log: slog.Default()})
 	return &Module{uc: uc, handlers: controller.NewHandlers(uc), specs: connectionSpecs(clients)}
 }
 
@@ -50,15 +52,34 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 // ConnectionSpecs implements modules.Connectable (#610).
 func (m *Module) ConnectionSpecs() []modules.ConnectionSpec { return m.specs }
 
-// errClientDown is the reason when one of the clients fails; the widget
-// names which one.
+// errClientDown is the reason when a client fails without a cause worth
+// naming; the widget names which one.
 var errClientDown = kernel.NewPublicError(kernel.ErrUnavailable, "A download client does not answer.")
 
 // ConnectionStatus implements modules.StatusReporter (#592).
 func (m *Module) ConnectionStatus(ctx context.Context) modules.ConnectionStatus {
 	o, err := m.uc.Queue(ctx, nil)
-	if err == nil && slices.ContainsFunc(o.Sources, func(s domain.SourceStatus) bool { return s.Failed }) {
-		err = errClientDown
+	if err == nil {
+		err = failure(o.Sources)
 	}
 	return modules.StatusOf(err, domain.ErrNotConfigured)
+}
+
+// failure picks what to report about the sources: a refused sign-in first,
+// since it needs the person to act.
+func failure(sources []domain.SourceStatus) error {
+	var first error
+	for _, s := range sources {
+		if errors.Is(s.Err, kernel.ErrTargetAuth) {
+			return fmt.Errorf("%w: %w", explain(s.Client, s.Err), kernel.ErrTargetAuth)
+		}
+		if first == nil {
+			first = s.Err
+		}
+	}
+	var public *kernel.PublicError
+	if first == nil || errors.As(first, &public) {
+		return first
+	}
+	return errClientDown
 }

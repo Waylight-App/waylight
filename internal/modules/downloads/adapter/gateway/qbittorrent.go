@@ -55,7 +55,7 @@ func (q *QBittorrent) Snapshot(ctx context.Context, s domain.Source) (domain.Sna
 		return domain.Snapshot{}, statusError(res)
 	}
 	var torrents []torrent
-	if err := decode(res, &torrents); err != nil {
+	if err := decode(res, &torrents, maxTorrentBytes); err != nil {
 		return domain.Snapshot{}, err
 	}
 	var snap domain.Snapshot
@@ -92,7 +92,8 @@ func (q *QBittorrent) login(ctx context.Context, s domain.Source) ([]*http.Cooki
 			return nil, fmt.Errorf("%w: unexpected login answer", kernel.ErrTargetWrongService)
 		}
 	case http.StatusForbidden:
-		return nil, domain.ErrBanned
+		// Retrying would only prolong the ban, so it counts as refused.
+		return nil, fmt.Errorf("%w: %w", domain.ErrBanned, kernel.ErrTargetAuth)
 	default:
 		return nil, statusError(res)
 	}

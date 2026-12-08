@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 
+	"waylight/internal/modules/downloads/domain"
 	"waylight/internal/shared/kernel"
 )
 
@@ -16,6 +17,9 @@ const (
 	// maxResponseBytes bounds an answer; a queue of thousands of entries
 	// stays below it.
 	maxResponseBytes = 4 << 20
+	// maxTorrentBytes is larger: qBittorrent has no way to ask for fewer
+	// fields and sends a few kilobytes per torrent.
+	maxTorrentBytes = 16 << 20
 	// maxReplyBytes bounds the short plain-text answers read for errors.
 	maxReplyBytes = 512
 )
@@ -46,8 +50,14 @@ func reply(res *http.Response) string {
 	return strings.TrimSpace(string(b))
 }
 
-func decode(res *http.Response, dst any) error {
-	if err := json.NewDecoder(io.LimitReader(res.Body, maxResponseBytes)).Decode(dst); err != nil {
+// decode reads at most limit bytes of JSON.
+func decode(res *http.Response, dst any, limit int64) error {
+	// One byte more tells a cut-off answer from one that is not JSON.
+	body := &io.LimitedReader{R: res.Body, N: limit + 1}
+	if err := json.NewDecoder(body).Decode(dst); err != nil {
+		if body.N <= 0 {
+			return domain.ErrQueueTooLarge
+		}
 		return fmt.Errorf("%w: %w", kernel.ErrTargetWrongService, err)
 	}
 	return nil

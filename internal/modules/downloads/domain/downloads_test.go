@@ -1,6 +1,9 @@
 package domain
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestNewSource(t *testing.T) {
 	cases := map[string]struct {
@@ -36,11 +39,11 @@ func TestMergeListsActiveDownloadsFirstAndCaps(t *testing.T) {
 	o := Merge(
 		[]Source{{Name: "a"}, {Name: "b"}},
 		[]Snapshot{{Downloads: queued}, {Downloads: []Download{{Name: "running", State: StateDownloading}}, Speed: 5}},
-		[]bool{true, false})
+		[]error{errors.New("down"), nil})
 	if o.Total != MaxDownloads+1 || len(o.Downloads) != MaxDownloads || o.Downloads[0].Name != "running" {
 		t.Fatalf("overview: total %d, listed %d, first %+v", o.Total, len(o.Downloads), o.Downloads[0])
 	}
-	if !o.Sources[0].Failed || o.Sources[1].Speed != 5 {
+	if o.Sources[0].Err == nil || o.Sources[1].Speed != 5 {
 		t.Fatalf("sources: %+v", o.Sources)
 	}
 }

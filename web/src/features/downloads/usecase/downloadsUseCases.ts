@@ -36,7 +36,8 @@ export class DownloadsUseCases {
     try {
       await this.gateway.checkConnection(id);
     } catch (err) {
-      await this.gateway.removeConnection(id);
+      // The reason of the check matters more than a failed clean-up.
+      await this.gateway.removeConnection(id).catch(() => undefined);
       throw err;
     }
     return this.gateway.queue([id]);

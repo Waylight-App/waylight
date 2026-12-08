@@ -1,5 +1,6 @@
 import { connectionIdsOf } from '../../../shared/connection/connection';
 import { t } from '../../../shared/i18n';
+import { formatUptime } from '../../../shared/ui/format';
 
 /** Supported download clients (#964). */
 export type DownloadClient = 'qbittorrent' | 'sabnzbd';
@@ -39,6 +40,13 @@ export interface DownloadQueue {
   sources: DownloadSource[];
   downloads: Download[];
   total: number;
+}
+
+/** "4m left"; below a minute the shared format would read "0m". */
+export function timeLeftText(seconds: number): string {
+  return seconds < 60
+    ? t('downloads.under_a_minute')
+    : t('downloads.time_left', { value: formatUptime(seconds) });
 }
 
 /** What the setup asks for: the secret is the password or the API key. */

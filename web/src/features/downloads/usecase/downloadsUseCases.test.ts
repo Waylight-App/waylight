@@ -34,6 +34,14 @@ describe('DownloadsUseCases', () => {
     expect(g.removeConnection).toHaveBeenCalledWith('c1');
   });
 
+  it('keeps the reason of the check when removing fails too', async () => {
+    const g = gateway({
+      checkConnection: vi.fn().mockRejectedValue(new Error('refused')),
+      removeConnection: vi.fn().mockRejectedValue(new Error('offline')),
+    });
+    await expect(new DownloadsUseCases(g).connect(setup)).rejects.toThrow('refused');
+  });
+
   it('saves nothing for an incomplete form', async () => {
     const g = gateway();
     await expect(new DownloadsUseCases(g).connect({ ...setup, secret: '' })).rejects.toThrow();

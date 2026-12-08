@@ -56,7 +56,7 @@ func (c *SABnzbd) Snapshot(ctx context.Context, s domain.Source) (domain.Snapsho
 		return domain.Snapshot{}, statusError(res)
 	}
 	var payload sabQueue
-	if err := decode(res, &payload); err != nil {
+	if err := decode(res, &payload, maxResponseBytes); err != nil {
 		return domain.Snapshot{}, err
 	}
 	// Older versions refuse a key with 200 and a message.
