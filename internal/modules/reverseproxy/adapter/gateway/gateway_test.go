@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -40,7 +41,8 @@ func TestTraefik(t *testing.T) {
 	routers := answer{200, `[{"name":"web@docker","provider":"docker","status":"enabled"},
 		{"name":"broken@file","provider":"file","status":"disabled"},
 		{"name":"odd@file","provider":"file","status":"warning"},
-		{"name":"api@internal","provider":"internal","status":"enabled"}]`}
+		{"name":"api@internal","provider":"internal","status":"enabled"},
+		{"name":"app@docker","provider":"docker","status":"enabled"},{"name":"app@file","provider":"file","status":"enabled"}]`}
 	s := serve(t, map[string]answer{
 		"/api/http/routers": routers,
 		"/api/certificates": {200, `[{"commonName":"","sans":["a.example.lan"],"notAfter":"2026-05-01T00:00:00Z"},{"commonName":"zero"}]`},
@@ -55,7 +57,7 @@ func TestTraefik(t *testing.T) {
 	}
 	want := []domain.Host{{Source: "Edge", Name: "web", State: domain.StateOK},
 		{Source: "Edge", Name: "broken", State: domain.StateError}, {Source: "Edge", Name: "odd", State: domain.StateWarning}}
-	if len(snap.Hosts) != 3 || snap.Hosts[0] != want[0] || snap.Hosts[1] != want[1] || snap.Hosts[2] != want[2] {
+	if len(snap.Hosts) != 5 || !slices.Equal(snap.Hosts[:3], want) || snap.Hosts[3].Name != "app@docker" || snap.Hosts[4].Name != "app@file" {
 		t.Fatalf("hosts: %+v", snap.Hosts)
 	}
 	if snap.NoCertificates || len(snap.Certificates) != 1 || snap.Certificates[0].Name != "a.example.lan" {
@@ -125,7 +127,9 @@ func TestFailures(t *testing.T) {
 		"rate limit":        {domain.ProxyNginxManager, signIn(answer{429, ""}), domain.ErrTooManyAttempts},
 		"two factor":        {domain.ProxyNginxManager, signIn(answer{200, `{"requires_2fa":true,"challenge_token":"x"}`}), domain.ErrTwoFactor},
 		"no token":          {domain.ProxyNginxManager, signIn(answer{200, `{}`}), kernel.ErrTargetWrongService},
-		"server error":      {domain.ProxyNginxManager, signIn(answer{500, ""}), nil},
+		"server error":      {domain.ProxyNginxManager, signIn(answer{500, ""}), domain.ErrServer},
+		"bad gateway":       {domain.ProxyTraefik, traefik(answer{502, ""}), domain.ErrServer},
+		"too many requests": {domain.ProxyTraefik, traefik(answer{429, ""}), domain.ErrBusy},
 	}
 	readers := map[domain.Proxy]interface {
 		Snapshot(context.Context, domain.Source) (domain.Snapshot, error)

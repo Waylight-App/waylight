@@ -2,6 +2,7 @@ package domain
 
 import (
 	"cmp"
+	"fmt"
 	"net/url"
 	"slices"
 	"strings"
@@ -64,6 +65,18 @@ var ErrTwoFactor = kernel.NewPublicError(kernel.ErrInvalid, "This account uses t
 // ErrTooManyAttempts is the rate limit of Nginx Proxy Manager's sign-in.
 var ErrTooManyAttempts = kernel.NewPublicError(kernel.ErrInvalid, "Nginx Proxy Manager has paused sign-ins after too many attempts. Try again later.")
 
+// ErrSignInIncomplete means a connection holds only half a sign-in.
+var ErrSignInIncomplete = kernel.NewPublicError(kernel.ErrInvalid, "Enter both the user name and the password, or neither.")
+
+// ErrSignInMissing means a connection lacks what Nginx Proxy Manager needs.
+var ErrSignInMissing = kernel.NewPublicError(kernel.ErrInvalid, "Nginx Proxy Manager needs an email address and a password.")
+
+// ErrServer means the proxy, or something in front of it, failed.
+var ErrServer = kernel.NewPublicError(kernel.ErrUnavailable, "The reverse proxy answers with a server error. Try again later.")
+
+// ErrBusy is a rate limit on reading.
+var ErrBusy = kernel.NewPublicError(kernel.ErrUnavailable, "The reverse proxy refuses further requests for now. Try again later.")
+
 // ErrAnswerTooLarge means an answer exceeds what is read.
 var ErrAnswerTooLarge = kernel.NewPublicError(kernel.ErrUnavailable, "The answer of the reverse proxy is too large to read.")
 
@@ -78,7 +91,9 @@ type Source struct {
 	Password string
 }
 
-// NewSource validates a source; the name defaults to the product.
+// NewSource validates the proxy and address; the name defaults to the
+// product. Whether the sign-in is complete is up to Problem, so that a saved
+// connection with a faulty one is reported instead of left out.
 func NewSource(proxy Proxy, name, rawURL, username, password string) (Source, error) {
 	if !slices.Contains(Proxies(), proxy) {
 		return Source{}, kernel.NewValidationError("proxy", "Choose Traefik or Nginx Proxy Manager.")
@@ -89,14 +104,38 @@ func NewSource(proxy Proxy, name, rawURL, username, password string) (Source, er
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 		return Source{}, kernel.NewValidationError("url", "The address must look like http://proxy.example.lan:8080.")
 	}
-	username = strings.TrimSpace(username)
-	if proxy == ProxyNginxManager && (username == "" || password == "") {
-		return Source{}, kernel.NewValidationError("username", "Nginx Proxy Manager needs an email address and a password.")
+	return Source{Proxy: proxy, Name: cmp.Or(strings.TrimSpace(name), proxy.Title()), URL: rawURL,
+		Username: strings.TrimSpace(username), Password: password}, nil
+}
+
+// Problem is why the sign-in cannot work, or nil. It counts as refused.
+func (s Source) Problem() error {
+	var problem error
+	switch {
+	case s.Proxy == ProxyNginxManager && (s.Username == "" || s.Password == ""):
+		problem = ErrSignInMissing
+	case (s.Username == "") != (s.Password == ""):
+		problem = ErrSignInIncomplete
+	default:
+		return nil
 	}
-	if (username == "") != (password == "") {
-		return Source{}, kernel.NewValidationError("username", "Enter both the user name and the password, or neither.")
+	return fmt.Errorf("%w: %w", problem, kernel.ErrTargetAuth)
+}
+
+// Limit keeps at most MaxSources, taking turns between the proxies, so that
+// many connections of one kind do not shut out the other.
+func Limit(sources []Source) []Source {
+	var out []Source
+	for turn := 0; len(out) < min(len(sources), MaxSources); turn++ {
+		seen := map[Proxy]int{}
+		for _, s := range sources {
+			if seen[s.Proxy] == turn && len(out) < MaxSources {
+				out = append(out, s)
+			}
+			seen[s.Proxy]++
+		}
 	}
-	return Source{Proxy: proxy, Name: cmp.Or(strings.TrimSpace(name), proxy.Title()), URL: rawURL, Username: username, Password: password}, nil
+	return out
 }
 
 // State is how a host or router is doing.

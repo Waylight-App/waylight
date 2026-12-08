@@ -37,6 +37,15 @@ describe('ReverseProxyUseCases', () => {
     expect(g.removeConnection).toHaveBeenCalledWith('c1');
   });
 
+  it('does not report success when the first read fails', async () => {
+    const failed = { ...overview, sources: [{ name: 'Traefik', failed: true, noCertificates: false }] };
+    for (const read of [vi.fn().mockResolvedValue(failed), vi.fn().mockRejectedValue(new Error('offline'))]) {
+      const g = gateway({ overview: read });
+      await expect(new ReverseProxyUseCases(g).connect(setup)).rejects.toThrow();
+      expect(g.removeConnection).toHaveBeenCalledWith('c1');
+    }
+  });
+
   it('saves nothing for an incomplete form', async () => {
     const g = gateway();
     await expect(new ReverseProxyUseCases(g).connect({ ...setup, url: '' })).rejects.toThrow();

@@ -71,7 +71,7 @@
   <p class="error">{error}</p>
 {:else if overview}
   {#each overview.sources.filter((s) => s.failed) as s, i (i)}
-    <p class="error">{t('reverseproxy.unreachable', { name: s.name })}</p>
+    <p class="error">{t('reverseproxy.failed', { name: s.name })}</p>
   {/each}
   {#if overview.sources.some((s) => !s.failed)}
     {#if ending.length > 0}

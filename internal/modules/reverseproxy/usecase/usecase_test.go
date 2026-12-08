@@ -68,7 +68,7 @@ type fixture struct {
 
 func setup() fixture {
 	f := fixture{
-		conns:  fakeConns{"a": {Name: "Home", Password: "secret-a"}, "b": {Name: "Cloud", Password: "secret-b"}},
+		conns:  fakeConns{"a": {Name: "Home", Username: "u", Password: "secret-a"}, "b": {Name: "Cloud", Username: "u", Password: "secret-b"}},
 		reader: &fakeReader{calls: map[string]int{}, errs: map[string]error{}, block: map[string]chan struct{}{}},
 		clock:  &fakeClock{now: time.Unix(0, 0)},
 		log:    &bytes.Buffer{},
@@ -107,11 +107,49 @@ func TestMergesChosenOrAllConnections(t *testing.T) {
 	}
 }
 
-func TestReadsNoMoreThanTheMaximum(t *testing.T) {
+func TestTheMaximumCountsUsableConnections(t *testing.T) {
 	f := setup()
-	// The chosen connection lies beyond the limit, so all of them are read.
-	if o := f.after(t, 0, append(make([]string, domain.MaxSources), "a")...); len(o.Sources) != 2 {
+	// Unusable ids do not use up the limit.
+	if o := f.after(t, 0, append(make([]string, domain.MaxSources), "a")...); len(o.Sources) != 1 {
 		t.Fatalf("%+v", o)
+	}
+	// Nor are more ids looked up than the request bound.
+	if o := f.after(t, 0, append(make([]string, maxChosenIDs), "a")...); len(o.Sources) != 2 {
+		t.Fatalf("%+v", o)
+	}
+}
+
+func TestAFaultySignInIsReportedWithoutARequest(t *testing.T) {
+	f := setup()
+	f.conns["a"] = domain.Source{Name: "Home", Password: "secret"}
+	o := f.after(t, 0, "a")
+	if len(o.Sources) != 1 || !errors.Is(o.Sources[0].Err, domain.ErrSignInIncomplete) || f.reader.count("Home") != 0 {
+		t.Fatalf("%+v", o)
+	}
+	if err := f.uc.Check(context.Background(), f.conns["a"]); !errors.Is(err, domain.ErrSignInIncomplete) {
+		t.Fatalf("check: %v", err)
+	}
+}
+
+func TestASuccessfulCheckForgetsTheRefusal(t *testing.T) {
+	f := setup()
+	f.reader.errs["Home"] = kernel.ErrTargetAuth
+	f.after(t, 0, "a")
+	// A check knows the source but not the connection's name.
+	unnamed := f.conns["a"]
+	unnamed.Name = "Traefik"
+	f.reader.errs["Traefik"] = kernel.ErrTargetAuth
+	if err := f.uc.Check(context.Background(), unnamed); err == nil {
+		t.Fatal("check succeeded")
+	}
+	f.after(t, 0, "a")
+	delete(f.reader.errs, "Traefik")
+	delete(f.reader.errs, "Home")
+	if err := f.uc.Check(context.Background(), unnamed); err != nil {
+		t.Fatal(err)
+	}
+	if o := f.after(t, 0, "a"); o.Sources[0].Err != nil || f.reader.count("Home") != 2 {
+		t.Fatalf("%+v, calls %d", o, f.reader.count("Home"))
 	}
 }
 
@@ -148,7 +186,7 @@ func TestARefusedSignInIsNotRepeatedUntilTheConnectionChanges(t *testing.T) {
 	if f.reader.count("Home") != 1 || !errors.Is(o.Sources[0].Err, kernel.ErrTargetAuth) {
 		t.Fatalf("calls = %d, %+v", f.reader.count("Home"), o)
 	}
-	f.conns["a"] = domain.Source{Name: "Home", Password: "new"}
+	f.conns["a"] = domain.Source{Name: "Home", Username: "u", Password: "new"}
 	f.after(t, 0, "a")
 	f.after(t, refusedBackoff, "a")
 	if f.reader.count("Home") != 3 {

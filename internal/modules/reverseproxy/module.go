@@ -28,7 +28,7 @@ func New(client *http.Client, conns modules.ConnectionDirectory, clock kernel.Cl
 		domain.ProxyNginxManager: gateway.NewNginxManager(client),
 	}
 	uc := usecase.New(usecase.Deps{Connections: connections{conns}, Readers: readers, Clock: clock, Log: slog.Default()})
-	return &Module{uc: uc, handlers: controller.NewHandlers(uc), specs: connectionSpecs(readers)}
+	return &Module{uc: uc, handlers: controller.NewHandlers(uc), specs: connectionSpecs(uc)}
 }
 
 // Name implements modules.Module.

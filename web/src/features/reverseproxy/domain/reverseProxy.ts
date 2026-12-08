@@ -95,6 +95,11 @@ export function connectionDraft(s: ProxySetup, taken: readonly string[]): Connec
   return { service: s.proxy, name, url: s.url.trim(), credential };
 }
 
+/** Why the first read of a new connection shows nothing, or null. */
+export function readProblem(o: ProxyOverview): string | null {
+  return o.sources.some((s) => s.failed) ? t('reverseproxy.setup_unread') : null;
+}
+
 /** Reads the widget configuration: the connections to show, none for all. */
 export function parseWidgetConfig(raw: Record<string, unknown>): { connectionIds: string[] } {
   return { connectionIds: connectionIdsOf(raw) };

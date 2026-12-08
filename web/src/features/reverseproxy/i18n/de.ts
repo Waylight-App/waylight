@@ -6,7 +6,9 @@ export const de: Record<keyof typeof en, string> = {
   'widget.reverseproxy.description': 'Hosts, Fehler und Zertifikate von Traefik und Nginx Proxy Manager.',
   'reverseproxy.connect': 'Die Hosts und Zertifikate deines Reverse-Proxys.',
   'reverseproxy.empty': 'Keine Hosts oder Router.',
-  'reverseproxy.unreachable': '{name}: nicht erreichbar',
+  'reverseproxy.failed': '{name}: konnte nicht gelesen werden',
+  'reverseproxy.setup_unread':
+    'Die Verbindung funktioniert, aber das Auslesen schlug fehl. Bitte erneut versuchen.',
   'reverseproxy.error_count': '{count} von {total} mit Fehlern',
   'reverseproxy.no_errors': 'Keine Fehler: {count}',
   'reverseproxy.more': '{count} weitere',

@@ -23,6 +23,8 @@ const (
 	refusedBackoff = 15 * time.Minute
 	// fetchTimeout bounds one read, which outlives the request that began it.
 	fetchTimeout = 15 * time.Second
+	// maxChosenIDs bounds the connections looked up for one request.
+	maxChosenIDs = 100
 )
 
 // Proxies is the input port of the module.
@@ -30,6 +32,9 @@ type Proxies interface {
 	// Overview merges the connections the widget chose; without any usable
 	// one of them it merges every reverse proxy connection.
 	Overview(ctx context.Context, connectionIDs []string) (domain.Overview, error)
+	// Check reads s now, whatever is cached. Once that works, what was
+	// cached for it is forgotten, so a lifted refusal shows at once.
+	Check(ctx context.Context, s domain.Source) error
 }
 
 // Connections reads the named reverse proxy connections (output port).
@@ -84,7 +89,7 @@ func New(d Deps) Proxies { return &proxies{d: d, cache: map[domain.Source]*readi
 // Overview implements Proxies. Proxies are asked in parallel; one that fails
 // is marked and does not hide the others.
 func (uc *proxies) Overview(ctx context.Context, connectionIDs []string) (domain.Overview, error) {
-	sources := uc.resolve(ctx, connectionIDs)
+	sources := uc.resolve(ctx, connectionIDs[:min(len(connectionIDs), maxChosenIDs)])
 	if len(sources) == 0 {
 		all, err := uc.d.Connections.IDs(ctx)
 		if err != nil {
@@ -112,15 +117,42 @@ func (uc *proxies) Overview(ctx context.Context, connectionIDs []string) (domain
 	return domain.Merge(sources, snaps, errs, uc.d.Clock.Now()), nil
 }
 
-// resolve returns the usable connections among the first ids.
+// Check implements Proxies.
+func (uc *proxies) Check(ctx context.Context, s domain.Source) error {
+	if _, err := uc.snapshot(ctx, s); err != nil {
+		return err
+	}
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+	for key := range uc.cache {
+		// A check does not know the name of the connection.
+		same := key
+		same.Name = s.Name
+		if same == s {
+			delete(uc.cache, key)
+		}
+	}
+	return nil
+}
+
+// snapshot asks the proxy unless the sign-in cannot work anyway.
+func (uc *proxies) snapshot(ctx context.Context, s domain.Source) (domain.Snapshot, error) {
+	if err := s.Problem(); err != nil {
+		return domain.Snapshot{}, err
+	}
+	return uc.d.Readers[s.Proxy].Snapshot(ctx, s)
+}
+
+// resolve returns the connections among ids that can be read, as many as are
+// asked at once.
 func (uc *proxies) resolve(ctx context.Context, ids []string) []domain.Source {
 	var sources []domain.Source
-	for _, id := range ids[:min(len(ids), domain.MaxSources)] {
+	for _, id := range ids {
 		if s, err := uc.d.Connections.Source(ctx, id); err == nil && !slices.Contains(sources, s) {
 			sources = append(sources, s)
 		}
 	}
-	return sources
+	return domain.Limit(sources)
 }
 
 // read returns the current reading of s and starts one when there is none.
@@ -153,7 +185,7 @@ func (uc *proxies) read(ctx context.Context, s domain.Source) *reading {
 func (uc *proxies) fetch(ctx context.Context, s domain.Source, r *reading, failedBefore bool) {
 	ctx, cancel := context.WithTimeout(ctx, fetchTimeout)
 	defer cancel()
-	snap, err := uc.d.Readers[s.Proxy].Snapshot(ctx, s)
+	snap, err := uc.snapshot(ctx, s)
 	ttl := cacheTTL
 	if errors.Is(err, kernel.ErrTargetAuth) {
 		ttl = refusedBackoff

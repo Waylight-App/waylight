@@ -14,6 +14,8 @@ export const serverMessages = {
   srv_b38f0b72c9bfeaa4: "The address must look like http://proxy.example.lan:8080.",
   srv_d185704e1f77671a: "The answer of the reverse proxy is too large to read.",
   srv_2127c793be05bba4: "The hosts and routers of Traefik and Nginx Proxy Manager, their errors and ending certificates.",
+  srv_52f7d6176d729234: "The reverse proxy answers with a server error. Try again later.",
+  srv_bc17c1adbe7fb69b: "The reverse proxy refuses further requests for now. Try again later.",
   srv_bfa710a89bd0aaad: "This account uses two-factor sign-in, which is not supported. Use an account without it.",
   srv_e2de972b1b13d46c: "Traefik does not accept the sign-in. Check the user name and password.",
 } as const;

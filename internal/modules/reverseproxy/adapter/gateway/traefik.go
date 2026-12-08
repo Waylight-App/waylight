@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -52,11 +53,17 @@ func (t *Traefik) Snapshot(ctx context.Context, s domain.Source) (domain.Snapsho
 		return domain.Snapshot{}, err
 	}
 	snap := domain.Snapshot{NoCertificates: missing}
+	routers = slices.DeleteFunc(routers, func(r router) bool { return r.Provider == internalProvider && r.Status == statusEnabled })
+	named := map[string]int{}
 	for _, r := range routers {
-		if r.Provider == internalProvider && r.Status == statusEnabled {
-			continue
+		named[shortName(r.Name)]++
+	}
+	for _, r := range routers {
+		// The provider stays where it is all that tells two routers apart.
+		name := shortName(r.Name)
+		if named[name] > 1 {
+			name = r.Name
 		}
-		name, _, _ := strings.Cut(r.Name, "@")
 		snap.Hosts = append(snap.Hosts, domain.Host{Source: s.Name, Name: shorten(name), State: routerState(r.Status)})
 	}
 	for _, c := range certificates {
@@ -69,6 +76,12 @@ func (t *Traefik) Snapshot(ctx context.Context, s domain.Source) (domain.Snapsho
 		}
 	}
 	return snap, nil
+}
+
+// shortName drops the provider Traefik appends to a router name.
+func shortName(name string) string {
+	short, _, _ := strings.Cut(name, "@")
+	return short
 }
 
 // get reads one list and returns the HTTP status, 0 without an answer.

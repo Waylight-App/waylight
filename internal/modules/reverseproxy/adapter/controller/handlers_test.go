@@ -16,6 +16,8 @@ type fake struct {
 	err error
 }
 
+func (f *fake) Check(context.Context, domain.Source) error { return f.err }
+
 func (f *fake) Overview(_ context.Context, ids []string) (domain.Overview, error) {
 	f.got = ids
 	return domain.Overview{Total: 3}, f.err

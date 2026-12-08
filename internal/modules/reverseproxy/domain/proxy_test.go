@@ -4,6 +4,8 @@ import (
 	"errors"
 	"testing"
 	"time"
+
+	"waylight/internal/shared/kernel"
 )
 
 func TestNewSource(t *testing.T) {
@@ -12,15 +14,12 @@ func TestNewSource(t *testing.T) {
 		url, username, password string
 		ok                      bool
 	}{
-		"open traefik":              {ProxyTraefik, " http://proxy.example.lan:8080/ ", "", "", true},
-		"protected traefik":         {ProxyTraefik, "https://traefik.example.lan", "admin", "pw", true},
-		"nginx proxy manager":       {ProxyNginxManager, "http://proxy.example.lan:81", "admin@example.lan", "pw", true},
-		"unknown proxy":             {"caddy", "http://proxy.example.lan", "", "", false},
-		"no scheme":                 {ProxyTraefik, "proxy.example.lan", "", "", false},
-		"credentials in address":    {ProxyTraefik, "http://a:b@proxy.example.lan", "", "", false},
-		"password without name":     {ProxyTraefik, "http://proxy.example.lan", "", "pw", false},
-		"name without password":     {ProxyTraefik, "http://proxy.example.lan", "admin", "", false},
-		"manager without a sign-in": {ProxyNginxManager, "http://proxy.example.lan", "", "", false},
+		"open traefik":           {ProxyTraefik, " http://proxy.example.lan:8080/ ", "", "", true},
+		"protected traefik":      {ProxyTraefik, "https://traefik.example.lan", "admin", "pw", true},
+		"nginx proxy manager":    {ProxyNginxManager, "http://proxy.example.lan:81", "admin@example.lan", "pw", true},
+		"unknown proxy":          {"caddy", "http://proxy.example.lan", "", "", false},
+		"no scheme":              {ProxyTraefik, "proxy.example.lan", "", "", false},
+		"credentials in address": {ProxyTraefik, "http://a:b@proxy.example.lan", "", "", false},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -32,6 +31,39 @@ func TestNewSource(t *testing.T) {
 				t.Fatalf("source: %+v", s)
 			}
 		})
+	}
+}
+
+func TestProblemNamesAFaultySignIn(t *testing.T) {
+	cases := map[string]struct {
+		source Source
+		want   error
+	}{
+		"open traefik":              {Source{Proxy: ProxyTraefik}, nil},
+		"password without name":     {Source{Proxy: ProxyTraefik, Password: "pw"}, ErrSignInIncomplete},
+		"name without password":     {Source{Proxy: ProxyTraefik, Username: "admin"}, ErrSignInIncomplete},
+		"manager without a sign-in": {Source{Proxy: ProxyNginxManager}, ErrSignInMissing},
+	}
+	for name, tc := range cases {
+		err := tc.source.Problem()
+		if !errors.Is(err, tc.want) || (tc.want != nil && !errors.Is(err, kernel.ErrTargetAuth)) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+func TestLimitTakesTurnsBetweenTheProxies(t *testing.T) {
+	var sources []Source
+	for range MaxSources + 3 {
+		sources = append(sources, Source{Proxy: ProxyTraefik})
+	}
+	sources = append(sources, Source{Proxy: ProxyNginxManager, Name: "a"}, Source{Proxy: ProxyNginxManager, Name: "b"})
+	got := Limit(sources)
+	if len(got) != MaxSources || got[1].Name != "a" || got[3].Name != "b" {
+		t.Fatalf("limit: %+v", got)
+	}
+	if got := Limit(sources[:2]); len(got) != 2 {
+		t.Fatalf("few: %+v", got)
 	}
 }
 

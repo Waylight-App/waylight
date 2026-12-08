@@ -3,6 +3,7 @@ import {
   type ProxyOverview,
   type ProxySetup,
   connectionDraft,
+  readProblem,
   validateSetup,
 } from '../domain/reverseProxy';
 
@@ -34,11 +35,14 @@ export class ReverseProxyUseCases {
     const id = await this.gateway.addConnection(connectionDraft(setup, names));
     try {
       await this.gateway.checkConnection(id);
+      const overview = await this.gateway.overview([id]);
+      const problem = readProblem(overview);
+      if (problem) throw new Error(problem);
+      return overview;
     } catch (err) {
       // The reason of the check matters more than a failed clean-up.
       await this.gateway.removeConnection(id).catch(() => undefined);
       throw err;
     }
-    return this.gateway.overview([id]);
   }
 }

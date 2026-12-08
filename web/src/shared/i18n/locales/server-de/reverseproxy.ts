@@ -26,6 +26,10 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_8d7286e1834a2857: 'Nginx Proxy Manager braucht eine E-Mail-Adresse und ein Passwort.',
   // No Traefik or Nginx Proxy Manager connection is set up yet.
   srv_5163cb74c46c05fd: 'Noch keine Verbindung zu Traefik oder Nginx Proxy Manager eingerichtet.',
+  // The reverse proxy answers with a server error. Try again later.
+  srv_52f7d6176d729234: 'Der Reverse-Proxy antwortet mit einem Serverfehler. Versuche es später erneut.',
+  // The reverse proxy refuses further requests for now. Try again later.
+  srv_bc17c1adbe7fb69b: 'Der Reverse-Proxy lehnt vorerst weitere Anfragen ab. Versuche es später erneut.',
   // The address must look like http://proxy.example.lan:8080.
   srv_b38f0b72c9bfeaa4: 'Die Adresse muss wie http://proxy.example.lan:8080 aussehen.',
   // The answer of the reverse proxy is too large to read.

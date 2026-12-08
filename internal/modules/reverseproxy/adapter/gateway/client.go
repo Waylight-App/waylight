@@ -52,7 +52,12 @@ func decode(body io.Reader, dst any) error {
 
 // statusError classifies an answer other than the expected one.
 func statusError(res *http.Response) error {
+	if res.StatusCode >= http.StatusInternalServerError {
+		return fmt.Errorf("%w (%s)", domain.ErrServer, res.Status)
+	}
 	switch res.StatusCode {
+	case http.StatusTooManyRequests:
+		return fmt.Errorf("%w (%s)", domain.ErrBusy, res.Status)
 	case http.StatusUnauthorized, http.StatusForbidden:
 		return fmt.Errorf("%w (%s)", kernel.ErrTargetAuth, res.Status)
 	case http.StatusNotFound:

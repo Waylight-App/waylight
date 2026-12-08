@@ -26,7 +26,8 @@ or removed under _Settings → Connections_. The module keeps no settings of its
 own, so it needs the `integrations` module, and only admins set it up.
 
 The widget shows every reverse proxy connection. Choose single ones in the
-widget settings.
+widget settings. Traefik routers are listed without the provider, except where
+two have the same name.
 
 ## What counts as an error
 
@@ -55,6 +56,8 @@ widget settings.
   Short-lived ones, for example from an internal CA, are always highlighted.
 - Nginx Proxy Manager lists certificates no host uses as well; an expired one
   stays highlighted until you delete it.
+- At most 10 connections are read at once, taking turns between the two
+  proxies.
 - At most 50 hosts and 20 certificates are listed; the widget counts the rest
   of the hosts and of the expiring certificates. Answers above 16 MiB are not
   read.

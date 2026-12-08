@@ -22,8 +22,8 @@ func source(p domain.Proxy, name, url string, cred map[string]string) (domain.So
 
 // connectionSpecs declares one service per proxy; the check reads like the
 // widget does.
-func connectionSpecs(readers map[domain.Proxy]usecase.Reader) []modules.ConnectionSpec {
-	out := make([]modules.ConnectionSpec, 0, len(readers))
+func connectionSpecs(uc usecase.Proxies) []modules.ConnectionSpec {
+	out := make([]modules.ConnectionSpec, 0, len(domain.Proxies()))
 	for _, p := range domain.Proxies() {
 		// Traefik's API may be open inside the home network.
 		optional := p == domain.ProxyTraefik
@@ -38,8 +38,7 @@ func connectionSpecs(readers map[domain.Proxy]usecase.Reader) []modules.Connecti
 				if err != nil {
 					return err
 				}
-				_, err = readers[p].Snapshot(ctx, s)
-				return explain(p, err)
+				return explain(p, uc.Check(ctx, s))
 			},
 		})
 	}
