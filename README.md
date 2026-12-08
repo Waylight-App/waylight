@@ -2,10 +2,17 @@
 
 [![CI](https://github.com/Waylight-App/waylight/actions/workflows/ci.yml/badge.svg)](https://github.com/Waylight-App/waylight/actions/workflows/ci.yml)
 
-A self-hosted start page in the spirit of iGoogle. Arrange widgets on tabs:
-the weather, your calendar, to-dos and the next train next to the state of
-your home server, its containers and its backups. It runs as one small
-program with an SQLite database, on a home server, a NAS or a Raspberry Pi.
+**The self-hosted start page for your household: your day and your home
+server on one page.**
+
+[Try the live demo](https://demo.getwaylight.app/): sample data, no sign-up.
+
+![A widget is added to a tab, dragged and resized, then the page switches to dark mode](docs/screenshots/start-page.gif)
+
+Arrange widgets on tabs, in the spirit of iGoogle: the weather, your
+calendar, to-dos and the next train next to the state of your home server,
+its containers and its backups. It runs as one small program with an SQLite
+database, on a home server, a NAS or a Raspberry Pi.
 
 - **Lean.** One binary with the web interface built in, a container image
   under 12 MB and under 85 MB of memory when idle. CI enforces these budgets
@@ -24,10 +31,10 @@ program with an SQLite database, on a home server, a NAS or a Raspberry Pi.
   Assistant and Jellyfin, and each one can be switched off
   ([features](docs/features.md)).
 
-![The Home tab with clock, weather, to-dos, notes, bookmarks and news](docs/screenshots/home-desktop-light.png)
-
 <details>
-<summary>More screenshots (dark mode, server tab, mobile, Dark Amber theme)</summary>
+<summary>Screenshots (home, dark mode, server tab, mobile, Dark Amber theme)</summary>
+
+![The Home tab with the evening card, to-dos, notes, calendar, bookmarks and news](docs/screenshots/home-desktop-light.png)
 
 | Dark mode                                                        | Server tab                                                                                       |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
