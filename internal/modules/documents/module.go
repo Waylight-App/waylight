@@ -14,7 +14,7 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// Module wires the document rings and implements modules.Module (#688).
+// Module wires the document rings and implements modules.Module.
 type Module struct {
 	seedDemo func(ctx context.Context) error
 	modules.Base
@@ -57,7 +57,7 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 	r.Protected("GET /api/documents/{id}/file", m.handlers.File)
 }
 
-// CompactState implements modules.CompactProvider (#597): the warranty that
+// CompactState implements modules.CompactProvider: the warranty that
 // ends first; attention when some end within 30 days.
 func (m *Module) CompactState(ctx context.Context) (kernel.CompactState, error) {
 	list, err := m.uc.List(ctx)

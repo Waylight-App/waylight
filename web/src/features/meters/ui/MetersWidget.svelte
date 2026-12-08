@@ -8,14 +8,14 @@
     type Meter,
     type MeterDetail,
     type ReadingInput,
-    today,
     validateReading,
     yearChoices,
   } from '../domain/meters';
   import type { MetersUseCases } from '../usecase/metersUseCases';
   import MeterDialog from './MeterDialog.svelte';
+  import { formatDay, todayIso } from '../../../shared/date/day';
 
-  /** Props of the meter readings widget (#689). */
+  /** Props of the meter readings widget. */
   interface Props {
     meters: MetersUseCases;
   }
@@ -31,14 +31,14 @@
   let detail = $state<MeterDetail | null>(null);
   let error = $state('');
   let editing = $state<Meter | null | undefined>(undefined); // null = new
-  let entry = $state<ReadingInput>({ day: today(), value: null });
+  let entry = $state<ReadingInput>({ day: todayIso(), value: null });
   let busy = $state(false);
 
   const selected = $derived(items.find((m) => m.id === selectedId) ?? items[0]);
   const number = (v: number) => v.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
   const withUnit = (v: number) => `${number(v)} ${selected?.unit ?? ''}`.trim();
   const date = (day: string) =>
-    new Date(`${day}T12:00:00`).toLocaleDateString(intlLocale(), {
+    formatDay(day, intlLocale(), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -90,7 +90,7 @@
     busy = true;
     try {
       await meters.addReading(selected.id, entry);
-      entry = { day: today(), value: null };
+      entry = { day: todayIso(), value: null };
       await load();
     } catch (err) {
       error = errorMessage(err);
@@ -163,7 +163,7 @@
   <form class="entry" onsubmit={addReading}>
     <label class="field">
       <span>{t('meters.day')}</span>
-      <input class="input" type="date" bind:value={entry.day} max={today()} required />
+      <input class="input" type="date" bind:value={entry.day} max={todayIso()} required />
     </label>
     <label class="field">
       <span>{t('meters.value')} ({selected.unit})</span>

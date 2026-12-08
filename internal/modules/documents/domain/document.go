@@ -14,7 +14,8 @@ import (
 const (
 	MaxTitleLength = 80
 	MaxNoteLength  = 500
-	MaxFileBytes   = 10 << 20
+	MaxFileMB      = 10
+	MaxFileBytes   = MaxFileMB << 20
 	maxNameRunes   = 120
 	// EndingSoonDays is how long before its end a warranty counts as ending.
 	EndingSoonDays = 30
@@ -27,8 +28,9 @@ var (
 	ErrNotFound  = kernel.NewPublicError(kernel.ErrNotFound, "The document does not exist.")
 	ErrNoFile    = kernel.NewPublicError(kernel.ErrNotFound, "The document has no file.")
 	errEmptyFile = kernel.NewValidationError("file", "The file is empty.")
-	errFileLarge = kernel.NewValidationError("file", "The file must be at most 10 MB.")
-	errFileType  = kernel.NewValidationError("file", "Choose a photo or a PDF.")
+	// ErrFileTooLarge rejects an upload above MaxFileBytes.
+	ErrFileTooLarge = kernel.NewValidationErrorf("file", "The file must be at most {max} MB.", "max", MaxFileMB)
+	errFileType     = kernel.NewValidationError("file", "Choose a photo or a PDF.")
 )
 
 // Status is the state of a warranty on one day.
@@ -49,7 +51,7 @@ type File struct {
 	Size        int64
 }
 
-// Document is a product with its warranty and an optional file (#688).
+// Document is a product with its warranty and an optional file.
 type Document struct {
 	ID    string
 	Title string
@@ -85,28 +87,16 @@ func (d Document) Update(in Input) (Document, error) {
 	return d, err
 }
 
-func optionalDay(field, text string) (time.Time, error) {
-	text = strings.TrimSpace(text)
-	if text == "" {
-		return time.Time{}, nil
-	}
-	day, err := time.Parse(time.DateOnly, text)
-	if err != nil {
-		return time.Time{}, kernel.NewValidationError(field, "Enter a date like 2026-12-24.")
-	}
-	return day, nil
-}
-
 func (d *Document) apply(in Input) error {
 	title := strings.TrimSpace(in.Title)
 	if title == "" || utf8.RuneCountInString(title) > MaxTitleLength {
-		return kernel.NewValidationError("title", "The title must be between 1 and 80 characters long.")
+		return kernel.NewValidationErrorf("title", "The title must be between 1 and {max} characters long.", "max", MaxTitleLength)
 	}
-	bought, err := optionalDay("purchasedOn", in.PurchasedOn)
+	bought, err := kernel.ParseOptionalDay("purchasedOn", in.PurchasedOn)
 	if err != nil {
 		return err
 	}
-	end, err := optionalDay("warrantyEnd", in.WarrantyEnd)
+	end, err := kernel.ParseOptionalDay("warrantyEnd", in.WarrantyEnd)
 	if err != nil {
 		return err
 	}
@@ -115,7 +105,7 @@ func (d *Document) apply(in Input) error {
 	}
 	note := strings.TrimSpace(in.Note)
 	if utf8.RuneCountInString(note) > MaxNoteLength {
-		return kernel.NewValidationError("note", "The note may be at most 500 characters long.")
+		return kernel.NewValidationErrorf("note", "The note may be at most {max} characters long.", "max", MaxNoteLength)
 	}
 	d.Title, d.PurchasedOn, d.WarrantyEnd, d.Note = title, bought, end, note
 	return nil
@@ -127,7 +117,7 @@ func (d Document) StatusOn(day time.Time) Status {
 	if d.WarrantyEnd.IsZero() {
 		return StatusNone
 	}
-	today := dateOf(day)
+	today := kernel.DateOf(day)
 	switch {
 	case d.WarrantyEnd.Before(today):
 		return StatusEnded
@@ -145,10 +135,6 @@ func Day(t time.Time) string {
 	return t.Format(time.DateOnly)
 }
 
-func dateOf(t time.Time) time.Time {
-	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
-}
-
 // NewFile checks an upload and describes it. The content type comes from the
 // bytes, never from what the client claims, so a renamed script cannot pass
 // as a photo.
@@ -157,7 +143,7 @@ func NewFile(name string, data []byte) (File, error) {
 		return File{}, errEmptyFile
 	}
 	if len(data) > MaxFileBytes {
-		return File{}, errFileLarge
+		return File{}, ErrFileTooLarge
 	}
 	ct := sniff(data)
 	if ct == "" {

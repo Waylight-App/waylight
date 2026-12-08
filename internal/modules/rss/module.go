@@ -52,6 +52,9 @@ func (m *Module) SeedSampleData(ctx context.Context) error {
 	return nil
 }
 
+// SeedsFromInternet implements modules.OnlineSeeder.
+func (m *Module) SeedsFromInternet() {}
+
 // Name implements modules.Module.
 func (m *Module) Name() string { return "rss" }
 

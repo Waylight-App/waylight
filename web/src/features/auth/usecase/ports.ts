@@ -29,7 +29,7 @@ import type { TwoFactorEnrollment, TwoFactorStatus } from '../domain/twoFactor';
 /** Output port: talks to the authentication backend. */
 export interface AuthGateway {
   status(): Promise<AuthStatus>;
-  setup(setupToken: string, password: string): Promise<Session>;
+  setup(setupToken: string, password: string, onlineExamples: boolean): Promise<Session>;
   /** Returns a challenge instead of a session when a passkey is registered. */
   login(password: string, code?: string, username?: string): Promise<Session | SecondFactorChallenge>;
   passkeyLogin(ticket: string, assertion: PasskeyAssertion): Promise<Session>;

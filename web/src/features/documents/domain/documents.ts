@@ -9,7 +9,7 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const FILE_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
 const FILE_TYPES = FILE_ACCEPT.split(',');
 
-/** A product with its warranty and an optional file (#688). */
+/** A product with its warranty and an optional file. */
 export interface Doc {
   id: string;
   title: string;

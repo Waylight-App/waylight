@@ -126,6 +126,19 @@ This narrows what a hijacked owner session could reach through the
 integrations; it does not change the model that only the owner configures
 them.
 
+## Embedded web pages
+
+The [web page widget](modules/embed.md) is the one place where content of
+another site runs inside the dashboard. The dashboard's own policy is
+unchanged: it frames its own origin only and nothing may frame it. Each widget
+loads a document from `/api/embed/widgets/{id}`, readable by accounts that see
+the widget, whose Content-Security-Policy has `default-src 'none'`,
+`frame-src` with the one configured origin and `sandbox` without top
+navigation, downloads or dialogs. Addresses with the host of Waylight are
+refused. The framed page keeps its own origin, so it can use its own cookies;
+it can still show anything, including a form that asks for a password. Only
+embed pages you trust.
+
 ## Why each optional setup is an extra step
 
 ### Docker socket proxy

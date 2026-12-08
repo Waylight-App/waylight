@@ -30,6 +30,8 @@ type Meters interface {
 	// DeleteReading removes the reading of a day from a visible meter, so
 	// whoever can enter a wrong value can also take it back.
 	DeleteReading(ctx context.Context, id, day string) error
+	// DaysSince counts the calendar days from a stored day to today.
+	DaysSince(day time.Time) int
 }
 
 // MeterView is a meter with its latest reading.
@@ -95,9 +97,11 @@ func NewMeters(d Deps) Meters {
 }
 
 func (u *uc) today() time.Time {
-	n := u.d.Clock.Now().In(u.d.Location)
-	return time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, time.UTC)
+	return kernel.DateOf(u.d.Clock.Now().In(u.d.Location))
 }
+
+// DaysSince implements Meters.
+func (u *uc) DaysSince(day time.Time) int { return int(u.today().Sub(day).Hours() / 24) }
 
 func (u *uc) view(ctx context.Context, m domain.Meter, last map[string]domain.Reading) MeterView {
 	v := MeterView{Meter: m, Mine: m.Access.Mine(kernel.PrincipalFrom(ctx))}
@@ -237,7 +241,7 @@ func (u *uc) DeleteReading(ctx context.Context, id, day string) error {
 	if _, err := u.d.Repo.Get(ctx, id); err != nil {
 		return err
 	}
-	d, err := domain.ParseDay("day", day)
+	d, err := kernel.ParseDay("day", day)
 	if err != nil {
 		return err
 	}

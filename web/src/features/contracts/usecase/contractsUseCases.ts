@@ -35,7 +35,7 @@ const toData = (i: ContractInput): ContractData => ({
   note: i.note.trim(),
 });
 
-/** Application logic of the contracts (#687). */
+/** Application logic of the contracts. */
 export class ContractsUseCases {
   constructor(private readonly gateway: ContractsGateway) {}
 

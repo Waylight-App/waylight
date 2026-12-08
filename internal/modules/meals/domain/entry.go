@@ -31,6 +31,9 @@ const (
 	AnyMeal   Meal = ""
 )
 
+// anyMealOrder is the position of AnyMeal and of every unknown value.
+const anyMealOrder = 3
+
 // Order is the position of the meal within a day.
 func (m Meal) Order() int {
 	switch m {
@@ -41,7 +44,7 @@ func (m Meal) Order() int {
 	case Dinner:
 		return 2
 	default:
-		return 3
+		return anyMealOrder
 	}
 }
 
@@ -49,7 +52,10 @@ func (m Meal) Order() int {
 // may not see.
 var ErrNotFound = kernel.NewPublicError(kernel.ErrNotFound, "The dish does not exist.")
 
-// Entry is one dish planned for a day (#682).
+// ErrRangeDays rejects a span outside 1 to MaxRangeDays.
+var ErrRangeDays = kernel.NewValidationErrorf("days", "Ask for 1 to {max} days.", "max", MaxRangeDays)
+
+// Entry is one dish planned for a day.
 type Entry struct {
 	ID   string
 	Day  time.Time // midnight UTC; only the date counts
@@ -87,17 +93,17 @@ func (e Entry) Update(in Input) (Entry, error) {
 }
 
 func (e *Entry) apply(in Input) error {
-	day, err := time.Parse(time.DateOnly, strings.TrimSpace(in.Date))
+	day, err := kernel.ParseDay("date", in.Date)
 	if err != nil {
-		return kernel.NewValidationError("date", "Enter a date like 2026-12-24.")
+		return err
 	}
 	meal := Meal(strings.TrimSpace(in.Meal))
-	if meal.Order() == 3 && meal != AnyMeal {
+	if meal.Order() == anyMealOrder && meal != AnyMeal {
 		return kernel.NewValidationError("meal", "The meal must be breakfast, lunch, dinner or empty.")
 	}
 	dish := strings.TrimSpace(in.Dish)
 	if dish == "" || utf8.RuneCountInString(dish) > MaxDishLength {
-		return kernel.NewValidationError("dish", "The dish must be between 1 and 120 characters long.")
+		return kernel.NewValidationErrorf("dish", "The dish must be between 1 and {max} characters long.", "max", MaxDishLength)
 	}
 	link, err := normaliseLink(in.Link)
 	if err != nil {
@@ -134,12 +140,12 @@ func normaliseIngredients(lines []string) ([]string, error) {
 			continue
 		}
 		if utf8.RuneCountInString(l) > MaxIngredientLength || strings.ContainsAny(l, "\r\n") {
-			return nil, kernel.NewValidationError("ingredients", "An ingredient may be at most 100 characters long.")
+			return nil, kernel.NewValidationErrorf("ingredients", "An ingredient may be at most {max} characters long.", "max", MaxIngredientLength)
 		}
 		out = append(out, l)
 	}
 	if len(out) > MaxIngredients {
-		return nil, kernel.NewValidationError("ingredients", "A dish may have at most 40 ingredients.")
+		return nil, kernel.NewValidationErrorf("ingredients", "A dish may have at most {max} ingredients.", "max", MaxIngredients)
 	}
 	return out, nil
 }
@@ -166,16 +172,16 @@ type Range struct {
 
 // NewRange validates a requested span; an empty from means today.
 func NewRange(from string, days int, today time.Time) (Range, error) {
-	start := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, time.UTC)
-	if from = strings.TrimSpace(from); from != "" {
-		d, err := time.Parse(time.DateOnly, from)
+	start := kernel.DateOf(today)
+	if strings.TrimSpace(from) != "" {
+		d, err := kernel.ParseDay("from", from)
 		if err != nil {
-			return Range{}, kernel.NewValidationError("from", "Enter a date like 2026-12-24.")
+			return Range{}, err
 		}
 		start = d
 	}
 	if days < 1 || days > MaxRangeDays {
-		return Range{}, kernel.NewValidationError("days", "Ask for 1 to 42 days.")
+		return Range{}, ErrRangeDays
 	}
 	return Range{From: start, Days: days}, nil
 }

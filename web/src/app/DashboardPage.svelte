@@ -218,7 +218,7 @@
       <LazyComponent
         {container}
         renderer={def.view}
-        props={{ ...def.view.props(widget.config, container), onsave: save }}
+        props={{ ...def.view.props(widget.config, container), widgetId: widget.id, onsave: save }}
         scheduler={container.refresh}
         label={def.type.title}
       />

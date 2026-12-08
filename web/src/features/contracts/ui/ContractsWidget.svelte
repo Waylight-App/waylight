@@ -6,8 +6,9 @@
   import { type Contract, formatMoney, monthlyTotal, parseConfig } from '../domain/contracts';
   import type { ContractsUseCases } from '../usecase/contractsUseCases';
   import ContractDialog from './ContractDialog.svelte';
+  import { formatDay } from '../../../shared/date/day';
 
-  /** Props of the contracts widget (#687). */
+  /** Props of the contracts widget. */
   interface Props {
     contracts: ContractsUseCases;
     config: Record<string, unknown>;
@@ -22,7 +23,7 @@
 
   const money = (cents: number) => formatMoney(cents, cfg.currency, intlLocale());
   const date = (day: string) =>
-    new Date(`${day}T12:00:00`).toLocaleDateString(intlLocale(), {
+    formatDay(day, intlLocale(), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

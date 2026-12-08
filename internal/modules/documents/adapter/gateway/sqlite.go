@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"time"
 
 	"waylight/internal/modules/documents/domain"
 	"waylight/internal/shared/kernel"
@@ -35,13 +34,6 @@ func NewRepository(db *sql.DB) *Repository { return &Repository{db: db} }
 
 const columns = `id, title, purchased_on, warranty_end, note, file_name, content_type, size, owner_id, visibility, created_at`
 
-func parseDay(s string) (time.Time, error) {
-	if s == "" {
-		return time.Time{}, nil
-	}
-	return time.Parse(time.DateOnly, s)
-}
-
 func scan(sc interface{ Scan(...any) error }) (domain.Document, error) {
 	var d domain.Document
 	var bought, end, owner, vis, created string
@@ -49,14 +41,13 @@ func scan(sc interface{ Scan(...any) error }) (domain.Document, error) {
 		return d, err
 	}
 	var err error
-	if d.PurchasedOn, err = parseDay(bought); err != nil {
+	if d.PurchasedOn, err = sqlutil.ParseOptionalDay(bought); err != nil {
 		return d, err
 	}
-	if d.WarrantyEnd, err = parseDay(end); err != nil {
+	if d.WarrantyEnd, err = sqlutil.ParseOptionalDay(end); err != nil {
 		return d, err
 	}
-	d.Access = kernel.Access{Owner: owner, Visibility: kernel.Visibility(vis)}
-	d.CreatedAt, err = sqlutil.ParseTime(created)
+	d.Access, d.CreatedAt, err = sqlutil.ParseOwnership(owner, vis, created)
 	return d, err
 }
 

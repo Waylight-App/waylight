@@ -1,3 +1,4 @@
+import { isoDay } from '../../../../shared/date/day';
 import { newId } from '../../../../shared/id/uuid';
 import type { DocumentStore } from '../../../../shared/local/documentStore';
 import type { ShareGroup } from '../../../../shared/sharing/sharing';
@@ -26,12 +27,6 @@ export interface TodosDoc {
 
 class NotFoundError extends Error {
   override name = 'NotFoundError';
-}
-
-/** The local calendar day as "YYYY-MM-DD". */
-function dayOf(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 // Dates are handled as UTC midnights, like the server's dateOf, so adding
@@ -117,7 +112,7 @@ export class LocalTodosGateway implements TodosGateway {
       title: r.title,
       due: r.due,
       done,
-      overdue: !done && r.due !== '' && r.due < dayOf(this.now()),
+      overdue: !done && r.due !== '' && r.due < isoDay(this.now()),
       repeat: r.repeat,
       reminder: r.reminder,
       version: r.version,
@@ -174,7 +169,7 @@ export class LocalTodosGateway implements TodosGateway {
         doc.todos.push({
           id: newId(),
           title: row.title,
-          due: nextDue(row.repeat, row.due, dayOf(this.now())),
+          due: nextDue(row.repeat, row.due, isoDay(this.now())),
           position: LocalTodosGateway.nextPosition(doc),
           createdAt: this.now().toISOString(),
           completedAt: '',

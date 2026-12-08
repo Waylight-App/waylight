@@ -1,3 +1,4 @@
+import { isoDay } from '../../../../shared/date/day';
 import { newId } from '../../../../shared/id/uuid';
 import type { DocumentStore } from '../../../../shared/local/documentStore';
 import type { FocusDay } from '../../domain/focus';
@@ -17,9 +18,6 @@ export interface SessionRow {
 export interface FocusDoc {
   sessions: SessionRow[];
 }
-
-const isoDay = (d: Date): string =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /**
  * Sessions and minutes per day for the last seven days including today,

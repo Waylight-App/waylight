@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { editableDays, heatWeeks, isDue, isoDay, parseHabitsConfig, validateHabit } from './habits';
+import { editableDays, heatWeeks, isDue, parseHabitsConfig, validateHabit } from './habits';
 
 describe('habits domain', () => {
   it('computes today and yesterday in local time, across month ends', () => {
@@ -7,7 +7,6 @@ describe('habits domain', () => {
       today: '2026-12-01',
       yesterday: '2026-11-30',
     });
-    expect(isoDay(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 
   it('knows on which weekdays a habit is due', () => {

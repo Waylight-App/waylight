@@ -6,6 +6,7 @@
   import { type GiftIdea, groupByPerson, type NextBirthday } from '../domain/gifts';
   import type { BirthdaySource, GiftsUseCases } from '../usecase/giftsUseCases';
   import GiftDialog from './GiftDialog.svelte';
+  import { formatDay } from '../../../shared/date/day';
 
   /** Props of the gift ideas widget (#684). */
   interface Props {
@@ -37,7 +38,7 @@
   $effect(() => poll(load, 30 * 60_000));
 
   function birthdayLabel(b: NextBirthday): string {
-    const date = new Date(`${b.next}T12:00:00`).toLocaleDateString(intlLocale(), {
+    const date = formatDay(b.next, intlLocale(), {
       day: 'numeric',
       month: 'short',
     });
