@@ -29,9 +29,14 @@ the page, so you can open it in a new tab.
 
 ## Limits
 
-- IPv6 addresses as host are not supported; use a name.
+- IPv6 addresses and host names with an underscore are not supported; the
+  security policy of a frame cannot name them.
+- Waylight sends no referrer. Players that require one, such as YouTube's,
+  do not play.
 - Addresses with a user name or password are refused.
-- Waylight itself cannot be embedded.
+- Waylight itself cannot be embedded. This includes the host of `PUBLIC_URL`,
+  and another service on the same host name on port 80 or 443.
+- The public demo always shows its example map.
 - The browser extension without a server and the mobile app do not show this
   widget.
 

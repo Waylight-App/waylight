@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedAsMixedContent, checkAddress, parseEmbedConfig } from './embed';
+import { blockedAsMixedContent, checkAddress, parseEmbedConfig, reloadKey } from './embed';
 
 describe('embed widget (#990)', () => {
   it('accepts web addresses and returns their ASCII form', () => {
@@ -18,6 +18,11 @@ describe('embed widget (#990)', () => {
     expect(checkAddress('http://[::1]/', 'home.lan')).toEqual({ problem: 'host' });
     expect(checkAddress('http://HOME.lan:80/x', 'home.lan')).toEqual({ problem: 'own' });
     expect(checkAddress('http://home.lan:3000', 'home.lan:8090')).toEqual({ url: 'http://home.lan:3000/' });
+  });
+
+  it('keeps the address out of the reload key', () => {
+    expect(reloadKey('https://cam.lan/?pwd=secret')).not.toContain('secret');
+    expect(reloadKey('https://a.example/')).not.toBe(reloadKey('https://b.example/'));
   });
 
   it('knows which pages a browser blocks', () => {

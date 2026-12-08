@@ -8,7 +8,8 @@ func TestNewAddress(t *testing.T) {
 	}{
 		{"https://Grafana.lan/d-solo/abc?panelId=1", "https://grafana.lan"},
 		{"http://192.168.1.20:8080/stream", "http://192.168.1.20:8080"},
-		{"http://camera_1/", "http://camera_1"},
+		{"http://camera-1/", "http://camera-1"},
+		{"http://camera_1/", ""},
 		{"ftp://example.org", ""},
 		{"javascript:alert(1)", ""},
 		{"data:text/html,x", ""},

@@ -13,9 +13,10 @@ const MaxURLLength = 2048
 
 // hostPattern is what may appear in a Content-Security-Policy source: ASCII
 // host names and IPv4 addresses with an optional port. The policy syntax has
-// no form for IPv6 literals, and anything else (spaces, semicolons,
-// wildcards) would change the meaning of the header.
-var hostPattern = regexp.MustCompile(`^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.?(:[0-9]{1,5})?$`)
+// no form for IPv6 literals or underscores (browsers drop such a source), and
+// anything else (spaces, semicolons, wildcards) would change the meaning of
+// the header.
+var hostPattern = regexp.MustCompile(`^[a-z0-9-]+(\.[a-z0-9-]+)*\.?(:[0-9]{1,5})?$`)
 
 var defaultPorts = map[string]string{"http": "80", "https": "443"}
 

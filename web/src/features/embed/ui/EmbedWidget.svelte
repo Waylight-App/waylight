@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '../../../shared/i18n';
   import { useHeaderMeta } from '../../../shared/ui/widgetHeaderMeta';
-  import { blockedAsMixedContent, checkAddress, parseEmbedConfig, SANDBOX } from '../domain/embed';
+  import { blockedAsMixedContent, checkAddress, parseEmbedConfig, reloadKey, SANDBOX } from '../domain/embed';
 
   /** Props of the embed widget (#990). */
   interface Props {
@@ -30,7 +30,7 @@
       <!-- The server's document frames the page; the query reloads it after a change. -->
       <iframe
         class="grow"
-        src={`/api/embed/widgets/${encodeURIComponent(widgetId)}?v=${encodeURIComponent(address.url)}`}
+        src={`/api/embed/widgets/${encodeURIComponent(widgetId)}?v=${reloadKey(address.url)}`}
         title={cfg.title || new URL(address.url).host}
         sandbox={SANDBOX}
         allow="fullscreen"

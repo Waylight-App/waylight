@@ -316,7 +316,13 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 			publicHost = cfg.PublicURL.Host
 		}
 		registry.Register(embed.New(func(ctx context.Context, id string) (string, string, error) {
-			return scope.dashboard.Widget(ctx, id)
+			kind, config, err := scope.dashboard.Widget(ctx, id)
+			// Visitors of the public demo may edit widgets; the demo frames its
+			// own example only, so nobody can show a page of their choice there.
+			if cfg.DemoMode {
+				config = dashboard.DemoEmbedConfig
+			}
+			return kind, config, err
 		}, publicHost))
 	}
 

@@ -201,6 +201,9 @@ func (m *Module) WidgetConfig(ctx context.Context, kind string) map[string]any {
 	return cfg
 }
 
+// DemoEmbedConfig is the page the embed widget of the public demo shows.
+const DemoEmbedConfig = usecase.DemoEmbedConfig
+
 // Widget returns kind and settings of a widget on a tab the account of ctx
 // may see (the embed widget frames the address stored there, #990).
 func (m *Module) Widget(ctx context.Context, id string) (kind, config string, err error) {

@@ -38,7 +38,7 @@ export function checkAddress(raw: string, ownHost: string): { url: string } | { 
     return { problem: 'invalid' };
   }
   if (u.href.length > MAX_URL) return { problem: 'invalid' };
-  if (!/^[a-z0-9_.-]+$/.test(u.hostname)) return { problem: 'host' };
+  if (!/^[a-z0-9.-]+$/.test(u.hostname)) return { problem: 'host' };
   const canonical = (host: string) =>
     host
       .toLowerCase()
@@ -46,6 +46,17 @@ export function checkAddress(raw: string, ownHost: string): { url: string } | { 
       .replace(/\.$/, '');
   if (canonical(u.host) === canonical(ownHost)) return { problem: 'own' };
   return { url: u.href };
+}
+
+/**
+ * A short key of the address that reloads the frame after a change. The
+ * address itself stays out of the request: it may carry an access token that
+ * a proxy would log.
+ */
+export function reloadKey(url: string): string {
+  let hash = 0;
+  for (let i = 0; i < url.length; i++) hash = (Math.imul(hash, 31) + url.charCodeAt(i)) >>> 0;
+  return hash.toString(36);
 }
 
 /** A browser refuses to show a page over http inside a page over https. */
