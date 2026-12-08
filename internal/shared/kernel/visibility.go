@@ -97,6 +97,14 @@ func (a Access) Mine(p Principal) bool {
 	return p.IsSystem() || (a.Owner != "" && a.Owner == p.AccountID)
 }
 
+// ForEveryone reports whether every account may see the record.
+func (a Access) ForEveryone() bool { return a.Visibility == Everyone }
+
+// NamedToAdmin reports whether messages to the instance's channels, which
+// are the admin's, may name the record. Only the admin's own records and
+// those shared with everyone are certain to be visible to them.
+func (a Access) NamedToAdmin() bool { return a.ForEveryone() || a.Owner == SystemAccountID }
+
 // ErrShareNotAllowed refuses a visibility the principal may not give.
 var ErrShareNotAllowed = NewValidationError("visibility", "Share with only you, everyone or one of your groups.")
 

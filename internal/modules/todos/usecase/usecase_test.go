@@ -27,7 +27,16 @@ func (r *memRepo) Get(_ context.Context, id string) (domain.Todo, error) {
 	}
 	return t, nil
 }
-func (r *memRepo) Save(_ context.Context, t domain.Todo) error { r.m[t.ID()] = t; return nil }
+
+// Save stores t as shared with everyone unless it says otherwise, as the
+// database does for the admin.
+func (r *memRepo) Save(_ context.Context, t domain.Todo) error {
+	if t.Access() == (kernel.Access{}) {
+		t = t.WithAccess(kernel.Access{Owner: kernel.SystemAccountID, Visibility: kernel.Everyone})
+	}
+	r.m[t.ID()] = t
+	return nil
+}
 func (r *memRepo) Delete(_ context.Context, ids ...string) error {
 	for _, id := range ids {
 		delete(r.m, id)
@@ -174,5 +183,33 @@ func TestOfflineReplay(t *testing.T) {
 	// Without a version (older clients) the change is applied.
 	if v3, err := update.Execute(ctx, first.ID, TodoInput{Title: "Brötchen"}, true); err != nil || !v3.Done || v3.Version != 3 {
 		t.Fatalf("%+v %v", v3, err)
+	}
+}
+
+func TestRemindersDoNotExposePrivateTodos(t *testing.T) {
+	now := time.Date(2026, 11, 12, 9, 0, 0, 0, time.UTC)
+	due := time.Date(2026, 11, 12, 0, 0, 0, 0, time.UTC)
+	for name, tc := range map[string]struct {
+		access  kernel.Access
+		title   string
+		private bool
+	}{
+		"shared":          {kernel.Access{Owner: "anna", Visibility: kernel.Everyone}, "Call the doctor", false},
+		"the admin's own": {kernel.Access{Owner: kernel.SystemAccountID, Visibility: kernel.Private}, "Call the doctor", true},
+		"someone else's":  {kernel.Access{Owner: "anna", Visibility: kernel.Private}, "A private to-do", true},
+	} {
+		repo, alerts := &memRepo{m: map[string]domain.Todo{}}, &recordAlerts{}
+		d := Deps{Repo: repo, Clock: &clk{t: now}, IDs: &ids{}, Location: time.UTC, Alerts: alerts}
+		v, err := NewCreateTodo(d).Execute(context.Background(), TodoInput{Title: "Call the doctor", Due: due, Reminder: &ReminderInput{At: "08:00"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		repo.m[v.ID] = repo.m[v.ID].WithAccess(tc.access)
+		if n, err := NewSendDueReminders(d).Execute(context.Background()); err != nil || n != 1 {
+			t.Fatalf("%s: %d %v", name, n, err)
+		}
+		if got := alerts.got[0]; kernel.RenderAlertText(got.Title, "") != tc.title || got.Private != tc.private {
+			t.Errorf("%s: %q private %v", name, kernel.RenderAlertText(got.Title, ""), got.Private)
+		}
 	}
 }

@@ -24,6 +24,9 @@ func TestBirthdayOwnership(t *testing.T) {
 	if err := repo.Save(admin, domain.Birthday{ID: "b-admin", Name: "Grandma", Month: 5, Day: 6, Source: "manual"}); err != nil {
 		t.Fatal(err)
 	}
+	if list, _ := repo.List(anna); len(list) != 2 || !list[0].Private || list[1].Private {
+		t.Fatalf("anna's entry is private, the admin's shared: %v", list)
+	}
 	if list, _ := repo.List(ben); len(list) != 1 || list[0].ID != "b-admin" {
 		t.Fatalf("ben sees %v", list)
 	}
