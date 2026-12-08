@@ -136,9 +136,11 @@ func (uc *downloads) read(ctx context.Context, s domain.Source) *reading {
 	}
 	// An expired reading is finished, so its error can be read.
 	failedBefore := ok && last.err != nil
+	// Changed and removed connections go once nobody asked for them for a
+	// while; others keep their last answer, so an outage is logged once.
 	for key, r := range uc.cache {
-		if r.expired(now) {
-			delete(uc.cache, key) // drops changed and removed connections
+		if r.expired(now.Add(-refusedBackoff)) {
+			delete(uc.cache, key)
 		}
 	}
 	r := &reading{done: make(chan struct{})}
