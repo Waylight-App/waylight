@@ -34,6 +34,7 @@ const toBookmark = (d: BookmarkDTO): Bookmark => ({
     checkedAt: d.link?.checkedAt ?? '',
   },
   hasIcon: d.hasIcon ?? false,
+  duplicateGroup: d.duplicateGroup ?? '',
   createdAt: d.createdAt,
   visibility: d.visibility ?? 'private',
   mine: d.mine ?? true,
@@ -65,6 +66,7 @@ export class BookmarksApi implements BookmarksGateway {
     if (filter.tag) q.set('tag', filter.tag);
     if (filter.query) q.set('q', filter.query);
     if (filter.broken) q.set('status', 'broken');
+    if (filter.duplicates) q.set('status', 'duplicate');
     const dto = await this.http.get<ListDTO>(`/api/bookmarks?${q}`);
     return { bookmarks: dto.bookmarks.map(toBookmark), folders: dto.folders.map(toFolder), tags: dto.tags };
   }

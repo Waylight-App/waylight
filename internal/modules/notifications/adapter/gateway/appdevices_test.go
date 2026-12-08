@@ -82,11 +82,11 @@ func TestRelayClient(t *testing.T) {
 	defer srv.Close()
 	c := NewRelayClient(srv.Client(), srv.URL+"/", db, prefixCipher{}, func() time.Time { return now })
 	d := domain.AppDevice{Platform: domain.PushSSE, Token: "tok", PublicKey: device.PublicKey().Bytes()}
-	msg := domain.Message{Title: "Backup failed", Body: strings.Repeat("x", 3000)}
+	msg := domain.Message{Title: "Backup failed", Body: strings.Repeat("<", 2400)}
 	if err := c.Push(ctx, d, msg); err != nil {
 		t.Fatal(err)
 	}
-	if content.Title != "Backup failed" || len(content.Body) > maxBody+len("…") {
+	if content.Title != "Backup failed" || !strings.HasSuffix(content.Body, ellipsis) {
 		t.Fatal("content:", content.Title, len(content.Body))
 	}
 	if content.Link != "" || content.Topic != "" {
@@ -113,5 +113,17 @@ func TestRelayClient(t *testing.T) {
 	_ = c2.Push(ctx, d, msg)
 	if keys[0] != keys[len(keys)-1] {
 		t.Fatal("instance key changed")
+	}
+}
+
+func TestPushContentFitsThePayload(t *testing.T) {
+	long := strings.Repeat("&", 4000)
+	plain := encode(domain.Message{Title: long, Body: long, Link: "https://example.org/" + long, Topic: long})
+	var c pushContent
+	if err := json.Unmarshal(plain, &c); err != nil {
+		t.Fatal(err)
+	}
+	if len(plain) > maxContent || !strings.HasSuffix(c.Title, ellipsis) || c.Body == "" || c.Link != "" || c.Topic != "" {
+		t.Fatalf("%d bytes: %+v", len(plain), c)
 	}
 }

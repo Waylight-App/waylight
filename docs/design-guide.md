@@ -63,6 +63,7 @@ looks, night (navy) and paper (warm light).
 | `--color-surface`         | `#1b2238` | `#fffdf8` |
 | `--color-surface-2`       | `#232b45` | `#f1ebdc` |
 | `--color-border`          | `#2e3650` | `#e4dccb` |
+| `--color-icon-plate`      | `#7b849c` | `#f1ebdc` |
 | `--color-text`            | `#f2efe8` | `#1b2238` |
 | `--color-text-muted`      | `#c9ced8` | `#4a5271` |
 | `--color-text-subtle`     | `#a7aebb` | `#5f6988` |
@@ -72,6 +73,9 @@ looks, night (navy) and paper (warm light).
 | `--color-ok`              | `#8fd6a8` | `#1f7a45` |
 | `--color-warning`         | `#f2b441` | `#8a5700` |
 | `--color-danger`          | `#f2a199` | `#b3261e` |
+
+Site icons (bookmarks) sit on `--color-icon-plate`. On night it is a mid tone,
+so dark and light artwork both keep at least 3:1.
 
 Text has three roles. Primary text is `--color-text`. Muted text carries
 descriptions and the second line of a row. Subtle text carries meta text, hints

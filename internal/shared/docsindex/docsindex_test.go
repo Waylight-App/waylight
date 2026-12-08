@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+	"unicode/utf8"
 )
 
 var update = flag.Bool("update", false, "rewrite index.json from docs/")
@@ -101,5 +102,11 @@ func TestHandler(t *testing.T) {
 	}
 	if got.BaseURL != "https://example.org/docs/" || len(got.Pages) == 0 {
 		t.Errorf("index = %+v", got.BaseURL)
+	}
+}
+
+func TestShortenCutsBetweenCharacters(t *testing.T) {
+	if got := shorten(strings.Repeat("ä", maxSummary)); !utf8.ValidString(got) {
+		t.Fatalf("%q", got)
 	}
 }

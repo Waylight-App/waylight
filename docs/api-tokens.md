@@ -24,10 +24,10 @@ Send it in the `Authorization` header; no cookie and no CSRF token are
 needed:
 
 ```sh
-curl -H "Authorization: Bearer th_…" http://192.168.178.115:8090/api/todos
+curl -H "Authorization: Bearer th_…" http://192.168.1.10:8090/api/todos
 
 curl -X POST -H "Authorization: Bearer th_…" -H "Content-Type: application/json" \
-  -d '{"title":"Milch kaufen"}' http://192.168.178.115:8090/api/todos
+  -d '{"title":"Milch kaufen"}' http://192.168.1.10:8090/api/todos
 ```
 
 All endpoints are described in OpenAPI: [`api/openapi.base.yaml`](https://github.com/Waylight-App/waylight/blob/main/api/openapi.base.yaml)
@@ -54,7 +54,7 @@ The phone must be in your LAN or VPN, as for the web interface.
 ```yaml
 rest_command:
   waylight_todo:
-    url: "http://192.168.178.115:8090/api/todos"
+    url: "http://192.168.1.10:8090/api/todos"
     method: POST
     headers:
       Authorization: !secret waylight_token

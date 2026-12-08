@@ -8,7 +8,6 @@ import (
 	"io"
 	"mime"
 	"net/http"
-	"net/url"
 
 	"waylight/internal/modules/documents/adapter/presenter"
 	"waylight/internal/modules/documents/domain"
@@ -137,10 +136,21 @@ func (h *Handlers) File(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", d.File.ContentType)
-	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": d.File.Name})+
-		"; filename*=UTF-8''"+url.PathEscape(d.File.Name))
+	w.Header().Set("Content-Disposition", attachment(d.File.Name))
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	w.Header().Set("Cache-Control", "private, no-store")
 	_, _ = w.Write(data)
+}
+
+// fallbackFileName is offered for a name that no header can carry.
+const fallbackFileName = "document"
+
+// attachment is the Content-Disposition of a download; FormatMediaType
+// encodes names beyond ASCII itself and returns "" when it cannot.
+func attachment(name string) string {
+	if v := mime.FormatMediaType("attachment", map[string]string{"filename": name}); v != "" {
+		return v
+	}
+	return "attachment; filename=" + fallbackFileName
 }

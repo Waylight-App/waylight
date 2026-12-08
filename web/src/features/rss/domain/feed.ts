@@ -31,6 +31,18 @@ export function groupByCategory(feeds: Feed[]): { category: string; feeds: Feed[
     .map(([category, list]) => ({ category, feeds: list }));
 }
 
+/**
+ * What the widget header says about its sources: the title of the chosen
+ * feed, or how many feeds are subscribed. Counted from the subscriptions,
+ * not from the loaded items, where one busy feed can fill the whole list.
+ * Null when there is nothing to name.
+ */
+export function feedsMeta(feeds: readonly Feed[], feedId: string): string | null {
+  if (feedId) return feeds.find((f) => f.id === feedId)?.title || null;
+  if (feeds.length === 0) return null;
+  return feeds.length === 1 ? t('rss.meta_feeds_one') : t('rss.meta_feeds', { n: feeds.length });
+}
+
 /** A feed entry. */
 export interface FeedItem {
   id: string;

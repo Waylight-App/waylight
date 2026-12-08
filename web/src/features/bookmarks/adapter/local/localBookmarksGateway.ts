@@ -1,7 +1,13 @@
 import { newId } from '../../../../shared/id/uuid';
 import type { DocumentStore } from '../../../../shared/local/documentStore';
 import type { ShareGroup } from '../../../../shared/sharing/sharing';
-import type { Bookmark, BookmarkInput, BookmarkSettings, Folder } from '../../domain/bookmark';
+import {
+  type Bookmark,
+  type BookmarkInput,
+  type BookmarkSettings,
+  type Folder,
+  markDuplicates,
+} from '../../domain/bookmark';
 import type {
   BookmarkFilter,
   BookmarkImportResult,
@@ -146,6 +152,7 @@ const toBookmark = (r: BookmarkRow): Bookmark => ({
   // the site's own favicon, as it does on the server without a stored copy.
   link: { state: '', code: 0, target: '', checkedAt: '' },
   hasIcon: false,
+  duplicateGroup: '',
   createdAt: r.createdAt,
   visibility: 'private',
   mine: true,
@@ -212,7 +219,16 @@ export class LocalBookmarksGateway implements BookmarksGateway {
     const tags = [...perTag]
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => a.name.localeCompare(b.name));
-    return { bookmarks: bookmarks.map(toBookmark), folders, tags };
+    const groups = new Map(
+      markDuplicates(doc.bookmarks.map(toBookmark)).map((b) => [b.id, b.duplicateGroup]),
+    );
+    return {
+      bookmarks: bookmarks
+        .map((b) => ({ ...toBookmark(b), duplicateGroup: groups.get(b.id) ?? '' }))
+        .filter((b) => !filter.duplicates || b.duplicateGroup !== ''),
+      folders,
+      tags,
+    };
   }
 
   create(input: BookmarkInput): Promise<Bookmark> {

@@ -200,12 +200,12 @@ func (r *Repository) SaveReading(ctx context.Context, id string, rd domain.Readi
 	return nil
 }
 
-// DeleteReading implements usecase.Repository for the owner of the meter.
+// DeleteReading implements usecase.Repository for everyone who sees the meter.
 func (r *Repository) DeleteReading(ctx context.Context, id string, day time.Time) error {
-	owned, args := sqlutil.OwnedBy(kernel.PrincipalFrom(ctx), "")
+	cond, args := sqlutil.VisibleTo(kernel.PrincipalFrom(ctx), "meters_items")
 	//nolint:gosec // the condition comes from sqlutil with bound arguments
 	res, err := r.db.ExecContext(ctx, `DELETE FROM meters_readings WHERE meter_id = ? AND day = ?
-		AND meter_id IN (SELECT id FROM meters_items WHERE `+owned+`)`,
+		AND meter_id IN (SELECT id FROM meters_items WHERE `+cond+`)`,
 		append([]any{id, domain.Day(day)}, args...)...)
 	if err != nil {
 		return fmt.Errorf("delete reading: %w", err)

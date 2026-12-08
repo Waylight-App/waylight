@@ -165,14 +165,25 @@ func (c Contract) TermOn(day time.Time) Term {
 	today := dateOf(day)
 	end := c.TermEnd
 	deadline := end.AddDate(0, 0, -c.NoticeDays)
-	for deadline.Before(today) {
+	for renewals := 1; deadline.Before(today); renewals++ {
 		if c.RenewMonths == 0 {
 			return Term{End: end, Deadline: deadline, Open: false}
 		}
-		end = end.AddDate(0, c.RenewMonths, 0)
+		// Counted from the entered date, so a short month does not move
+		// the day of every later term.
+		end = addMonths(c.TermEnd, renewals*c.RenewMonths)
 		deadline = end.AddDate(0, 0, -c.NoticeDays)
 	}
 	return Term{End: end, Deadline: deadline, Open: true}
+}
+
+// addMonths keeps the day of month and clamps to the month's last day
+// (31 Jan + 1 month = 28/29 Feb), where time.AddDate would overflow into
+// the month after.
+func addMonths(d time.Time, n int) time.Time {
+	first := time.Date(d.Year(), d.Month()+time.Month(n), 1, 0, 0, 0, 0, time.UTC)
+	last := first.AddDate(0, 1, -1).Day()
+	return first.AddDate(0, 0, min(d.Day(), last)-1)
 }
 
 // RemindFrom is the first day of the reminder period of a term.
@@ -188,7 +199,17 @@ func (c Contract) Soon(day time.Time) bool {
 // ReminderDue reports whether a reminder should go out on day: inside the
 // reminder period and not yet sent for this deadline.
 func (c Contract) ReminderDue(day time.Time) bool {
-	return c.Soon(day) && c.RemindedFor != c.TermOn(day).Deadline.Format(time.DateOnly)
+	return c.Soon(day) && !c.remindedFor(c.TermOn(day).Deadline)
+}
+
+// sameDeadlineSlack is how far a recorded reminder may lie from a deadline
+// and still be about it. Stored dates can differ by a few days from the ones
+// computed here around short months; two terms are at least a month apart.
+const sameDeadlineSlack = 4 * 24 * time.Hour
+
+func (c Contract) remindedFor(deadline time.Time) bool {
+	reminded, err := time.Parse(time.DateOnly, c.RemindedFor)
+	return err == nil && reminded.Sub(deadline).Abs() <= sameDeadlineSlack
 }
 
 // TermEndDate is the entered end of term as YYYY-MM-DD.

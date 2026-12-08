@@ -13,10 +13,12 @@ devices.
 
 Pick the package for your architecture (`dpkg --print-architecture`) from the
 [latest release](https://github.com/Waylight-App/waylight/releases/latest),
-check it and install it:
+check it and install it. To install an older version, set `VERSION` by hand,
+for example `VERSION=1.2.3`:
 
 ```sh
-VERSION=1.2.3   # the release you want
+VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+  https://github.com/Waylight-App/waylight/releases/latest | sed 's|.*/v||')
 ARCH=$(dpkg --print-architecture)
 curl -fLO "https://github.com/Waylight-App/waylight/releases/download/v$VERSION/waylight_${VERSION}_$ARCH.deb"
 curl -fLO "https://github.com/Waylight-App/waylight/releases/download/v$VERSION/waylight_${VERSION}_packages.sha256"

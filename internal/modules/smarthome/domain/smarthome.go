@@ -13,6 +13,10 @@ import (
 // ErrNotConfigured is returned while no smart home hub is configured.
 var ErrNotConfigured = kernel.NewPublicError(kernel.ErrNotFound, "Home Assistant is not configured yet.")
 
+// ErrUnknownConnection means the named connection a request chose does not
+// exist, is not visible to the account or cannot be used.
+var ErrUnknownConnection = kernel.NewPublicError(kernel.ErrNotFound, "The connection does not exist.")
+
 // ErrEntityNotFound is returned for an unknown entity ID.
 var ErrEntityNotFound = kernel.NewPublicError(kernel.ErrNotFound, "The entity does not exist.")
 

@@ -3,7 +3,9 @@ package usecase
 import (
 	"context"
 	"errors"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -97,7 +99,7 @@ func TestListByDeadline(t *testing.T) {
 	}
 }
 
-func TestRemindOncePerDeadlineAndOnlyWhatTheAdminSees(t *testing.T) {
+func TestRemindOncePerDeadlineWithoutPrivateNames(t *testing.T) {
 	now := time.Date(2026, 12, 20, 9, 0, 0, 0, time.UTC)
 	repo := &memRepo{items: map[string]domain.Contract{}}
 	sink := &alerts{}
@@ -109,18 +111,28 @@ func TestRemindOncePerDeadlineAndOnlyWhatTheAdminSees(t *testing.T) {
 		t.Fatal(err)
 	}
 	n, err := c.Remind(context.Background())
-	if err != nil || n != 1 || len(sink.got) != 1 || sink.got[0].Kind != "reminder" || kernel.RenderAlertText(sink.got[0].Title, "") != "Mobile phone" {
+	if err != nil || n != 2 || len(sink.got) != 2 || sink.got[0].Kind != "reminder" {
 		t.Fatalf("%d %v %+v", n, err, sink.got)
 	}
-	if want := "Cancel by Dec 31, 2026 to end the contract on Mar 31, 2027. Otherwise it renews for 12 months."; kernel.RenderAlertText(sink.got[0].Body, "") != want {
-		t.Fatalf("body %q", kernel.RenderAlertText(sink.got[0].Body, ""))
+	slices.SortFunc(sink.got, func(a, b kernel.Alert) int {
+		return strings.Compare(kernel.RenderAlertText(a.Title, ""), kernel.RenderAlertText(b.Title, ""))
+	})
+	private, own := sink.got[0], sink.got[1]
+	if kernel.RenderAlertText(private.Title, "") != "A private contract" || !private.Private {
+		t.Fatalf("private contract: %+v", private)
+	}
+	if kernel.RenderAlertText(own.Title, "") != "Mobile phone" || own.Private {
+		t.Fatalf("shared contract: %+v", own)
+	}
+	if want := "Cancel by Dec 31, 2026 to end the contract on Mar 31, 2027. Otherwise it renews for 12 months."; kernel.RenderAlertText(own.Body, "") != want {
+		t.Fatalf("body %q", kernel.RenderAlertText(own.Body, ""))
 	}
 	if n, _ := c.Remind(context.Background()); n != 0 {
 		t.Fatal("reminded twice")
 	}
 	// A year later the next deadline is reminded again.
 	now = time.Date(2027, 12, 25, 9, 0, 0, 0, time.UTC)
-	if n, _ := c.Remind(context.Background()); n != 1 {
+	if n, _ := c.Remind(context.Background()); n != 2 {
 		t.Fatal("next deadline not reminded")
 	}
 }

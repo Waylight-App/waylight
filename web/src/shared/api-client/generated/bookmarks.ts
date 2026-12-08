@@ -23,6 +23,11 @@ export interface BookmarkDTO {
    */
   hasIcon: boolean;
   /**
+   * DuplicateGroup is equal for the viewer's bookmarks of the same
+   * address and empty without a duplicate (GET /api/bookmarks only).
+   */
+  duplicateGroup: string;
+  /**
    * Visibility is "private", "everyone" or "group:<id>"; Mine is false
    * for a bookmark shared with the viewer (ADR 0018, #298).
    */
