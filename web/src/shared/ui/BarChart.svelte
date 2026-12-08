@@ -16,13 +16,9 @@
 
 <ul class="chart" style:--zero="{b.zero}%" aria-label={label}>
   {#each values as v, i (i)}
-    <li
-      class="bar"
-      class:empty={v === null}
-      style:--h="{b.heights[i] ?? 0}%"
-      title={labels[i]}
-      aria-label={labels[i]}
-    ></li>
+    <li class="bar" class:empty={v === null} style:--h="{b.heights[i] ?? 0}%" title={labels[i]}>
+      <span class="sr-only">{labels[i]}</span>
+    </li>
   {/each}
 </ul>
 {#if ticks}
