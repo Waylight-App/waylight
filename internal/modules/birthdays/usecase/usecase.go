@@ -347,7 +347,7 @@ func (uc *birthdays) Remind(ctx context.Context) (int, error) {
 		if u.Age > 0 {
 			body = kernel.NewAlertText("Turns {age} today.", "age", strconv.Itoa(u.Age))
 		}
-		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText(u.Name), Body: body})
+		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText(u.Name), Body: body, Private: u.Private})
 	}
 	return len(today), nil
 }

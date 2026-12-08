@@ -63,6 +63,7 @@ Behaviour per service:
 ## Limits
 
 - Repeating to-dos, reminders and manual ordering are only available in the built-in list; for connected lists the edit dialog hides them. Connected lists are sorted by due date (to-dos without a date last), then by creation.
+- Reminders go to the instance's notification channels. For a private to-do of someone else, the reminder says "A private to-do" without the title. Reminders of to-dos that are not shared with everyone stay out of the timeline, which every account can read.
 - Due dates are dates without a time. A due time set in another app is kept as long as you don't change the date.
 - The daily briefing, the "due today" hint in the header and to-do reminders use the built-in list only.
 - Tested against a CalDAV server that follows Nextcloud's responses. Other servers that follow RFC 4791 should work; please report one that doesn't.
