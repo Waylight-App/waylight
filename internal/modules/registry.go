@@ -78,7 +78,8 @@ type DemoSeeder interface {
 // GuestGated is implemented by modules with read endpoints that are too
 // personal for every guest of the module (#168): such a route is readable by
 // a guest only when the named widget kind is on one of the guest's tabs.
-// Keys are path prefixes ("/api/fritzbox/calls"), values widget kinds.
+// Keys are path prefixes ("/api/fritzbox/calls"), values widget kinds; an
+// empty kind closes the route to every guest.
 type GuestGated interface {
 	GuestGatedRoutes() map[string]string
 }

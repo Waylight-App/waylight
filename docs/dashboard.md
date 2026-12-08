@@ -374,21 +374,22 @@ The dialog exists for Immich, Home Assistant, the Nextcloud calendar,
 Nextcloud, Grafana, Proxmox VE, Sonarr, Radarr and Prowlarr, Jellyfin and
 Plex, AdGuard Home, Pi-hole, Speedtest Tracker, the FRITZ!Box, fuel prices,
 qBittorrent and SABnzbd, Uptime Kuma, Traefik and Nginx Proxy Manager,
-TrueNAS, Portainer, and a CalDAV task list for the shopping list. Where one
-widget
-covers several products, the first step asks which one runs there. Proxmox
-usually runs with a self-signed certificate; pin it under Settings → Proxmox
-VE, the dialog does not ask for the fingerprint. Speedtest thresholds stay
-off until you set them under Settings → Speedtest Tracker. The FRITZ!Box internet
-widget works without a FRITZ!Box user (status over UPnP); the call list
-needs one. Fuel prices ask for a place instead of an address and find it
-with the place search of the weather module; radius (5 km) and fuel (E10)
-are changed in the settings. The shopping list creates a list on Waylight with one button and offers
-**Connect a list** for CalDAV, for every account that is not a guest. For the calendar you enter the Nextcloud address, your user name and
-an app password; Waylight finds your calendars itself. Immich and Home
-Assistant are set up for the whole instance, so only admins see *Connect*
-there; every account can connect its own calendar. The settings pages stay
-the place to change a connection later.
+TrueNAS, Portainer, Paperless-ngx, and a CalDAV task list for the shopping
+list. Where one widget covers several products, the first step asks which
+one runs there. Proxmox usually runs with a self-signed certificate; pin it
+under Settings → Proxmox VE, the dialog does not ask for the fingerprint.
+Speedtest thresholds stay off until you set them under Settings → Speedtest
+Tracker. The FRITZ!Box internet widget works without a FRITZ!Box user
+(status over UPnP); the call list needs one. Fuel prices ask for a place
+instead of an address and find it with the place search of the weather
+module; radius (5 km) and fuel (E10) are changed in the settings. The
+shopping list creates a list on Waylight with one button and offers
+**Connect a list** for CalDAV, for every account that is not a guest. For
+the calendar you enter the Nextcloud address, your user name and an app
+password; Waylight finds your calendars itself. Immich and Home Assistant
+are set up for the whole instance, so only admins see *Connect* there; every
+account can connect its own calendar. The settings pages stay the place to
+change a connection later.
 
 ### Waste calendar
 
@@ -419,11 +420,11 @@ or announce anything. Multicast only reaches Waylight when its container
 uses the host network (`network_mode: host`) or runs outside Docker; in a
 bridge network the other sources still work.
 
-Besides Immich, Home Assistant and Nextcloud, the setup finds the
-FRITZ!Box (its TR-064 description on port 49000), Jellyfin (its public
-system info), Grafana (its health check) and AdGuard Home (its login page).
-Plex, Pi-hole, Proxmox VE, the *arr apps, qBittorrent, SABnzbd, Uptime Kuma,
-Traefik, Nginx Proxy Manager, TrueNAS, Portainer and Speedtest Tracker are
+Besides Immich, Home Assistant and Nextcloud, the setup finds the FRITZ!Box
+(its TR-064 description on port 49000), Jellyfin (its public system info),
+Grafana (its health check) and AdGuard Home (its login page). Plex, Pi-hole,
+Proxmox VE, the *arr apps, qBittorrent, SABnzbd, Uptime Kuma, Traefik, Nginx
+Proxy Manager, TrueNAS, Portainer, Paperless-ngx and Speedtest Tracker are
 entered by hand.
 
 ## What needs your attention
@@ -432,14 +433,15 @@ Waylight keeps a list of what needs your attention: widgets on your own tabs
 that miss a setting (a departures widget without a stop) and services behind
 your widgets that are not set up or stopped answering (Immich, Home
 Assistant, Nextcloud, Grafana, the FRITZ!Box, Proxmox, the media server,
-Sonarr/Radarr/Prowlarr, qBittorrent/SABnzbd, Uptime Kuma, Traefik/Nginx Proxy
-Manager, TrueNAS, Portainer and Speedtest Tracker for now). Monitors that
-Uptime Kuma reports as down are listed too, as are errors and expiring
-certificates of the reverse proxies, pool problems and alerts of TrueNAS, and
-unreachable environments and failed containers of Portainer. Admins also see
-broken connections of the instance that none of their widgets use. Shared
-tabs of others and integrations you never set up are left out. Each entry
-names one thing to do, such as *choose a stop* or *check again*.
+Sonarr/Radarr/Prowlarr, qBittorrent/SABnzbd, Uptime Kuma, Traefik/Nginx
+Proxy Manager, TrueNAS, Portainer, Paperless-ngx and Speedtest Tracker for
+now). Monitors that Uptime Kuma reports as down are listed too, as are
+errors and expiring certificates of the reverse proxies, pool problems and
+alerts of TrueNAS, and unreachable environments and failed containers of
+Portainer. Admins also see broken connections of the instance that none of
+their widgets use. Shared tabs of others and integrations you never set up
+are left out. Each entry names one thing to do, such as *choose a stop* or
+*check again*.
 
 In the web interface a dot with the number of entries appears in the top
 bar as soon as something needs you; it is hidden while everything works.

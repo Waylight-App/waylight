@@ -157,6 +157,13 @@ func TestDemoMode(t *testing.T) {
 	if len(containers.Environments) != 3 || containers.Environments[0].State != "down" {
 		t.Errorf("portainer: %+v", containers)
 	}
+	var documents struct {
+		Count int `json:"count"`
+	}
+	c.json(http.MethodGet, "/api/paperless/inbox", nil, http.StatusOK, &documents)
+	if documents.Count != 4 {
+		t.Errorf("paperless: %+v", documents)
+	}
 	// Visitors still cannot store credentials of their own.
 	c.do(http.MethodPut, "/api/immich/settings", obj{"url": demo.ImmichURL, "apiKey": "visitor-key"}, http.StatusForbidden)
 
