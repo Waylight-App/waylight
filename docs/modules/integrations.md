@@ -14,7 +14,9 @@ they move to connections (#610).
 ## Reading through a connection
 
 Modules that read through connections take the connection a widget chose
-(`?connection=<id>` on their read endpoints). While that connection does
+(`?connection=<id>` on their read endpoints). Home Assistant answers with an
+error when that connection is not usable, so a tile never switches something
+on another instance. For the others, while that connection does
 not exist, belongs to another service or lacks a required field (for
 example after a `SECRET_KEY` change), the module uses its own settings as
 before. Saving in a module's settings page still writes the module

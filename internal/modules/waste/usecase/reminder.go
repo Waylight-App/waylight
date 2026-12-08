@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"waylight/internal/modules/waste/domain"
@@ -35,12 +36,22 @@ type ReminderRepository interface {
 	MarkReminderSent(ctx context.Context, day time.Time) error
 }
 
+// emptyRecheck is how long a day without a collection is left alone, so the
+// job does not fetch the calendar every minute but a late entry is still
+// announced.
+const emptyRecheck = time.Hour
+
 type reminders struct {
 	repo   ReminderRepository
 	waste  Waste
 	alerts kernel.AlertSink
 	clock  kernel.Clock
 	loc    *time.Location
+
+	mu sync.Mutex
+	// emptyDay had no collection at the last look; the calendar is not
+	// asked about it again before lookAgain.
+	emptyDay, lookAgain time.Time
 }
 
 // NewReminders returns the reminder use cases; the dates come from waste,
@@ -70,6 +81,18 @@ func (uc *reminders) SaveReminder(ctx context.Context, enabled bool, at string) 
 	return r, nil
 }
 
+func (uc *reminders) recentlyEmpty(day time.Time) bool {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+	return uc.emptyDay.Equal(day) && uc.clock.Now().Before(uc.lookAgain)
+}
+
+func (uc *reminders) rememberEmpty(day time.Time) {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+	uc.emptyDay, uc.lookAgain = day, uc.clock.Now().Add(emptyRecheck)
+}
+
 // Send implements Reminders.
 func (uc *reminders) Send(ctx context.Context) error {
 	r, sentFor, err := uc.repo.LoadReminder(ctx)
@@ -77,7 +100,7 @@ func (uc *reminders) Send(ctx context.Context) error {
 		return fmt.Errorf("load reminder: %w", err)
 	}
 	day, due := r.Due(uc.clock.Now().In(uc.loc), sentFor)
-	if !due {
+	if !due || uc.recentlyEmpty(day) {
 		return nil
 	}
 	o, err := uc.waste.Upcoming(ctx)
@@ -89,6 +112,10 @@ func (uc *reminders) Send(ctx context.Context) error {
 	}
 	title, body, ok := domain.ReminderText(o.Types, day)
 	if !ok {
+		// A calendar that did not load says nothing about the day.
+		if o.Error == "" {
+			uc.rememberEmpty(day)
+		}
 		return nil
 	}
 	// Marked first: a failed write must not send the message every minute.

@@ -218,14 +218,12 @@
           <ListRow>
             {t('meters.reading_line', { date: date(r.day), value: withUnit(r.value) })}
             {#snippet trail()}
-              {#if selected.mine}
-                <button
-                  class="btn btn-icon"
-                  type="button"
-                  aria-label={t('meters.remove_reading', { date: date(r.day) })}
-                  onclick={() => removeReading(r.day)}>✕</button
-                >
-              {/if}
+              <button
+                class="btn btn-icon"
+                type="button"
+                aria-label={t('meters.remove_reading', { date: date(r.day) })}
+                onclick={() => removeReading(r.day)}>✕</button
+              >
             {/snippet}
           </ListRow>
         {/each}

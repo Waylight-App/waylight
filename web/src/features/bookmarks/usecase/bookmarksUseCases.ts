@@ -16,6 +16,8 @@ export interface BookmarkFilter {
   query?: string;
   /** Only bookmarks whose last link check failed (#72). */
   broken?: boolean;
+  /** Only own bookmarks that store an address more than once (#991). */
+  duplicates?: boolean;
 }
 
 /** Output port: bookmarks backend. */

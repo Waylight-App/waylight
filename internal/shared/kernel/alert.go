@@ -20,6 +20,9 @@ type Alert struct {
 	// Topic names the part of Waylight the alert is about, e.g. "waste", so
 	// the app can give it its own notification channel; empty is general.
 	Topic string
+	// Private alerts are about a record that not every account may see;
+	// receivers that everyone can read leave them out.
+	Private bool
 }
 
 // AlertLanguage returns the language ("de", "en" or empty) that receivers

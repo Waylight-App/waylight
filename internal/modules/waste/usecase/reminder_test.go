@@ -66,3 +66,41 @@ func TestReminders(t *testing.T) {
 		t.Fatal("invalid time must be rejected")
 	}
 }
+
+// movingClock is a clock a test can move.
+type movingClock struct{ now time.Time }
+
+func (c *movingClock) Now() time.Time { return c.now }
+
+type countingWaste struct {
+	Waste
+	asked int
+}
+
+func (w *countingWaste) Upcoming(context.Context) (Overview, error) {
+	w.asked++
+	return Overview{}, nil
+}
+
+func TestAnEmptyDayIsNotFetchedEveryMinute(t *testing.T) {
+	ctx := context.Background()
+	repo, waste := &memReminders{}, &countingWaste{}
+	clock := &movingClock{now: time.Date(2026, 11, 11, 19, 0, 0, 0, time.UTC)}
+	uc := NewReminders(repo, waste, &alertLog{}, clock, time.UTC)
+	if _, err := uc.SaveReminder(ctx, true, "19:00"); err != nil {
+		t.Fatal(err)
+	}
+	for range 3 {
+		if err := uc.Send(ctx); err != nil {
+			t.Fatal(err)
+		}
+		clock.now = clock.now.Add(time.Minute)
+	}
+	if waste.asked != 1 {
+		t.Fatalf("asked %d times", waste.asked)
+	}
+	clock.now = clock.now.Add(emptyRecheck)
+	if err := uc.Send(ctx); err != nil || waste.asked != 2 {
+		t.Fatalf("no second look: %d %v", waste.asked, err)
+	}
+}

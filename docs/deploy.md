@@ -77,7 +77,7 @@ In GitHub (repository Settings → Secrets and variables → Actions), with the 
 gh secret set DEPLOY_SSH_KEY < /tmp/waylight-deploy-key        # then delete the file
 gh secret set DEPLOY_KNOWN_HOSTS                              # the line printed by the installer
 gh secret set DEPLOY_WG_CONFIG < /opt/stacks/wireguard/config/peer_github/peer_github.conf
-gh variable set DEPLOY_HOST --body 192.168.178.115           # the server's address inside the tunnel
+gh variable set DEPLOY_HOST --body 192.168.1.10           # the server's address inside the tunnel
 gh variable set DEPLOY_USER --body deploy                     # only if you shared the user
 gh variable set DEPLOY_ENABLED --body true                    # last: switches the workflow on
 rm /tmp/waylight-deploy-key /tmp/waylight-deploy-key.pub

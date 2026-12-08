@@ -95,7 +95,7 @@ func (uc *shopping) Settings(ctx context.Context) (SettingsView, error) {
 func (uc *shopping) SaveSettings(ctx context.Context, in SettingsInput) (SettingsView, error) {
 	listURL, username, password := strings.TrimSpace(in.ListURL), in.Username, in.Password
 	if in.SignIn != "" {
-		g, err := kernel.RedeemSignIn(ctx, uc.signIns, in.SignIn, kernel.SignInNextcloud)
+		g, err := kernel.PeekSignIn(ctx, uc.signIns, in.SignIn, kernel.SignInNextcloud)
 		if err != nil {
 			return SettingsView{}, err
 		}
@@ -119,6 +119,12 @@ func (uc *shopping) SaveSettings(ctx context.Context, in SettingsInput) (Setting
 	}
 	if _, err := uc.store.List(ctx, s); err != nil {
 		return SettingsView{}, kernel.SetupFailure("CalDAV", err)
+	}
+	// Spent only now, so a mistyped list address does not cost the sign-in.
+	if in.SignIn != "" {
+		if _, err := kernel.RedeemSignIn(ctx, uc.signIns, in.SignIn, kernel.SignInNextcloud); err != nil {
+			return SettingsView{}, err
+		}
 	}
 	if err := uc.repo.Save(ctx, s); err != nil {
 		return SettingsView{}, fmt.Errorf("save settings: %w", err)
