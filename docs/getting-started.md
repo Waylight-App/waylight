@@ -17,7 +17,7 @@ page describes.
 
 ## Install with Docker Compose
 
-You need Docker with the Compose plugin. The repository is only used for
+You need git and Docker with the Compose plugin. The repository is only used for
 `compose.yaml`, the example configuration and a few optional helper scripts;
 the image itself comes from `ghcr.io/waylight-app/waylight` (amd64 and
 arm64).
@@ -27,8 +27,11 @@ git clone https://github.com/Waylight-App/waylight.git
 cd waylight
 cp .env.example .env
 sed -i "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -base64 32)|" .env
-sudo docker compose up -d
+sudo docker compose up -d --wait
 ```
+
+`--wait` returns once the container reports healthy, so the setup token is in
+the log by then.
 
 `SECRET_KEY` encrypts the passwords and tokens you later enter for your
 integrations. Keep a copy somewhere safe: a database backup is of limited use
@@ -137,5 +140,6 @@ passkeys, sessions); your tabs, widgets and everything in them stay.
 ```sh
 sudo docker compose exec waylight /waylight reset-account
 sudo docker compose restart waylight
+sudo docker compose up -d --wait
 sudo docker compose logs waylight | grep setup_token
 ```
