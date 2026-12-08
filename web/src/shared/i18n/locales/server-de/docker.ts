@@ -35,6 +35,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
     'Ein Admin verbindet Waylight einmalig mit Docker, wie es die Installationsanleitung beschreibt. In den Widget-Einstellungen wählst du, welche Container angezeigt werden.',
   // The containers on your server and whether they are running and healthy.
   srv_0e68c0f80b18e068: 'Die Container auf deinem Server und ob sie laufen und gesund sind.',
-  // {count} need attention
-  srv_26647c4f46fada36: 'Aufmerksamkeit nötig: {count}',
+  // Need attention: {count}
+  srv_e07b18bb3d218e48: 'Aufmerksamkeit nötig: {count}',
 };
