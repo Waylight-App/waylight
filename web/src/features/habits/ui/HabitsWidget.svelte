@@ -7,6 +7,7 @@
   import type { HabitsUseCases } from '../usecase/habitsUseCases';
   import HabitDialog from './HabitDialog.svelte';
   import { useHeaderMeta } from '../../../shared/ui/widgetHeaderMeta';
+  import { formatDay } from '../../../shared/date/day';
 
   /** Props of the habit tracker widget (#106). */
   interface Props {
@@ -65,7 +66,7 @@
 
   const yesterday = $derived(editableDays(new Date()).yesterday);
   const dateLabel = (iso: string) =>
-    new Date(`${iso}T12:00:00`).toLocaleDateString(intlLocale(), {
+    formatDay(iso, intlLocale(), {
       weekday: 'short',
       day: 'numeric',
       month: 'short',

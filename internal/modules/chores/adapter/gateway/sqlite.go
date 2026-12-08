@@ -51,21 +51,11 @@ func scan(sc interface{ Scan(...any) error }) (domain.Chore, error) {
 	if assignees != "" {
 		c.Assignees = strings.Split(assignees, "\n")
 	}
-	if lastDone != "" {
-		if c.LastDoneAt, err = sqlutil.ParseTime(lastDone); err != nil {
-			return c, err
-		}
+	if c.LastDoneAt, err = sqlutil.ParseOptionalTime(lastDone); err != nil {
+		return c, err
 	}
-	c.Access = kernel.Access{Owner: owner, Visibility: kernel.Visibility(vis)}
-	c.CreatedAt, err = sqlutil.ParseTime(created)
+	c.Access, c.CreatedAt, err = sqlutil.ParseOwnership(owner, vis, created)
 	return c, err
-}
-
-func formatOptional(t time.Time) string {
-	if t.IsZero() {
-		return ""
-	}
-	return sqlutil.FormatTime(t)
 }
 
 // List implements usecase.Repository.
@@ -112,7 +102,7 @@ func (r *Repository) Save(ctx context.Context, c domain.Chore) error {
 		assignees = excluded.assignees, turn = excluded.turn, visibility = excluded.visibility
 		WHERE `+owned,
 		append([]any{c.ID, c.Title, c.EveryDays, c.DueDate(), strings.Join(c.Assignees, "\n"), c.Turn,
-			formatOptional(c.LastDoneAt), c.LastDoneBy, p.AccountID, string(c.Access.Visibility), sqlutil.FormatTime(c.CreatedAt)}, ownedArgs...)...)
+			sqlutil.FormatOptionalTime(c.LastDoneAt), c.LastDoneBy, p.AccountID, string(c.Access.Visibility), sqlutil.FormatTime(c.CreatedAt)}, ownedArgs...)...)
 	if err != nil {
 		return fmt.Errorf("upsert chore: %w", err)
 	}
@@ -130,7 +120,7 @@ func (r *Repository) SaveDone(ctx context.Context, c domain.Chore, prevDue time.
 	//nolint:gosec // the condition comes from sqlutil with bound arguments
 	res, err := r.db.ExecContext(ctx, `UPDATE chores_items SET due = ?, turn = ?, last_done_at = ?, last_done_by = ?
 		WHERE id = ? AND due = ? AND `+cond,
-		append([]any{c.DueDate(), c.Turn, formatOptional(c.LastDoneAt), c.LastDoneBy, c.ID, prevDue.Format(time.DateOnly)}, args...)...)
+		append([]any{c.DueDate(), c.Turn, sqlutil.FormatOptionalTime(c.LastDoneAt), c.LastDoneBy, c.ID, prevDue.Format(time.DateOnly)}, args...)...)
 	if err != nil {
 		return false, err
 	}

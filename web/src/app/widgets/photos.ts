@@ -20,10 +20,12 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/photos/ui/PhotoFrameWidget.svelte'),
       (config, c) => ({ config, photos: c.photos }),
+      'photos',
     ),
     settings: lazy(
       () => import('../../features/photos/ui/PhotoFrameSettings.svelte'),
       (config, c) => ({ config, photos: c.photos }),
+      'photos',
     ),
   },
 ];

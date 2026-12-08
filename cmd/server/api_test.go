@@ -994,7 +994,7 @@ func TestSampleDataAfterSetup(t *testing.T) {
 	})
 	c := newClient(t, srv.URL)
 	var session obj
-	c.json(http.MethodPost, "/api/auth/setup", obj{"setupToken": "e2e-setup-token-0123", "password": "e2e-password-123"}, http.StatusOK, &session)
+	c.json(http.MethodPost, "/api/auth/setup", obj{"setupToken": "e2e-setup-token-0123", "password": "e2e-password-123", "onlineExamples": true}, http.StatusOK, &session)
 	c.csrf = session["csrfToken"].(string)
 
 	var dash struct {

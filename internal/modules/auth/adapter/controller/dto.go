@@ -4,6 +4,8 @@ package controller
 type SetupRequestDTO struct {
 	SetupToken string `json:"setupToken"`
 	Password   string `json:"password"`
+	// OnlineExamples allows example data that connects to the internet.
+	OnlineExamples bool `json:"onlineExamples,omitempty"`
 	// Profile is what the start page shows: "everyday" or "homelab" (#281).
 	Profile string `json:"profile,omitempty"`
 }

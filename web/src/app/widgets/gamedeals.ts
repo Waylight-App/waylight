@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/gamedeals/ui/GameDealsWidget.svelte'),
       (_config, c) => ({ gamedeals: c.gamedeals }),
+      'gamedeals',
     ),
   },
 ];

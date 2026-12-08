@@ -33,6 +33,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/contracts/ui/ContractsWidget.svelte'),
       (config, c) => ({ config, contracts: c.contracts }),
+      'contracts',
     ),
     settings: lazy(
       () => import('../../features/contracts/ui/ContractsSettings.svelte'),

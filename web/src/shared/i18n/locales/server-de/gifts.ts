@@ -18,4 +18,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
   // Add an idea with a person and a title. Nobody else sees your ideas, not even an administrator.
   srv_64314a328c6293f4:
     'Lege eine Idee mit Person und Titel an. Niemand sonst sieht deine Ideen, auch kein Administrator.',
+  // The note may be at most 500 characters long.
+  srv_279687ba82800dcf: 'Die Notiz darf höchstens 500 Zeichen lang sein.',
 };

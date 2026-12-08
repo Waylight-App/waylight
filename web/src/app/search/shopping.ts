@@ -33,8 +33,10 @@ export const search = defineSearch({
     cacheMs: 30_000,
     async resolve(m) {
       // The list the widget shows: the saved choice, else the first one.
-      const current = resolveCurrent(await c.shopping.overview());
-      const items = current ? (await c.shopping.source(current).items()).filter((i) => !i.done) : [];
+      const current = resolveCurrent(await (await c.use('shopping')).overview());
+      const items = current
+        ? (await (await c.use('shopping')).source(current).items()).filter((i) => !i.done)
+        : [];
       return {
         kind: 'list',
         intent: m.intent.id,

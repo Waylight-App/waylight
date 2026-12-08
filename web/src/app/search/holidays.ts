@@ -29,7 +29,7 @@ export const search = defineSearch({
     cacheMs: 3_600_000,
     async resolve(m) {
       const cfg = parseHolidaysConfig(ctx.widgetConfig('holidays') ?? {});
-      const o = await c.holidays.upcoming(cfg.state, MAX_ITEMS);
+      const o = await (await c.use('holidays')).upcoming(cfg.state, MAX_ITEMS);
       const date = (d: Date) => d.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' });
       return {
         kind: 'list',

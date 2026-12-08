@@ -31,8 +31,8 @@ export const search = defineSearch({
     async resolve(m) {
       const base = { intent: m.intent.id, widgetKind: 'speedtest', title: t('smart.speedtest') };
       const [r, settings] = await Promise.all([
-        c.speedtest.results(24),
-        c.speedtest.settings().catch(() => null),
+        (await c.use('speedtest')).results(24),
+        (await c.use('speedtest')).settings().catch(() => null),
       ]);
       const l = r.latest;
       if (!l) return { ...base, at: null, kind: 'text', text: r.error || t('speedtest.no_results') };

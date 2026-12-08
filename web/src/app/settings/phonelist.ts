@@ -8,5 +8,6 @@ export const section = defineSettingsSection({
   module: 'phonelist',
   area: 'dashboard',
   load: () => import('../../features/phonelist/ui/PhonelistSettings.svelte').then((m) => m.default),
+  needs: ['phonelist'],
   props: (c) => ({ phonelist: c.phonelist }),
 });

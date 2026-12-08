@@ -5,7 +5,7 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// WidgetHelp implements modules.Helpful (#678).
+// WidgetHelp implements modules.Helpful.
 func (m *Module) WidgetHelp() []modules.WidgetHelp {
 	return []modules.WidgetHelp{
 		{

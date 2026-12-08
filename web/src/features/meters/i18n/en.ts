@@ -1,4 +1,4 @@
-/** English UI texts of the meters feature (#689). */
+/** English UI texts of the meters feature. */
 export const en = {
   'widget.meters.title': 'Meter readings',
   'widget.meters.description':

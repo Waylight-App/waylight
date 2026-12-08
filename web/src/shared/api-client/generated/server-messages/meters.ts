@@ -13,7 +13,7 @@ export const serverMessages = {
   srv_1749452baf7b5543: "The reading cannot be higher than a later one.",
   srv_8c2cceb976bc63a7: "The reading cannot be lower than an earlier one.",
   srv_2981c9e71bd68e17: "The reading does not exist.",
-  srv_2252565573ce1db3: "The unit must be between 1 and 12 characters long.",
+  srv_3d6e19420af79056: "The unit must be between 1 and {max} characters long.",
   srv_53d749df22ac762c: "Your electricity, gas, water and heat meters with the readings, the consumption per month and the consumption per year.",
   srv_2ac876e33b16d18a: "{name}: read 1 day ago",
   srv_e812d08f8989f733: "{name}: read today",

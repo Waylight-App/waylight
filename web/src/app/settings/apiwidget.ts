@@ -8,5 +8,6 @@ export const section = defineSettingsSection({
   // Raw JSON endpoints are for power users (#602).
   advanced: true,
   load: () => import('../../features/apiwidget').then((m) => m.ApiWidgetSettings),
+  needs: ['apiwidget'],
   props: (c) => ({ apiwidget: c.apiwidget }),
 });

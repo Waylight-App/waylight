@@ -32,7 +32,7 @@ export const search = defineSearch({
   source: (c) => ({
     id: 'timeline',
     async resolve(m) {
-      const events = await c.timeline.list({ source: '', severity: '', limit: 5 });
+      const events = await (await c.use('timeline')).list({ source: '', severity: '', limit: 5 });
       const now = new Date();
       return {
         kind: 'list',

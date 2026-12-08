@@ -33,6 +33,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/documents/ui/DocumentsWidget.svelte'),
       (_config, c) => ({ documents: c.documents }),
+      'documents',
     ),
   },
 ];

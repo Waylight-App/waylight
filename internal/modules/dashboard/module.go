@@ -19,15 +19,19 @@ import (
 type Module struct {
 	modules.Base
 	modules.Transferable
-	builtin  *controller.BuiltinHandlers
-	sample   *controller.SampleHandlers
-	handlers *controller.Handlers
-	deps     usecase.Deps
-	seed     usecase.SeedSampleData
-	everyday usecase.SeedSampleData
-	scope    usecase.TabScope
-	config   usecase.Config
+	builtin                  *controller.BuiltinHandlers
+	sample                   *controller.SampleHandlers
+	handlers                 *controller.Handlers
+	deps                     usecase.Deps
+	seed                     usecase.SeedSampleData
+	everyday                 usecase.SeedSampleData
+	offline, offlineEveryday usecase.SeedSampleData
+	scope                    usecase.TabScope
+	config                   usecase.Config
 }
+
+// noPlaceConfig is the weather card of a setup without online examples.
+const noPlaceConfig = `{"days":4}`
 
 // SampleWeather is the location of the example weather widget.
 type SampleWeather struct {
@@ -57,8 +61,11 @@ func New(db *sql.DB, ids kernel.IDGenerator, clock kernel.Clock, widgetKinds []s
 		deps:     deps,
 		seed:     usecase.NewSeedSampleData(deps, usecase.SampleLayout(string(weatherConfig))),
 		everyday: usecase.NewSeedSampleData(deps, usecase.EverydayLayout(string(weatherConfig))),
-		scope:    usecase.NewTabScope(deps),
-		config:   usecase.NewConfig(repo, deps.Kinds, ids),
+		// Without a place the weather card asks for one and requests nothing.
+		offline:         usecase.NewSeedSampleData(deps, usecase.SampleLayout(noPlaceConfig)),
+		offlineEveryday: usecase.NewSeedSampleData(deps, usecase.EverydayLayout(noPlaceConfig)),
+		scope:           usecase.NewTabScope(deps),
+		config:          usecase.NewConfig(repo, deps.Kinds, ids),
 	}
 }
 
@@ -130,12 +137,17 @@ func (m *Module) ApplyConfig(ctx context.Context, section any) error {
 func (m *Module) SeedSampleData(ctx context.Context) error { return m.seed.Execute(ctx) }
 
 // SeedForProfile seeds the layout of a start-page profile (#281):
-// "everyday" leaves out the Server tab.
-func (m *Module) SeedForProfile(ctx context.Context, profile string) error {
-	if profile == "everyday" {
-		return m.everyday.Execute(ctx)
+// "everyday" leaves out the Server tab. The weather card gets the example
+// place only with onlineExamples.
+func (m *Module) SeedForProfile(ctx context.Context, profile string, onlineExamples bool) error {
+	full, everyday := m.seed, m.everyday
+	if !onlineExamples {
+		full, everyday = m.offline, m.offlineEveryday
 	}
-	return m.seed.Execute(ctx)
+	if profile == "everyday" {
+		return everyday.Execute(ctx)
+	}
+	return full.Execute(ctx)
 }
 
 // Name implements modules.Module.
@@ -199,6 +211,16 @@ func (m *Module) WidgetConfig(ctx context.Context, kind string) map[string]any {
 		return nil
 	}
 	return cfg
+}
+
+// DemoEmbedConfig is the page the embed widget of the public demo shows.
+const DemoEmbedConfig = usecase.DemoEmbedConfig
+
+// Widget returns kind and settings of a widget on a tab the account of ctx
+// may see (the embed widget frames the address stored there, #990).
+func (m *Module) Widget(ctx context.Context, id string) (kind, config string, err error) {
+	w, err := m.scope.Widget(ctx, id)
+	return w.Kind, w.Config, err
 }
 
 // TabIDs returns all tab ids (used for the display of an appliance, #140).

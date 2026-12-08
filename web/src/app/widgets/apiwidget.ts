@@ -20,10 +20,12 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/apiwidget/ui/ApiWidget.svelte'),
       (config, c) => ({ config, apiwidget: c.apiwidget }),
+      'apiwidget',
     ),
     settings: lazy(
       () => import('../../features/apiwidget/ui/ApiWidgetConfig.svelte'),
       (config, c) => ({ config, apiwidget: c.apiwidget }),
+      'apiwidget',
     ),
   },
 ];

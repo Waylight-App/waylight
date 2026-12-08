@@ -39,11 +39,16 @@ import { localDataKinds, localModules, localWidgetKinds } from './modules';
 export function createLocalContainer(store: DocumentStore = new IndexedDbDocumentStore()): Container {
   // Nothing can expire without a server; an unauthorised answer would mean
   // a hidden feature reached for the network, which the module list prevents.
-  const base = createContainer(() => undefined);
   const todos = new TodosUseCases(new LocalTodosGateway(store));
   const focusSessions = new LocalFocusGateway(store);
-  return {
-    ...base,
+  const base = createContainer(() => undefined, {
+    countdown: () => new CountdownUseCases(new LocalCountdownGateway(store)),
+    // The browser notifier lives next to the API adapter but needs no server.
+    focus: () => new FocusUseCases(focusSessions, browserNotifier, new LocalTimer(focusSessions)),
+    habits: () => new HabitsUseCases(new LocalHabitsGateway(store)),
+  });
+  // Assigned onto the container, so `use` keeps setting services on the same object.
+  return Object.assign(base, {
     localMode: true,
     auth: new AuthUseCases(new LocalAuthGateway(), noCsrf),
     dashboard: new DashboardUseCases(new LocalDashboardGateway(store)),
@@ -53,10 +58,6 @@ export function createLocalContainer(store: DocumentStore = new IndexedDbDocumen
     todos,
     // Only the built-in list exists locally; connected lists need a server.
     todosFor: () => todos,
-    countdown: new CountdownUseCases(new LocalCountdownGateway(store)),
-    // The browser notifier lives next to the API adapter but needs no server.
-    focus: new FocusUseCases(focusSessions, browserNotifier, new LocalTimer(focusSessions)),
-    habits: new HabitsUseCases(new LocalHabitsGateway(store)),
     weather: new WeatherUseCases(new LocalWeatherGateway(locale)),
     enabledModules() {
       return Promise.resolve({
@@ -65,5 +66,5 @@ export function createLocalContainer(store: DocumentStore = new IndexedDbDocumen
         dataKinds: { ...localDataKinds },
       });
     },
-  };
+  });
 }

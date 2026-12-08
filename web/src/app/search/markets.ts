@@ -25,7 +25,7 @@ export const search = defineSearch({
       id: 'markets.currency',
       async entities() {
         try {
-          rates = await c.markets.rates();
+          rates = await (await c.use('markets')).rates();
           problem = null;
         } catch (e) {
           problem = e instanceof ApiError && e.status === 404 ? 'off' : 'unavailable';

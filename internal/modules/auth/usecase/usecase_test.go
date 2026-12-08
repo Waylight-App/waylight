@@ -29,7 +29,7 @@ func TestSetupAccount(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			obs := &countingObserver{}
 			uc := NewSetupAccount(tt.env.deps, staticSetupToken("setup-secret"), obs)
-			res, err := uc.Execute(ctx, SetupRequest{SetupToken: tt.token, Password: tt.pw, ClientKey: "ip", Profile: "everyday"})
+			res, err := uc.Execute(ctx, SetupRequest{SetupToken: tt.token, Password: tt.pw, ClientKey: "ip", Profile: "everyday", OnlineExamples: true})
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("err = %v, want %v", err, tt.wantErr)
 			}
@@ -41,6 +41,9 @@ func TestSetupAccount(t *testing.T) {
 			}
 			if tt.wantErr == nil && obs.profile != "everyday" {
 				t.Fatalf("profile not passed on: %q", obs.profile)
+			}
+			if tt.wantErr == nil && !obs.online {
+				t.Fatal("consent to online examples not passed on")
 			}
 		})
 	}

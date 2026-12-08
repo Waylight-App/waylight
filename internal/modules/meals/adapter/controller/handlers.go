@@ -11,7 +11,6 @@ import (
 	"waylight/internal/modules/meals/domain"
 	"waylight/internal/modules/meals/usecase"
 	"waylight/internal/shared/httpapi"
-	"waylight/internal/shared/kernel"
 )
 
 // defaultDays is one week, what the widget shows.
@@ -29,7 +28,7 @@ func (h *Handlers) List(w http.ResponseWriter, r *http.Request) {
 	if v := r.URL.Query().Get("days"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil {
-			httpapi.WriteDomainError(w, r, kernel.NewValidationError("days", "Ask for 1 to 42 days."))
+			httpapi.WriteDomainError(w, r, domain.ErrRangeDays)
 			return
 		}
 		days = n

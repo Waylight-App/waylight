@@ -39,7 +39,7 @@ export const search = defineSearch({
     id: 'parcels',
     cacheMs: 60_000,
     async resolve(m) {
-      const list = await c.parcels.list();
+      const list = await (await c.use('parcels')).list();
       const latest = list.reduce<Date | null>(
         (d, p) => (p.statusAt && (!d || p.statusAt > d) ? p.statusAt : d),
         null,

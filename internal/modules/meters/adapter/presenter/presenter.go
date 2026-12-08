@@ -57,12 +57,14 @@ type DetailDTO struct {
 	Years []int `json:"years"`
 }
 
-// amount rounds to three decimals, which is finer than any meter shows.
+// amountScale rounds to three decimals, which is finer than any meter shows.
+const amountScale = 1000
+
 func amount(a domain.Amount) *float64 {
 	if !a.Known {
 		return nil
 	}
-	v := math.Round(a.Value*1000) / 1000
+	v := math.Round(a.Value*amountScale) / amountScale
 	return &v
 }
 

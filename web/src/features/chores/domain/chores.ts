@@ -1,6 +1,6 @@
 import type { Visibility } from '../../../shared/sharing/sharing';
 
-/** A recurring household task (#683). */
+/** A recurring household task. */
 export interface Chore {
   id: string;
   title: string;
@@ -47,12 +47,14 @@ export function splitDue(chores: Chore[]): { due: Chore[]; later: Chore[] } {
   return { due: chores.filter((c) => c.dueNow), later: chores.filter((c) => !c.dueNow) };
 }
 
+const MS_PER_DAY = 86_400_000;
+
 /** Days from today (local) to a YYYY-MM-DD day; negative when past. */
 export function daysUntil(day: string, today: Date): number {
   const [y, m, d] = day.split('-').map(Number);
   const target = Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1);
   const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  return Math.round((target - now) / 86_400_000);
+  return Math.round((target - now) / MS_PER_DAY);
 }
 
 /** Message keys of validateChore. */

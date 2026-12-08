@@ -70,10 +70,14 @@ export const search = defineSearch({
   source: (c) => ({
     id: 'backupmonitor',
     async entities() {
-      return (await c.backupMonitor.list()).map((s) => ({ kind: 'job', id: s.id, name: s.name }));
+      return (await (await c.use('backupMonitor')).list()).map((s) => ({
+        kind: 'job',
+        id: s.id,
+        name: s.name,
+      }));
     },
     async resolve(m) {
-      const list = await c.backupMonitor.list();
+      const list = await (await c.use('backupMonitor')).list();
       const now = new Date();
       const base = { intent: m.intent.id, widgetKind: 'backupmonitor', at: now };
       if (m.intent.id === 'backup.overview') {

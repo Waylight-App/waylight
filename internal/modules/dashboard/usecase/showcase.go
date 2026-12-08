@@ -43,7 +43,7 @@ func ShowcaseLayout(weatherConfig string) []SampleTab {
 	return []SampleTab{
 		tab("Home", []lead{{"tonight", 5}, {"todos", 4}, {"notes", 3}},
 			[]string{"calendar", "bookmarks", "rss", "habits", "birthdays", "focus"},
-			"clock", "weather", "countdown", "holidays", "briefing", "timeline", "study", "readlater", "shopping", "drop"),
+			"clock", "weather", "countdown", "holidays", "briefing", "timeline", "study", "readlater", "shopping", "drop", "embed"),
 		tab("Out and about", nil, nil, "transit", "waste", "parcels", "fuel", "radar", "space", "sports", "markets",
 			"electricity", "gamedeals", "photo-frame", "immich", "media"),
 		tab("Server", []lead{{"speedtest", 8}, {"backup-status", 4}},

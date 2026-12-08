@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"waylight/internal/modules/auth/domain"
 	"waylight/internal/shared/sqlutil"
@@ -17,20 +16,6 @@ type TokenRepository struct{ db *sql.DB }
 
 // NewTokenRepository returns the API token store.
 func NewTokenRepository(db *sql.DB) *TokenRepository { return &TokenRepository{db: db} }
-
-func optionalTime(t time.Time) string {
-	if t.IsZero() {
-		return ""
-	}
-	return sqlutil.FormatTime(t)
-}
-
-func parseOptional(s string) (time.Time, error) {
-	if s == "" {
-		return time.Time{}, nil
-	}
-	return sqlutil.ParseTime(s)
-}
 
 const tokenColumns = `id, name, token_hash, scopes, created_at, expires_at, last_used_at, last_used_ip` //nolint:gosec // column names, not a credential
 
@@ -45,18 +30,18 @@ func scanToken(sc interface{ Scan(...any) error }) (domain.APIToken, error) {
 	if t.CreatedAt, err = sqlutil.ParseTime(created); err != nil {
 		return t, err
 	}
-	if t.ExpiresAt, err = parseOptional(expires); err != nil {
+	if t.ExpiresAt, err = sqlutil.ParseOptionalTime(expires); err != nil {
 		return t, err
 	}
-	t.LastUsedAt, err = parseOptional(used)
+	t.LastUsedAt, err = sqlutil.ParseOptionalTime(used)
 	return t, err
 }
 
 // Create implements usecase.TokenRepository.
 func (r *TokenRepository) Create(ctx context.Context, t domain.APIToken) error {
 	_, err := r.db.ExecContext(ctx, `INSERT INTO auth_api_tokens (`+tokenColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		t.ID, t.Name, string(t.Hash), strings.Join(t.Scopes, " "), sqlutil.FormatTime(t.CreatedAt), optionalTime(t.ExpiresAt),
-		optionalTime(t.LastUsedAt), t.LastUsedIP)
+		t.ID, t.Name, string(t.Hash), strings.Join(t.Scopes, " "), sqlutil.FormatTime(t.CreatedAt), sqlutil.FormatOptionalTime(t.ExpiresAt),
+		sqlutil.FormatOptionalTime(t.LastUsedAt), t.LastUsedIP)
 	if err != nil {
 		return fmt.Errorf("insert token: %w", err)
 	}
@@ -96,7 +81,7 @@ func (r *TokenRepository) FindByHash(ctx context.Context, h domain.TokenHash) (d
 // UpdateUse implements usecase.TokenRepository.
 func (r *TokenRepository) UpdateUse(ctx context.Context, t domain.APIToken) error {
 	_, err := r.db.ExecContext(ctx, `UPDATE auth_api_tokens SET last_used_at = ?, last_used_ip = ? WHERE id = ?`,
-		optionalTime(t.LastUsedAt), t.LastUsedIP, t.ID)
+		sqlutil.FormatOptionalTime(t.LastUsedAt), t.LastUsedIP, t.ID)
 	if err != nil {
 		return fmt.Errorf("update token: %w", err)
 	}

@@ -31,6 +31,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/markets/ui/MarketsWidget.svelte'),
       (config, c) => ({ config, markets: c.markets }),
+      'markets',
     ),
     settings: lazy(
       () => import('../../features/markets/ui/MarketsWidgetSettings.svelte'),
