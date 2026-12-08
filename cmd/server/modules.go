@@ -30,6 +30,7 @@ import (
 	discoveryuc "waylight/internal/modules/discovery/usecase"
 	"waylight/internal/modules/diskhealth"
 	"waylight/internal/modules/docker"
+	"waylight/internal/modules/embed"
 	"waylight/internal/modules/focus"
 	"waylight/internal/modules/fritzbox"
 	"waylight/internal/modules/integrations"
@@ -307,6 +308,24 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 			bc.Publisher = briefingPublisher{notifier}
 		}
 		registry.Register(briefing.New(db, clk, bc))
+	}
+
+	// The frame of the embed widget reads the widget from the dashboard, which
+	// is built below from the widget kinds of the modules (#990).
+	if cfg.ModuleEnabled("embed") {
+		publicHost := ""
+		if cfg.PublicURL != nil {
+			publicHost = cfg.PublicURL.Host
+		}
+		registry.Register(embed.New(func(ctx context.Context, id string) (string, string, error) {
+			kind, config, err := scope.dashboard.Widget(ctx, id)
+			// Visitors of the public demo may edit widgets; the demo frames its
+			// own example only, so nobody can show a page of their choice there.
+			if cfg.DemoMode {
+				config = dashboard.DemoEmbedConfig
+			}
+			return kind, config, err
+		}, publicHost))
 	}
 
 	useTonightAgenda(registry, authModule.MayRead)

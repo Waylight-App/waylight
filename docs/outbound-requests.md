@@ -6,6 +6,12 @@ installation and the push relay of the mobile app. This page lists every
 outside connection, when it happens and how often, so you can check the claim
 and plan your firewall.
 
+## Pages your browser loads
+
+The [web page widget](modules/embed.md) frames an address you enter. Your
+browser requests it while the widget is shown; the server sends nothing there.
+No referrer is sent.
+
 ## Services you configure
 
 These requests go to addresses that only the signed-in owner enters in the

@@ -69,6 +69,7 @@ modules in detail.
 | Backup monitoring (`backupmonitor`) | Your own backup and cron jobs report to a secret URL; missed or failed runs raise an alert ([details](notifications.md#backup-and-job-monitoring)). |
 | Timeline (`timeline`) | A log of what happened when: outages and recoveries, failed backups, certificates, disks and security events. |
 | Proxmox VE (`proxmox`) | Node load and the state of VMs and containers via a read-only token. Opt-in: start and shut down [chosen guests](host-integrations.md#proxmox-ve). |
+| Web page (`embed`) | Another page in a sandboxed frame, such as a graph panel, a camera view or a map; pages that forbid framing open in a new tab instead. [Details](modules/embed.md) |
 | JSON widget (`apiwidget`) | Shows values from any JSON endpoint, picked with JSONPath, with units and thresholds. [Details](modules/apiwidget.md) |
 
 ## Network and integrations
