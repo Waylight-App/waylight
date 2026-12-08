@@ -11,19 +11,17 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// Subscription is an own calendar subscription and who else sees it.
-type Subscription struct {
+// Account is an own calendar subscription and who else sees it.
+type Account struct {
 	ID, Name   string
 	Visibility kernel.Visibility
 }
 
 // Sharing is the calendar's side (output port).
 type Sharing interface {
-	OwnSubscriptions(ctx context.Context) ([]Subscription, error)
-	Share(ctx context.Context, id string, v kernel.Visibility) error
-	// OwnAccounts and ShareAccount do the same for connected Google and
-	// Microsoft accounts: sharing one shares its enabled calendars.
-	OwnAccounts(ctx context.Context) ([]Subscription, error)
+	// OwnAccounts lists the principal's connected Google and Microsoft
+	// accounts; sharing one shares its enabled calendars.
+	OwnAccounts(ctx context.Context) ([]Account, error)
 	ShareAccount(ctx context.Context, id string, v kernel.Visibility) error
 }
 
@@ -45,16 +43,8 @@ func person(ctx context.Context) error {
 	return nil
 }
 
-// List returns the principal's own subscriptions and who sees them.
-func (s *Service) List(ctx context.Context) ([]Subscription, error) {
-	if err := person(ctx); err != nil {
-		return nil, err
-	}
-	return s.sharing.OwnSubscriptions(ctx)
-}
-
 // Accounts returns the principal's own connected accounts and who sees them.
-func (s *Service) Accounts(ctx context.Context) ([]Subscription, error) {
+func (s *Service) Accounts(ctx context.Context) ([]Account, error) {
 	if err := person(ctx); err != nil {
 		return nil, err
 	}
@@ -62,7 +52,8 @@ func (s *Service) Accounts(ctx context.Context) ([]Subscription, error) {
 }
 
 // ShareAccount sets who sees the calendars of one of the principal's own
-// connected accounts, with the same rules as Share.
+// connected accounts: private, everyone, or one of the principal's groups
+// (admins: any group).
 func (s *Service) ShareAccount(ctx context.Context, id, visibility string) error {
 	if err := person(ctx); err != nil {
 		return err
@@ -72,17 +63,4 @@ func (s *Service) ShareAccount(ctx context.Context, id, visibility string) error
 		return err
 	}
 	return s.sharing.ShareAccount(ctx, id, v)
-}
-
-// Share sets who sees one of the principal's own subscriptions: private,
-// everyone, or one of the principal's groups (admins: any group).
-func (s *Service) Share(ctx context.Context, id, visibility string) error {
-	if err := person(ctx); err != nil {
-		return err
-	}
-	v, err := kernel.CheckShare(kernel.PrincipalFrom(ctx), visibility)
-	if err != nil {
-		return err
-	}
-	return s.sharing.Share(ctx, id, v)
 }

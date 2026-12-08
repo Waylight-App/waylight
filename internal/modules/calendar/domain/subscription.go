@@ -38,12 +38,14 @@ type Subscription struct {
 	URL             string
 	Color           string
 	RefreshInterval time.Duration
+	// Visibility says who else sees its events (ADR 0018).
+	Visibility kernel.Visibility
 }
 
 // NewSubscription validates a subscription. webcal:// links (as offered by
 // many sites) are fetched over https://.
 func NewSubscription(id, name, rawURL, color string, refresh time.Duration) (Subscription, error) {
-	s := Subscription{ID: id, Name: strings.TrimSpace(name), Color: strings.ToLower(strings.TrimSpace(color)), RefreshInterval: refresh}
+	s := Subscription{ID: id, Visibility: kernel.Private, Name: strings.TrimSpace(name), Color: strings.ToLower(strings.TrimSpace(color)), RefreshInterval: refresh}
 	if s.Name == "" || utf8.RuneCountInString(s.Name) > maxSubscriptionName {
 		return Subscription{}, kernel.NewValidationError("name", "The name must be between 1 and 60 characters long.")
 	}

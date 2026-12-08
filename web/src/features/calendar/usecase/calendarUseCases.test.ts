@@ -10,6 +10,7 @@ const gateway = () =>
     range: vi.fn(),
     create: vi.fn(),
     subscriptions: vi.fn(),
+    shareGroups: vi.fn(),
     addSubscription: vi.fn(),
     updateSubscription: vi.fn(),
     deleteSubscription: vi.fn(),
@@ -59,6 +60,7 @@ describe('CalendarUseCases', () => {
       url: ' webcal://uni.example/plan.ics ',
       color: '#aa0000',
       refreshMinutes: 60,
+      visibility: 'private',
     };
     await expect(uc.saveSubscription({ ...input, url: 'ftp://x' })).rejects.toThrow();
     await expect(uc.saveSubscription({ ...input, url: '' })).rejects.toThrow();
@@ -74,7 +76,7 @@ describe('CalendarUseCases', () => {
 
   it('loads a month grid once and renews it on request (#163)', async () => {
     const g = gateway();
-    g.range.mockResolvedValue({ events: [], error: '' });
+    g.range.mockResolvedValue({ events: [], error: '', shared: [] });
     const uc = new CalendarUseCases(g);
     await uc.month(2026, 10, 1);
     await uc.month(2026, 10, 1);
@@ -89,7 +91,9 @@ describe('CalendarUseCases', () => {
 
   it('does not cache a failed month (#163)', async () => {
     const g = gateway();
-    g.range.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ events: [], error: '' });
+    g.range
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ events: [], error: '', shared: [] });
     const uc = new CalendarUseCases(g);
     await expect(uc.month(2026, 10, 1)).rejects.toThrow('offline');
     await uc.month(2026, 10, 1);
