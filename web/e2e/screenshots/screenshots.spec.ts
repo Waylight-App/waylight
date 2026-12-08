@@ -104,6 +104,8 @@ test('dashboard dark amber', async ({ page }) => {
 test('guided setup', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
+  // The phone entry expires by the server's clock, so this test runs on the real time.
+  await page.clock.setFixedTime(new Date());
   await page.route('**/api/immich/overview*', (route) =>
     route.fulfill({ status: 404, json: { error: 'Immich is not configured yet.' } }),
   );
