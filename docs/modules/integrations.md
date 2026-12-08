@@ -39,6 +39,7 @@ connection is read when a widget asks, at most as often as the job runs
 | Fuel prices | `GET /api/fuel/overview` (only the API key; place, radius and favourites stay in the module settings) |
 | AdGuard Home / Pi-hole | `GET /api/adguard/stats`, `GET /api/adguard/compact`, `POST /api/adguard/pause` (a connection of the provider asked for; acts on the same server) |
 | Sonarr / Radarr / Prowlarr | `GET /api/arr/overview` (`connection` repeated; merges the usable connections, or every instance of the module when none is usable) |
+| qBittorrent / SABnzbd | `GET /api/downloads/queue` (`connection` repeated; merges the usable connections, or every download client connection when none is usable) |
 | Grafana | `GET /api/grafana/alerts`, `GET /api/grafana/dashboards`, `GET /api/grafana/dashboards/{uid}/panels`, `GET /api/grafana/render/{uid}/{panel}`, `GET /api/grafana/data/{uid}/{panel}` |
 
 ## Copy of the module settings
@@ -81,6 +82,8 @@ credential fields they need. `GET /api/integrations/services` lists them:
 | `jellyfin`, `plex` | Jellyfin, Plex | **`token`** |
 | `nextcloud` | Nextcloud | `username`, **`appPassword`** |
 | `pihole` | Pi-hole | *`username`*, **`password`** |
+| `qbittorrent` | qBittorrent | `username`, **`password`** |
+| `sabnzbd` | SABnzbd | **`apiKey`** |
 | `proxmox` | Proxmox VE | `tokenId`, **`secret`**, *`fingerprint`* |
 | `sonarr`, `radarr`, `prowlarr` | Sonarr, Radarr, Prowlarr | **`apiKey`** |
 | `speedtest` | Speedtest Tracker | **`token`** |

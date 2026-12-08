@@ -105,6 +105,7 @@ nav:
           - Photo frame: modules/photos.md
           - Read later: modules/readlater.md
           - Sonarr, Radarr, Prowlarr: modules/arr.md
+          - qBittorrent, SABnzbd: modules/downloads.md
           - Shopping list: modules/shopping.md
           - Space: modules/space.md
           - Sports: modules/sports.md
