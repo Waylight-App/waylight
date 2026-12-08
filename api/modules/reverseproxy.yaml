@@ -1,0 +1,25 @@
+tags:
+  - name: reverseproxy
+
+paths:
+  /api/reverseproxy/overview:
+    get:
+      tags: [reverseproxy]
+      summary: Hosts, routers and certificates of Traefik and Nginx Proxy Manager (cached for a minute)
+      parameters:
+        - { name: connection, in: query, required: false, style: form, explode: true, schema: { type: array, maxItems: 10, items: { type: string } }, description: "Named Traefik or Nginx Proxy Manager connections the widget chose (integrations), repeated; unusable ones are skipped, and without a usable one every reverse proxy connection is merged" }
+      responses:
+        "200":
+          description: OK; proxies that did not answer are marked as failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sources: { type: array, items: { type: object, properties: { name: { type: string }, failed: { type: boolean }, noCertificates: { type: boolean, description: The proxy does not tell about certificates } } } }
+                  hosts: { type: array, maxItems: 50, description: Errors first, items: { type: object, properties: { source: { type: string }, name: { type: string }, state: { type: string, enum: [error, warning, ok, disabled] } } } }
+                  total: { type: integer, description: Hosts and routers including those not listed }
+                  errors: { type: integer, description: "Hosts and routers with errors, listed or not" }
+                  certificates: { type: array, maxItems: 20, description: The next to expire first, items: { type: object, properties: { source: { type: string }, name: { type: string }, validity: { type: string, enum: [valid, expiring, expired] }, daysLeft: { type: integer, description: Whole days until the end } } } }
+                  expiring: { type: integer, description: "Expired and expiring certificates, listed or not" }
+        "404": { description: No connection set up, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorBody" } } } }

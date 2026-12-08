@@ -41,6 +41,7 @@ connection is read when a widget asks, at most as often as the job runs
 | Sonarr / Radarr / Prowlarr | `GET /api/arr/overview` (`connection` repeated; merges the usable connections, or every instance of the module when none is usable) |
 | qBittorrent / SABnzbd | `GET /api/downloads/queue` (`connection` repeated; merges the usable connections, or every download client connection when none is usable) |
 | Uptime Kuma | `GET /api/uptimekuma/monitors` (`connection` repeated; merges the usable connections, or every Uptime Kuma connection when none is usable) |
+| Traefik / Nginx Proxy Manager | `GET /api/reverseproxy/overview` (`connection` repeated; merges the usable connections, or every reverse proxy connection when none is usable) |
 | Grafana | `GET /api/grafana/alerts`, `GET /api/grafana/dashboards`, `GET /api/grafana/dashboards/{uid}/panels`, `GET /api/grafana/render/{uid}/{panel}`, `GET /api/grafana/data/{uid}/{panel}` |
 
 ## Copy of the module settings
@@ -83,6 +84,8 @@ credential fields they need. `GET /api/integrations/services` lists them:
 | `jellyfin`, `plex` | Jellyfin, Plex | **`token`** |
 | `nextcloud` | Nextcloud | `username`, **`appPassword`** |
 | `pihole` | Pi-hole | *`username`*, **`password`** |
+| `traefik` | Traefik | *`username`*, ***`password`*** |
+| `nginxproxymanager` | Nginx Proxy Manager | `username` (email), **`password`** |
 | `qbittorrent` | qBittorrent | `username`, **`password`** |
 | `sabnzbd` | SABnzbd | **`apiKey`** |
 | `proxmox` | Proxmox VE | `tokenId`, **`secret`**, *`fingerprint`* |

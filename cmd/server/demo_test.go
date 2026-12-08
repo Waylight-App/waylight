@@ -130,6 +130,15 @@ func TestDemoMode(t *testing.T) {
 	if kuma.Total != 6 || kuma.Down != 1 {
 		t.Errorf("uptime kuma: %+v", kuma)
 	}
+	var edge struct {
+		Total    int `json:"total"`
+		Errors   int `json:"errors"`
+		Expiring int `json:"expiring"`
+	}
+	c.json(http.MethodGet, "/api/reverseproxy/overview", nil, http.StatusOK, &edge)
+	if edge.Total != 6 || edge.Errors != 1 || edge.Expiring != 1 {
+		t.Errorf("reverse proxies: %+v", edge)
+	}
 	// Visitors still cannot store credentials of their own.
 	c.do(http.MethodPut, "/api/immich/settings", obj{"url": demo.ImmichURL, "apiKey": "visitor-key"}, http.StatusForbidden)
 
