@@ -1,0 +1,19 @@
+Package: waylight
+Version: 0.3.0
+Architecture: amd64
+Maintainer: Tristan L. Farinella <32554080+itadori26@users.noreply.github.com>
+Installed-Size: 24017
+Depends: init-system-helpers
+Filename: pool/main/t/waylight/waylight_0.3.0_amd64.deb
+Size: 10347316
+MD5sum: ce9e0b482975cd1bec60741d712e9977
+SHA1: 903ddf863baafb7a02fc55d06c75d3af74fd8ea0
+SHA256: 0033abb743a3aa68b2b0938bd204da0a34adf28c5c852f2806152f8cc6d18f44
+Section: web
+Priority: optional
+Homepage: https://github.com/Waylight-App/waylight
+Description: Self-hosted personal start page
+ Freely arranged widgets on multiple tabs plus small modules for everyday
+ life and the home server. One static binary with an embedded web UI and
+ SQLite, running as a hardened systemd service.
+

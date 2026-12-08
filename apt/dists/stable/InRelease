@@ -1,0 +1,28 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: waylight
+Label: waylight
+Suite: stable
+Codename: stable
+Date: Tue, 08 Dec 2026 11:59:33 UTC
+Architectures: amd64 arm64
+Components: main
+Description: waylight self-hosted start page
+MD5Sum:
+ f290e61f05f5649e0269477e84f146d1 739 main/binary-amd64/Packages
+ db41d29b474c1b8144676c6339f1d738 526 main/binary-amd64/Packages.gz
+ d494054be742edbdf3a96ecc381f14c7 738 main/binary-arm64/Packages
+ c5a9e52939e0ea6f4f23cb96801b0f29 525 main/binary-arm64/Packages.gz
+SHA256:
+ 86b3c872a1b8847c9c23bea292945ef9588bd0eccd7f77be41f27656f9ed8aa4 739 main/binary-amd64/Packages
+ 259d8c364a57d81316f40c16a644af8ded5daace3d8914632b84c008f217388e 526 main/binary-amd64/Packages.gz
+ 14dc4afc3cabd99eecaba8b67c4f51676ac5153fdad40d2db03bc4c93265a9eb 738 main/binary-arm64/Packages
+ 6417fc9fb021ab8ccc24ae29f0c5fd1a207f4aca8c4425a5c4d7bcfd9d232d5d 525 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQThiwnVSErEpOHLzgdWKvwwI38eNwUCaxfxJQAKCRBWKvwwI38e
+N/94AP9EzanZ4Qx4wT+xq9BGWf+nJ/OX9/bVCcuOXycPzYy8/wEAz1Knd+kL4ySd
+SvAwPPidkzPpRhA4asz3tL1rVVvUPQQ=
+=SRZY
+-----END PGP SIGNATURE-----
