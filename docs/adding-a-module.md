@@ -62,7 +62,9 @@ example.
    module to the list in `cmd/server/datakind_test.go` and the table in the
    ADR.
    Register everything that needs a session through `r.Protected`. For
-   sample data, implement `modules.Seeder` with an idempotent use case.
+   sample data, implement `modules.Seeder` with an idempotent use case; if the
+   examples make the server or browser connect outside, implement
+   `modules.OnlineSeeder` instead.
 
 7. **Composition root**, `cmd/server/module_quotes.go`. Registers the module
    with `registerModule` in `init()`. Add the module name to the list in

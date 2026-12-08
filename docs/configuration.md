@@ -31,7 +31,7 @@ Durations use Go syntax: `90s`, `15m`, `24h`, `720h`.
 | `TZ` | `UTC` | Time zone for logs, calendar times without a zone and tab rules, as an IANA name such as `Europe/Berlin`. |
 | `MODULES_DISABLED` | empty | Comma-separated modules to switch off, for example `docker,adguard`. Module names are listed in the [feature overview](features.md). |
 | `CURRENCY_RATES` | `true` | Currency conversion in the search with the ECB's daily reference rates (fetched at most once a day). `false` for installations without internet. See [markets](modules/markets.md#currency-conversion-in-the-search). |
-| `SAMPLE_DATA` | `true` | Fill a fresh installation with example tabs, widgets and data after setup. Choosing widgets in the setup wizard replaces the example tabs. Existing data is never touched. |
+| `SAMPLE_DATA` | `true` | Fill a fresh installation with example tabs, widgets and data after setup. Examples that connect to the internet are added only if you [allow it on the setup screen](outbound-requests.md#examples-from-the-internet). Choosing widgets in the setup wizard replaces the example tabs. Existing data is never touched. |
 | `CONFIG_FILE` | – | Path to a `waylight.yaml` that is applied at every start. The sections it contains become read-only in the UI. See [Settings as a YAML file](config-as-code.md#managed-mode). |
 
 ## Network and access
@@ -143,7 +143,7 @@ Change these only to use a mirror, your own instance or a test server.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `SAMPLE_WEATHER_LOCATION` | `Berlin,52.52,13.41` | `Name,latitude,longitude` of the example weather widget. |
-| `SAMPLE_FEEDS` | Go Blog, Hacker News | Example feeds, comma separated. |
+| `SAMPLE_WEATHER_LOCATION` | `Berlin,52.52,13.41` | `Name,latitude,longitude` of the example weather widget, used with the examples from the internet. |
+| `SAMPLE_FEEDS` | Go Blog, Hacker News | Example feeds, comma separated, used with the examples from the internet. |
 | `DEMO_MODE` | `false` | A public demo without sign-in, with sample data and canned answers instead of real integrations. See [demo mode](demo.md). |
 | `DEMO_RESET_INTERVAL` | `3h` | How often a demo restores its sample data. |

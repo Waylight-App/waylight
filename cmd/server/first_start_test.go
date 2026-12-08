@@ -82,3 +82,53 @@ func TestFirstStartKeepSample(t *testing.T) {
 		t.Fatalf("kept tabs: %+v", dash.Tabs)
 	}
 }
+
+// TestFirstStartOnlineExamples: example data that connects to the internet
+// exists only when the setup allowed it (#1016).
+func TestFirstStartOnlineExamples(t *testing.T) {
+	for name, allowed := range map[string]bool{"without consent": false, "with consent": true} {
+		t.Run(name, func(t *testing.T) {
+			up := fakeUpstream(t)
+			srv := newTestServer(t, up.URL, func(c *config.Config) {
+				c.SampleData = true
+				c.SampleFeeds = []string{up.URL + "/feed.atom"}
+			})
+			c := newClient(t, srv.URL)
+			var session obj
+			c.json(http.MethodPost, "/api/auth/setup", obj{"setupToken": "e2e-setup-token-0123", "password": "e2e-password-123", "onlineExamples": allowed}, http.StatusOK, &session)
+			c.csrf = session["csrfToken"].(string)
+
+			var feeds, services []obj
+			var bookmarks struct {
+				Bookmarks []obj `json:"bookmarks"`
+			}
+			c.json(http.MethodGet, "/api/rss/feeds", nil, http.StatusOK, &feeds)
+			c.json(http.MethodGet, "/api/services", nil, http.StatusOK, &services)
+			c.json(http.MethodGet, "/api/bookmarks", nil, http.StatusOK, &bookmarks)
+			for what, n := range map[string]int{"feeds": len(feeds), "services": len(services), "bookmarks": len(bookmarks.Bookmarks)} {
+				if got := n > 0; got != allowed {
+					t.Errorf("%s: examples = %v, want %v", what, got, allowed)
+				}
+			}
+			var dash struct {
+				Tabs []struct {
+					Widgets []struct {
+						Kind   string `json:"kind"`
+						Config obj    `json:"config"`
+					} `json:"widgets"`
+				} `json:"tabs"`
+			}
+			c.json(http.MethodGet, "/api/dashboard", nil, http.StatusOK, &dash)
+			for _, w := range dash.Tabs[0].Widgets {
+				if w.Kind != "tonight" {
+					continue
+				}
+				if _, placed := w.Config["lat"]; placed != allowed {
+					t.Errorf("weather place = %v, want %v", w.Config, allowed)
+				}
+				return
+			}
+			t.Fatalf("no tonight widget: %+v", dash.Tabs[0].Widgets)
+		})
+	}
+}

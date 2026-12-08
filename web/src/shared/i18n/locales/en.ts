@@ -682,6 +682,10 @@ export const en = {
   'appearance.profile': 'The start page shows',
   'appearance.profile_hint': 'Only shows or hides widgets and settings; nothing is deleted.',
   'auth.welcome_to_waylight': 'Welcome to Waylight',
+  'auth.online_examples': 'Load examples from the internet',
+  'auth.online_examples_hint':
+    'News, bookmarks, services and weather as a start. The server and your browser then connect to public sites such as go.dev, hnrss.org and open-meteo.com.',
+  'auth.online_examples_link': 'Which connections these are',
   'auth.setup_intro': 'Set a password to finish the setup. The setup token is printed in the server log.',
   'auth.two_factor_authentication_is_on': 'Two-factor authentication is on.',
   'auth.store_these_recovery_codes_in_a':

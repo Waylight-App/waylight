@@ -252,8 +252,14 @@ describe('AuthUseCases', () => {
     const { uc, gateway, csrf } = setup();
     await uc.setup('  token  ', 'long-enough-password', 'long-enough-password');
     // No profile: the setup leaves the start-page profile at its stored default (#655).
-    expect(gateway.setup).toHaveBeenCalledWith('token', 'long-enough-password');
+    expect(gateway.setup).toHaveBeenCalledWith('token', 'long-enough-password', false);
     expect(csrf.setCsrfToken).toHaveBeenCalledWith('csrf-1');
+  });
+
+  it('passes the consent to examples from the internet', async () => {
+    const { uc, gateway } = setup();
+    await uc.setup('token', 'long-enough-password', 'long-enough-password', true);
+    expect(gateway.setup).toHaveBeenCalledWith('token', 'long-enough-password', true);
   });
 
   it('rejects an empty login password', async () => {

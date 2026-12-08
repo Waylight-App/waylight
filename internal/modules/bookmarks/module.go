@@ -50,6 +50,10 @@ func (m *Module) Find(ctx context.Context, query string, limit int) ([]Link, err
 // SeedSampleData implements modules.Seeder.
 func (m *Module) SeedSampleData(ctx context.Context) error { return m.seed.Execute(ctx) }
 
+// SeedsFromInternet implements modules.OnlineSeeder: the browser loads the
+// icons of the example bookmarks from their sites.
+func (m *Module) SeedsFromInternet() {}
+
 // linkCheckInterval is how often the link check job runs; each run checks
 // at most 25 links that were last checked a week ago or never (#72).
 const linkCheckInterval = time.Hour
