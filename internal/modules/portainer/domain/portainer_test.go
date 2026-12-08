@@ -10,9 +10,11 @@ import (
 
 func TestNewSource(t *testing.T) {
 	for raw, want := range map[string]string{
-		"https://portainer.example.lan:9443/":                        "https://portainer.example.lan:9443",
-		"https://portainer.example.lan:9443/#!/home":                 "https://portainer.example.lan:9443",
-		"https://home.example.lan/portainer/#!/1/docker/containers":  "https://home.example.lan/portainer",
+		"https://portainer.example.lan:9443/":                       "https://portainer.example.lan:9443",
+		"https://portainer.example.lan:9443/#!/home":                "https://portainer.example.lan:9443",
+		"https://home.example.lan/portainer/#!/1/docker/containers": "https://home.example.lan/portainer",
+		"https://api":     "https://api",
+		"http://api/api/": "http://api",
 		"http://portainer.example.lan:9000/api?x=1":                  "http://portainer.example.lan:9000",
 		"https://home.example.lan/portainer/api/#!/2/docker/stacks/": "https://home.example.lan/portainer",
 	} {

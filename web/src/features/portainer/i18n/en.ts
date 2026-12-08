@@ -11,6 +11,7 @@ export const en = {
   'portainer.unhealthy': '{count} unhealthy',
   'portainer.state.down': 'Not reachable',
   'portainer.state.unreadable': 'Containers could not be read',
+  'portainer.state.nodata': 'No snapshot yet',
   'portainer.state.unsupported': 'Containers are not shown for this kind of environment',
   'portainer.counts_only': 'Edge environment: counts of the last snapshot',
   'portainer.more_containers': 'Further containers: {count}',

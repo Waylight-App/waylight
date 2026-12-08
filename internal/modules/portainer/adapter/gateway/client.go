@@ -121,7 +121,7 @@ func (c *Client) environments(ctx context.Context, s domain.Source) ([]environme
 // environment reads what is known about e. Edge environments are not asked
 // for their containers: that would open a tunnel to them and keep it open.
 func (c *Client) environment(ctx context.Context, s domain.Source, e environment) domain.Environment {
-	out := domain.Environment{Source: s.Name, Name: shorten(e.Name), State: domain.StateUnreadable}
+	out := domain.Environment{Source: s.Name, Name: shorten(e.Name), State: domain.StateNoData}
 	switch {
 	case e.Type == typeEdgeDocker || e.Type == typeEdgeKube:
 		switch {
@@ -141,7 +141,9 @@ func (c *Client) environment(ctx context.Context, s domain.Source, e environment
 		ctx, cancel := context.WithTimeout(ctx, environmentTimeout)
 		defer cancel()
 		var list []container
-		if _, err := c.get(ctx, s, fmt.Sprintf("/api/endpoints/%d/docker/containers/json?all=1", e.ID), &list); err == nil {
+		if _, err := c.get(ctx, s, fmt.Sprintf("/api/endpoints/%d/docker/containers/json?all=1", e.ID), &list); err != nil {
+			out.State, out.Err = domain.StateUnreadable, err
+		} else {
 			out = out.WithContainers(containers(list))
 		}
 	}
@@ -182,6 +184,9 @@ func (c *Client) get(ctx context.Context, s domain.Source, path string, dst any)
 	}
 	req.Header.Set(apiKeyHeader, s.Token)
 	res, err := c.clientFor(s).Do(req)
+	if errors.Is(err, http.ErrSchemeMismatch) {
+		return nil, domain.ErrNoTLS
+	}
 	if err != nil {
 		return nil, fmt.Errorf("request failed: %w", err)
 	}

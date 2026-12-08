@@ -20,7 +20,7 @@ export interface PortainerContainer {
 export interface PortainerEnvironment {
   source: string;
   name: string;
-  state: 'down' | 'unreadable' | 'ok' | 'unsupported';
+  state: 'down' | 'unreadable' | 'ok' | 'nodata' | 'unsupported';
   countsOnly: boolean;
   running: number;
   stopped: number;

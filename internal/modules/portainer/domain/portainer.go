@@ -98,12 +98,14 @@ const (
 	// StateUnreadable is an environment whose containers were not read.
 	StateUnreadable State = "unreadable"
 	StateOK         State = "ok"
+	// StateNoData is an edge environment Portainer has no snapshot of yet.
+	StateNoData State = "nodata"
 	// StateUnsupported is an environment without containers to read, such as
 	// Kubernetes.
 	StateUnsupported State = "unsupported"
 )
 
-var stateOrder = []State{StateDown, StateUnreadable, StateOK, StateUnsupported}
+var stateOrder = []State{StateDown, StateUnreadable, StateOK, StateNoData, StateUnsupported}
 
 // Counts sums up the containers of an environment. Stopped counts every one
 // that does not run.
@@ -124,6 +126,8 @@ type Environment struct {
 	Problems int
 	// Containers lists at most MaxContainers, troubled ones first.
 	Containers []Container
+	// Err is why the containers of an unreadable environment were not read.
+	Err error
 }
 
 // WithContainers returns e as read, with its containers counted and cut to

@@ -18,6 +18,8 @@ var (
 	ErrTargetNotFound = errors.New("the path was not found on the server")
 	// ErrTargetBlocked: the address is not allowed for integrations.
 	ErrTargetBlocked = errors.New("connections to this address are not allowed")
+	// ErrTargetFingerprint: the certificate is not the pinned one.
+	ErrTargetFingerprint = errors.New("the server certificate does not match the pinned fingerprint")
 )
 
 // TargetFailure turns an error of a call to an owner-configured target into

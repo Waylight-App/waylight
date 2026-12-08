@@ -70,7 +70,7 @@ func TestStatus(t *testing.T) {
 		action modules.Action
 		reason string
 	}{
-		"fine": {domain.Overview{Sources: one, Environments: []domain.Environment{{State: domain.StateOK}, {State: domain.StateUnsupported}}}, "", ""},
+		"fine": {domain.Overview{Sources: one, Environments: []domain.Environment{{State: domain.StateOK}, {State: domain.StateNoData}, {State: domain.StateUnsupported}}}, "", ""},
 		"down": {domain.Overview{Sources: one, Environments: []domain.Environment{{Name: "pi", State: domain.StateDown}, troubled}},
 			modules.ActionCheck, "Environments not reachable: pi."},
 		"containers": {domain.Overview{Sources: two, Environments: []domain.Environment{troubled}},

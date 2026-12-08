@@ -58,7 +58,7 @@ settings.
   Edge agent when it has not checked in lately.
 - Edge agent environments show the counts of Portainer's last snapshot, without
   a container list. Reading the containers would open a tunnel to the device
-  and keep it open.
+  and keep it open. Until Portainer has a snapshot, the widget says so.
 
 ## Limits
 

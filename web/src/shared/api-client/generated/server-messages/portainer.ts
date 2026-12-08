@@ -19,6 +19,7 @@ export const serverMessages = {
   srv_40f4cc023f21d52d: "The certificate of Portainer is not trusted. Check the SHA-256 fingerprint, or give Portainer a certificate this server trusts.",
   srv_6d22a4d24848acc9: "The environments of Portainer and the state of their containers.",
   srv_c0ed5115e57303fc: "The user of the access token may not read the environments in Portainer.",
+  srv_c00585855f2c3d0b: "This address does not speak https. Try the http:// address, by default on port 9000, or the https port, by default 9443.",
   srv_94623494e2a23c6a: "This address redirects elsewhere. Enter the address Portainer is reached at, usually with https://.",
   srv_25e82ec89f27fc3a: "Unhealthy containers in: {names}.",
 } as const;

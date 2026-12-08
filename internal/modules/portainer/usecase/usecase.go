@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"sync"
 	"time"
 
 	"waylight/internal/modules/portainer/domain"
@@ -60,11 +61,14 @@ type Deps struct {
 type portainers struct {
 	d     Deps
 	cache *readcache.Cache[domain.Source, domain.Snapshot]
+	mu    sync.Mutex
+	// unreadable names the environments whose failure was logged already.
+	unreadable map[domain.Source][]string
 }
 
 // New returns the use cases.
 func New(d Deps) Portainers {
-	uc := &portainers{d: d}
+	uc := &portainers{d: d, unreadable: map[domain.Source][]string{}}
 	uc.cache = readcache.New(readcache.Config[domain.Source, domain.Snapshot]{
 		TTL: cacheTTL, RefusedBackoff: refusedBackoff, Timeout: fetchTimeout, Clock: d.Clock,
 		Fetch: uc.snapshot,
@@ -118,7 +122,33 @@ func (uc *portainers) snapshot(ctx context.Context, s domain.Source) (domain.Sna
 	if err := s.Problem(); err != nil {
 		return domain.Snapshot{}, err
 	}
-	return uc.d.Reader.Snapshot(ctx, s)
+	snap, err := uc.d.Reader.Snapshot(ctx, s)
+	if err == nil {
+		uc.logUnreadable(ctx, s, snap.Environments)
+	}
+	return snap, err
+}
+
+// logUnreadable reports each environment that stopped being readable, once
+// per outage.
+func (uc *portainers) logUnreadable(ctx context.Context, s domain.Source, environments []domain.Environment) {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+	var names []string
+	for _, e := range environments {
+		if e.Err == nil {
+			continue
+		}
+		names = append(names, e.Name)
+		if !slices.Contains(uc.unreadable[s], e.Name) {
+			uc.d.Log.WarnContext(ctx, "portainer: environment not readable", "connection", s.Name, "environment", e.Name, "err", e.Err)
+		}
+	}
+	if len(names) == 0 {
+		delete(uc.unreadable, s)
+		return
+	}
+	uc.unreadable[s] = names
 }
 
 // resolve returns the connections among ids that can be read, as many as are

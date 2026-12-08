@@ -50,4 +50,7 @@ export const serverDe: Record<ServerMessageKey, string> = {
     'Diese Adresse leitet woanders hin weiter. Gib die Adresse ein, unter der Portainer erreichbar ist, meist mit https://.',
   // Unhealthy containers in: {names}.
   srv_25e82ec89f27fc3a: 'Fehlerhafte Container in: {names}.',
+  // This address does not speak https. Try the http:// address, by default on port 9000, or the https port, by default 9443.
+  srv_c00585855f2c3d0b:
+    'Diese Adresse spricht kein https. Versuche die http://-Adresse, standardmäßig auf Port 9000, oder den https-Port, standardmäßig 9443.',
 };

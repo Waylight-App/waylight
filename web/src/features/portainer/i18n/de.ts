@@ -14,6 +14,7 @@ export const de: Record<keyof typeof en, string> = {
   'portainer.unhealthy': '{count} fehlerhaft',
   'portainer.state.down': 'Nicht erreichbar',
   'portainer.state.unreadable': 'Container konnten nicht gelesen werden',
+  'portainer.state.nodata': 'Noch kein Snapshot',
   'portainer.state.unsupported': 'Für diese Art von Umgebung werden keine Container angezeigt',
   'portainer.counts_only': 'Edge-Umgebung: Zahlen des letzten Snapshots',
   'portainer.more_containers': 'Weitere Container: {count}',

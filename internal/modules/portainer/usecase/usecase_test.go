@@ -39,7 +39,7 @@ func (f *fakeReader) Snapshot(_ context.Context, s domain.Source) (domain.Snapsh
 	if err := f.errs[s.Name]; err != nil {
 		return domain.Snapshot{}, err
 	}
-	return domain.Snapshot{Environments: []domain.Environment{{Source: s.Name, Name: "local", State: domain.StateOK}}}, nil
+	return domain.Snapshot{Environments: []domain.Environment{{Source: s.Name, Name: "local", State: domain.StateOK, Err: f.errs["environment"]}}}, nil
 }
 
 func (f *fakeReader) Check(ctx context.Context, s domain.Source) error {
@@ -148,5 +148,23 @@ func TestARefusalIsKeptUntilACheckSucceeds(t *testing.T) {
 	f.after(t, cacheTTL, "a")
 	if f.reader.calls["Home"] != 3 {
 		t.Fatalf("calls = %d, want 3", f.reader.calls["Home"])
+	}
+}
+
+func TestAnUnreadableEnvironmentIsLoggedOncePerOutage(t *testing.T) {
+	f := setup()
+	logged := func() int { return strings.Count(f.log.String(), "environment not readable") }
+	f.reader.errs["environment"] = errors.New("agent gone")
+	f.after(t, 0, "a")
+	f.after(t, cacheTTL, "a")
+	if logged() != 1 {
+		t.Fatalf("logged %d times: %s", logged(), f.log)
+	}
+	delete(f.reader.errs, "environment")
+	f.after(t, cacheTTL, "a")
+	f.reader.errs["environment"] = errors.New("gone again")
+	f.after(t, cacheTTL, "a")
+	if logged() != 2 || strings.Contains(f.log.String(), "secret") {
+		t.Fatalf("logged %d times: %s", logged(), f.log)
 	}
 }

@@ -24,6 +24,7 @@ var (
 	ErrFingerprintNoTLS   = kernel.NewPublicError(kernel.ErrInvalid, "A certificate fingerprint needs an https:// address.")
 	ErrCertificate        = kernel.NewPublicError(kernel.ErrInvalid, "The certificate of Portainer is not trusted. Check the SHA-256 fingerprint, or give Portainer a certificate this server trusts.")
 	ErrNeedsHTTPS         = kernel.NewPublicError(kernel.ErrInvalid, "Portainer did not accept the request over http. Try the https:// address.")
+	ErrNoTLS              = kernel.NewPublicError(kernel.ErrInvalid, "This address does not speak https. Try the http:// address, by default on port 9000, or the https port, by default 9443.")
 	ErrRedirect           = kernel.NewPublicError(kernel.ErrInvalid, "This address redirects elsewhere. Enter the address Portainer is reached at, usually with https://.")
 	ErrServer             = kernel.NewPublicError(kernel.ErrUnavailable, "Portainer answers with a server error. Try again later.")
 	ErrBusy               = kernel.NewPublicError(kernel.ErrUnavailable, "Portainer refuses further requests for now. Try again later.")
@@ -52,8 +53,9 @@ func NewSource(name, rawURL, token, fingerprint string) (Source, error) {
 	}
 	// A pasted address of the web interface carries its page in the fragment.
 	u.RawQuery, u.ForceQuery, u.Fragment, u.RawFragment = "", false, "", ""
-	address := strings.TrimSuffix(strings.TrimRight(u.String(), "/"), "/api")
-	return Source{Name: cmp.Or(strings.TrimSpace(name), "Portainer"), URL: address, Token: strings.TrimSpace(token),
+	// Only the path loses the suffix: a host may be called "api".
+	u.Path, u.RawPath = strings.TrimSuffix(strings.TrimRight(u.Path, "/"), "/api"), ""
+	return Source{Name: cmp.Or(strings.TrimSpace(name), "Portainer"), URL: u.String(), Token: strings.TrimSpace(token),
 		Fingerprint: strings.ToLower(strings.ReplaceAll(strings.TrimSpace(fingerprint), ":", ""))}, nil
 }
 

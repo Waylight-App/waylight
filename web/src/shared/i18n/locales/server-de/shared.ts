@@ -148,4 +148,7 @@ export const serverDe: Record<ServerMessageKey, string> = {
   srv_8e9acd088a8a4a71: 'Der Zertifikat-Fingerabdruck muss ein SHA-256-Wert aus 64 Hexadezimalzeichen sein.',
   // {name} could not be read. Test its connection to see why.
   srv_0ea1d54b19feca03: '{name} konnte nicht gelesen werden. Teste die Verbindung, um den Grund zu sehen.',
+  // The certificate does not match the fingerprint. Check the SHA-256 fingerprint; a renewed certificate has a new one.
+  srv_2d2ddae2da53ea98:
+    'Das Zertifikat passt nicht zum Fingerabdruck. Prüfe den SHA-256-Fingerabdruck; ein erneuertes Zertifikat hat einen neuen.',
 };

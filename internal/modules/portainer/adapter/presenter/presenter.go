@@ -25,7 +25,7 @@ type ContainerDTO struct {
 type EnvironmentDTO struct {
 	Source     string         `json:"source"`
 	Name       string         `json:"name"`
-	State      string         `json:"state" tstype:"'down' | 'unreadable' | 'ok' | 'unsupported'"`
+	State      string         `json:"state" tstype:"'down' | 'unreadable' | 'ok' | 'nodata' | 'unsupported'"`
 	CountsOnly bool           `json:"countsOnly"`
 	Running    int            `json:"running"`
 	Stopped    int            `json:"stopped"`

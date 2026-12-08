@@ -172,7 +172,7 @@ func pinnedTLS(pin []byte) *tls.Config {
 }
 
 // errFingerprint is returned when the server certificate is not the pinned one.
-var errFingerprint = errors.New("the server certificate does not match the pinned fingerprint")
+var errFingerprint = kernel.ErrTargetFingerprint
 
 const defaultTimeout = 10 * time.Second
 

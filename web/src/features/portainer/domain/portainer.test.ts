@@ -80,5 +80,6 @@ describe('Portainer setup', () => {
     const unreadable = { ...environment, state: 'unreadable' as const };
     expect(readProblem({ ...o, environments: [unreadable] })).not.toBeNull();
     expect(readProblem({ ...o, environments: [unreadable, environment] })).toBeNull();
+    expect(readProblem({ ...o, environments: [{ ...environment, state: 'nodata' }] })).toBeNull();
   });
 });

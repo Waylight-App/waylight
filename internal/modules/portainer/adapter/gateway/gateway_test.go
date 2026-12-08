@@ -64,11 +64,14 @@ func TestSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []domain.State{domain.StateOK, domain.StateUnreadable, domain.StateDown, domain.StateOK, domain.StateDown,
-		domain.StateUnreadable, domain.StateUnsupported, domain.StateUnsupported}
+		domain.StateNoData, domain.StateUnsupported, domain.StateUnsupported}
 	for i, e := range snap.Environments {
 		if e.State != want[i] || e.Source != "Home" {
 			t.Errorf("%s: %s, want %s", e.Name, e.State, want[i])
 		}
+	}
+	if snap.Environments[1].Err == nil || snap.Environments[5].Err != nil {
+		t.Errorf("errors: %v, %v", snap.Environments[1].Err, snap.Environments[5].Err)
 	}
 	local, edge := snap.Environments[0], snap.Environments[3]
 	if snap.Omitted != 3 || local.Counts.Running != 1 || local.Containers[0].Name != "def" || len([]rune(local.Containers[0].Status)) != maxNameRunes+1 {
@@ -105,6 +108,15 @@ func TestFailures(t *testing.T) {
 		if !errors.Is(err, tc.want) || errors.Is(err, kernel.ErrTargetAuth) != tc.refused {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+func TestHTTPSAgainstThePlainPort(t *testing.T) {
+	srv := httptest.NewServer(answer(http.StatusOK, "[]"))
+	defer srv.Close()
+	s := domain.Source{URL: strings.Replace(srv.URL, "http://", "https://", 1), Token: token}
+	if err := NewClient(http.DefaultClient, nil).Check(context.Background(), s); !errors.Is(err, domain.ErrNoTLS) {
+		t.Errorf("%v", err)
 	}
 }
 

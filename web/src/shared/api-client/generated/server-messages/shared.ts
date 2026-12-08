@@ -29,6 +29,7 @@ export const serverMessages = {
   srv_4210fb1d03642aa8: "The address or account changed: enter the password or token again.",
   srv_002f05fb5e25a457: "The background must be an http(s) image address, an uploaded picture or a built-in background.",
   srv_20acfac607ed684f: "The calendar link must start with https://, http:// or webcal://.",
+  srv_2d2ddae2da53ea98: "The certificate does not match the fingerprint. Check the SHA-256 fingerprint; a renewed certificate has a new one.",
   srv_8e9acd088a8a4a71: "The certificate fingerprint has to be a SHA-256 value of 64 hexadecimal characters.",
   srv_32f1f2343e831224: "The certificate is not trusted. Use the http:// address in your home network, or give the service a certificate this server trusts.",
   srv_73afeaf5a99f225a: "The certificate of the server is not trusted.",

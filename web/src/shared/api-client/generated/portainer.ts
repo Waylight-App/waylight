@@ -32,7 +32,7 @@ export interface ContainerDTO {
 export interface EnvironmentDTO {
   source: string;
   name: string;
-  state: 'down' | 'unreadable' | 'ok' | 'unsupported';
+  state: 'down' | 'unreadable' | 'ok' | 'nodata' | 'unsupported';
   countsOnly: boolean;
   running: number /* int */;
   stopped: number /* int */;

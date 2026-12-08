@@ -80,7 +80,7 @@
       </h4>
       <p
         class="summary"
-        class:muted={e.state === 'ok' || e.state === 'unsupported'}
+        class:muted={e.state !== 'down' && e.state !== 'unreadable'}
         class:bad={e.state === 'down'}
       >
         {environmentSummary(e)}
