@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barHeights } from '../../../shared/ui/bars';
-import { parseKind, today, validateMeter, validateReading, yearChoices } from './meters';
+import { parseKind, validateMeter, validateReading, yearChoices } from './meters';
 
 describe('meters domain', () => {
   it('validates the meter dialog', () => {
@@ -28,8 +28,7 @@ describe('meters domain', () => {
     expect(check('2026-04-01', -1)).toBe('meters.error.value');
   });
 
-  it('formats today in local time and offers the current year', () => {
-    expect(today(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
+  it('offers the current year', () => {
     expect(yearChoices([2025, 2024], 2026)).toEqual([2026, 2025, 2024]);
     expect(yearChoices([2026, 2025], 2026)).toEqual([2026, 2025]);
     expect(parseKind('water')).toBe('water');

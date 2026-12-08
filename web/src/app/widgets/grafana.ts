@@ -1,5 +1,5 @@
 import { t } from '../../shared/i18n';
-import { choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
+import { discoverOf, choicesOf, lazy, type WidgetDefinition } from '../widgetKit';
 
 /** The Grafana widgets (#574): one panel as an image or its values (#579), and the alerts. */
 export const widgets: WidgetDefinition[] = [
@@ -20,10 +20,12 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/grafana/ui/GrafanaPanelWidget.svelte'),
       (config, c) => ({ config, grafana: c.grafana }),
+      'grafana',
     ),
     settings: lazy(
       () => import('../../features/grafana/ui/GrafanaPanelSettings.svelte'),
       (config, c) => ({ config, grafana: c.grafana, connections: choicesOf(c) }),
+      'grafana',
     ),
   },
   {
@@ -45,9 +47,10 @@ export const widgets: WidgetDefinition[] = [
       (config, c) => ({
         config,
         grafana: c.grafana,
-        discover: () => c.discovery.find('grafana'),
+        discover: () => discoverOf(c)('grafana'),
         connections: choicesOf(c),
       }),
+      'grafana',
     ),
     settings: lazy(
       () => import('../../shared/connection/ConnectionSettings.svelte'),

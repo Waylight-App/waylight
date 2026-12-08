@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { isoDay } from '../../../shared/date/day';
   import { t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
   import Modal from '../../../shared/ui/Modal.svelte';
-  import { dateInputValue, type NewEventInput } from '../domain/calendar';
+  import { type NewEventInput } from '../domain/calendar';
   import type { CalendarChoice } from '../domain/accounts';
   import type { CalendarUseCases } from '../usecase/calendarUseCases';
 
@@ -19,7 +20,7 @@
   const pad = (n: number) => String(n).padStart(2, '0');
   const now = new Date();
   // svelte-ignore state_referenced_locally
-  const initialDate = dateInputValue(date);
+  const initialDate = isoDay(date);
   const nextHour = (now.getHours() + 1) % 24;
   let calendars = $state<CalendarChoice[]>([]);
   let form = $state<NewEventInput>({

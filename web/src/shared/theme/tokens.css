@@ -34,6 +34,11 @@
   --color-lit-accent: #f2b441;
   --color-lit-warning: #f5c04e;
   --color-lit-danger: #ff6b6b;
+  /*
+   * Behind site icons, which come in any colour. On night a mid tone keeps
+   * dark and light artwork at 3:1 or more (#785); a test checks it.
+   */
+  --color-icon-plate: var(--color-surface-2);
   /* Healthy status marks such as an online dot; a theme may set its own. */
   --color-ok: #1f7a45;
   /*
@@ -130,6 +135,7 @@
   --color-lit-accent: #855000;
   --color-lit-warning: #7c4a00;
   --color-lit-danger: #bd2f2f;
+  --color-icon-plate: #7b849c;
   --color-ok: #8fd6a8;
   --color-border-strong: color-mix(in srgb, var(--color-text) 16%, transparent);
   --color-accent-hover: color-mix(in srgb, var(--color-accent) 45%, #ffecb3);

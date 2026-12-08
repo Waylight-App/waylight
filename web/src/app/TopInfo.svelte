@@ -5,6 +5,7 @@
   import type { WeatherUseCases } from '../features/weather/usecase/weatherUseCases';
   import { intlLocale, t } from '../shared/i18n';
   import { usePolling } from '../shared/refresh';
+  import { todayIso } from '../shared/date/day';
 
   /** Props of the centre of the top bar (#189): date and time, weather and due to-dos. */
   interface Props {
@@ -67,8 +68,7 @@
     if (!todos) return;
     const uc = todos;
     return poll(async () => {
-      const today = new Date();
-      const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const iso = todayIso();
       const list = await uc.list(false);
       due = list.filter((x) => x.due !== '' && x.due <= iso).length;
     }, 5 * 60_000);

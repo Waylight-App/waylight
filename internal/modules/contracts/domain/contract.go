@@ -46,7 +46,7 @@ func (p Period) months() int {
 // may not see.
 var ErrNotFound = kernel.NewPublicError(kernel.ErrNotFound, "The contract does not exist.")
 
-// Contract is a household contract with a cancellation deadline (#687).
+// Contract is a household contract with a cancellation deadline.
 type Contract struct {
 	ID       string
 	Name     string
@@ -104,11 +104,11 @@ func (c Contract) Update(in Input) (Contract, error) {
 func (c *Contract) apply(in Input) error {
 	name := strings.TrimSpace(in.Name)
 	if name == "" || utf8.RuneCountInString(name) > MaxNameLength {
-		return kernel.NewValidationError("name", "The name must be between 1 and 80 characters long.")
+		return kernel.NewValidationErrorf("name", "The name must be between 1 and {max} characters long.", "max", MaxNameLength)
 	}
 	provider := strings.TrimSpace(in.Provider)
 	if utf8.RuneCountInString(provider) > MaxNameLength {
-		return kernel.NewValidationError("provider", "The provider may be at most 80 characters long.")
+		return kernel.NewValidationErrorf("provider", "The provider may be at most {max} characters long.", "max", MaxNameLength)
 	}
 	if in.CostCents < 0 || in.CostCents > MaxCostCents {
 		return kernel.NewValidationError("costCents", "Enter a cost between 0 and 1,000,000.")
@@ -117,22 +117,22 @@ func (c *Contract) apply(in Input) error {
 	if period.months() == 0 {
 		return kernel.NewValidationError("period", "The period must be monthly, quarterly or yearly.")
 	}
-	end, err := time.Parse(time.DateOnly, strings.TrimSpace(in.TermEnd))
+	end, err := kernel.ParseDay("termEnd", in.TermEnd)
 	if err != nil {
-		return kernel.NewValidationError("termEnd", "Enter a date like 2026-12-24.")
+		return err
 	}
 	if in.NoticeDays < 0 || in.NoticeDays > MaxNoticeDays {
-		return kernel.NewValidationError("noticeDays", "The notice period must be between 0 and 730 days.")
+		return kernel.NewValidationErrorf("noticeDays", "The notice period must be between 0 and {max} days.", "max", MaxNoticeDays)
 	}
 	if in.RenewMonths < 0 || in.RenewMonths > MaxRenewMonths {
-		return kernel.NewValidationError("renewMonths", "The renewal must be between 0 and 60 months.")
+		return kernel.NewValidationErrorf("renewMonths", "The renewal must be between 0 and {max} months.", "max", MaxRenewMonths)
 	}
 	if in.RemindDays < 0 || in.RemindDays > MaxRemindDays {
-		return kernel.NewValidationError("remindDays", "Remind between 0 and 90 days before the deadline.")
+		return kernel.NewValidationErrorf("remindDays", "Remind between 0 and {max} days before the deadline.", "max", MaxRemindDays)
 	}
 	note := strings.TrimSpace(in.Note)
 	if utf8.RuneCountInString(note) > MaxNoteLength {
-		return kernel.NewValidationError("note", "The note may be at most 500 characters long.")
+		return kernel.NewValidationErrorf("note", "The note may be at most {max} characters long.", "max", MaxNoteLength)
 	}
 	c.Name, c.Provider, c.CostCents, c.Period, c.TermEnd = name, provider, in.CostCents, period, end
 	c.NoticeDays, c.RenewMonths, c.RemindDays, c.Note = in.NoticeDays, in.RenewMonths, in.RemindDays, note
@@ -162,7 +162,7 @@ type Term struct {
 // TermOn returns the term whose deadline is next on day. A term whose
 // deadline has passed renews by RenewMonths, as often as needed.
 func (c Contract) TermOn(day time.Time) Term {
-	today := dateOf(day)
+	today := kernel.DateOf(day)
 	end := c.TermEnd
 	deadline := end.AddDate(0, 0, -c.NoticeDays)
 	for renewals := 1; deadline.Before(today); renewals++ {
@@ -193,7 +193,7 @@ func (c Contract) RemindFrom(t Term) time.Time { return t.Deadline.AddDate(0, 0,
 // deadline.
 func (c Contract) Soon(day time.Time) bool {
 	t := c.TermOn(day)
-	return t.Open && c.RemindDays > 0 && !dateOf(day).Before(c.RemindFrom(t))
+	return t.Open && c.RemindDays > 0 && !kernel.DateOf(day).Before(c.RemindFrom(t))
 }
 
 // ReminderDue reports whether a reminder should go out on day: inside the
@@ -214,7 +214,3 @@ func (c Contract) remindedFor(deadline time.Time) bool {
 
 // TermEndDate is the entered end of term as YYYY-MM-DD.
 func (c Contract) TermEndDate() string { return c.TermEnd.Format(time.DateOnly) }
-
-func dateOf(t time.Time) time.Time {
-	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
-}

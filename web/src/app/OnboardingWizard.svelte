@@ -96,7 +96,7 @@
                   lon: p.lon,
                 }))
             : undefined,
-          save: (p) => container.places.add(p),
+          save: async (p) => (await container.use('places')).add(p),
         }
       : undefined,
     widgets: withWidgets
@@ -118,7 +118,10 @@
     widgetName: (kind) => definitionFor(kind)?.type.title ?? kind,
     widgetIcon: (kind) => definitionFor(kind)?.icon,
     setupHelp: async (kind) => {
-      const help = await container.help.widget(kind).catch(() => undefined);
+      const help = await container
+        .use('help')
+        .then((h) => h.widget(kind))
+        .catch(() => undefined);
       return {
         needs: help?.setUp ?? definitionFor(kind)?.type.description ?? '',
         docsUrl: help?.docsUrl ?? DOCS_URL,

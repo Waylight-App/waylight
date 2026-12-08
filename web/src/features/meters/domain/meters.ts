@@ -1,3 +1,4 @@
+import { todayIso } from '../../../shared/date/day';
 import type { Visibility } from '../../../shared/sharing/sharing';
 
 /** What a meter measures. */
@@ -11,7 +12,7 @@ export interface Reading {
   value: number;
 }
 
-/** A household meter with its newest reading (#689). */
+/** A household meter with its newest reading. */
 export interface Meter {
   id: string;
   name: string;
@@ -68,19 +69,17 @@ const toKind = (s: string): Kind => ((KINDS as readonly string[]).includes(s) ? 
 /** Narrows the kind the server sends; an unknown one reads as "other". */
 export const parseKind = toKind;
 
+/** Limits; they mirror the backend. */
+export const MAX_NAME_LENGTH = 60;
+export const MAX_UNIT_LENGTH = 12;
+
 /** Validates the meter dialog and returns a message key or null. */
 export function validateMeter(input: MeterInput): MeterError | null {
   const name = input.name.trim();
-  if (!name || [...name].length > 60) return 'meters.error.name';
+  if (!name || [...name].length > MAX_NAME_LENGTH) return 'meters.error.name';
   const unit = input.unit.trim();
-  if (!unit || [...unit].length > 12) return 'meters.error.unit';
+  if (!unit || [...unit].length > MAX_UNIT_LENGTH) return 'meters.error.unit';
   return null;
-}
-
-/** Today as YYYY-MM-DD in the browser's time zone. */
-export function today(now: Date = new Date()): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
 /**
@@ -91,7 +90,7 @@ export function today(now: Date = new Date()): string {
 export function validateReading(
   input: ReadingInput,
   existing: readonly Reading[],
-  now: string = today(),
+  now: string = todayIso(),
 ): MeterError | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.day) || input.day > now) return 'meters.error.day';
   const value = input.value;

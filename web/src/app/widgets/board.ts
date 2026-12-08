@@ -37,6 +37,7 @@ export const widgets: WidgetDefinition[] = [
         board: c.board,
         defaultVisibility: typeof config.visibility === 'string' ? config.visibility : undefined,
       }),
+      'board',
     ),
   },
 ];

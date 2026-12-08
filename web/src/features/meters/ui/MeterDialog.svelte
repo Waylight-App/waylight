@@ -4,10 +4,17 @@
   import type { ShareGroup } from '../../../shared/sharing/sharing';
   import Modal from '../../../shared/ui/Modal.svelte';
   import VisibilitySelect from '../../../shared/ui/VisibilitySelect.svelte';
-  import { KINDS, type Meter, type MeterInput, validateMeter } from '../domain/meters';
+  import {
+    KINDS,
+    MAX_NAME_LENGTH,
+    MAX_UNIT_LENGTH,
+    type Meter,
+    type MeterInput,
+    validateMeter,
+  } from '../domain/meters';
   import type { MetersUseCases } from '../usecase/metersUseCases';
 
-  /** Props of the dialog that creates or changes a meter (#689). */
+  /** Props of the dialog that creates or changes a meter. */
   interface Props {
     meters: MetersUseCases;
     /** The meter to change, or null for a new one. */
@@ -61,7 +68,7 @@
     <label class="field">
       <span>{t('meters.name')}</span>
       <!-- svelte-ignore a11y_autofocus -->
-      <input class="input" bind:value={form.name} maxlength="60" required autofocus />
+      <input class="input" bind:value={form.name} maxlength={MAX_NAME_LENGTH} required autofocus />
     </label>
     <div class="row">
       <label class="field">
@@ -75,7 +82,7 @@
         <input
           class="input"
           bind:value={form.unit}
-          maxlength="12"
+          maxlength={MAX_UNIT_LENGTH}
           required
           placeholder={t('meters.unit_hint')}
         />

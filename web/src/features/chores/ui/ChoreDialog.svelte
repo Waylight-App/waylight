@@ -14,7 +14,7 @@
   } from '../domain/chores';
   import type { ChoresUseCases } from '../usecase/choresUseCases';
 
-  /** Props of the dialog that creates or changes a chore (#683). */
+  /** Props of the dialog that creates or changes a chore. */
   interface Props {
     chores: ChoresUseCases;
     /** The chore to change, or null for a new one. */

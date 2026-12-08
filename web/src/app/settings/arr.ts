@@ -6,5 +6,6 @@ export const section = defineSettingsSection({
   module: 'arr',
   homelab: true,
   load: () => import('../../features/arr').then((m) => m.ArrSettings),
+  needs: ['arr'],
   props: (c) => ({ arr: c.arr }),
 });

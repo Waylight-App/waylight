@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/arr/ui/ArrWidget.svelte'),
       (config, c) => ({ config, arr: c.arr, connections: choicesOf(c) }),
+      'arr',
     ),
     settings: lazy(
       () => import('../../features/arr/ui/ArrWidgetSettings.svelte'),

@@ -597,6 +597,7 @@ export const de: Record<BaseMessageKey, string> = {
   'services.no_services_yet_add_them_under':
     'Noch keine Dienste. Füge sie unter Einstellungen → Dienste hinzu.',
   'services.latency_caption': 'Antwortzeit, 24 h',
+  'services.latency_window': '24 h',
   'services.latency_ms': '{value} ms',
   'services.latency_down': 'Ausgefallen',
   'services.latency_summary':
@@ -695,6 +696,10 @@ export const de: Record<BaseMessageKey, string> = {
   'appearance.profile': 'Die Startseite zeigt',
   'appearance.profile_hint': 'Blendet nur Widgets und Einstellungen ein oder aus; gelöscht wird nichts.',
   'auth.welcome_to_waylight': 'Willkommen bei Waylight',
+  'auth.online_examples': 'Beispiele aus dem Internet laden',
+  'auth.online_examples_hint':
+    'Nachrichten, Lesezeichen, Dienste und Wetter zum Start. Server und Browser verbinden sich dann mit öffentlichen Seiten wie go.dev, hnrss.org und open-meteo.com.',
+  'auth.online_examples_link': 'Welche Verbindungen das sind',
   'auth.setup_intro':
     'Lege ein Passwort fest, um die Einrichtung abzuschließen. Den Setup-Token findest du im Server-Log.',
   'auth.two_factor_authentication_is_on': 'Die Zwei-Faktor-Anmeldung ist aktiv.',
@@ -1757,6 +1762,7 @@ export const de: Record<BaseMessageKey, string> = {
   'widget.backup-health.description': 'Ampel für die Sicherungen dieses Waylight: grün, gelb oder rot.',
   'app.loading_widget': 'Widget wird geladen …',
   'app.widget_failed_to_load': 'Dieses Widget konnte nicht geladen werden.',
+  'app.section_failed_to_load': 'Dieser Bereich konnte nicht geladen werden.',
   'app.retry': 'Erneut versuchen',
   'freshness.not_loaded': 'noch nicht geladen',
   'freshness.just_now': 'gerade aktualisiert',

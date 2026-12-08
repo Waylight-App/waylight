@@ -40,6 +40,9 @@ type Birthday struct {
 	Day    int
 	Year   int
 	Source string
+	// Private is set when not every account may see the entry. It is read
+	// only; saving does not change the visibility.
+	Private bool
 }
 
 // NewBirthday validates an entry (29 February is allowed).

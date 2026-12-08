@@ -28,8 +28,10 @@ type StatusResponse struct {
 type SetupRequest struct {
 	SetupToken string
 	Password   string
-	ClientKey  string
-	UserAgent  string
+	// OnlineExamples allows example data that connects to the internet.
+	OnlineExamples bool
+	ClientKey      string
+	UserAgent      string
 	// Profile is what the start page shows (#281), passed on unchanged to
 	// the SetupObserver; auth does not interpret it.
 	Profile string

@@ -27,7 +27,7 @@
   );
 </script>
 
-<span class="chart" role="img" aria-label={label}>
+<span class="chart" role="img" aria-label={label} title={t('services.latency_caption')}>
   <svg viewBox="0 0 {WIDTH} {HEIGHT}" preserveAspectRatio="none" aria-hidden="true">
     {#each shapes.outages as o, i (i)}
       <rect class="outage" x={o.x} y="0" width={o.width} height={HEIGHT} />
@@ -43,7 +43,8 @@
     {/each}
   </svg>
   <span class="caption" aria-hidden="true">
-    <span>{t('services.latency_caption')}</span>
+    <!-- The window only: the full wording is the tooltip and the label above. -->
+    <span>{t('services.latency_window')}</span>
     <span class:down={summary.down}>
       {summary.down
         ? t('services.latency_down')
@@ -84,7 +85,9 @@
     color: var(--color-text-subtle);
     white-space: nowrap;
   }
+  /* Beside it the value keeps its width, so the window gives way first. */
   .caption > span:first-child {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }

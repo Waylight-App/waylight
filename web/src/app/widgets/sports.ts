@@ -20,10 +20,12 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/sports/ui/SportsWidget.svelte'),
       (config, c) => ({ config, sports: c.sports }),
+      'sports',
     ),
     settings: lazy(
       () => import('../../features/sports/ui/SportsWidgetSettings.svelte'),
       (config, c) => ({ config, sports: c.sports }),
+      'sports',
     ),
   },
 ];

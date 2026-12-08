@@ -26,7 +26,7 @@ const toData = (i: ChoreInput): ChoreData => ({
   assignees: parseAssignees(i.assignees),
 });
 
-/** Application logic of the chore plan (#683). */
+/** Application logic of the chore plan. */
 export class ChoresUseCases {
   constructor(private readonly gateway: ChoresGateway) {}
 

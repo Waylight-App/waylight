@@ -7,7 +7,7 @@
   import { MAX_DISH_LENGTH, MEALS, type MealEntry, type MealInput, validateMeal } from '../domain/meals';
   import type { MealsUseCases } from '../usecase/mealsUseCases';
 
-  /** Props of the dialog that plans or changes a dish (#682). */
+  /** Props of the dialog that plans or changes a dish. */
   interface Props {
     meals: MealsUseCases;
     /** The dish to change, or null for a new one on date. */

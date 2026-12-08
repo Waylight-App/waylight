@@ -70,7 +70,7 @@ func NewContracts(d Deps) Contracts {
 	return &uc{d: d}
 }
 
-func (u *uc) today() time.Time { return u.d.Clock.Now().In(u.d.Location) }
+func (u *uc) today() time.Time { return kernel.DateOf(u.d.Clock.Now().In(u.d.Location)) }
 
 func (u *uc) view(ctx context.Context, c domain.Contract) ContractView {
 	today := u.today()
@@ -171,7 +171,7 @@ func (u *uc) Remind(ctx context.Context) (int, error) {
 			return sent, err
 		}
 		u.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: reminderTitle(c), Body: reminderBody(c, term),
-			Private: c.Access.Visibility != kernel.Everyone})
+			Private: !c.Access.ForEveryone()})
 		sent++
 	}
 	return sent, nil
@@ -179,7 +179,7 @@ func (u *uc) Remind(ctx context.Context) (int, error) {
 
 // reminderTitle is the contract's name, unless only others may see it.
 func reminderTitle(c domain.Contract) kernel.Text {
-	if c.Access.Visibility == kernel.Everyone || c.Access.Owner == kernel.SystemAccountID {
+	if c.Access.NamedToAdmin() {
 		return kernel.VerbatimText(c.Name)
 	}
 	return kernel.NewAlertText("A private contract")

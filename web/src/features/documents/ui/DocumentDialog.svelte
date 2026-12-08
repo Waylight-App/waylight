@@ -7,7 +7,7 @@
   import { type Doc, type DocInput, FILE_ACCEPT, validateDoc, validateFile } from '../domain/documents';
   import type { DocumentsUseCases } from '../usecase/documentsUseCases';
 
-  /** Props of the dialog that enters or changes a document (#688). */
+  /** Props of the dialog that enters or changes a document. */
   interface Props {
     documents: DocumentsUseCases;
     /** The document to change, or null for a new one. */

@@ -430,10 +430,19 @@ func (uc *sendDueReminders) Execute(ctx context.Context) (int, error) {
 		if err := uc.d.Repo.Save(ctx, t); err != nil {
 			return sent, fmt.Errorf("save todo: %w", err)
 		}
-		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: kernel.VerbatimText(t.Title()), Body: reminderBody(t, now.In(loc))})
+		uc.d.Alerts.Alert(ctx, kernel.Alert{Kind: "reminder", Title: reminderTitle(t), Body: reminderBody(t, now.In(loc)),
+			Private: !t.Access().ForEveryone()})
 		sent++
 	}
 	return sent, nil
+}
+
+// reminderTitle is the to-do's title, unless only others may see it.
+func reminderTitle(t domain.Todo) kernel.Text {
+	if t.Access().NamedToAdmin() {
+		return kernel.VerbatimText(t.Title())
+	}
+	return kernel.NewAlertText("A private to-do")
 }
 
 // reminderBody describes the due date relative to today (English; push

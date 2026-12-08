@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { age, groupByCategory, itemMeta, parseRssConfig } from './feed';
+import { age, type Feed, feedsMeta, groupByCategory, itemMeta, parseRssConfig } from './feed';
 
 describe('rss domain', () => {
   const now = new Date('2026-11-10T12:00:00Z');
@@ -28,6 +28,32 @@ describe('rss domain', () => {
     expect(itemMeta(item, false, now)).toBe('Go Blog · 3 h');
     expect(itemMeta(item, true, now)).toBe('3 h');
     expect(itemMeta({ ...item, feedTitle: '' }, false, now)).toBe('3 h');
+  });
+});
+
+describe('feedsMeta (#905)', () => {
+  const feed = (id: string): Feed => ({
+    id,
+    url: '',
+    title: `Feed ${id}`,
+    siteUrl: '',
+    lastError: '',
+    lastFetchedAt: null,
+    unread: 0,
+    category: '',
+  });
+  const seven = ['1', '2', '3', '4', '5', '6', '7'].map(feed);
+
+  it('counts every subscribed feed', () => {
+    expect(feedsMeta(seven, '')).toBe('7 feeds');
+    expect(feedsMeta([feed('1')], '')).toBe('1 feed');
+  });
+  it('names the chosen feed', () => {
+    expect(feedsMeta(seven, '3')).toBe('Feed 3');
+  });
+  it('says nothing without a feed', () => {
+    expect(feedsMeta([], '')).toBeNull();
+    expect(feedsMeta(seven, 'gone')).toBeNull();
   });
 });
 

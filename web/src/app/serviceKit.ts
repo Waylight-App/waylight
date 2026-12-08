@@ -8,6 +8,10 @@
  *       interface Services { media: MediaUseCases }
  *     }
  *     export const service = defineService('media', (http) => new MediaUseCases(new MediaApi(http)));
+ *
+ * The file is named after its key and loaded on first use (#718): a widget,
+ * settings section or search source asks for it with `container.use('media')`.
+ * Only what the shell needs at startup is created in container.ts.
  */
 import type { FetchHttpClient } from '../shared/api-client/http';
 

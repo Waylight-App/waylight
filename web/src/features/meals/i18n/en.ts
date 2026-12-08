@@ -1,4 +1,4 @@
-/** English UI texts of the meal plan feature (#682). */
+/** English UI texts of the meal plan feature. */
 export const en = {
   'widget.meals.title': 'Meal plan',
   'widget.meals.description': 'Dishes of the week with recipe links and ingredients for the shopping list.',

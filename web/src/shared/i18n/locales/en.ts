@@ -584,6 +584,7 @@ export const en = {
   'services.defaults_to_the_url': 'defaults to the address',
   'services.no_services_yet_add_them_under': 'No services yet. Add them under Settings → Services.',
   'services.latency_caption': 'Response time, 24 h',
+  'services.latency_window': '24 h',
   'services.latency_ms': '{value} ms',
   'services.latency_down': 'Down',
   'services.latency_summary':
@@ -681,6 +682,10 @@ export const en = {
   'appearance.profile': 'The start page shows',
   'appearance.profile_hint': 'Only shows or hides widgets and settings; nothing is deleted.',
   'auth.welcome_to_waylight': 'Welcome to Waylight',
+  'auth.online_examples': 'Load examples from the internet',
+  'auth.online_examples_hint':
+    'News, bookmarks, services and weather as a start. The server and your browser then connect to public sites such as go.dev, hnrss.org and open-meteo.com.',
+  'auth.online_examples_link': 'Which connections these are',
   'auth.setup_intro': 'Set a password to finish the setup. The setup token is printed in the server log.',
   'auth.two_factor_authentication_is_on': 'Two-factor authentication is on.',
   'auth.store_these_recovery_codes_in_a':
@@ -1718,6 +1723,7 @@ export const en = {
   'widget.backup-health.description': 'Traffic light for the backups of this Waylight: green, amber or red.',
   'app.loading_widget': 'Loading widget…',
   'app.widget_failed_to_load': 'This widget could not be loaded.',
+  'app.section_failed_to_load': 'This section could not be loaded.',
   'app.retry': 'Retry',
   'freshness.not_loaded': 'not loaded yet',
   'freshness.just_now': 'updated just now',

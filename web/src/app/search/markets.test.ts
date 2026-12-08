@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../shared/api-client/http';
-import type { Container } from '../container';
+import { withServices } from '../testing/withServices';
 import { search } from './markets';
 
 const rates = { base: 'EUR', date: '2026-11-13', rates: { EUR: 1, USD: 1.08 }, stale: false };
 const sourceWith = (load: () => Promise<typeof rates>) =>
-  search.source({ markets: { rates: load } } as unknown as Container, {} as never);
+  search.source(withServices({ markets: { rates: load } }), {} as never);
 
 describe('currency conversion in the search (#482)', () => {
   it('answers right away once the rates are loaded, with their date', async () => {

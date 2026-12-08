@@ -10,17 +10,17 @@ import { lazy, type WidgetDefinition } from '../widgetKit';
  * not offered.
  */
 function shoppingTarget(c: Container): ShoppingTarget {
-  const current = async () => resolveCurrent(await c.shopping.overview());
+  const current = async () => resolveCurrent(await (await c.use('shopping')).overview());
   return {
     async available() {
       return (await c.enabledModules()).modules.has('shopping') && (await current()) !== '';
     },
     async openItems() {
-      const items = await c.shopping.source(await current()).items();
+      const items = await (await c.use('shopping')).source(await current()).items();
       return items.filter((i) => !i.done).map((i) => i.summary);
     },
     async add(summary) {
-      await c.shopping.source(await current()).add(summary);
+      await (await c.use('shopping')).source(await current()).add(summary);
     },
   };
 }
@@ -57,6 +57,8 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/meals/ui/MealsWidget.svelte'),
       (_config, c) => ({ meals: c.meals, shopping: shoppingTarget(c) }),
+      'meals',
+      'shopping',
     ),
   },
 ];

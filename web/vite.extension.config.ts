@@ -8,6 +8,10 @@ import { defineConfig } from 'vite';
  * (the browser reads the files from the extension package) and uses relative
  * paths, because extension pages live under a chrome-extension:// or
  * moz-extension:// origin.
+ *
+ * The services the app loads on first use go into one chunk: splitting them
+ * saves nothing when the files are local, and many small files compress
+ * worse in the extension package.
  */
 export default defineConfig({
   plugins: [svelte()],
@@ -17,6 +21,15 @@ export default defineConfig({
     outDir: 'dist-extension',
     emptyOutDir: true,
     sourcemap: false,
-    rollupOptions: { input: 'extension.html' },
+    rolldownOptions: {
+      input: 'extension.html',
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'services', test: /\/src\/(app\/services|features\/[^/]+\/(adapter|usecase|domain))\// },
+          ],
+        },
+      },
+    },
   },
 });

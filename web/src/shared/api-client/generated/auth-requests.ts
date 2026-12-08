@@ -10,6 +10,10 @@ export interface SetupRequestDTO {
   setupToken: string;
   password: string;
   /**
+   * OnlineExamples allows example data that connects to the internet.
+   */
+  onlineExamples?: boolean;
+  /**
    * Profile is what the start page shows: "everyday" or "homelab" (#281).
    */
   profile?: string;

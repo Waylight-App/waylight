@@ -14,6 +14,7 @@ test('first start asks the essentials, offers the templates and Family replaces 
   await page.getByLabel('Setup token').fill(setupToken);
   await page.getByLabel('Password (at least 12 characters)').fill(password);
   await page.getByLabel('Repeat password').fill(password);
+  await page.getByRole('checkbox', { name: 'Load examples from the internet' }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
 
   // The dashboard stays hidden until the wizard is over.

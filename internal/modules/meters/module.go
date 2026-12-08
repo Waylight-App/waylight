@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"io/fs"
-	"slices"
 	"time"
 
 	"waylight/internal/modules"
@@ -14,21 +13,17 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// Module wires the meter rings and implements modules.Module (#689).
+// Module wires the meter rings and implements modules.Module.
 type Module struct {
 	seedDemo func(ctx context.Context) error
 	modules.Base
 	handlers *controller.Handlers
 	uc       usecase.Meters
 	clock    kernel.Clock
-	loc      *time.Location
 }
 
 // New builds the meters module; loc decides what "today" is.
 func New(db *sql.DB, clock kernel.Clock, ids kernel.IDGenerator, loc *time.Location) *Module {
-	if loc == nil {
-		loc = time.Local
-	}
 	deps := usecase.Deps{Repo: gateway.NewRepository(db), Clock: clock, IDs: ids, Location: loc}
 	uc := usecase.NewMeters(deps)
 	return &Module{
@@ -36,7 +31,6 @@ func New(db *sql.DB, clock kernel.Clock, ids kernel.IDGenerator, loc *time.Locat
 		handlers: controller.NewHandlers(uc),
 		uc:       uc,
 		clock:    clock,
-		loc:      loc,
 	}
 }
 
@@ -63,7 +57,7 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 	r.Protected("DELETE /api/meters/{id}/readings/{day}", m.handlers.DeleteReading)
 }
 
-// CompactState implements modules.CompactProvider (#597): the days since the
+// CompactState implements modules.CompactProvider: the days since the
 // last reading of the meter that was read longest ago.
 func (m *Module) CompactState(ctx context.Context) (kernel.CompactState, error) {
 	list, err := m.uc.List(ctx)
@@ -76,15 +70,18 @@ func (m *Module) CompactState(ctx context.Context) (kernel.CompactState, error) 
 		state.Empty = true
 		return state, nil
 	}
-	read := slices.DeleteFunc(slices.Clone(list), func(v usecase.MeterView) bool { return v.Last == nil })
-	if len(read) == 0 {
+	var oldest *usecase.MeterView
+	for i := range list {
+		if v := &list[i]; v.Last != nil && (oldest == nil || v.Last.Day.Before(oldest.Last.Day)) {
+			oldest = v
+		}
+	}
+	if oldest == nil {
 		state.Title = kernel.NewText("No readings yet")
 		state.Empty = true
 		return state, nil
 	}
-	oldest := slices.MinFunc(read, func(a, b usecase.MeterView) int { return a.Last.Day.Compare(b.Last.Day) })
-	n := m.clock.Now().In(m.loc)
-	days := int(time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, time.UTC).Sub(oldest.Last.Day).Hours() / 24)
+	days := m.uc.DaysSince(oldest.Last.Day)
 	switch {
 	case days <= 0:
 		state.Title = kernel.NewTextf("{name}: read today", "name", oldest.Name)

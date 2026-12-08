@@ -2,6 +2,7 @@ import { newId } from '../../../../shared/id/uuid';
 import type { DocumentStore } from '../../../../shared/local/documentStore';
 import type { Habit, HabitInput } from '../../domain/habits';
 import type { HabitsGateway } from '../../usecase/habitsUseCases';
+import { isoDay } from '../../../../shared/date/day';
 
 /** Days of the heatmap, ending today (HeatmapDays on the server). */
 const HEATMAP_DAYS = 28;
@@ -28,9 +29,6 @@ export interface HabitsDoc {
   habits: HabitRow[];
   completions: CompletionRow[];
 }
-
-const isoDay = (d: Date): string =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** A YYYY-MM-DD day as a local date at noon, safe from DST shifts when stepping by days. */
 const dayDate = (day: string): Date => new Date(`${day}T12:00:00`);

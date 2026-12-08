@@ -4,20 +4,12 @@ import type { ServerMessageKey } from '../../../api-client/generated/server-mess
 export const serverDe: Record<ServerMessageKey, string> = {
   // 1 task today
   srv_b02f4545b938ddfc: 'Heute 1 Aufgabe',
-  // A chore can rotate between at most 8 people.
-  srv_65689b528e357fa1: 'Eine Aufgabe kann höchstens zwischen 8 Personen wechseln.',
-  // A name may be at most 40 characters long.
-  srv_c582a0f40016b0a3: 'Ein Name darf höchstens 40 Zeichen lang sein.',
   // No chores yet
   srv_8fb7d91db33f9672: 'Noch keine Aufgaben',
   // Nothing to do today
   srv_53bf4bebb859bdf9: 'Heute ist nichts zu tun',
-  // Repeat a chore every 1 to 365 days.
-  srv_86c8345f05ad8b7e: 'Eine Aufgabe wiederholt sich alle 1 bis 365 Tage.',
   // The chore does not exist.
   srv_2dd4860e77e0ca9e: 'Die Aufgabe existiert nicht.',
-  // The chore must be between 1 and 80 characters long.
-  srv_1bb925b981c6d045: 'Die Aufgabe muss zwischen 1 und 80 Zeichen lang sein.',
   // {count} tasks today
   srv_4548096ca54179fb: 'Heute {count} Aufgaben',
   // {title} ({name})
@@ -28,4 +20,12 @@ export const serverDe: Record<ServerMessageKey, string> = {
   // Add a chore with New chore, set how often it repeats and list the people who take turns. Tick it off when it is done.
   srv_eeae591ee786a12e:
     'Lege mit „Neue Aufgabe“ eine Aufgabe an, stelle ein, wie oft sie wiederkehrt, und trage die Personen ein, die sich abwechseln. Hake sie ab, wenn sie erledigt ist.',
+  // A chore can rotate between at most {max} people.
+  srv_7e6eb570992c53e5: 'Eine Aufgabe kann höchstens zwischen {max} Personen wechseln.',
+  // A name may be at most {max} characters long.
+  srv_17d83919a873d2dd: 'Ein Name darf höchstens {max} Zeichen lang sein.',
+  // Repeat a chore every 1 to {max} days.
+  srv_5a053bcb319d4ffa: 'Eine Aufgabe wiederholt sich alle 1 bis {max} Tage.',
+  // The chore must be between 1 and {max} characters long.
+  srv_0588306ab102e0e3: 'Die Aufgabe muss zwischen 1 und {max} Zeichen lang sein.',
 };

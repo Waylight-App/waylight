@@ -77,13 +77,16 @@ the settings.
 People you invite later get the same wizard without the instance name, and
 without the widget step once their dashboard has content.
 
-The first start also creates example data: to-dos, a welcome note,
-bookmarks, a news feed and a few service tiles. Behind the wizard sits an
-example dashboard with a *Home* and a *Server* tab. Choosing a template or
-*Empty* in the widget step replaces it; skipping the step keeps it. The
-example to-dos, notes and bookmarks stay in every case; delete them whenever
-you like. If you set `SAMPLE_DATA=false` before the first start, there is no
-example data or example dashboard.
+The first start also creates example data: to-dos, a welcome note and an
+example dashboard with a *Home* and a *Server* tab behind the wizard. If you
+tick *Load examples from the internet* on the setup screen, you also get news
+feeds, bookmarks, service tiles and the weather of an example place; see
+[what that connects to](outbound-requests.md#examples-from-the-internet).
+Choosing a template or *Empty* in the widget step replaces the example
+dashboard; skipping the step keeps it. The example to-dos, notes and bookmarks
+stay in every case; delete them whenever you like. If you set
+`SAMPLE_DATA=false` before the first start, there is no example data or
+example dashboard.
 
 Widgets and settings for a home server or network (Docker, Proxmox,
 Pi-hole, …) are shown on a new installation. If you do not need them, set

@@ -99,6 +99,8 @@
   });
 
   let items = $state<QuickItem[]>([]);
+  // Until every loader has answered, a missing result is not a "no match".
+  let itemsPending = $state(true);
   let notes = new Map<string, { title: string; body: string }>();
   let todos = new Map<string, Parameters<Container['todos']['toggle']>[0]>();
   let active = $state(0);
@@ -142,6 +144,7 @@
   // Pages from connected wikis (#321), asked while typing; "w …" asks only them.
   let wikiItems = $state<QuickItem[]>([]);
   let wikiFailed = $state<string[]>([]);
+  let wikiPending = $state(false);
   const wikiOnly = $derived(wikiOnlyQuery(query));
   const searchable = $derived([
     ...items.map((i) => {
@@ -236,8 +239,9 @@
       const type = definitionFor(kind)?.type;
       return type ? { title: type.title, keywords: type.keywords } : undefined;
     };
-    container.help
-      .answer(q, describe)
+    container
+      .use('help')
+      .then((help) => help.answer(q, describe))
       .then((topics) => {
         if (!stale) helpTopics = topics;
       })
@@ -303,13 +307,17 @@
     if (!modules.has('wiki') || container.auth.guest || command || wq.length < MIN_WIKI_QUERY) {
       wikiItems = [];
       wikiFailed = [];
+      wikiPending = false;
       return;
     }
+    wikiPending = true;
     wikiTimer = setTimeout(() => {
-      container.wiki
-        .search(wq)
+      container
+        .use('wiki')
+        .then((wiki) => wiki.search(wq))
         .then((r) => {
           if (q !== query) return;
+          wikiPending = false;
           wikiFailed = r.failed;
           // The wiki already matched the page; the query as keyword keeps
           // the local ranking from dropping it.
@@ -322,7 +330,12 @@
             url: p.url,
           }));
         })
-        .catch(() => ((wikiItems = []), (wikiFailed = [])));
+        .catch(() => {
+          if (q !== query) return;
+          wikiItems = [];
+          wikiFailed = [];
+          wikiPending = false;
+        });
     }, 250);
     return () => clearTimeout(wikiTimer);
   });
@@ -330,7 +343,9 @@
   $effect(() => {
     // Load everything once when the panel opens; one failing source does not
     // block the others. The module calls live in quickItems.ts (#156).
-    for (const load of quickItemLoaders(container, modules)) {
+    const loads = quickItemLoaders(container, modules);
+    void Promise.allSettled(loads).then(() => (itemsPending = false));
+    for (const load of loads) {
       load
         .then((r) => {
           items = [...items, ...r.items];
@@ -407,6 +422,9 @@
         }),
   );
 
+  // A quiet row while results the text may match are still on their way.
+  const pending = $derived(query.trim() !== '' && !command && !commandOnly && (itemsPending || wikiPending));
+
   const visible = $derived(
     query.trim() !== '' || status !== '' || note !== null || showRunning || suggested.length > 0,
   );
@@ -417,14 +435,18 @@
   $effect(() => {
     // The summary uses the instance's language model; admins only (ADR 0018).
     if (modules.has('summary') && container.auth.admin)
-      void container.summary.available().then((ok) => (aiReady = ok));
+      void container
+        .use('summary')
+        .then((summary) => summary.available())
+        .then((ok) => (aiReady = ok))
+        .catch(() => {}); // no AI answers then
   });
   const aiQuestion = $derived(
     aiReady && query.trim().startsWith('?') && query.trim().length > 3 ? query.trim() : '',
   );
   const askAi = (onChunk: (text: string) => void, signal: AbortSignal) =>
-    buildAiContext(container, modules).then((context) =>
-      container.summary.ask(aiQuestion, context, onChunk, signal),
+    buildAiContext(container, modules).then(async (context) =>
+      (await container.use('summary')).ask(aiQuestion, context, onChunk, signal),
     );
 
   $effect(() => {
@@ -793,6 +815,9 @@
           {/each}
         </div>
       {/if}
+      {#if pending}
+        <p class="muted hint">{t('search.loading')}</p>
+      {/if}
       {#if keywordItem}
         <form class="keyword-form" onsubmit={addKeyword}>
           <label
@@ -920,6 +945,9 @@
   }
   .sr-only {
     position: absolute;
+    /* Out of the flow at the top, so it never makes the panel scroll. */
+    top: 0;
+    margin: 0;
     width: 1px;
     height: 1px;
     overflow: hidden;

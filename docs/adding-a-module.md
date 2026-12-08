@@ -62,7 +62,9 @@ example.
    module to the list in `cmd/server/datakind_test.go` and the table in the
    ADR.
    Register everything that needs a session through `r.Protected`. For
-   sample data, implement `modules.Seeder` with an idempotent use case.
+   sample data, implement `modules.Seeder` with an idempotent use case; if the
+   examples make the server or browser connect outside, implement
+   `modules.OnlineSeeder` instead.
 
 7. **Composition root**, `cmd/server/module_quotes.go`. Registers the module
    with `registerModule` in `init()`. Add the module name to the list in
@@ -84,7 +86,9 @@ example.
     an `index.ts` that exports the public API.
 
 11. **Registration**, each in a file of its own:
-    `web/src/app/services/quotes.ts` (the service in the container),
+    `web/src/app/services/quotes.ts` (the service, named after its key and
+    loaded when something first asks for it, so the widget and the settings
+    section list it in their needs),
     `web/src/app/widgets/quotes.ts` (the widget, its picker category and
     icon) and, if the module has settings, `web/src/app/settings/quotes.ts`.
     A settings section without an `area` lands in *Connections & services*;

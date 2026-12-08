@@ -20,6 +20,7 @@ export const widgets: WidgetDefinition[] = [
     view: lazy(
       () => import('../../features/study/ui/StudyWidget.svelte'),
       (_config, c) => ({ study: c.study }),
+      'study',
     ),
   },
 ];
