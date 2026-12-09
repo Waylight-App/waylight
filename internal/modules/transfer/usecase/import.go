@@ -103,7 +103,9 @@ func (uc *importer) Import(ctx context.Context, format string, files map[string]
 	var out []NamedSection
 	for _, name := range importSections {
 		if slices.Contains(touched, name) {
-			out = append(out, NamedSection{Name: name, Value: values[name]})
+			// Imported text is taken literally; applying would otherwise
+			// read ${NAME} as a reference.
+			out = append(out, NamedSection{Name: name, Value: domain.EscapeEnv(values[name])})
 		}
 	}
 	data, err := uc.codec.Encode(version, out)

@@ -30,3 +30,14 @@ func TestCheckConfigVersion(t *testing.T) {
 		t.Fatal("only version 1 is supported")
 	}
 }
+
+func TestEscapeEnvSurvivesApplying(t *testing.T) {
+	set := func(string) (string, bool) { return "value", true }
+	for _, s := range []string{"${NAME}", "$${NAME}", "a${A}${B}b", "${not valid}", "$"} {
+		escaped := EscapeEnv(map[string]any{"v": []any{s, 1}}).(map[string]any)["v"].([]any)
+		got, err := ExpandEnv(escaped[0].(string), set)
+		if err != nil || got != s || escaped[1] != 1 {
+			t.Errorf("%q: %q %v", s, got, err)
+		}
+	}
+}

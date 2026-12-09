@@ -59,3 +59,16 @@ func TestImporter(t *testing.T) {
 		t.Fatalf("unknown format: %v", err)
 	}
 }
+
+func TestImporterKeepsReferencesLiteral(t *testing.T) {
+	plan := domain.ImportPlan{Source: "Homepage", Tiles: []domain.ImportTile{{Name: "${NAME}", URL: "https://wiki"}}}
+	codec := &genericCodec{}
+	uc := NewImporter(map[string]ImportSource{"homepage": planSource{plan}}, &fakeConfig{}, codec, func(string) bool { return true })
+	if _, err := uc.Import(context.Background(), "homepage", nil, false); err != nil {
+		t.Fatal(err)
+	}
+	list := codec.encoded[0].Value.([]any)
+	if got := list[len(list)-1].(map[string]any)["name"]; got != "$${NAME}" {
+		t.Fatalf("name: %v", got)
+	}
+}
