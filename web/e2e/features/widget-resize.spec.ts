@@ -34,8 +34,12 @@ test('widgets resize at their edges and can take their height from the content (
   const menu = await widgetMenu(page, 'Countdowns');
   const dynamic = menu.getByRole('checkbox', { name: 'Dynamic size' });
   await expect(dynamic).toBeChecked();
+  // Escape closes the menu and keeps edit mode, even before the menu has the focus.
+  await expect(menu).toBeFocused();
+  await menu.evaluate((el) => el.blur());
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
+  await expect(page.getByRole('button', { name: '✓ Done' })).toBeVisible();
 
   const before = await boxOf(card);
   await drag(page, 'x', 250);
