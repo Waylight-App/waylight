@@ -282,9 +282,9 @@ the icon and the full name. Open its settings to choose the bookmarks and their
 order; without a choice it shows your first bookmarks. While the dashboard has
 focus and no field is active, the keys `1` to `9` open the first nine links in
 a new tab. Tabs are switched with `Alt+1` to `Alt+9`. If a tab holds more than
-one quick links widget, the first one owns the digits. In small and strip
-sizes the tiles shrink to icons; the name stays in the tooltip. Only `http` and
-`https` links open from the keyboard.
+one quick links widget, the first one owns the digits. A widget three rows high
+or more shows icon and name; lower or narrow widgets show icons only, with the
+name in the tooltip. Only `http` and `https` links open from the keyboard.
 
 ## Help on a widget
 

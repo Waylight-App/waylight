@@ -61,8 +61,8 @@
             {initials(b.title)}{#if icon}<img
                 src={icon}
                 alt=""
-                width="16"
-                height="16"
+                width="32"
+                height="32"
                 loading="lazy"
                 referrerpolicy="no-referrer"
                 onerror={(e) => (e.currentTarget as HTMLImageElement).remove()}
@@ -91,7 +91,7 @@
     justify-items: center;
     align-content: start;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-2);
+    padding: var(--space-2);
     border-radius: var(--radius-sm);
     color: inherit;
     text-decoration: none;
@@ -105,8 +105,8 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     border-radius: var(--radius-sm);
     background: var(--color-surface-2);
     color: var(--color-text-muted);
@@ -119,7 +119,7 @@
     box-sizing: border-box;
     width: 100%;
     height: 100%;
-    padding: var(--space-3);
+    padding: var(--space-2);
     border-radius: inherit;
     background: var(--color-icon-plate);
   }
@@ -138,7 +138,7 @@
   }
   /* Small and strip tiles: icons only in a row; the name stays in the tooltip
      and the link's accessible name. */
-  @container widget (max-height: 140px) or (max-width: 280px) {
+  @container widget (max-height: 88px) or (max-width: 280px) {
     .tiles {
       display: flex;
       flex-wrap: wrap;
@@ -152,7 +152,7 @@
       height: 32px;
     }
     .icon img {
-      padding: var(--space-2);
+      padding: var(--space-1);
     }
     .name {
       position: absolute;
