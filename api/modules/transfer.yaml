@@ -38,7 +38,7 @@ paths:
   /api/transfer/import/{format}:
     post:
       tags: [transfer]
-      summary: "Import another dashboard (#77): format homepage (services.yaml, bookmarks.yaml, widgets.yaml) or homarr (board JSON of Homarr 0.x), as multipart parts named file, together at most 2 MB. Only adds: tiles with a new name, bookmarks with a new URL and, once, a tab named after the source. Without ?apply=true it is a preview that changes nothing"
+      summary: "Import another dashboard (#77): format homepage (services.yaml, bookmarks.yaml, widgets.yaml) or homarr (backup ZIP of Homarr 1.65 or newer, or board JSON of Homarr 0.x; #970), as multipart parts named file, together at most 2 MB (homarr: 32 MB). Only adds: tiles with a new name, bookmarks with a new URL and, once, a tab named after the source. Without ?apply=true it is a preview that changes nothing"
       security: [{ session: [], csrf: [] }]
       parameters:
         - { name: format, in: path, required: true, schema: { type: string, enum: [homepage, homarr] } }

@@ -7,6 +7,7 @@ import (
 	"waylight/internal/modules/transfer/adapter/controller"
 	"waylight/internal/modules/transfer/adapter/gateway"
 	"waylight/internal/modules/transfer/usecase"
+	"waylight/internal/platform/database"
 	"waylight/internal/shared/kernel"
 )
 
@@ -47,7 +48,7 @@ func New(d Deps) *Module {
 		handlers: controller.NewHandlers(usecase.NewTransfer(gateway.Sections(d.Portables), d.Clock, d.Audit, managed)),
 		config:   controller.NewConfigHandlers(cfg),
 		foreign: controller.NewForeignHandlers(usecase.NewImporter(map[string]usecase.ImportSource{
-			"homepage": gateway.Homepage{}, "homarr": gateway.Homarr{},
+			"homepage": gateway.Homepage{}, "homarr": gateway.Homarr{ReadDatabase: database.ReadUntrusted},
 		}, cfg, gateway.YAMLCodec{}, d.WidgetKinds)),
 		uc: cfg,
 	}

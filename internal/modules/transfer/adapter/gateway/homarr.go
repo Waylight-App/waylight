@@ -1,6 +1,9 @@
 package gateway
 
 import (
+	"bytes"
+	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 
@@ -8,10 +11,12 @@ import (
 	"waylight/internal/shared/kernel"
 )
 
-// Homarr reads a board configuration of Homarr 0.x (#77), the JSON file in
-// Homarr's data/configs folder. Homarr 1.x only exports an encrypted
-// migration archive, which is not readable here.
-type Homarr struct{}
+// Homarr reads Homarr (#77): the board file of 0.x (JSON in data/configs) or
+// the backup archive of 1.65 and newer (#970).
+type Homarr struct {
+	// ReadDatabase opens the database inside a backup as untrusted data.
+	ReadDatabase func(ctx context.Context, data []byte, read func(*sql.Conn) error) error
+}
 
 type homarrConfig struct {
 	SchemaVersion int `json:"schemaVersion"`
@@ -41,17 +46,20 @@ type homarrConfig struct {
 }
 
 // Parse implements usecase.ImportSource; it expects exactly one file.
-func (Homarr) Parse(files map[string][]byte) (domain.ImportPlan, error) {
+func (h Homarr) Parse(ctx context.Context, files map[string][]byte) (domain.ImportPlan, error) {
 	if len(files) != 1 {
-		return domain.ImportPlan{}, kernel.NewValidationError("file", "Upload one Homarr board file (JSON).")
+		return domain.ImportPlan{}, kernel.NewValidationError("file", "Upload one Homarr backup (ZIP) or board file (JSON).")
 	}
 	var data []byte
 	for _, d := range files {
 		data = d
 	}
+	if bytes.HasPrefix(data, []byte(zipMagic)) {
+		return h.parseBackup(ctx, data)
+	}
 	var c homarrConfig
 	if err := json.Unmarshal(data, &c); err != nil || c.SchemaVersion == 0 {
-		return domain.ImportPlan{}, kernel.NewValidationError("file", "This is not a Homarr board file. Homarr 1.x exports cannot be read; use the board JSON of Homarr 0.x.")
+		return domain.ImportPlan{}, kernel.NewValidationError("file", "This is neither a Homarr backup (ZIP) nor a board file of Homarr 0.x.")
 	}
 	plan := domain.ImportPlan{Source: "Homarr"}
 	for _, a := range c.Apps {

@@ -41,3 +41,9 @@ func TestEscapeEnvSurvivesApplying(t *testing.T) {
 		}
 	}
 }
+
+func TestUploadLimit(t *testing.T) {
+	if UploadLimit("Homarr") != MaxBackupBytes || UploadLimit("homepage") != MaxConfigBytes {
+		t.Fatal("only Homarr backups may be larger")
+	}
+}

@@ -13,7 +13,7 @@ import (
 // ImportSource reads the files of another dashboard (output port, one
 // adapter per format).
 type ImportSource interface {
-	Parse(files map[string][]byte) (domain.ImportPlan, error)
+	Parse(ctx context.Context, files map[string][]byte) (domain.ImportPlan, error)
 }
 
 // ImportOutcome is the merged waylight.yaml with what it adds; Result is
@@ -54,10 +54,11 @@ func (uc *importer) Import(ctx context.Context, format string, files map[string]
 	if !ok {
 		return ImportOutcome{}, errFormat
 	}
-	plan, err := src.Parse(files)
+	plan, err := src.Parse(ctx, files)
 	if err != nil {
 		return ImportOutcome{}, err
 	}
+	plan = plan.Bounded()
 	current, err := uc.config.Export(ctx)
 	if err != nil {
 		return ImportOutcome{}, err
@@ -74,7 +75,7 @@ func (uc *importer) Import(ctx context.Context, format string, files map[string]
 	for _, s := range sections {
 		values[s.Name] = *(s.Value.(*any))
 	}
-	sum := domain.ImportSummary{Warnings: plan.Warnings}
+	sum := domain.ImportSummary{Warnings: plan.Notes}
 	var touched []string
 	if svc, ok := values["services"]; ok && len(plan.Tiles) > 0 {
 		list, _ := svc.([]any)
@@ -98,6 +99,7 @@ func (uc *importer) Import(ctx context.Context, format string, files map[string]
 			touched = append(touched, "dashboard")
 		}
 	}
+	sum.Warnings = domain.CapWarnings(append(sum.Warnings, plan.Warnings...))
 	// Only the sections the import adds to are part of the result, so
 	// applying it cannot change anything else.
 	var out []NamedSection

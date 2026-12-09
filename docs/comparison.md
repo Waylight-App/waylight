@@ -17,7 +17,7 @@ stated" means we did not find the information there.
 | Configuration | Web UI (drag & drop), Docker labels for service tiles; settings export and import as `waylight.yaml` ([config as code](config-as-code.md)) | Web UI, "no YAML" | YAML files and Docker labels | YAML files, auto-reload | YAML file plus UI editor |
 | Integrations | More than 60 modules (AdGuard Home/Pi-hole, Docker, Proxmox, Home Assistant, Nextcloud, FRITZ!Box, WireGuard, Sonarr/Radarr, Jellyfin/Plex, Immich, Grafana, CalDAV, DHL, transit, …) plus a generic JSON widget ([features](features.md)) | "96+ integrations built in" | "over 100 services" | Built-in widgets plus `custom-api`, `iframe`, `html`, `extension` | "several pre-built widgets" plus status checks |
 | Personal widgets | Notes, to-dos (CalDAV), calendar with write access, shopping list, waste calendar, parcels, transit, weather warnings and radar | Notes, calendar, weather, timetable, RSS, bookmarks, timers ([site](https://homarr.dev/)) | Mostly service-oriented | RSS, Reddit, Hacker News, YouTube, Twitch, markets, weather, calendar, bookmarks, browser-local to-dos | Links, status checks, widgets |
-| Import from other dashboards | Homepage and Homarr 0.x ([details](config-as-code.md#coming-from-homepage-or-homarr)) | not stated | not stated | not stated | not stated |
+| Import from other dashboards | Homepage and Homarr (0.x board files, 1.65+ backups) ([details](config-as-code.md#coming-from-homepage-or-homarr)) | not stated | not stated | not stated | not stated |
 | Authentication | Built in, always on: password (Argon2id), TOTP two-factor, passkeys, session overview, IP allow-list; OIDC and forward-auth SSO ([accounts](accounts.md)) | Built in, OIDC and LDAP | Optional password or OIDC gate since v2.0, no rate limiting ([docs](https://gethomepage.dev/installation/)) | Optional username/password with blocking after failed attempts ([docs](https://github.com/glanceapp/glance/blob/main/docs/configuration.md)) | Optional built-in login (SHA-256 hashes), Keycloak/OIDC, header auth ([docs](https://github.com/Lissy93/dashy/blob/master/docs/authentication.md)) |
 | Multi-user | Owner, admins and members with their own tabs, groups and sharing, up to 20 read-only guests, kiosk displays ([accounts](accounts.md)) | Users, groups, permissions | No | Several logins; no roles documented | Users with privileges, guest access |
 | Resources | Image under 12 MB and under 85 MB RAM idle, budgets enforced in CI ([ADR 0011](adr/0011-lean-by-default.md)) | 500 MB RAM, 600 MB image ([docs](https://homarr.dev/docs/getting-started/)) | not stated | "<20mb binary", "low memory usage" | "256MB of memory should be more than enough" |
@@ -63,5 +63,6 @@ small footprint.
   a missing integration means writing a module
   ([developer guide](developer-guide.md)).
 - **Two languages.** Translations are easy to add (see CONTRIBUTING).
-- **No import from Homarr 1.x or newer.** Only the board file of Homarr 0.x
-  is read.
+- **Partial import from Homarr.** A backup of Homarr 1.65 or newer brings
+  apps, direct bookmarks, clock and weather, not integrations or board
+  layouts, and it has not been tried with a backup from a running Homarr.

@@ -73,7 +73,7 @@
     <input
       type="file"
       multiple={format === 'homepage'}
-      accept={format === 'homepage' ? '.yaml,.yml' : '.json,application/json'}
+      accept={format === 'homepage' ? '.yaml,.yml' : '.zip,application/zip,.json,application/json'}
       onchange={onfiles}
       disabled={busy}
     />

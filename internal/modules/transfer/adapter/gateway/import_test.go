@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"context"
 	"errors"
 	"os"
 	"strings"
@@ -36,7 +37,7 @@ func hasWarning(p domain.ImportPlan, part string) bool {
 }
 
 func TestHomepage(t *testing.T) {
-	p, err := Homepage{}.Parse(read(t, "homepage/services.yaml", "homepage/bookmarks.yaml", "homepage/widgets.yaml"))
+	p, err := Homepage{}.Parse(context.Background(), read(t, "homepage/services.yaml", "homepage/bookmarks.yaml", "homepage/widgets.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,16 +70,16 @@ func TestHomepage(t *testing.T) {
 }
 
 func TestHomepageRejects(t *testing.T) {
-	if _, err := (Homepage{}).Parse(map[string][]byte{"settings.yaml": []byte("title: x")}); !errors.Is(err, kernel.ErrInvalid) {
+	if _, err := (Homepage{}).Parse(context.Background(), map[string][]byte{"settings.yaml": []byte("title: x")}); !errors.Is(err, kernel.ErrInvalid) {
 		t.Fatalf("no known file: %v", err)
 	}
-	if _, err := (Homepage{}).Parse(map[string][]byte{"services.yaml": []byte("- a: [")}); !errors.Is(err, kernel.ErrInvalid) {
+	if _, err := (Homepage{}).Parse(context.Background(), map[string][]byte{"services.yaml": []byte("- a: [")}); !errors.Is(err, kernel.ErrInvalid) {
 		t.Fatalf("broken YAML: %v", err)
 	}
 }
 
 func TestHomarr(t *testing.T) {
-	p, err := Homarr{}.Parse(read(t, "homarr/default.json"))
+	p, err := Homarr{}.Parse(context.Background(), read(t, "homarr/default.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +94,7 @@ func TestHomarr(t *testing.T) {
 			t.Errorf("missing warning %q in %v", want, p.Warnings)
 		}
 	}
-	if _, err := (Homarr{}).Parse(map[string][]byte{"x.json": []byte(`{"board":{}}`)}); !errors.Is(err, kernel.ErrInvalid) {
-		t.Fatalf("a Homarr 1.x or foreign file must be refused: %v", err)
+	if _, err := (Homarr{}).Parse(context.Background(), map[string][]byte{"x.json": []byte(`{"board":{}}`)}); !errors.Is(err, kernel.ErrInvalid) {
+		t.Fatalf("a foreign JSON file must be refused: %v", err)
 	}
 }

@@ -11,7 +11,9 @@ import (
 
 type planSource struct{ plan domain.ImportPlan }
 
-func (p planSource) Parse(map[string][]byte) (domain.ImportPlan, error) { return p.plan, nil }
+func (p planSource) Parse(context.Context, map[string][]byte) (domain.ImportPlan, error) {
+	return p.plan, nil
+}
 
 type fakeConfig struct {
 	Config
@@ -70,5 +72,14 @@ func TestImporterKeepsReferencesLiteral(t *testing.T) {
 	list := codec.encoded[0].Value.([]any)
 	if got := list[len(list)-1].(map[string]any)["name"]; got != "$${NAME}" {
 		t.Fatalf("name: %v", got)
+	}
+}
+
+func TestImporterListsNotesFirst(t *testing.T) {
+	plan := domain.ImportPlan{Source: "Homarr", Notes: []string{"summary"}, Warnings: make([]string, 200)}
+	uc := NewImporter(map[string]ImportSource{"homarr": planSource{plan}}, &fakeConfig{}, &genericCodec{}, func(string) bool { return true })
+	out, err := uc.Import(context.Background(), "homarr", nil, false)
+	if err != nil || len(out.Summary.Warnings) == 0 || out.Summary.Warnings[0] != "summary" {
+		t.Fatalf("%v %v", out.Summary.Warnings, err)
 	}
 }

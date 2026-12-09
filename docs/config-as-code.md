@@ -94,11 +94,27 @@ Some things are kept on purpose. A service tile or a tab with the same name as b
 **Settings → Import & export → Import from another dashboard** reads the configuration of [Homepage](https://gethomepage.dev) or Homarr and adds it to Waylight:
 
 - **Homepage:** choose `services.yaml`, `bookmarks.yaml` and `widgets.yaml` from its config folder, any of them. Services become tiles in their order (nested groups are flattened, since tiles have no groups), bookmark groups become folders. Of the information widgets, `datetime`, `resources` and the weather widgets with coordinates have a counterpart.
-- **Homarr 0.x:** choose the board file from `data/configs`, usually `default.json`. Apps become tiles (with the external URL when there is one), `date` and `weather` widgets are carried over. Homarr 1.x only exports an encrypted migration archive, which Waylight cannot read.
+- **Homarr 1.65 and newer:** download a backup in Homarr (**Manage → Tools → Backup**) and choose the ZIP file. Every app with an http(s) link becomes a tile with its description and, if it is a URL, its icon. Addresses typed into a bookmarks widget become bookmarks in a folder named after the widget, and clock and weather widgets are carried over.
+- **Homarr 0.x:** choose the board file from `data/configs`, usually `default.json`. Apps become tiles (with the external URL when there is one), `date` and `weather` widgets are carried over.
 
 You first get a preview: how many tiles, bookmarks and widgets would be added, a list of everything that cannot be imported (service widgets such as Sonarr, icons given only by name, unsupported widgets), and the result as YAML. **Import** then applies it.
 
+### What a Homarr backup does not bring over
+
+- Integrations, their credentials, users, groups and permissions. Connect services again under **Settings**.
+- Boards, sections, positions and sizes. Apps are one list in Homarr and become one list of tiles; supported widgets go to one new tab.
+- Bookmark groups inside a widget, ping addresses, Docker container assignments, uploaded pictures, themes and custom CSS.
+- All other widgets. The preview names them and how often they occur.
+
+Homarr only offers the backup when it uses SQLite, its default; with MySQL or PostgreSQL there is nothing to upload. The ZIP also contains the key that decrypts the credentials stored in Homarr. Waylight never reads that file or the tables with credentials, and it keeps nothing of the upload, but treat the backup itself like a password file and delete it when you are done.
+
+The importer was built from Homarr's source code and database migrations (version 2.16.0) and has not been tried with a backup from a running Homarr. If yours is not read correctly, please [open an issue](https://github.com/Waylight-App/waylight/issues) without attaching the backup.
+
+### How an import behaves
+
 An import only adds. A tile whose name exists, or a bookmark whose URL exists, is skipped, and the new tab (named "Homepage" or "Homarr") is only created once, so importing the same files again changes nothing. Icons are only taken when they are a full URL: icon names would make the browser load pictures from a public CDN, which Waylight avoids. Managed sections (see below) are left alone.
+
+Imported text stays as it is: `${NAME}` in a foreign file is not replaced by an environment variable. A user name or password inside an address is removed, but a token in the rest of an address cannot be recognised, so look through the preview. One import takes at most 500 tiles, 1000 bookmarks and 12 widgets, cuts names and descriptions that are too long, and says what it left out.
 
 ## Secrets and private host names
 

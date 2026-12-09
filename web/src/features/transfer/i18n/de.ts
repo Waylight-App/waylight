@@ -16,12 +16,12 @@ export const de: Record<keyof typeof en, string> = {
     'Fügt die Dienst-Kacheln, Lesezeichen und unterstützten Widgets aus Homepage oder Homarr hinzu. Vorhandenes bleibt unverändert, ein zweiter Import schadet also nicht. Du siehst zuerst eine Vorschau.',
   'transfer.foreign_format': 'Dashboard',
   'transfer.foreign_homepage': 'Homepage (gethomepage.dev)',
-  'transfer.foreign_homarr': 'Homarr 0.x',
+  'transfer.foreign_homarr': 'Homarr',
   'transfer.foreign_choose': 'Dateien wählen…',
   'transfer.foreign_hint_homepage':
     'Wähle services.yaml, bookmarks.yaml und widgets.yaml aus dem Konfigurationsordner von Homepage.',
   'transfer.foreign_hint_homarr':
-    'Wähle die Board-Datei aus dem Ordner data/configs von Homarr. Exporte von Homarr 1.x lassen sich nicht lesen.',
+    'Homarr ab 1.65: Wähle das Backup-ZIP unter „Manage“, „Tools“, „Backup“. Homarr 0.x: Wähle die Board-Datei aus dem Ordner data/configs.',
   'transfer.foreign_summary':
     'Fügt {tiles} Kacheln, {bookmarks} Lesezeichen und {widgets} Widgets hinzu; {skipped} gibt es schon.',
   'transfer.foreign_tab': 'Neuer Tab: {tab}.',
