@@ -40,6 +40,11 @@ test('quick links open with the digits 1 to 9 (#859)', async ({ page }) => {
   const tile = page.getByRole('link', { name: /Quick link e2e/ });
   await expect(tile).toHaveAttribute('aria-keyshortcuts', /^[1-9]$/);
 
+  // The default size is three rows high and keeps the names (#1049): the
+  // icons-only layout would shrink the name to a single pixel.
+  const name = tile.getByText('Quick link e2e');
+  expect((await name.boundingBox())?.width).toBeGreaterThan(1);
+
   // The digit opens the link, but not while a field has the focus.
   await page.locator('h1').first().click();
   // The sandbox has no outbound network: answer the request ourselves.
