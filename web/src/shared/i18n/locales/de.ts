@@ -241,7 +241,7 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.team_tab': 'Team-Tab, gepflegt von einem Admin',
   'dashboard.team_tab_read_only': 'Diesen Team-Tab pflegt ein Admin. Deine eigenen Tabs kannst du anordnen.',
   'dashboard.edit_mode_hint':
-    'Bearbeitungsmodus: Titelleiste ziehen zum Verschieben, Ecke zum Vergrößern, Esc zum Beenden.',
+    'Bearbeitungsmodus: Titelleiste ziehen zum Verschieben, Rand oder Ecke zum Vergrößern, Esc zum Beenden.',
   'dashboard.edit_actions': 'Bearbeitungsaktionen',
   'dashboard.done': 'Fertig',
   'dashboard.cancel': 'Abbrechen',
@@ -1823,6 +1823,8 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.mobile_size_strip': 'Streifen',
   'dashboard.widget_size': 'Größe von {name}',
   'dashboard.size_free': 'Freie Größe',
+  'dashboard.auto_height': 'Dynamische Größe',
+  'dashboard.widget_menu': 'Optionen für {name}',
   'dashboard.zone_today': 'Heute',
   'dashboard.zone_mine': 'Meine Sachen',
   'dashboard.zone_system': 'System',

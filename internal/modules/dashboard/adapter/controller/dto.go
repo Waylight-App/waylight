@@ -22,6 +22,8 @@ type AddWidgetDTO struct {
 	Config json.RawMessage `json:"config,omitempty" tstype:"{ [key: string]: unknown }"`
 	// Size is small, medium, large or strip (#595); empty for a freely sized tile.
 	Size string `json:"size,omitempty"`
+	// AutoHeight takes the web height from the content (#1047).
+	AutoHeight bool `json:"autoHeight,omitempty"`
 }
 
 // WidgetConfigDTO is the body of PATCH /api/dashboard/widgets/{id}.
@@ -42,6 +44,9 @@ type PlacementDTO struct {
 	// Zone moves the widget to a zone of a zoned tab (#619): today, mine,
 	// system, or empty for the default by kind. Omitted keeps the stored zone.
 	Zone *string `json:"zone,omitempty"`
+	// AutoHeight switches the content-based height (#1047). Omitted keeps
+	// the stored value.
+	AutoHeight *bool `json:"autoHeight,omitempty"`
 }
 
 // LayoutDTO is the body of PUT /api/dashboard/tabs/{id}/layout.

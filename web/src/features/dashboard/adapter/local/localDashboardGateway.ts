@@ -29,6 +29,7 @@ interface WidgetRow extends Rect {
   config: WidgetConfig;
   size?: WidgetSize;
   zone?: Zone;
+  autoHeight?: boolean;
 }
 
 interface TemplateRow {
@@ -198,10 +199,11 @@ export class LocalDashboardGateway implements DashboardGateway {
     rect: Rect,
     config: WidgetConfig,
     size?: WidgetSize,
+    autoHeight?: boolean,
   ): Promise<Widget> {
     return this.change((d) => {
       LocalDashboardGateway.tabRow(d, tabId);
-      const sized = size ? { size } : {};
+      const sized = { ...(size ? { size } : {}), ...(autoHeight ? { autoHeight } : {}) };
       const row: WidgetRow = { id: newId(), tabId, kind, config, ...rect, ...sized };
       d.widgets.push(row);
       return { id: row.id, tabId, kind, config, ...rect, ...sized };
@@ -236,6 +238,8 @@ export class LocalDashboardGateway implements DashboardGateway {
         Object.assign(w, { x: item.x, y: item.y, w: item.w, h: item.h });
         if (item.size) w.size = item.size;
         else delete w.size;
+        if (item.autoHeight) w.autoHeight = true;
+        else delete w.autoHeight;
       }
     });
   }

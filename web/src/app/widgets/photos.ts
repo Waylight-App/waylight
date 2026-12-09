@@ -6,6 +6,7 @@ export const widgets: WidgetDefinition[] = [
   {
     type: {
       kind: 'photo-frame',
+      autoHeight: false,
       category: 'everyday',
       keywords: ['photo', 'picture', 'slideshow', 'foto', 'bild', 'bilderrahmen', 'diashow', 'album'],
       get title() {

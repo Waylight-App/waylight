@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectAccessible } from '../a11y';
-import { account, password } from '../support';
+import { account, password, widgetMenu } from '../support';
 
 // Automated WCAG 2.2 AA checks (#113) for the dialogs that the main-view
 // test in smoke.spec.ts does not open: the tab dialogs, a widget's settings,
@@ -31,7 +31,9 @@ test('tab, widget and background dialogs pass automated WCAG 2.2 AA checks (#113
   await page.getByRole('button', { name: /^Clock/ }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 
-  await page.getByRole('button', { name: 'Widget settings' }).first().click();
+  const menu = await widgetMenu(page, 'Clock');
+  await expectAccessible(page, 'widget menu', '[popover]:popover-open');
+  await menu.getByRole('button', { name: 'Widget settings' }).click();
   await expectAccessible(page, 'widget settings', 'dialog[open]');
   await page.keyboard.press('Escape');
 

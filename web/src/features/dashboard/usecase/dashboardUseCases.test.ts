@@ -89,6 +89,7 @@ describe('DashboardUseCases', () => {
       { x: 4, y: 0, w: 4, h: 3 },
       { id: 'n1' },
       undefined,
+      undefined,
     );
     const blocker = { id: 'w3', tabId: 'a', kind: 'clock', config: {}, x: 4, y: 0, w: 4, h: 2 };
     await uc.restoreWidget(tab('a', 0, [blocker]), gone);
@@ -97,6 +98,7 @@ describe('DashboardUseCases', () => {
       'notes',
       { x: 0, y: 0, w: 4, h: 3 },
       { id: 'n1' },
+      undefined,
       undefined,
     );
   });
@@ -118,7 +120,14 @@ describe('DashboardUseCases', () => {
       category: 'information',
       keywords: [],
     });
-    expect(gateway.addWidget).toHaveBeenCalledWith('a', 'weather', { x: 4, y: 0, w: 4, h: 3 }, {}, undefined);
+    expect(gateway.addWidget).toHaveBeenCalledWith(
+      'a',
+      'weather',
+      { x: 4, y: 0, w: 4, h: 3 },
+      {},
+      undefined,
+      true,
+    );
   });
 
   it('adds a widget in the cells of a chosen size (#595)', async () => {
@@ -132,7 +141,30 @@ describe('DashboardUseCases', () => {
       keywords: [],
     };
     await uc.addWidget(tab('a', 0), type, {}, 'strip');
-    expect(gateway.addWidget).toHaveBeenCalledWith('a', 'todos', { x: 0, y: 0, w: 6, h: 1 }, {}, 'strip');
+    expect(gateway.addWidget).toHaveBeenCalledWith(
+      'a',
+      'todos',
+      { x: 0, y: 0, w: 6, h: 1 },
+      {},
+      'strip',
+      false,
+    );
+  });
+
+  it('gives a new widget a dynamic height unless it fills its box (#1047)', async () => {
+    const { uc, gateway } = setup();
+    const type = {
+      kind: 'embed',
+      title: '',
+      description: '',
+      defaultSize: { w: 6, h: 6 },
+      category: 'information' as const,
+      keywords: [],
+    };
+    await uc.addWidget(tab('a', 0), type, {}, 'large');
+    expect(gateway.addWidget.mock.lastCall?.slice(4)).toEqual([undefined, true]);
+    await uc.addWidget(tab('a', 0), { ...type, autoHeight: false }, {}, 'large');
+    expect(gateway.addWidget.mock.lastCall?.slice(4)).toEqual(['large', false]);
   });
 
   it('gives new widgets the default configuration of their type (#163)', async () => {
@@ -182,6 +214,7 @@ describe('DashboardUseCases', () => {
       'clock',
       { x: 4, y: 0, w: 4, h: 2 },
       { tz: 'UTC' },
+      undefined,
       undefined,
     );
   });

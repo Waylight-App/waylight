@@ -69,6 +69,8 @@ type WidgetResponse struct {
 	Size   string
 	// Zone is today, mine or system; empty while the client picks one by kind (#619).
 	Zone string
+	// AutoHeight takes the web height from the content (#1047).
+	AutoHeight bool
 }
 
 // CreateTabRequest is the input of ManageTabs.Create.
@@ -96,6 +98,8 @@ type AddWidgetRequest struct {
 	Config string
 	// Size is the web size (#595); empty for a freely sized tile.
 	Size string
+	// AutoHeight takes the web height from the content (#1047).
+	AutoHeight bool
 }
 
 // ConfigureWidgetRequest is the input of ManageWidgets.Configure.
@@ -114,6 +118,8 @@ type WidgetPlacement struct {
 	Size     *string
 	// Zone moves the widget to a zone of a zoned tab (#619); nil keeps it.
 	Zone *string
+	// AutoHeight switches the content-based height (#1047); nil keeps it.
+	AutoHeight *bool
 }
 
 // SaveLayoutRequest stores the positions of the widgets of one tab.

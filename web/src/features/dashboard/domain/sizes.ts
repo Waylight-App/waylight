@@ -35,17 +35,6 @@ export function isCompactSize(size: WidgetSize | undefined): boolean {
   return size === 'small' || size === 'strip';
 }
 
-/** The size whose cells are closest to w × h, so dragging the edge of a sized tile snaps. */
-export function snapSize(w: number, h: number): WidgetSize {
-  let best = WIDGET_SIZES[0];
-  let bestDistance = Infinity;
-  for (const s of WIDGET_SIZES) {
-    const d = Math.abs(s.w - w) + Math.abs(s.h - h);
-    if (d < bestDistance) [best, bestDistance] = [s, d];
-  }
-  return best?.size ?? 'small';
-}
-
 /**
  * The order keyboard resizing walks, from one line to the biggest tile.
  * Strip and small cover the same area, so the order is spelt out.

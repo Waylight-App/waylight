@@ -76,6 +76,8 @@ type WidgetDTO struct {
 	// Zone is today, mine or system on a zoned tab; omitted while the
 	// client picks one by kind (#619).
 	Zone string `json:"zone,omitempty"`
+	// AutoHeight takes the web height from the content; omitted when off (#1047).
+	AutoHeight bool `json:"autoHeight,omitempty"`
 }
 
 // Dashboard maps a DashboardResponse.
@@ -107,7 +109,7 @@ func Tab(t usecase.TabResponse) TabDTO {
 
 // Widget maps a WidgetResponse.
 func Widget(w usecase.WidgetResponse) WidgetDTO {
-	return WidgetDTO{ID: w.ID, TabID: w.TabID, Kind: w.Kind, X: w.X, Y: w.Y, W: w.W, H: w.H, Config: json.RawMessage(w.Config), Size: w.Size, Zone: w.Zone}
+	return WidgetDTO{ID: w.ID, TabID: w.TabID, Kind: w.Kind, X: w.X, Y: w.Y, W: w.W, H: w.H, Config: json.RawMessage(w.Config), Size: w.Size, Zone: w.Zone, AutoHeight: w.AutoHeight}
 }
 
 // TemplateDTO describes a tab template.

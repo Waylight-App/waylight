@@ -31,6 +31,7 @@ func (uc *manageWidgets) Add(ctx context.Context, req AddWidgetRequest) (WidgetR
 	if err := w.Resize(domain.Size(req.Size)); err != nil {
 		return WidgetResponse{}, err
 	}
+	w.SetAutoHeight(req.AutoHeight)
 	if err := uc.deps.Widgets.CreateWidget(ctx, w); err != nil {
 		return WidgetResponse{}, fmt.Errorf("create widget: %w", err)
 	}
@@ -83,6 +84,9 @@ func (uc *manageWidgets) SaveLayout(ctx context.Context, req SaveLayoutRequest) 
 			if err := w.MoveToZone(domain.Zone(*p.Zone)); err != nil {
 				return err
 			}
+		}
+		if p.AutoHeight != nil {
+			w.SetAutoHeight(*p.AutoHeight)
 		}
 		changed = append(changed, w)
 	}

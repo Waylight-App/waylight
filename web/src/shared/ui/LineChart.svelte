@@ -107,7 +107,7 @@
   }
   .plot {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--space-2);
   }
   .yaxis {

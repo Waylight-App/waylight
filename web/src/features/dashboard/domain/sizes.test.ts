@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCompactSize, isCramped, parseSize, sizeRect, snapSize, stepSize, widgetView } from './sizes';
+import { isCompactSize, isCramped, parseSize, sizeRect, stepSize, widgetView } from './sizes';
 
 describe('widget sizes (#595)', () => {
   it('parses known sizes and treats anything else as a free tile', () => {
@@ -15,13 +15,6 @@ describe('widget sizes (#595)', () => {
     expect(isCompactSize('small')).toBe(true);
     expect(isCompactSize('large')).toBe(false);
     expect(isCompactSize(undefined)).toBe(false);
-  });
-
-  it('snaps a dragged edge to the nearest size', () => {
-    expect(snapSize(3, 2)).toBe('small');
-    expect(snapSize(5, 4)).toBe('medium');
-    expect(snapSize(7, 7)).toBe('large');
-    expect(snapSize(8, 1)).toBe('strip');
   });
 
   it('steps through the sizes by area for keyboard resizing', () => {

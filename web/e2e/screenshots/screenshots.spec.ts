@@ -146,6 +146,7 @@ test('guided setup', async ({ page }) => {
     // Take the demo widget out again, so the order of the tests does not matter.
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await account(page, 'Edit');
+    await widget.getByRole('button', { name: 'Options for Immich' }).click();
     await widget.getByRole('button', { name: 'Remove widget' }).click();
     await account(page, 'Done');
   }

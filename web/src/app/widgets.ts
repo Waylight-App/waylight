@@ -76,6 +76,7 @@ const legacyDefinitions: WidgetDefinition[] = [
   {
     type: {
       kind: 'radar',
+      autoHeight: false,
       category: 'information',
       keywords: ['rain', 'dwd', 'regenradar', 'niederschlag'],
       get title() {

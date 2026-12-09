@@ -9,6 +9,7 @@ export const widgets: WidgetDefinition[] = [
   {
     type: {
       kind: 'tonight',
+      autoHeight: false,
       category: 'everyday',
       keywords: ['clock', 'weather', 'time', 'forecast', 'evening', 'uhr', 'wetter', 'zeit', 'abend'],
       get title() {

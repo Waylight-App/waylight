@@ -42,6 +42,8 @@ type Widget struct {
 	At   Rect   `yaml:"at,flow"`
 	// Size is small, medium, large or strip on the web grid (#595).
 	Size string `yaml:"size,omitempty"`
+	// AutoHeight takes the web height from the content (#1047).
+	AutoHeight bool `yaml:"autoHeight,omitempty"`
 	// Zone is today, mine or system on a tab with zones (#619).
 	Zone   string         `yaml:"zone,omitempty"`
 	Phone  *Phone         `yaml:"phone,omitempty,flow"`
@@ -88,7 +90,7 @@ func FromTabs(tabs []usecase.ConfigTab) (*Section, error) {
 			if len(cfg) == 0 {
 				cfg = nil
 			}
-			cw := Widget{Kind: w.Kind, At: Rect(w.Rect), Size: w.Size, Zone: w.Zone, Config: cfg}
+			cw := Widget{Kind: w.Kind, At: Rect(w.Rect), Size: w.Size, Zone: w.Zone, AutoHeight: w.AutoHeight, Config: cfg}
 			if w.Phone != nil {
 				cw.Phone = &Phone{Order: w.Phone.Order, Rows: w.Phone.Rows, Hidden: w.Phone.Hidden, Size: w.Phone.Size, Favourite: w.Phone.Favourite}
 			}
@@ -116,7 +118,7 @@ func (s Section) ToTabs() ([]usecase.ConfigTab, error) {
 				}
 				cfg = string(b)
 			}
-			cw := usecase.ConfigWidget{Kind: w.Kind, Rect: domain.Rect(w.At), Size: w.Size, Zone: w.Zone, Config: cfg}
+			cw := usecase.ConfigWidget{Kind: w.Kind, Rect: domain.Rect(w.At), Size: w.Size, Zone: w.Zone, AutoHeight: w.AutoHeight, Config: cfg}
 			if w.Phone != nil {
 				cw.Phone = &usecase.ConfigPhone{Order: w.Phone.Order, Rows: w.Phone.Rows, Hidden: w.Phone.Hidden, Size: w.Phone.Size, Favourite: w.Phone.Favourite}
 			}

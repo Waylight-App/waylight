@@ -6,6 +6,7 @@ export const widgets: WidgetDefinition[] = [
   {
     type: {
       kind: 'embed',
+      autoHeight: false,
       category: 'information',
       keywords: ['iframe', 'embed', 'website', 'camera', 'map', 'webseite', 'einbetten', 'kamera', 'karte'],
       get title() {

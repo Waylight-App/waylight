@@ -24,11 +24,21 @@ export interface LayoutItem extends Rect {
   id: string;
   /** Size of the tile (#595); unset for a freely sized tile. */
   size?: WidgetSize;
+  /** The height follows the content (#1047); h is the stored height. */
+  autoHeight?: boolean;
 }
 
-/** Position, size and the size name of items, without any widget data. */
+/** Position, size and sizing options of items, without any widget data. */
 export function layoutCells(items: readonly LayoutItem[]): LayoutItem[] {
-  return items.map(({ id, x, y, w, h, size }) => ({ id, x, y, w, h, ...(size ? { size } : {}) }));
+  return items.map(({ id, x, y, w, h, size, autoHeight }) => ({
+    id,
+    x,
+    y,
+    w,
+    h,
+    ...(size ? { size } : {}),
+    ...(autoHeight ? { autoHeight } : {}),
+  }));
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
@@ -82,23 +92,28 @@ export function resizeItem(items: readonly LayoutItem[], id: string, w: number, 
 /**
  * Gives item `id` a size (#595): its cells become the size's cells and the
  * layout reflows. Without a size the tile keeps its cells and becomes
- * freely sized again.
+ * freely sized again. Choosing either ends a dynamic height.
  */
 export function setItemSize(
   items: readonly LayoutItem[],
   id: string,
   size: WidgetSize | undefined,
 ): LayoutItem[] {
+  const fixed = items.map((i) => {
+    if (i.id !== id) return i;
+    const item = { ...i };
+    delete item.size;
+    delete item.autoHeight;
+    return item;
+  });
+  const item = fixed.find((i) => i.id === id);
+  if (!item) return fixed;
   if (!size) {
-    return items.map((i) => {
-      if (i.id !== id) return i;
-      const free = { ...i };
-      delete free.size;
-      return free;
-    });
+    // The stored height of a dynamic tile may differ from the one on screen.
+    return items.some((i) => i.id === id && i.autoHeight) ? resizeItem(fixed, id, item.w, item.h) : fixed;
   }
   const cells = sizeRect(size);
-  return resizeItem(items, id, cells.w, cells.h).map((i) => (i.id === id ? { ...i, size } : i));
+  return resizeItem(fixed, id, cells.w, cells.h).map((i) => (i.id === id ? { ...i, size } : i));
 }
 
 /** Finds the top-most, left-most position where a w × h item fits. */
@@ -118,7 +133,15 @@ export function sameLayout(a: readonly LayoutItem[], b: readonly LayoutItem[]): 
   const byId = new Map(b.map((i) => [i.id, i]));
   return a.every((i) => {
     const o = byId.get(i.id);
-    return !!o && o.x === i.x && o.y === i.y && o.w === i.w && o.h === i.h && o.size === i.size;
+    return (
+      !!o &&
+      o.x === i.x &&
+      o.y === i.y &&
+      o.w === i.w &&
+      o.h === i.h &&
+      o.size === i.size &&
+      !o.autoHeight === !i.autoHeight
+    );
   });
 }
 
@@ -157,6 +180,10 @@ export function keyboardStep(
     next = setItemSize(items, id, size);
   } else {
     next = resize ? resizeItem(items, id, it.w + dx, it.h + dy) : moveItem(items, id, it.x + dx, ty);
+    // A height set by hand ends the dynamic height.
+    if (resize && dy !== 0 && it.autoHeight) {
+      next = next.map((i) => (i.id === id ? { ...i, autoHeight: false } : i));
+    }
   }
   return sameLayout(items, next) ? null : next;
 }

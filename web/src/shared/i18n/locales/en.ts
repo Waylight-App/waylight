@@ -235,7 +235,8 @@ export const en = {
   'dashboard.empty_tab_view': 'This tab is empty.',
   'dashboard.team_tab': 'Team tab, maintained by an admin',
   'dashboard.team_tab_read_only': 'This team tab is maintained by an admin. You can arrange your own tabs.',
-  'dashboard.edit_mode_hint': 'Edit mode: drag a title bar to move, the corner to resize, Esc to finish.',
+  'dashboard.edit_mode_hint':
+    'Edit mode: drag a title bar to move, an edge or the corner to resize, Esc to finish.',
   'dashboard.edit_actions': 'Edit actions',
   'dashboard.done': 'Done',
   'dashboard.cancel': 'Cancel',
@@ -1783,6 +1784,8 @@ export const en = {
   'dashboard.mobile_size_strip': 'Strip',
   'dashboard.widget_size': 'Size of {name}',
   'dashboard.size_free': 'Free size',
+  'dashboard.auto_height': 'Dynamic size',
+  'dashboard.widget_menu': 'Options for {name}',
   'dashboard.zone_today': 'Today',
   'dashboard.zone_mine': 'My things',
   'dashboard.zone_system': 'System',

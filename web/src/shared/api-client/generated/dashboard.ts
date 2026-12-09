@@ -101,6 +101,10 @@ export interface WidgetDTO {
    * client picks one by kind (#619).
    */
   zone?: string;
+  /**
+   * AutoHeight takes the web height from the content; omitted when off (#1047).
+   */
+  autoHeight?: boolean;
 }
 /**
  * TemplateDTO describes a tab template.

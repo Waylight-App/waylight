@@ -52,6 +52,7 @@ const toWidget = (dto: WidgetDTO): Widget => {
     h: dto.h,
     ...(size ? { size } : {}),
     ...(zone ? { zone } : {}),
+    ...(dto.autoHeight ? { autoHeight: true } : {}),
   };
 };
 
@@ -119,8 +120,15 @@ export class DashboardApi implements DashboardGateway {
     rect: Rect,
     config: WidgetConfig,
     size?: WidgetSize,
+    autoHeight?: boolean,
   ): Promise<Widget> {
-    const body: AddWidgetDTO = { kind, ...rect, config, ...(size ? { size } : {}) };
+    const body: AddWidgetDTO = {
+      kind,
+      ...rect,
+      config,
+      ...(size ? { size } : {}),
+      ...(autoHeight ? { autoHeight } : {}),
+    };
     return toWidget(
       await this.http.post<WidgetDTO>(`/api/dashboard/tabs/${encodeURIComponent(tabId)}/widgets`, body),
     );
@@ -134,9 +142,17 @@ export class DashboardApi implements DashboardGateway {
   }
 
   saveLayout(tabId: string, items: LayoutItem[]): Promise<void> {
-    // The size is always sent, so a tile made free again loses it on the server too.
+    // Size and dynamic height are always sent, so switching them off reaches the server too.
     const body: LayoutDTO = {
-      items: items.map(({ id, x, y, w, h, size }) => ({ id, x, y, w, h, size: size ?? '' })),
+      items: items.map(({ id, x, y, w, h, size, autoHeight }) => ({
+        id,
+        x,
+        y,
+        w,
+        h,
+        size: size ?? '',
+        autoHeight: !!autoHeight,
+      })),
     };
     return this.http.put(`/api/dashboard/tabs/${encodeURIComponent(tabId)}/layout`, body);
   }

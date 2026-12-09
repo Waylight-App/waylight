@@ -124,9 +124,10 @@
   }
   .when {
     display: flex;
-    gap: var(--space-1);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 var(--space-1);
     align-items: baseline;
-    white-space: nowrap;
   }
   .small {
     font-size: var(--fs-xs);

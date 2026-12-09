@@ -18,6 +18,13 @@ export async function account(page: Page, item: string) {
   await page.getByRole('menuitem', { name: item, exact: true }).click();
 }
 
+/** Opens the edit menu of a widget (#1047) and returns it. */
+export async function widgetMenu(page: Page, widget: string) {
+  const name = `Options for ${widget}`;
+  await page.getByRole('button', { name, exact: true }).first().click();
+  return page.getByRole('dialog', { name, exact: true });
+}
+
 /**
  * Opens a settings section from the open settings dialog (#600): the area in
  * the navigation, then the section in the area's list unless the area has

@@ -277,6 +277,7 @@ schemas:
           config: { type: object, additionalProperties: true }
           size: { type: string, enum: [small, medium, large, strip], description: "Size on the web grid (#595): small and strip show the compact view, medium and large the full view; omitted for a freely sized tile" }
           zone: { type: string, enum: [today, mine, system], description: "Zone on a zoned tab; omitted while the client picks one by the widget's kind" }
+          autoHeight: { type: boolean, description: "The web interface takes the height from the content, between 2 and 8 rows; h keeps the stored height. Omitted when off" }
   AddWidget:
     allOf:
       - $ref: "#/components/schemas/Rect"
@@ -286,6 +287,7 @@ schemas:
           kind: { type: string }
           config: { type: object, additionalProperties: true }
           size: { type: string, enum: [small, medium, large, strip], description: "Size on the web grid (#595): small and strip show the compact view, medium and large the full view; omitted for a freely sized tile" }
+          autoHeight: { type: boolean, description: "The web interface takes the height from the content" }
   WidgetConfig: { type: object, required: [config], properties: { config: { type: object, additionalProperties: true } } }
   Layout:
     type: object
@@ -302,3 +304,4 @@ schemas:
                 id: { type: string }
                 size: { type: string, enum: ["", small, medium, large, strip], description: 'New web size (#595); "" makes the tile freely sized again, omitted keeps the stored size' }
                 zone: { type: string, enum: ["", today, mine, system], description: 'New zone on a zoned tab; "" picks one by kind again, omitted keeps the stored zone' }
+                autoHeight: { type: boolean, description: "Switches the content-based height; omitted keeps the stored value" }

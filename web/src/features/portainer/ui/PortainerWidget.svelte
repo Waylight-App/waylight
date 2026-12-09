@@ -94,7 +94,7 @@
             <ListRow nowrap title={c.status}>
               {#snippet lead()}<StatusDot level={indicator(c)} label={c.state} />{/snippet}
               {c.name}
-              {#snippet value()}<span class="status">{c.status}</span>{/snippet}
+              {#snippet value()}{c.status}{/snippet}
             </ListRow>
           {/each}
         </ul>
@@ -137,8 +137,5 @@
   }
   .bad {
     color: var(--color-danger);
-  }
-  .status {
-    white-space: nowrap;
   }
 </style>

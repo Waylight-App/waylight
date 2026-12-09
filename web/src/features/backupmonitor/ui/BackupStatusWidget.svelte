@@ -96,9 +96,6 @@
     margin: 0;
     padding: 0;
   }
-  .when {
-    white-space: nowrap;
-  }
   .when.failed {
     color: var(--color-danger);
   }

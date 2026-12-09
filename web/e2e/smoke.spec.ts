@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectAccessible } from './a11y';
-import { account, password, openSettings } from './support';
+import { account, password, openSettings, widgetMenu } from './support';
 
 test('edit mode adds a tab and a widget', async ({ page }) => {
   await page.goto('/');
@@ -317,7 +317,7 @@ test('removed widgets come back with undo, and redo works (#93)', async ({ page 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('time')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Remove widget' }).click();
+  await (await widgetMenu(page, 'Clock')).getByRole('button', { name: 'Remove widget' }).click();
   await expect(page.locator('time')).toHaveCount(0);
   await page.getByRole('status').filter({ hasText: 'removed' }).getByRole('button', { name: 'Undo' }).click();
   await expect(page.locator('time')).toBeVisible();
