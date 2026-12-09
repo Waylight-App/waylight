@@ -51,9 +51,23 @@ func (f *fakeClient) count() int {
 	return f.calls
 }
 
-type fakeClock struct{ now time.Time }
+// fakeClock is read by background refreshes while a test advances it.
+type fakeClock struct {
+	mu  sync.Mutex
+	now time.Time
+}
 
-func (c *fakeClock) Now() time.Time { return c.now }
+func (c *fakeClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.now
+}
+
+func (c *fakeClock) advance(d time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.now = c.now.Add(d)
+}
 
 func setup(conns fakeConns) (Downloads, *fakeClient, *fakeClient, *fakeClock) {
 	qb, sab, clock := &fakeClient{}, &fakeClient{err: errors.New("down")}, &fakeClock{now: time.Unix(0, 0)}
@@ -73,7 +87,7 @@ func conns() fakeConns {
 // queueAfter advances the clock and reads the connections.
 func queueAfter(t *testing.T, uc Downloads, clock *fakeClock, step time.Duration, ids ...string) domain.Overview {
 	t.Helper()
-	clock.now = clock.now.Add(step)
+	clock.advance(step)
 	o, err := uc.Queue(context.Background(), ids)
 	if err != nil {
 		t.Fatal(err)

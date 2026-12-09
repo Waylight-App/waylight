@@ -42,9 +42,23 @@ func (f *fakeReader) Snapshot(_ context.Context, s domain.Source) (domain.Snapsh
 	return domain.Snapshot{Pools: []domain.Pool{{Source: s.Name, Name: "tank", State: domain.StateOK}}}, nil
 }
 
-type fakeClock struct{ now time.Time }
+// fakeClock is read by background refreshes while a test advances it.
+type fakeClock struct {
+	mu  sync.Mutex
+	now time.Time
+}
 
-func (c *fakeClock) Now() time.Time { return c.now }
+func (c *fakeClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.now
+}
+
+func (c *fakeClock) advance(d time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.now = c.now.Add(d)
+}
 
 type fixture struct {
 	uc     Systems
@@ -72,7 +86,7 @@ func setup() fixture {
 // after advances the clock and reads the connections.
 func (f fixture) after(t *testing.T, step time.Duration, ids ...string) domain.Overview {
 	t.Helper()
-	f.clock.now = f.clock.now.Add(step)
+	f.clock.advance(step)
 	o, err := f.uc.Overview(context.Background(), ids)
 	if err != nil {
 		t.Fatal(err)
