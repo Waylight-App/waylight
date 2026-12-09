@@ -25,8 +25,6 @@ export const serverDe: Record<ServerMessageKey, string> = {
     'Die Adresse muss mit https:// beginnen. TrueNAS widerruft API-Schlüssel, die unverschlüsselt gesendet werden.',
   // The answer of TrueNAS is too large to read.
   srv_b1fad549559fd735: 'Die Antwort von TrueNAS ist zu groß zum Auslesen.',
-  // The certificate fingerprint has to be a SHA-256 value of 64 hexadecimal characters.
-  srv_8e9acd088a8a4a71: 'Der Zertifikat-Fingerabdruck muss ein SHA-256-Wert aus 64 Hexadezimalzeichen sein.',
   // The certificate of TrueNAS is not trusted. Check the SHA-256 fingerprint, or give TrueNAS a certificate this server trusts.
   srv_7469838173c69161:
     'Dem Zertifikat von TrueNAS wird nicht vertraut. Prüfe den SHA-256-Fingerabdruck oder gib TrueNAS ein Zertifikat, dem dieser Server vertraut.',
@@ -57,6 +55,4 @@ export const serverDe: Record<ServerMessageKey, string> = {
   // Access was denied before the sign-in. Check what protects this address, such as a proxy in front of TrueNAS.
   srv_7b8c46dc6199fc19:
     'Der Zugriff wurde schon vor der Anmeldung abgelehnt. Prüfe, was diese Adresse schützt, etwa ein Proxy vor TrueNAS.',
-  // {name} could not be read. Test its connection to see why.
-  srv_0ea1d54b19feca03: '{name} konnte nicht gelesen werden. Teste die Verbindung, um den Grund zu sehen.',
 };

@@ -137,6 +137,7 @@ func seedDemoIntegrations(ctx context.Context, handler http.Handler) error {
 		{"uptimekuma", "Uptime Kuma", demo.UptimeKumaURL, map[string]string{"apiKey": "demo-only-key"}}, //nolint:gosec // example credentials of the demo fixtures
 		{"traefik", "Traefik", demo.TraefikURL, map[string]string{}},
 		{"nginxproxymanager", "Nginx Proxy Manager", demo.NginxManagerURL, map[string]string{"username": "admin@example.lan", "password": "demo-only"}},
+		{"portainer", "Portainer", demo.PortainerURL, map[string]string{"token": "demo-only-token"}},
 		{"truenas", "TrueNAS", demo.TrueNASURL, map[string]string{"username": "monitor", "apiKey": "demo-only-key"}}, //nolint:gosec // example credentials of the demo fixtures
 	} {
 		if _, err := c.ensure("/api/integrations/connections", "name", in.name,

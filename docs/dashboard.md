@@ -374,7 +374,8 @@ The dialog exists for Immich, Home Assistant, the Nextcloud calendar,
 Nextcloud, Grafana, Proxmox VE, Sonarr, Radarr and Prowlarr, Jellyfin and
 Plex, AdGuard Home, Pi-hole, Speedtest Tracker, the FRITZ!Box, fuel prices,
 qBittorrent and SABnzbd, Uptime Kuma, Traefik and Nginx Proxy Manager,
-TrueNAS, and a CalDAV task list for the shopping list. Where one widget
+TrueNAS, Portainer, and a CalDAV task list for the shopping list. Where one
+widget
 covers several products, the first step asks which one runs there. Proxmox
 usually runs with a self-signed certificate; pin it under Settings → Proxmox
 VE, the dialog does not ask for the fingerprint. Speedtest thresholds stay
@@ -422,8 +423,8 @@ Besides Immich, Home Assistant and Nextcloud, the setup finds the
 FRITZ!Box (its TR-064 description on port 49000), Jellyfin (its public
 system info), Grafana (its health check) and AdGuard Home (its login page).
 Plex, Pi-hole, Proxmox VE, the *arr apps, qBittorrent, SABnzbd, Uptime Kuma,
-Traefik, Nginx Proxy Manager, TrueNAS and Speedtest Tracker are entered by
-hand.
+Traefik, Nginx Proxy Manager, TrueNAS, Portainer and Speedtest Tracker are
+entered by hand.
 
 ## What needs your attention
 
@@ -432,9 +433,10 @@ that miss a setting (a departures widget without a stop) and services behind
 your widgets that are not set up or stopped answering (Immich, Home
 Assistant, Nextcloud, Grafana, the FRITZ!Box, Proxmox, the media server,
 Sonarr/Radarr/Prowlarr, qBittorrent/SABnzbd, Uptime Kuma, Traefik/Nginx Proxy
-Manager, TrueNAS and Speedtest Tracker for now). Monitors that Uptime Kuma
-reports as down are listed too, as are errors and expiring certificates of the
-reverse proxies and pool problems and alerts of TrueNAS. Admins also see
+Manager, TrueNAS, Portainer and Speedtest Tracker for now). Monitors that
+Uptime Kuma reports as down are listed too, as are errors and expiring
+certificates of the reverse proxies, pool problems and alerts of TrueNAS, and
+unreachable environments and failed containers of Portainer. Admins also see
 broken connections of the instance that none of their widgets use. Shared
 tabs of others and integrations you never set up are left out. Each entry
 names one thing to do, such as *choose a stop* or *check again*.

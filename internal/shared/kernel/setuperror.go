@@ -36,6 +36,8 @@ func SetupFailure(service string, cause error) *PublicError {
 		e = NewPublicError(ErrInvalid, "Connections to this address are not allowed.")
 	case errors.Is(cause, ErrTargetAuth):
 		e = NewPublicError(ErrInvalid, "The key is not accepted. Was it copied completely?")
+	case errors.Is(cause, ErrTargetFingerprint):
+		e = NewPublicError(ErrInvalid, "The certificate does not match the fingerprint. Check the SHA-256 fingerprint; a renewed certificate has a new one.")
 	case errors.As(cause, &unknown), errors.As(cause, &invalid), errors.As(cause, &host), errors.As(cause, &verify):
 		e = NewPublicError(ErrInvalid, "The certificate is not trusted. Use the http:// address in your home network, or give the service a certificate this server trusts.")
 	case errors.As(cause, &recHdr):

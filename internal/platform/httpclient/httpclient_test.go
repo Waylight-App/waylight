@@ -32,9 +32,14 @@ func TestPinnedCertificate(t *testing.T) {
 		_ = res.Body.Close()
 	}
 	for name, pin := range map[string]string{"other": strings.Repeat("ab", 32), "invalid": "nope"} {
-		if res, err := New(WithPinnedCertificate(pin)).Get(srv.URL); err == nil {
+		res, err := New(WithPinnedCertificate(pin)).Get(srv.URL)
+		if err == nil {
 			_ = res.Body.Close()
 			t.Fatalf("%s: a different certificate must be rejected", name)
+		}
+		var rejected *tls.CertificateVerificationError
+		if !errors.As(err, &rejected) {
+			t.Errorf("%s: not told apart as a rejected certificate: %v", name, err)
 		}
 	}
 	if res, err := New().Get(srv.URL); err == nil {

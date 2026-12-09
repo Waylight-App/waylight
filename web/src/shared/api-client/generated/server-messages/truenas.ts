@@ -11,7 +11,6 @@ export const serverMessages = {
   srv_6f24210ab6583f55: "The address must look like https://nas.example.lan.",
   srv_6d4852c71936c87d: "The address must start with https://. TrueNAS revokes API keys that are sent without encryption.",
   srv_b1fad549559fd735: "The answer of TrueNAS is too large to read.",
-  srv_8e9acd088a8a4a71: "The certificate fingerprint has to be a SHA-256 value of 64 hexadecimal characters.",
   srv_7469838173c69161: "The certificate of TrueNAS is not trusted. Check the SHA-256 fingerprint, or give TrueNAS a certificate this server trusts.",
   srv_7d4deab78f323093: "The storage pools of TrueNAS with their usage and state, and the active alerts.",
   srv_803cae84869da4a4: "This address does not speak https, which TrueNAS needs. Check the port.",
@@ -23,7 +22,6 @@ export const serverMessages = {
   srv_800d64237ea67fd1: "TrueNAS does not accept the API key. Check the user name and the key; a revoked or expired key has to be renewed in TrueNAS.",
   srv_c15cb1daef1137fb: "TrueNAS needs the user name of the API key and the key.",
   srv_0fc5b4779c1e3c7a: "TrueNAS refuses further requests for now. Try again later.",
-  srv_0ea1d54b19feca03: "{name} could not be read. Test its connection to see why.",
 } as const;
 
 /** Key of a backend message. */
