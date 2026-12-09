@@ -65,7 +65,13 @@ test('the saved popup opens the dashboard in a new tab and closes itself (#1044)
   const popup = await popupPromise;
   await popup.getByRole('button', { name: 'Save bookmark' }).click();
   const tabPromise = context.waitForEvent('page');
-  await popup.getByRole('link', { name: 'Open dashboard' }).click();
+  // The popup closes while the click is still being reported.
+  await popup
+    .getByRole('link', { name: 'Open dashboard' })
+    .click({ noWaitAfter: true })
+    .catch((e: unknown) => {
+      if (!popup.isClosed()) throw e;
+    });
   const tab = await tabPromise;
   await expect(tab.getByTestId('dashboard')).toBeVisible();
   await expect.poll(() => popup.isClosed()).toBe(true);
