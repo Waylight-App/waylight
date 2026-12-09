@@ -54,3 +54,25 @@ func ExpandEnv(s string, lookup func(string) (string, bool)) (string, error) {
 	}
 	return out, nil
 }
+
+// EscapeEnv returns a copy of v, the generic form of a section, in which
+// every ${NAME} stays literal when the file is applied.
+func EscapeEnv(v any) any {
+	switch x := v.(type) {
+	case string:
+		return envRef.ReplaceAllString(x, "$$${0}")
+	case map[string]any:
+		out := make(map[string]any, len(x))
+		for k, e := range x {
+			out[k] = EscapeEnv(e)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, e := range x {
+			out[i] = EscapeEnv(e)
+		}
+		return out
+	}
+	return v
+}
