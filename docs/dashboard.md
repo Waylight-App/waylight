@@ -71,9 +71,10 @@ width stays the one you gave it, and the widgets below move along.
 
 Newly added widgets have it switched on, unless you add them as *Small* or
 *Strip*. Widgets already on a dashboard keep their height until you switch it
-on. Changing the height by hand switches it off again. Web page, photo frame,
-rain radar, Grafana panel and Tonight fill whatever space they get, so they do
-not offer it. Phones have their own layout and ignore it.
+on. Changing the height by hand switches it off again. Clock, weather,
+calendar, web page, photo frame, rain radar, Grafana panel and Tonight fit
+their layout to the space they get, so they do not offer it. Phones have their
+own layout and ignore it.
 
 Some compact views carry one quick action next to the short state, so the
 most common step needs no panel: habits tick off the next habit due today

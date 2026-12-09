@@ -18,6 +18,7 @@ const legacyDefinitions: WidgetDefinition[] = [
   {
     type: {
       kind: 'clock',
+      autoHeight: false,
       category: 'everyday',
       keywords: ['time', 'date', 'zeit', 'uhr', 'datum'],
       get title() {
@@ -41,6 +42,7 @@ const legacyDefinitions: WidgetDefinition[] = [
   {
     type: {
       kind: 'weather',
+      autoHeight: false,
       category: 'information',
       keywords: ['forecast', 'temperature', 'wetter', 'vorhersage', 'regen'],
       get title() {
@@ -256,6 +258,7 @@ const legacyDefinitions: WidgetDefinition[] = [
   {
     type: {
       kind: 'calendar',
+      autoHeight: false,
       category: 'information',
       keywords: ['events', 'caldav', 'ical', 'kalender', 'termine'],
       get title() {

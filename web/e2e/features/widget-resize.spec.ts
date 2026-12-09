@@ -24,18 +24,19 @@ test('widgets resize at their edges and can take their height from the content (
   await page.getByRole('textbox', { name: 'Name' }).fill('Resize');
   await page.getByRole('button', { name: 'Create' }).click();
   await page.getByRole('button', { name: '+ Add widget' }).click();
-  await page.getByRole('button', { name: /^Clock/ }).click();
+  await page.getByRole('searchbox', { name: 'Search widgets…' }).fill('countdown');
+  await page.getByRole('button', { name: /^Countdown/ }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.locator('time')).toBeVisible();
+  const card = page.locator('[data-widget-id]').first();
+  await expect(card).toBeVisible();
 
   // A new widget has a dynamic height.
-  const menu = await widgetMenu(page, 'Clock');
+  const menu = await widgetMenu(page, 'Countdowns');
   const dynamic = menu.getByRole('checkbox', { name: 'Dynamic size' });
   await expect(dynamic).toBeChecked();
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
 
-  const card = page.locator('[data-widget-id]').first();
   const before = await boxOf(card);
   await drag(page, 'x', 250);
   await expect.poll(async () => (await boxOf(card)).width).toBeGreaterThan(before.width + 100);
@@ -49,8 +50,8 @@ test('widgets resize at their edges and can take their height from the content (
   await page.getByRole('button', { name: 'Resize', exact: true }).click();
   await expect.poll(async () => (await boxOf(card)).height).toBe(resized.height);
 
-  // Switched on again, the card is only as high as the clock needs.
+  // Switched on again, the card is only as high as its content needs.
   await account(page, 'Edit');
-  await (await widgetMenu(page, 'Clock')).getByRole('checkbox', { name: 'Dynamic size' }).check();
+  await (await widgetMenu(page, 'Countdowns')).getByRole('checkbox', { name: 'Dynamic size' }).check();
   await expect.poll(async () => (await boxOf(card)).height).toBeLessThan(resized.height);
 });
