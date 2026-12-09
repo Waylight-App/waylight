@@ -87,6 +87,7 @@ modules in detail.
 | Uptime Kuma (`uptimekuma`) | Your monitors with their up or down state, read-only; down monitors are on the attention list. [Details](modules/uptimekuma.md) |
 | Traefik, Nginx Proxy Manager (`reverseproxy`) | Hosts and routers, errors and expiring certificates, read-only. [Details](modules/reverseproxy.md) |
 | Portainer (`portainer`) | Environments and the state of their containers, read-only. [Details](modules/portainer.md) |
+| Paperless-ngx (`paperless`) | The document inbox and documents in the search field, read-only. [Details](modules/paperless.md) |
 | TrueNAS (`truenas`) | Storage pools with usage and state, and active alerts, read-only. [Details](modules/truenas.md) |
 | Jellyfin, Plex (`media`) | What is playing now and what was added recently, with posters. [Details](modules/media.md) |
 | Immich (`immich`) | Library size and today's "on this day" memories. [Details](modules/immich.md) |

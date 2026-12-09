@@ -110,6 +110,7 @@ nav:
           - Traefik, Nginx Proxy Manager: modules/reverseproxy.md
           - TrueNAS: modules/truenas.md
           - Portainer: modules/portainer.md
+          - Paperless-ngx: modules/paperless.md
           - Shopping list: modules/shopping.md
           - Space: modules/space.md
           - Sports: modules/sports.md

@@ -21,6 +21,7 @@
     pageDetail,
     wikiOnlyQuery,
   } from '../features/wiki/domain/wiki';
+  import { MIN_QUERY_LENGTH as MIN_PAPERLESS_QUERY, resultId } from '../features/paperless/domain/paperless';
   import { createSmartSearch } from './searchSources';
   import { buildAiContext } from './aiContext';
   import { buildRows, keyIntent, move, type Row } from './searchRows';
@@ -146,12 +147,17 @@
   let wikiFailed = $state<string[]>([]);
   let wikiPending = $state(false);
   const wikiOnly = $derived(wikiOnlyQuery(query));
+  // Documents of Paperless-ngx (#969), asked like the wikis.
+  let paperlessItems = $state<QuickItem[]>([]);
+  let paperlessFailed = $state<string[]>([]);
+  let paperlessPending = $state(false);
   const searchable = $derived([
     ...items.map((i) => {
       const snippet = i.kind === 'note' ? noteHits.get(i.id) : undefined;
       return snippet === undefined ? i : { ...i, detail: snippet, keywords: [...(i.keywords ?? []), query] };
     }),
     ...wikiItems,
+    ...paperlessItems,
   ]);
   // ">" limits the rows to app commands (#476).
   const commandOnly = $derived(parseCommandQuery(query).only);
@@ -340,6 +346,54 @@
     return () => clearTimeout(wikiTimer);
   });
 
+  let paperlessTimer: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => {
+    const q = query;
+    clearTimeout(paperlessTimer);
+    const asked =
+      modules.has('paperless') &&
+      !container.auth.guest &&
+      !container.auth.kiosk &&
+      !command &&
+      !commandOnly &&
+      wikiOnlyQuery(q) === null &&
+      q.trim().length >= MIN_PAPERLESS_QUERY;
+    if (!asked) {
+      paperlessItems = [];
+      paperlessFailed = [];
+      paperlessPending = false;
+      return;
+    }
+    paperlessPending = true;
+    paperlessTimer = setTimeout(() => {
+      container
+        .use('paperless')
+        .then((paperless) => paperless.search(q.trim()))
+        .then((found) => {
+          if (q !== query) return;
+          paperlessPending = false;
+          paperlessFailed = found.failed;
+          // Matched by Paperless-ngx, often in the text; the query as keyword
+          // keeps the local ranking from dropping it.
+          paperlessItems = found.documents.map((d, i) => ({
+            kind: 'paperless' as const,
+            id: resultId(d, i),
+            title: d.title,
+            detail: d.source,
+            keywords: [q],
+            url: d.url,
+          }));
+        })
+        .catch(() => {
+          if (q !== query) return;
+          paperlessItems = [];
+          paperlessFailed = [];
+          paperlessPending = false;
+        });
+    }, 300);
+    return () => clearTimeout(paperlessTimer);
+  });
+
   $effect(() => {
     // Load everything once when the panel opens; one failing source does not
     // block the others. The module calls live in quickItems.ts (#156).
@@ -423,7 +477,9 @@
   );
 
   // A quiet row while results the text may match are still on their way.
-  const pending = $derived(query.trim() !== '' && !command && !commandOnly && (itemsPending || wikiPending));
+  const pending = $derived(
+    query.trim() !== '' && !command && !commandOnly && (itemsPending || wikiPending || paperlessPending),
+  );
 
   const visible = $derived(
     query.trim() !== '' || status !== '' || note !== null || showRunning || suggested.length > 0,
@@ -839,6 +895,9 @@
       {/if}
       {#if wikiFailed.length}
         <p class="muted hint">{t('wiki.failed', { names: wikiFailed.join(', ') })}</p>
+      {/if}
+      {#if paperlessFailed.length}
+        <p class="muted hint">{t('paperless.search_failed', { names: paperlessFailed.join(', ') })}</p>
       {/if}
       <p class="muted hint" role="status">
         {status}

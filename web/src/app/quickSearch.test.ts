@@ -58,3 +58,16 @@ describe('quick search', () => {
     expect(search([...items, wiki], 'router').map((g) => g.kind)).toEqual(['note']);
   });
 });
+
+describe('pre-ranked results', () => {
+  it('keeps the order of the source and every result of it', () => {
+    const found = ['g', 'f', 'e', 'd', 'c', 'b', 'a'].map((id) => ({
+      kind: 'paperless' as const,
+      id,
+      title: id,
+      detail: '',
+      keywords: ['tax'],
+    }));
+    expect(search(found, 'tax')[0]?.items.map((i) => i.id)).toEqual(['g', 'f', 'e', 'd', 'c', 'b', 'a']);
+  });
+});

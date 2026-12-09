@@ -69,6 +69,12 @@ func TestGuestAccess(t *testing.T) {
 	owner.do(http.MethodPost, "/api/dashboard/tabs/"+home+"/widgets", obj{"kind": "fritzbox-calls", "x": 4, "y": 20, "w": 4, "h": 3}, http.StatusCreated)
 	g.do(http.MethodGet, "/api/fritzbox/calls", nil, http.StatusNotFound)
 
+	// Documents stay closed even with the widget on the guest's tab (#969).
+	owner.do(http.MethodPost, "/api/dashboard/tabs/"+home+"/widgets", obj{"kind": "paperless", "x": 8, "y": 20, "w": 4, "h": 3}, http.StatusCreated)
+	g.do(http.MethodGet, "/api/paperless/inbox", nil, http.StatusForbidden)
+	g.do(http.MethodGet, "/api/paperless/search?q=invoice", nil, http.StatusForbidden)
+	owner.do(http.MethodGet, "/api/paperless/inbox", nil, http.StatusNotFound)
+
 	// The Tonight card opens its outlook's agenda for the guest until its
 	// owner switches the agenda off (#941).
 	owner.do(http.MethodPost, "/api/dashboard/tabs/"+home+"/widgets", obj{"kind": "tonight", "x": 0, "y": 30, "w": 6, "h": 4}, http.StatusCreated)

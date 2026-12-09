@@ -1,7 +1,7 @@
 import type { MessageKey } from '../shared/i18n';
 
 /** Kinds of entries the quick search finds. */
-export type QuickKind = 'bookmark' | 'service' | 'note' | 'todo' | 'wiki';
+export type QuickKind = 'bookmark' | 'service' | 'note' | 'todo' | 'wiki' | 'paperless';
 
 /** One searchable entry. */
 export interface QuickItem {
@@ -26,14 +26,21 @@ export interface QuickGroup {
 /** Id of an item in the search history (#159). */
 export const itemTarget = (item: QuickItem) => `${item.kind}:${item.id}`;
 
-const order: QuickKind[] = ['bookmark', 'service', 'note', 'todo', 'wiki'];
+const order: QuickKind[] = ['bookmark', 'service', 'note', 'todo', 'wiki', 'paperless'];
 const labels: Record<QuickKind, MessageKey> = {
   bookmark: 'app.group.bookmarks',
   service: 'app.group.services',
   note: 'app.group.notes',
   todo: 'app.group.todos',
   wiki: 'app.group.wiki',
+  paperless: 'app.group.paperless',
 };
+
+/**
+ * Kinds whose source already ranked them by relevance and capped them; they
+ * keep that order and are not cut again.
+ */
+const preRanked: ReadonlySet<QuickKind> = new Set<QuickKind>(['paperless']);
 
 /** Lower-cased text without diacritics, so "Büro" matches "buro". */
 export function fold(s: string): string {
@@ -61,8 +68,9 @@ export function score(item: QuickItem, query: string): number {
 }
 
 /**
- * Ranks the items, groups them by kind and limits each group. `boost`
- * applies the learned frecency to a match score (#159).
+ * Ranks the items, groups them by kind and limits each group; pre-ranked
+ * kinds stay as they came. `boost` applies the learned frecency to a match
+ * score (#159).
  */
 export function search(
   items: readonly QuickItem[],
@@ -81,10 +89,12 @@ export function search(
     .map((kind) => ({
       kind,
       label: labels[kind],
-      items: scored
-        .filter((x) => x.item.kind === kind)
-        .slice(0, perGroup)
-        .map((x) => x.item),
+      items: preRanked.has(kind)
+        ? items.filter((item) => item.kind === kind && score(item, query) > 0)
+        : scored
+            .filter((x) => x.item.kind === kind)
+            .slice(0, perGroup)
+            .map((x) => x.item),
     }))
     .filter((g) => g.items.length > 0);
 }
