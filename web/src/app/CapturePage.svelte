@@ -122,6 +122,14 @@
     undone = true;
   }
 
+  // A popup must not turn into the dashboard: it opens in a tab and closes.
+  function openDashboard(e: MouseEvent) {
+    if (!closable) return;
+    e.preventDefault();
+    window.open('/', '_blank', 'noopener');
+    window.close();
+  }
+
   function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape' && closable) {
       window.close();
@@ -203,7 +211,7 @@
         {#if saved.undo && !undone}<button class="btn" type="button" onclick={undo}>
             {t('capture.undo')}
           </button>{/if}
-        <a class="btn" href="/">{t('capture.dashboard')}</a>
+        <a class="btn" href="/" onclick={openDashboard}>{t('capture.dashboard')}</a>
       </div>
     </main>
     {#if closable}
