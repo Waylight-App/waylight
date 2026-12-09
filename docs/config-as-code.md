@@ -55,6 +55,10 @@ of the [widget sizes](dashboard.md#widget-sizes) on the web dashboard, and
 small and strip show its compact view. Without it the widget is a freely
 sized tile. `at` still sets its cells.
 
+`autoHeight: true` gives the widget a [dynamic size](dashboard.md#dynamic-size):
+the web dashboard takes its height from the content, and `at.h` applies when
+the option is off.
+
 A tab with `zones: true` is laid out in [zones](dashboard.md#zones), and a
 widget's optional `zone` (`today`, `mine` or `system`) moves it out of the
 zone its kind gives it.

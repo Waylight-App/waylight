@@ -6,6 +6,7 @@ export const widgets: WidgetDefinition[] = [
   {
     type: {
       kind: 'grafana-panel',
+      autoHeight: false,
       category: 'network',
       keywords: ['grafana', 'graph', 'chart', 'diagramm', 'monitoring', 'prometheus', 'metrics'],
       get title() {

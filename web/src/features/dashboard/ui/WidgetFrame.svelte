@@ -10,8 +10,9 @@
   import { provideWidgetStatus } from '../../../shared/ui/widgetStatus';
   import { provideWidgetKind } from '../../../shared/setup/walk.svelte';
   import type { IconName } from '../../../shared/ui/icons/paths';
-  import { WIDGET_SIZES, type WidgetSize } from '../domain/sizes';
-  import { ZONES, type Zone } from '../domain/zones';
+  import type { WidgetSize } from '../domain/sizes';
+  import type { Zone } from '../domain/zones';
+  import WidgetMenu from './WidgetMenu.svelte';
 
   /** Props of the card that wraps every widget. */
   interface Props {
@@ -39,10 +40,15 @@
     compact?: boolean;
     /** Opens the detail panel; makes the whole card a button outside edit mode. */
     onopen?: (opener: HTMLElement) => void;
-    /** Size of the tile (#595); with onsize the edit bar offers a size menu. */
+    /** Size of the tile (#595); with onsize the edit menu offers the sizes. */
     size?: WidgetSize;
     onsize?: (size: WidgetSize | undefined) => void;
-    /** Zone of the tile on a zoned tab (#619); with onzone the edit bar offers a zone menu. */
+    /** The card is as high as its content (#1047); with onautoheight the edit menu offers it. */
+    autoHeight?: boolean;
+    onautoheight?: (on: boolean) => void;
+    /** Reports the height in pixels the card needs while autoHeight is set. */
+    onheight?: (height: number) => void;
+    /** Zone of the tile on a zoned tab (#619); with onzone the edit menu offers the zones. */
     zone?: Zone;
     onzone?: (zone: Zone) => void;
     /** Reports the size of the content box, so the view can fall back to compact. */
@@ -64,6 +70,9 @@
     onopen,
     size,
     onsize,
+    autoHeight = false,
+    onautoheight,
+    onheight,
     zone,
     onzone,
     onbox,
@@ -89,73 +98,22 @@
     observer.observe(el);
     return () => observer.disconnect();
   });
+  let card = $state<HTMLElement>();
+  let body = $state<HTMLElement>();
+  $effect(() => {
+    const [outer, box, inner, report] = [card, content, body, onheight];
+    if (!autoHeight || !outer || !box || !inner || !report || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (!inner.offsetHeight) return;
+      const { paddingTop, paddingBottom } = getComputedStyle(box);
+      // Everything around the content box (header and border) plus the content itself.
+      const around = outer.offsetHeight - box.clientHeight;
+      report(around + parseFloat(paddingTop) + parseFloat(paddingBottom) + inner.offsetHeight);
+    });
+    observer.observe(inner);
+    return () => observer.disconnect();
+  });
 </script>
-
-{#snippet editActions()}
-  {#if onsize}
-    <select
-      class="input size"
-      aria-label={t('dashboard.widget_size', { name: title })}
-      title={t('dashboard.widget_size', { name: title })}
-      value={size ?? ''}
-      onpointerdown={(e) => e.stopPropagation()}
-      onchange={(e) => onsize((e.currentTarget.value || undefined) as WidgetSize | undefined)}
-    >
-      <option value="">{t('dashboard.size_free')}</option>
-      {#each WIDGET_SIZES as s (s.size)}
-        <option value={s.size}>{t(`dashboard.mobile_size_${s.size}`)}</option>
-      {/each}
-    </select>
-  {/if}
-  {#if onzone}
-    <select
-      class="input size"
-      aria-label={t('dashboard.widget_zone', { name: title })}
-      title={t('dashboard.widget_zone', { name: title })}
-      value={zone}
-      onpointerdown={(e) => e.stopPropagation()}
-      onchange={(e) => onzone(e.currentTarget.value as Zone)}
-    >
-      {#each ZONES as z (z)}
-        <option value={z}>{t(`dashboard.zone_${z}`)}</option>
-      {/each}
-    </select>
-  {/if}
-  {#if onsettings}
-    <button
-      class="btn btn-icon"
-      type="button"
-      aria-label={t('dashboard.widget_settings')}
-      title={t('dashboard.widget_settings')}
-      onpointerdown={(e) => e.stopPropagation()}
-      onclick={onsettings}
-    >
-      <Icon name="gear" size={16} />
-    </button>
-  {/if}
-  {#if onduplicate}
-    <button
-      class="btn btn-icon"
-      type="button"
-      aria-label={t('dashboard.duplicate_widget')}
-      title={t('dashboard.duplicate_widget')}
-      onpointerdown={(e) => e.stopPropagation()}
-      onclick={onduplicate}
-    >
-      <Icon name="copy" size={16} />
-    </button>
-  {/if}
-  <button
-    class="btn btn-icon"
-    type="button"
-    aria-label={t('dashboard.remove_widget')}
-    title={t('dashboard.remove_widget')}
-    onpointerdown={(e) => e.stopPropagation()}
-    onclick={ondelete}
-  >
-    <Icon name="trash" size={16} />
-  </button>
-{/snippet}
 
 {#snippet helpButton(floating = false)}
   {#if onhelp}
@@ -189,11 +147,26 @@
       <Icon name={a.icon} size={16} />
     </button>
   {/if}
-  {#if editing}{@render editActions()}{/if}
+  {#if editing}
+    <WidgetMenu
+      {title}
+      {size}
+      {onsize}
+      {autoHeight}
+      {onautoheight}
+      {zone}
+      {onzone}
+      {onsettings}
+      {onduplicate}
+      {ondelete}
+    />
+  {/if}
 {/snippet}
 
 <article
+  bind:this={card}
   class="widget card"
+  class:auto={autoHeight}
   class:chromeless={chromeless && !editing}
   class:compact={compact && !editing}
   class:own-header={editing && (compact || chromeless)}
@@ -215,7 +188,7 @@
     </header>
   {/if}
   <div class="content" bind:this={content} use:scrollFocusable={title}>
-    <div class="body">{@render children()}</div>
+    <div class="body" bind:this={body}>{@render children()}</div>
   </div>
   <!-- Without a title bar the help button sits in the corner, above the
        stretched details button, so it is reachable outside edit mode (#857). -->
@@ -255,19 +228,8 @@
     flex-direction: column;
     justify-content: center;
   }
-  /* The edit controls (size, zone, settings, duplicate, remove) need more
-     room than a small card has next to the title; they wrap onto their own
-     row instead of pushing the title and the remove button out (#922). */
-  header.draggable :global(.widget-header) {
-    flex-wrap: wrap;
-    row-gap: var(--space-2);
-  }
-  header.draggable :global(.widget-header > .action) {
-    margin-left: auto;
-  }
-  /* With the wrapped controls a small card has less room than its compact
-     view needs; starting the content at the top keeps a centred view from
-     spilling up behind the controls. */
+  /* In edit mode a compact view starts below the header row instead of being
+     centred in the card, so it cannot spill up behind the title. */
   header.draggable + .content > .body {
     height: auto;
   }
@@ -377,17 +339,20 @@
     outline: 3px solid var(--color-accent-text);
     outline-offset: -3px;
   }
-  .size {
-    width: auto;
-    padding: var(--space-1) var(--space-1);
-    font-size: var(--fs-xs);
-  }
   .chromeless .content {
     padding: 0;
     overflow: visible;
   }
   .chromeless .body {
     height: 100%;
+  }
+  /* With a dynamic height the card follows the content, so only the width can
+     be used as container size. */
+  .auto .content {
+    container-type: inline-size;
+  }
+  .auto .body {
+    height: auto;
   }
   /* Cards on a phone use 16 px padding (#771). */
   @media (max-width: 639px) {

@@ -178,6 +178,8 @@ export interface WidgetType {
   category: WidgetCategory;
   /** Extra search terms of the widget picker. */
   keywords: string[];
+  /** False for a widget that fills whatever box it gets, so it has no height of its own (#1047). */
+  autoHeight?: false;
 }
 
 /** Maximum tab name length; mirrors the backend. */

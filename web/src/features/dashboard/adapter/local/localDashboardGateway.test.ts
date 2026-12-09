@@ -50,6 +50,15 @@ describe('LocalDashboardGateway', () => {
     expect(doc?.widgets.some((w) => w.tabId === tab.id)).toBe(false);
   });
 
+  it('keeps the dynamic height of a widget (#1047)', async () => {
+    const { gateway } = setup();
+    const home = first((await gateway.load()).tabs);
+    const clock = first(home.widgets);
+    await gateway.saveLayout(home.id, [{ id: clock.id, x: 0, y: 0, w: 3, h: 2, autoHeight: true }]);
+    expect(first((await gateway.load()).tabs).widgets.find((w) => w.id === clock.id)?.autoHeight).toBe(true);
+    expect((await gateway.configureWidget(clock.id, {})).autoHeight).toBe(true);
+  });
+
   it('saves the layout and rejects widgets of another tab', async () => {
     const { gateway } = setup();
     const home = first((await gateway.load()).tabs);

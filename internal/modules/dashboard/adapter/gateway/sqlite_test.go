@@ -33,11 +33,20 @@ func TestRepositoryRoundTrip(t *testing.T) {
 	got.Place(moved)
 	_ = got.Resize(domain.SizeStrip)
 	_ = got.MoveToZone(domain.ZoneToday)
+	got.SetAutoHeight(true)
 	if err := repo.SaveWidgetRects(ctx, []domain.Widget{got}); err != nil {
 		t.Fatal(err)
 	}
 	if again, _ := repo.GetWidget(ctx, "w1"); again.Rect() != moved || again.Size() != domain.SizeStrip || again.Zone() != domain.ZoneToday {
 		t.Fatalf("rect, size or zone not saved: %+v %q %q", again.Rect(), again.Size(), again.Zone())
+	}
+	if again, _ := repo.GetWidget(ctx, "w1"); !again.AutoHeight() {
+		t.Fatal("dynamic height not saved")
+	}
+	copied, _ := domain.NewTab("t2", "Copy", 1)
+	fromTemplate, _ := domain.NewWidget("w2", "t2", "clock", rect, "")
+	if err := repo.CreateTabWithWidgets(ctx, copied, []domain.Widget{fromTemplate}); err != nil {
+		t.Fatalf("tab with widgets: %v", err)
 	}
 	if err := repo.UpdateTab(ctx, tab.WithZones(true)); err != nil {
 		t.Fatal(err)

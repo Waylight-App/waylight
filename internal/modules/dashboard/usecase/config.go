@@ -33,6 +33,8 @@ type ConfigWidget struct {
 	Size string
 	// Zone is today, mine or system on a zoned tab (#619); empty = by kind.
 	Zone string
+	// AutoHeight takes the web height from the content (#1047).
+	AutoHeight bool
 }
 
 // ConfigTab is a tab with its widgets in reading order.
@@ -108,7 +110,7 @@ func (uc *config) Export(ctx context.Context) ([]ConfigTab, error) {
 			ct.Rules = append(ct.Rules, domain.RuleInput{Days: r.Days(), From: from, To: to, Networks: r.Networks()})
 		}
 		for _, w := range ws {
-			ct.Widgets = append(ct.Widgets, ConfigWidget{Kind: w.Kind(), Rect: w.Rect(), Phone: phone[w.ID()], Config: w.Config(), Size: string(w.Size()), Zone: string(w.Zone())})
+			ct.Widgets = append(ct.Widgets, ConfigWidget{Kind: w.Kind(), Rect: w.Rect(), Phone: phone[w.ID()], Config: w.Config(), Size: string(w.Size()), Zone: string(w.Zone()), AutoHeight: w.AutoHeight()})
 		}
 		out = append(out, ct)
 	}
@@ -186,6 +188,7 @@ func (uc *config) buildTab(id string, pos int, ct ConfigTab) (domain.Tab, []doma
 		if err != nil {
 			return domain.Tab{}, nil, err
 		}
+		w.SetAutoHeight(cw.AutoHeight)
 		if err := w.Resize(domain.Size(cw.Size)); err != nil {
 			return domain.Tab{}, nil, err
 		}

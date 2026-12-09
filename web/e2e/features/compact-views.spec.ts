@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { account, password } from '../support';
+import { account, password, widgetMenu } from '../support';
 
 test('a small tile shows the compact view and opens the details (#595)', async ({ page }) => {
   await page.goto('/');
@@ -18,7 +18,11 @@ test('a small tile shows the compact view and opens the details (#595)', async (
   const settings = page.getByRole('dialog', { name: 'To-dos settings' });
   await settings.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(settings).toHaveCount(0);
-  await page.getByRole('combobox', { name: 'Size of To-dos' }).selectOption('small');
+  await (
+    await widgetMenu(page, 'To-dos')
+  )
+    .getByRole('combobox', { name: 'Size of To-dos' })
+    .selectOption('small');
   await account(page, 'Done');
 
   // Other specs share the account, so the number of open to-dos varies.
@@ -63,7 +67,9 @@ test('the picker previews the sizes and adds the widget in the chosen one (#596)
   await page.getByRole('button', { name: 'Strip: 50 min focus today' }).click();
   const settings = page.getByRole('dialog', { name: 'Focus timer settings' });
   await settings.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Size of Focus timer' })).toHaveValue('strip');
+  const menu = await widgetMenu(page, 'Focus timer');
+  await expect(menu.getByRole('combobox', { name: 'Size of Focus timer' })).toHaveValue('strip');
+  await page.keyboard.press('Escape');
   await account(page, 'Done');
   await expect(page.getByTestId('compact-view')).toContainText('min focus today');
 });
@@ -185,7 +191,11 @@ test('the details of a widget that is not set up open without its setup, Escape 
   await expect(settings).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(settings).toHaveCount(0);
-  await page.getByRole('combobox', { name: 'Size of Calendar' }).selectOption('small');
+  await (
+    await widgetMenu(page, 'Calendar')
+  )
+    .getByRole('combobox', { name: 'Size of Calendar' })
+    .selectOption('small');
   await account(page, 'Done');
 
   const open = page.getByRole('button', { name: 'Calendar: show details' });

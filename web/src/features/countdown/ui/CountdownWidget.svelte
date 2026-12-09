@@ -162,4 +162,15 @@
       opacity: 1;
     }
   }
+  /* In a narrow widget the hidden buttons would squeeze the title to one
+     letter per line, so they lie over the end of the row instead. */
+  @media (hover: hover) {
+    @container widget (max-width: 280px) {
+      .actions {
+        position: absolute;
+        right: 0;
+        background: var(--color-surface);
+      }
+    }
+  }
 </style>

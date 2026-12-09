@@ -23,6 +23,8 @@ type Widget struct {
 	size Size
 	// zone places the widget on a zoned tab (#619); empty = by kind.
 	zone Zone
+	// autoHeight lets the web view take the height from the content (#1047).
+	autoHeight bool
 }
 
 // NewWidget creates a widget after validating kind and configuration.
@@ -75,6 +77,13 @@ func (w *Widget) Configure(config string) error {
 
 // Size returns the widget size on the web grid; empty for a freely sized tile.
 func (w Widget) Size() Size { return w.size }
+
+// AutoHeight reports whether the web view takes the height from the content.
+func (w Widget) AutoHeight() bool { return w.autoHeight }
+
+// SetAutoHeight switches the content-based height on or off (#1047). The
+// rectangle keeps its height for when it is off.
+func (w *Widget) SetAutoHeight(on bool) { w.autoHeight = on }
 
 // Place moves and resizes the widget.
 func (w *Widget) Place(r Rect) { w.rect = r }

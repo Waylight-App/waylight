@@ -235,7 +235,8 @@ export const en = {
   'dashboard.empty_tab_view': 'This tab is empty.',
   'dashboard.team_tab': 'Team tab, maintained by an admin',
   'dashboard.team_tab_read_only': 'This team tab is maintained by an admin. You can arrange your own tabs.',
-  'dashboard.edit_mode_hint': 'Edit mode: drag a title bar to move, the corner to resize, Esc to finish.',
+  'dashboard.edit_mode_hint':
+    'Edit mode: drag a title bar to move, an edge or the corner to resize, Esc to finish.',
   'dashboard.edit_actions': 'Edit actions',
   'dashboard.done': 'Done',
   'dashboard.cancel': 'Cancel',
@@ -919,7 +920,7 @@ export const en = {
     'The search finds more than pages. It calculates, converts units and currencies, shows the weather and your appointments, adds to-dos and notes, and starts timers. Type a question, or "?" to see what works.',
   'tour.edit.title': 'Edit mode',
   'tour.edit.body':
-    'Switch to edit mode to move and resize widgets, add new ones, and open the settings of a widget with the gear icon. Widgets that still need something show a "Set up" button.',
+    'Switch to edit mode to move and resize widgets, add new ones, and open the settings of a widget in its ⋯ menu. Widgets that still need something show a "Set up" button.',
   'tour.settings.title': 'Settings',
   'tour.settings.body':
     'Look and language, places, search, connections to your services, calendar, accounts, backup and your password. The search in the settings finds any option.',
@@ -1783,6 +1784,8 @@ export const en = {
   'dashboard.mobile_size_strip': 'Strip',
   'dashboard.widget_size': 'Size of {name}',
   'dashboard.size_free': 'Free size',
+  'dashboard.auto_height': 'Dynamic size',
+  'dashboard.widget_menu': 'Options for {name}',
   'dashboard.zone_today': 'Today',
   'dashboard.zone_mine': 'My things',
   'dashboard.zone_system': 'System',

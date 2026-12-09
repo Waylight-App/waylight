@@ -17,7 +17,8 @@
   } from '../domain/dashboard';
   import { type LayoutItem, layoutCells, setItemSize } from '../domain/layout';
   import { isCramped, type WidgetSize, widgetView } from '../domain/sizes';
-  import { SvelteSet } from 'svelte/reactivity';
+  import { resizeByDrag, setAutoHeight, toStoredLayout } from '../domain/autoHeight';
+  import { SvelteSet, SvelteMap } from 'svelte/reactivity';
   import DetailPanel from './DetailPanel.svelte';
   import type { DashboardUseCases } from '../usecase/dashboardUseCases';
   import Grid from './Grid.svelte';
@@ -192,6 +193,9 @@
 
   // Tiles whose content box is too small for the full view right now (#595).
   const cramped = new SvelteSet<string>();
+  /** Card heights of the widgets with a dynamic height, as their content needs them. */
+  const heights = new SvelteMap<string, number>();
+  const fillKinds = $derived(new Set(widgetTypes.filter((t) => t.autoHeight === false).map((t) => t.kind)));
   function onbox(id: string, width: number, height: number) {
     if (isCramped(width, height)) cramped.add(id);
     else cramped.delete(id);
@@ -488,6 +492,8 @@
     const next: Widget = { ...widget, x: item.x, y: item.y, w: item.w, h: item.h };
     if (item.size) next.size = item.size;
     else delete next.size;
+    if (item.autoHeight) next.autoHeight = true;
+    else delete next.autoHeight;
     return next;
   }
 
@@ -507,6 +513,21 @@
   function setSize(widget: Widget, size: WidgetSize | undefined) {
     const tab = tabOf(widget.tabId);
     if (tab) onlayout(setItemSize(layoutCells(tab.widgets), widget.id, size));
+  }
+
+  function toggleAutoHeight(widget: Widget, on: boolean) {
+    const tab = tabOf(widget.tabId);
+    if (tab) onlayout(setAutoHeight(layoutCells(tab.widgets), widget.id, on));
+  }
+
+  /** An edge dragged on a zoned tab, where only the size of a tile is its own. */
+  function resizeInZone(widget: Widget, w: number, h: number, shownHeight: number) {
+    const tab = tabOf(widget.tabId);
+    if (!tab) return;
+    const stored = layoutCells(tab.widgets);
+    // The drag started from the height on screen, which a dynamic widget does not store.
+    const shown = stored.map((i) => (i.id === widget.id ? { ...i, h: shownHeight } : i));
+    onlayout(toStoredLayout(resizeByDrag(shown, widget.id, w, h), stored));
   }
 
   function addWidget(type: WidgetType, size?: WidgetSize) {
@@ -795,9 +816,11 @@
       size: WidgetSize | undefined,
       sizable: boolean,
     )}
-      {@const view = compact
-        ? widgetView({ size, hasCompact: hasCompact(widget), cramped: cramped.has(widget.id) })
-        : 'full'}
+      {@const dynamic = sizable && !!widget.autoHeight && !fillKinds.has(widget.kind)}
+      {@const view =
+        compact && !dynamic
+          ? widgetView({ size, hasCompact: hasCompact(widget), cramped: cramped.has(widget.id) })
+          : 'full'}
       <WidgetFrame
         title={titles.get(widget.kind) ?? widget.kind}
         kind={widget.kind}
@@ -809,6 +832,11 @@
         onopen={view === 'compact' && detailPanel ? (opener) => (detail = { widget, opener }) : undefined}
         size={widget.size}
         onsize={sizable ? (s) => setSize(widget, s) : undefined}
+        autoHeight={dynamic}
+        onautoheight={sizable && !fillKinds.has(widget.kind)
+          ? (on) => toggleAutoHeight(widget, on)
+          : undefined}
+        onheight={(px) => heights.set(widget.id, px)}
         zone={zoned ? zoneOf(widget, categoryOf(widget.kind)) : undefined}
         onzone={zoned ? (z) => moveToZone(widget, z) : undefined}
         onbox={(w, h) => onbox(widget.id, w, h)}
@@ -843,6 +871,8 @@
       <ZoneLayout
         groups={groupByZone(visible, categoryOf, { system: systemZone, keepEmpty: editingTab })}
         editing={editingTab}
+        heights={phone ? undefined : heights}
+        onresize={resizeInZone}
       >
         {#snippet item(widget: Widget)}
           {@render frame(
@@ -872,7 +902,13 @@
         {/snippet}
       </MobileList>
     {:else}
-      <Grid items={visible} editing={editingTab} {onlayout} label={(w) => titles.get(w.kind) ?? w.kind}>
+      <Grid
+        items={visible}
+        editing={editingTab}
+        {heights}
+        {onlayout}
+        label={(w) => titles.get(w.kind) ?? w.kind}
+      >
         {#snippet item(widget: Widget, handle: { onpointerdown: (e: PointerEvent) => void })}
           {@render frame(widget, handle, widget.size, true)}
         {/snippet}

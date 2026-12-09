@@ -26,8 +26,8 @@ or `/` opens the quick search from anywhere.
 
 ## 3. Arrange the widgets
 
-Drag a widget by its frame to move it and pull its lower right corner to
-resize it. Neighbouring widgets make room. With the keyboard, tab to a widget
+Drag a widget by its title bar to move it and pull an edge or its lower right
+corner to resize it. Neighbouring widgets make room. With the keyboard, tab to a widget
 and use the arrow keys to move it, or `Shift` and the arrow keys to resize it.
 
 Removed something by mistake? `Ctrl+Z` brings it back, `Ctrl+Shift+Z` redoes

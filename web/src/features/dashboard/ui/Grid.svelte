@@ -11,11 +11,10 @@
     type LayoutItem,
     layoutCells,
     moveItem,
-    resizeItem,
     sameLayout,
-    setItemSize,
   } from '../domain/layout';
-  import { snapSize } from '../domain/sizes';
+  import { resizeByDrag, toStoredLayout, withAutoRows } from '../domain/autoHeight';
+  import ResizeHandles, { type ResizeAxis } from './ResizeHandles.svelte';
 
   /** Props of the drag & drop grid. */
   interface Props {
@@ -27,6 +26,8 @@
     rowHeight?: number;
     /** Gap between cells in pixels. */
     gap?: number;
+    /** Measured card heights in pixels of the items with a dynamic height. */
+    heights?: ReadonlyMap<string, number>;
     /** Called once after a drag or resize with the new layout. */
     onlayout: (items: LayoutItem[]) => void;
     /** Renders the content of one item; `handle` must be spread onto the drag handle. */
@@ -39,31 +40,44 @@
     editing,
     rowHeight = 56,
     gap = 16,
+    heights = new Map(),
     onlayout,
     item,
     label = () => t('dashboard.widget'),
   }: Props = $props();
+
+  /** The layout on screen; dynamic items take the rows their content needs. */
+  const shown = $derived(withAutoRows(items, heights, rowHeight, gap));
+
   /** Arrow keys move, Shift + arrow keys resize the focused item. */
   function onkeydown(it: T, e: KeyboardEvent) {
     if (!editing || e.target !== e.currentTarget) return;
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.preventDefault();
-    const base = layoutCells(items);
+    const base = layoutCells(shown);
     const next = keyboardStep(base, it.id, e.key as ArrowKey, e.shiftKey);
     const r = (next ?? base).find((i) => i.id === it.id);
     if (!r) return;
     // Through the app's shared live region; mouse dragging stays silent.
     announce(describeKeyboardStep(label(it), r, e.shiftKey, next !== null), { repeat: true });
-    if (next) onlayout(next);
+    if (next) onlayout(toStoredLayout(next, items));
   }
 
   let container: HTMLDivElement;
   let preview = $state<LayoutItem[] | null>(null);
 
-  type Gesture = { mode: 'move' | 'resize'; id: string; startX: number; startY: number; origin: LayoutItem };
+  type Gesture = {
+    mode: 'move' | ResizeAxis;
+    id: string;
+    startX: number;
+    startY: number;
+    origin: LayoutItem;
+    /** The layout when the gesture began: dynamic heights change while a width is dragged. */
+    base: LayoutItem[];
+  };
   let gesture = $state<Gesture | null>(null);
 
-  const rects = $derived(new Map((preview ?? items).map((i) => [i.id, i])));
+  const rects = $derived(new Map((preview ?? shown).map((i) => [i.id, i])));
 
   function cellSize() {
     const width = container.clientWidth;
@@ -74,8 +88,10 @@
     if (!editing || e.button !== 0) return;
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    gesture = { mode, id: target.id, startX: e.clientX, startY: e.clientY, origin: { ...target } };
-    preview = layoutCells(items);
+    const origin = { ...(rects.get(target.id) ?? target) };
+    const base = layoutCells(shown);
+    gesture = { mode, id: target.id, startX: e.clientX, startY: e.clientY, origin, base };
+    preview = base;
   }
 
   function move(e: PointerEvent) {
@@ -83,19 +99,17 @@
     const { col, row } = cellSize();
     const dx = Math.round((e.clientX - gesture.startX) / col);
     const dy = Math.round((e.clientY - gesture.startY) / row);
-    const base = layoutCells(items);
-    const o = gesture.origin;
-    if (gesture.mode === 'move') preview = moveItem(base, o.id, o.x + dx, o.y + dy);
-    // A sized tile snaps to the nearest size (#595); a free one grows by cells.
-    else if (o.size) preview = setItemSize(base, o.id, snapSize(o.w + dx, o.h + dy));
-    else preview = resizeItem(base, o.id, o.w + dx, o.h + dy);
+    const { mode, origin: o, base } = gesture;
+    if (mode === 'move') preview = moveItem(base, o.id, o.x + dx, o.y + dy);
+    else preview = resizeByDrag(base, o.id, o.w + (mode === 'y' ? 0 : dx), o.h + (mode === 'x' ? 0 : dy));
   }
 
   function end() {
     if (!gesture) return;
+    const { base } = gesture;
     gesture = null;
     // A click without movement changes nothing (#272).
-    if (preview && !sameLayout(items, preview)) onlayout(preview);
+    if (preview && !sameLayout(base, preview)) onlayout(toStoredLayout(preview, items));
     preview = null;
   }
 </script>
@@ -130,13 +144,7 @@
     >
       {@render item(it, { onpointerdown: (e) => start('move', it, e) })}
       {#if editing}
-        <button
-          class="resize"
-          type="button"
-          aria-label={t('dashboard.resize_widget')}
-          title={t('dashboard.resize_widget')}
-          onpointerdown={(e) => start('resize', it, e)}
-        ></button>
+        <ResizeHandles onstart={(axis, e) => start(axis, it, e)} />
       {/if}
     </div>
   {/each}
@@ -172,35 +180,5 @@
   .cell.active {
     z-index: 2;
     opacity: 0.85;
-  }
-  /* Hit area of at least 24 × 24 px (WCAG 2.5.8), 40 × 40 px on touch
-     screens; the visible triangle stays small in the corner (#275). */
-  .resize {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: nwse-resize;
-    touch-action: none;
-  }
-  .resize::after {
-    content: '';
-    position: absolute;
-    right: 2px;
-    bottom: 2px;
-    width: 16px;
-    height: 16px;
-    background: linear-gradient(135deg, transparent 50%, var(--color-accent) 50%);
-    border-radius: 0 0 var(--radius-md) 0;
-  }
-  @media (pointer: coarse) {
-    .resize {
-      width: 40px;
-      height: 40px;
-    }
   }
 </style>

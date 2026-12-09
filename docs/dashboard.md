@@ -7,9 +7,9 @@ by itself. For a guided first run, see [first steps](first-steps.md).
 ## Edit mode
 
 Press `e`, or choose *Edit* in the account menu, to change the dashboard.
-Edit mode shows a frame around each widget with buttons for its settings,
-duplicating and removing it, and the tab bar gains controls for adding,
-renaming, moving and deleting tabs. Press `e` again or choose *Done* to
+Edit mode shows resize handles on each widget and a `⋯` menu in its title
+bar with its size, settings, duplicating and removing it, and the tab bar
+gains controls for adding, renaming, moving and deleting tabs. Press `e` again or choose *Done* to
 leave. There is no save button; each change is stored as soon as you make
 it.
 
@@ -29,15 +29,16 @@ instead, with example data, so you can see what a small tile or a strip will
 say before the widget is set up. Choosing a preview adds the widget in that
 size.
 
-The grid has twelve columns. Drag a widget by its frame to move it and drag
-its lower right corner to resize it; other widgets move out of the way. With
+The grid has twelve columns. Drag a widget by its title bar to move it, and
+drag its right edge, its bottom edge or its lower right corner to resize it;
+other widgets move out of the way. With
 the keyboard, focus a widget and use the arrow keys to move it or `Shift`
 with the arrow keys to resize it. A screen reader announces the new
 position.
 
 ## Widget sizes
 
-In edit mode every widget has a size menu in its title bar with the same
+In edit mode the `⋯` menu of every widget offers the same
 sizes as the phone layout: *Small*, *Medium*, *Large* and *Strip*. The size
 decides what the widget shows. Medium and large tiles show the full widget.
 Small tiles and strips show its compact view, one or two lines such as
@@ -54,11 +55,26 @@ When a narrow window makes a medium or large tile too small for its full
 view, the widget switches to its compact view instead of cutting its content
 off.
 
-Dragging the corner of a sized widget snaps to the nearest size; with the
-keyboard, `Shift` and the arrow keys step through the sizes. *Free size* in
-the menu turns a widget back into a freely sized tile, which always shows the
-full widget. Widgets placed before sizes existed stay free until you pick a
-size, so existing dashboards keep their look.
+Dragging an edge of a sized widget turns it into a freely sized tile; one
+dragged down to a single row or to a small tile shows the compact view. With
+the keyboard, `Shift` and the arrow keys step through the sizes. *Free size*
+in the menu also frees a widget, which then shows the full widget. Widgets
+placed before sizes existed stay free until you pick a size, so existing
+dashboards keep their look.
+
+## Dynamic size
+
+With *Dynamic size* in its `⋯` menu, a widget is as high as its content: it
+grows when there is more to show and shrinks when there is less, between two
+and eight rows. A longer list, such as a news feed, scrolls beyond that. The
+width stays the one you gave it, and the widgets below move along.
+
+Newly added widgets have it switched on, unless you add them as *Small* or
+*Strip*. Widgets already on a dashboard keep their height until you switch it
+on. Changing the height by hand switches it off again. Clock, weather,
+calendar, web page, photo frame, rain radar, Grafana panel and Tonight fit
+their layout to the space they get, so they do not offer it. Phones have their
+own layout and ignore it.
 
 Some compact views carry one quick action next to the short state, so the
 most common step needs no panel: habits tick off the next habit due today
@@ -222,7 +238,7 @@ A tab can be laid out in three zones instead of the free grid: **Today**
 **Zones** in the action bar above the widgets; the setting is stored with the tab.
 
 Each widget falls into a zone by its kind. To put it somewhere else, pick
-another zone in the menu next to its size in edit mode. Within a zone the
+another zone in its `⋯` menu in edit mode. Within a zone the
 widgets keep their size and follow the order they had in the free grid, so
 switching zones off again brings back the old layout unchanged. On phones the
 zones stack, one widget below the other.
@@ -235,7 +251,7 @@ widget, where you add something or connect the source. The dashboard looks
 the same outside and inside edit mode, so starting edit mode moves nothing.
 
 Every widget names itself the same way: its icon and title in one header,
-with the edit buttons at the end of that line in edit mode. Colour is kept
+with the `⋯` menu at the end of that line in edit mode. Colour is kept
 for what needs action. A running service or a healthy drive gets a neutral
 mark; amber means something needs a look and red means a problem.
 
@@ -273,7 +289,7 @@ sizes the tiles shrink to icons; the name stays in the tooltip. Only `http` and
 ## Help on a widget
 
 Every widget has a `?` in its title bar; it shows on hover, on touch screens
-always, and in edit mode next to the other buttons. A card without a title
+always, and in edit mode all the time. A card without a title
 bar, such as a compact view, shows it in the top right corner instead, also on
 hover and on keyboard focus. It opens a short help:
 what the widget shows, how to set it up and a link to the matching page of

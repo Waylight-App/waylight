@@ -241,7 +241,7 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.team_tab': 'Team-Tab, gepflegt von einem Admin',
   'dashboard.team_tab_read_only': 'Diesen Team-Tab pflegt ein Admin. Deine eigenen Tabs kannst du anordnen.',
   'dashboard.edit_mode_hint':
-    'Bearbeitungsmodus: Titelleiste ziehen zum Verschieben, Ecke zum Vergrößern, Esc zum Beenden.',
+    'Bearbeitungsmodus: Titelleiste ziehen zum Verschieben, Rand oder Ecke zum Vergrößern, Esc zum Beenden.',
   'dashboard.edit_actions': 'Bearbeitungsaktionen',
   'dashboard.done': 'Fertig',
   'dashboard.cancel': 'Abbrechen',
@@ -937,7 +937,7 @@ export const de: Record<BaseMessageKey, string> = {
     'Die Suche findet nicht nur Seiten. Sie rechnet, rechnet Einheiten und Währungen um, zeigt Wetter und Termine, legt Aufgaben und Notizen an und startet Timer. Tippe eine Frage, oder „?“, um zu sehen, was geht.',
   'tour.edit.title': 'Bearbeitungsmodus',
   'tour.edit.body':
-    'Im Bearbeitungsmodus verschiebst du Widgets und änderst ihre Größe, fügst neue hinzu und öffnest die Einstellungen eines Widgets mit dem Zahnrad. Widgets, die noch etwas brauchen, zeigen einen Knopf „Einrichten“.',
+    'Im Bearbeitungsmodus verschiebst du Widgets und änderst ihre Größe, fügst neue hinzu und öffnest die Einstellungen eines Widgets in seinem ⋯-Menü. Widgets, die noch etwas brauchen, zeigen einen Knopf „Einrichten“.',
   'tour.settings.title': 'Einstellungen',
   'tour.settings.body':
     'Aussehen und Sprache, Orte, Suche, Verbindungen zu deinen Diensten, Kalender, Konten, Sicherung und dein Passwort. Die Suche in den Einstellungen findet jede Option.',
@@ -1823,6 +1823,8 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.mobile_size_strip': 'Streifen',
   'dashboard.widget_size': 'Größe von {name}',
   'dashboard.size_free': 'Freie Größe',
+  'dashboard.auto_height': 'Dynamische Größe',
+  'dashboard.widget_menu': 'Optionen für {name}',
   'dashboard.zone_today': 'Heute',
   'dashboard.zone_mine': 'Meine Sachen',
   'dashboard.zone_system': 'System',

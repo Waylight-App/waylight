@@ -23,13 +23,17 @@ export interface DashboardGateway {
   renameTab(id: string, name: string): Promise<Tab>;
   deleteTab(id: string): Promise<void>;
   reorderTabs(ids: string[]): Promise<void>;
-  /** Adds a widget; a size (#595) makes it a sized tile instead of a free one. */
+  /**
+   * Adds a widget; a size (#595) makes it a sized tile instead of a free
+   * one, autoHeight takes its height from the content.
+   */
   addWidget(
     tabId: string,
     kind: string,
     rect: Rect,
     config: WidgetConfig,
     size?: WidgetSize,
+    autoHeight?: boolean,
   ): Promise<Widget>;
   configureWidget(id: string, config: WidgetConfig): Promise<Widget>;
   saveLayout(tabId: string, items: LayoutItem[]): Promise<void>;

@@ -240,6 +240,14 @@ func TestWidgets(t *testing.T) {
 	if err != nil || repo.widgets[w.ID].Size() != domain.SizeSmall {
 		t.Fatalf("size lost on move: %q %v", repo.widgets[w.ID].Size(), err)
 	}
+	on := true
+	for _, auto := range []*bool{&on, nil} {
+		// A placement without the option keeps the stored one.
+		err = widgets.SaveLayout(ctx, SaveLayoutRequest{TabID: tab.ID, Placements: []WidgetPlacement{{WidgetID: w.ID, W: 3, H: 2, AutoHeight: auto}}})
+		if err != nil || !repo.widgets[w.ID].AutoHeight() {
+			t.Fatalf("dynamic height not stored or lost: %v", err)
+		}
+	}
 	huge := "huge"
 	err = widgets.SaveLayout(ctx, SaveLayoutRequest{TabID: tab.ID, Placements: []WidgetPlacement{{WidgetID: w.ID, W: 3, H: 2, Size: &huge}}})
 	if err == nil {
@@ -254,6 +262,9 @@ func TestWidgets(t *testing.T) {
 	}
 	if sized, err := widgets.Add(ctx, AddWidgetRequest{TabID: tab.ID, Kind: "weather", Y: 5, W: 6, H: 1, Size: "strip"}); err != nil || sized.Size != "strip" {
 		t.Fatalf("add with size: %+v %v", sized, err)
+	}
+	if auto, err := widgets.Add(ctx, AddWidgetRequest{TabID: tab.ID, Kind: "weather", Y: 7, W: 4, H: 4, AutoHeight: true}); err != nil || !auto.AutoHeight {
+		t.Fatalf("add with dynamic height: %+v %v", auto, err)
 	}
 }
 

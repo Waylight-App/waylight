@@ -15,10 +15,10 @@ import {
   type WidgetConfig,
   type WidgetType,
 } from '../domain/dashboard';
-import { collides, findFreeSpot, type LayoutItem, sameLayout } from '../domain/layout';
+import { collides, findFreeSpot, type LayoutItem, type Rect, sameLayout } from '../domain/layout';
 import type { MobileItem } from '../domain/mobile';
 import type { ShareGroup } from '../../../shared/sharing/sharing';
-import { sizeRect, type WidgetSize } from '../domain/sizes';
+import { isCompactSize, sizeRect, type WidgetSize } from '../domain/sizes';
 import type { Zone } from '../domain/zones';
 import type { DashboardGateway } from './ports';
 
@@ -69,7 +69,8 @@ export class DashboardUseCases {
   /**
    * Adds a widget of the given type at the first free spot of the tab:
    * with a size (#595) in that size's cells, otherwise as a freely sized
-   * tile of the type's default size.
+   * tile of the type's default size. A new widget has a dynamic height unless
+   * it was added in a compact size or fills whatever box it gets.
    */
   addWidget(
     tab: Tab,
@@ -79,7 +80,9 @@ export class DashboardUseCases {
   ): Promise<Widget> {
     const cells = size ? sizeRect(size) : type.defaultSize;
     const rect = findFreeSpot(tab.widgets, cells.w, cells.h);
-    return this.gateway.addWidget(tab.id, type.kind, rect, config, size);
+    const autoHeight = type.autoHeight !== false && !isCompactSize(size);
+    // A dynamic widget is freely sized.
+    return this.gateway.addWidget(tab.id, type.kind, rect, config, autoHeight ? undefined : size, autoHeight);
   }
 
   /** Stores a new configuration for a widget. */
@@ -96,10 +99,12 @@ export class DashboardUseCases {
   /** Copies a widget (kind, size and configuration) to the first free spot of its tab. */
   duplicateWidget(tab: Tab, widget: Widget): Promise<Widget> {
     const rect = findFreeSpot(tab.widgets, widget.w, widget.h);
-    return this.keepZone(
-      widget,
-      this.gateway.addWidget(tab.id, widget.kind, rect, structuredClone(widget.config), widget.size),
-    );
+    return this.keepZone(widget, this.copy(tab.id, widget, rect));
+  }
+
+  private copy(tabId: string, widget: Widget, rect: Rect): Promise<Widget> {
+    const config = structuredClone(widget.config);
+    return this.gateway.addWidget(tabId, widget.kind, rect, config, widget.size, widget.autoHeight);
   }
 
   /** A copy lands in the zone of its original, which may differ from its kind's (#619). */
@@ -121,10 +126,7 @@ export class DashboardUseCases {
     const rect = free
       ? { x: widget.x, y: widget.y, w: widget.w, h: widget.h }
       : findFreeSpot(others, widget.w, widget.h);
-    return this.keepZone(
-      widget,
-      this.gateway.addWidget(tab.id, widget.kind, rect, structuredClone(widget.config), widget.size),
-    );
+    return this.keepZone(widget, this.copy(tab.id, widget, rect));
   }
 
   /** Sets the background image of a tab ("" = global background). */

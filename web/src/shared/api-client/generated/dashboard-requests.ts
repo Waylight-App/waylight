@@ -29,6 +29,10 @@ export interface AddWidgetDTO {
    * Size is small, medium, large or strip (#595); empty for a freely sized tile.
    */
   size?: string;
+  /**
+   * AutoHeight takes the web height from the content (#1047).
+   */
+  autoHeight?: boolean;
 }
 /**
  * WidgetConfigDTO is the body of PATCH /api/dashboard/widgets/{id}.
@@ -55,6 +59,11 @@ export interface PlacementDTO {
    * system, or empty for the default by kind. Omitted keeps the stored zone.
    */
   zone?: string;
+  /**
+   * AutoHeight switches the content-based height (#1047). Omitted keeps
+   * the stored value.
+   */
+  autoHeight?: boolean;
 }
 /**
  * LayoutDTO is the body of PUT /api/dashboard/tabs/{id}/layout.

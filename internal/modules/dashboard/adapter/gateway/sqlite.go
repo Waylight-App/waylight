@@ -186,15 +186,18 @@ func (r *Repository) SaveTabOrder(ctx context.Context, tabs []domain.Tab) error 
 	})
 }
 
-const widgetColumns = `id, tab_id, kind, x, y, w, h, config, size, zone`
+const widgetColumns = `id, tab_id, kind, x, y, w, h, config, size, zone, auto_height`
 
 func scanWidget(s interface{ Scan(...any) error }) (domain.Widget, error) {
 	var id, tabID, kind, config, size, zone string
+	var autoHeight bool
 	var rect domain.Rect
-	if err := s.Scan(&id, &tabID, &kind, &rect.X, &rect.Y, &rect.W, &rect.H, &config, &size, &zone); err != nil {
+	if err := s.Scan(&id, &tabID, &kind, &rect.X, &rect.Y, &rect.W, &rect.H, &config, &size, &zone, &autoHeight); err != nil {
 		return domain.Widget{}, err
 	}
-	return domain.RestoreWidget(id, tabID, kind, rect, config, domain.Size(size)).WithZone(domain.Zone(zone)), nil
+	w := domain.RestoreWidget(id, tabID, kind, rect, config, domain.Size(size)).WithZone(domain.Zone(zone))
+	w.SetAutoHeight(autoHeight)
+	return w, nil
 }
 
 func (r *Repository) queryWidgets(ctx context.Context, query string, args ...any) ([]domain.Widget, error) {
@@ -250,9 +253,9 @@ func (r *Repository) CreateWidget(ctx context.Context, w domain.Widget) error {
 	rect := w.Rect()
 	cond, args := ownedTabs(ctx)
 	//nolint:gosec // cond comes from sqlutil with bound arguments
-	res, err := r.db.ExecContext(ctx, `INSERT INTO dashboard_widgets (`+widgetColumns+`) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+	res, err := r.db.ExecContext(ctx, `INSERT INTO dashboard_widgets (`+widgetColumns+`) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 		WHERE EXISTS (SELECT 1 FROM dashboard_tabs WHERE id = ? AND `+cond+`)`,
-		append([]any{w.ID(), w.TabID(), w.Kind(), rect.X, rect.Y, rect.W, rect.H, w.Config(), string(w.Size()), string(w.Zone()), w.TabID()}, args...)...)
+		append([]any{w.ID(), w.TabID(), w.Kind(), rect.X, rect.Y, rect.W, rect.H, w.Config(), string(w.Size()), string(w.Zone()), w.AutoHeight(), w.TabID()}, args...)...)
 	if err != nil {
 		return fmt.Errorf("insert widget: %w", err)
 	}
@@ -266,8 +269,8 @@ func (r *Repository) CreateWidget(ctx context.Context, w domain.Widget) error {
 func (r *Repository) UpdateWidget(ctx context.Context, w domain.Widget) error {
 	rect := w.Rect()
 	cond, args := ownedTabs(ctx)
-	_, err := r.db.ExecContext(ctx, `UPDATE dashboard_widgets SET x = ?, y = ?, w = ?, h = ?, config = ?, size = ?, zone = ? WHERE id = ? AND tab_id IN (SELECT id FROM dashboard_tabs WHERE `+cond+`)`, //nolint:gosec // cond comes from sqlutil with bound arguments
-		append([]any{rect.X, rect.Y, rect.W, rect.H, w.Config(), string(w.Size()), string(w.Zone()), w.ID()}, args...)...)
+	_, err := r.db.ExecContext(ctx, `UPDATE dashboard_widgets SET x = ?, y = ?, w = ?, h = ?, config = ?, size = ?, zone = ?, auto_height = ? WHERE id = ? AND tab_id IN (SELECT id FROM dashboard_tabs WHERE `+cond+`)`, //nolint:gosec // cond comes from sqlutil with bound arguments
+		append([]any{rect.X, rect.Y, rect.W, rect.H, w.Config(), string(w.Size()), string(w.Zone()), w.AutoHeight(), w.ID()}, args...)...)
 	if err != nil {
 		return fmt.Errorf("update widget: %w", err)
 	}
@@ -280,8 +283,8 @@ func (r *Repository) SaveWidgetRects(ctx context.Context, widgets []domain.Widge
 	return r.inTx(ctx, func(tx *sql.Tx) error {
 		for _, w := range widgets {
 			rect := w.Rect()
-			if _, err := tx.ExecContext(ctx, `UPDATE dashboard_widgets SET x = ?, y = ?, w = ?, h = ?, size = ?, zone = ? WHERE id = ? AND tab_id IN (SELECT id FROM dashboard_tabs WHERE `+cond+`)`, //nolint:gosec // cond comes from sqlutil with bound arguments
-				append([]any{rect.X, rect.Y, rect.W, rect.H, string(w.Size()), string(w.Zone()), w.ID()}, args...)...); err != nil {
+			if _, err := tx.ExecContext(ctx, `UPDATE dashboard_widgets SET x = ?, y = ?, w = ?, h = ?, size = ?, zone = ?, auto_height = ? WHERE id = ? AND tab_id IN (SELECT id FROM dashboard_tabs WHERE `+cond+`)`, //nolint:gosec // cond comes from sqlutil with bound arguments
+				append([]any{rect.X, rect.Y, rect.W, rect.H, string(w.Size()), string(w.Zone()), w.AutoHeight(), w.ID()}, args...)...); err != nil {
 				return fmt.Errorf("update widget rect: %w", err)
 			}
 		}
@@ -343,8 +346,8 @@ func (r *Repository) ReplaceAll(ctx context.Context, tabs []domain.Tab, widgets 
 		}
 		for _, w := range widgets {
 			rc := w.Rect()
-			if _, err := tx.ExecContext(ctx, `INSERT INTO dashboard_widgets (`+widgetColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-				w.ID(), w.TabID(), w.Kind(), rc.X, rc.Y, rc.W, rc.H, w.Config(), string(w.Size()), string(w.Zone())); err != nil {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO dashboard_widgets (`+widgetColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				w.ID(), w.TabID(), w.Kind(), rc.X, rc.Y, rc.W, rc.H, w.Config(), string(w.Size()), string(w.Zone()), w.AutoHeight()); err != nil {
 				return fmt.Errorf("insert widget: %w", err)
 			}
 		}
