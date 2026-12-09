@@ -72,6 +72,8 @@
     startX: number;
     startY: number;
     origin: LayoutItem;
+    /** The layout when the gesture began: dynamic heights change while a width is dragged. */
+    base: LayoutItem[];
   };
   let gesture = $state<Gesture | null>(null);
 
@@ -87,8 +89,9 @@
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const origin = { ...(rects.get(target.id) ?? target) };
-    gesture = { mode, id: target.id, startX: e.clientX, startY: e.clientY, origin };
-    preview = layoutCells(shown);
+    const base = layoutCells(shown);
+    gesture = { mode, id: target.id, startX: e.clientX, startY: e.clientY, origin, base };
+    preview = base;
   }
 
   function move(e: PointerEvent) {
@@ -96,17 +99,17 @@
     const { col, row } = cellSize();
     const dx = Math.round((e.clientX - gesture.startX) / col);
     const dy = Math.round((e.clientY - gesture.startY) / row);
-    const base = layoutCells(shown);
-    const { mode, origin: o } = gesture;
+    const { mode, origin: o, base } = gesture;
     if (mode === 'move') preview = moveItem(base, o.id, o.x + dx, o.y + dy);
     else preview = resizeByDrag(base, o.id, o.w + (mode === 'y' ? 0 : dx), o.h + (mode === 'x' ? 0 : dy));
   }
 
   function end() {
     if (!gesture) return;
+    const { base } = gesture;
     gesture = null;
     // A click without movement changes nothing (#272).
-    if (preview && !sameLayout(shown, preview)) onlayout(toStoredLayout(preview, items));
+    if (preview && !sameLayout(base, preview)) onlayout(toStoredLayout(preview, items));
     preview = null;
   }
 </script>

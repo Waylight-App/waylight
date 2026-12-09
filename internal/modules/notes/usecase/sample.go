@@ -10,9 +10,9 @@ const WelcomeNote = `# Welcome to Waylight
 
 This start page was filled with **sample data** so you can see what it can do.
 
-- **Edit** (top right): drag widgets by their title bar, resize them at the
-  bottom-right corner, add widgets and tabs.
-- **Gear icon on a widget** (edit mode): configure it, e.g. choose your weather location.
+- **Edit** (top right): drag widgets by their title bar, resize them at an
+  edge or corner, add widgets and tabs.
+- **⋯ on a widget** (edit mode): configure it, e.g. choose your weather location.
 - **Settings**: appearance, search engine & shortcuts, services, feeds,
   bookmark folders, calendar (CalDAV) and AdGuard Home.
 - **Search**: DuckDuckGo !bangs work — try ` + "`!w clean architecture`" + ` or the
@@ -26,9 +26,9 @@ const WelcomeNoteDE = `# Willkommen bei Waylight
 
 Diese Startseite ist mit **Beispieldaten** gefüllt, damit du siehst, was sie kann.
 
-- **Bearbeiten** (oben rechts): Widgets an der Titelleiste verschieben, an der
-  Ecke unten rechts in der Größe ändern, Widgets und Tabs hinzufügen.
-- **Zahnrad an einem Widget** (Bearbeiten-Modus): einrichten, z. B. den Ort für das Wetter wählen.
+- **Bearbeiten** (oben rechts): Widgets an der Titelleiste verschieben, an Rand
+  oder Ecke in der Größe ändern, Widgets und Tabs hinzufügen.
+- **⋯ an einem Widget** (Bearbeiten-Modus): einrichten, z. B. den Ort für das Wetter wählen.
 - **Einstellungen**: Darstellung, Suchmaschine und Kürzel, Dienste, Feeds,
   Lesezeichen-Ordner, Kalender (CalDAV) und AdGuard Home.
 - **Suche**: DuckDuckGo-!Bangs funktionieren, probier ` + "`!w clean architecture`" + ` oder das

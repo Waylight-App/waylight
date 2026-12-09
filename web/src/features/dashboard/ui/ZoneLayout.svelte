@@ -20,8 +20,8 @@
     gap?: number;
     /** Measured card heights in pixels of the widgets with a dynamic height. */
     heights?: ReadonlyMap<string, number>;
-    /** Called once after an edge was dragged, with the new size in cells. */
-    onresize: (widget: Widget, w: number, h: number) => void;
+    /** Called once after an edge was dragged, with the new size and the height shown before, in cells. */
+    onresize: (widget: Widget, w: number, h: number, shownHeight: number) => void;
   }
   let { groups, editing, item, rowHeight = 56, gap = 12, heights = new Map(), onresize }: Props = $props();
 
@@ -73,7 +73,7 @@
   function end() {
     if (!gesture || !preview) return;
     const { widget, origin } = gesture;
-    if (preview.w !== origin.w || preview.h !== origin.h) onresize(widget, preview.w, preview.h);
+    if (preview.w !== origin.w || preview.h !== origin.h) onresize(widget, preview.w, preview.h, origin.h);
     gesture = null;
     preview = null;
   }

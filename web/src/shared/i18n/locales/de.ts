@@ -937,7 +937,7 @@ export const de: Record<BaseMessageKey, string> = {
     'Die Suche findet nicht nur Seiten. Sie rechnet, rechnet Einheiten und Währungen um, zeigt Wetter und Termine, legt Aufgaben und Notizen an und startet Timer. Tippe eine Frage, oder „?“, um zu sehen, was geht.',
   'tour.edit.title': 'Bearbeitungsmodus',
   'tour.edit.body':
-    'Im Bearbeitungsmodus verschiebst du Widgets und änderst ihre Größe, fügst neue hinzu und öffnest die Einstellungen eines Widgets mit dem Zahnrad. Widgets, die noch etwas brauchen, zeigen einen Knopf „Einrichten“.',
+    'Im Bearbeitungsmodus verschiebst du Widgets und änderst ihre Größe, fügst neue hinzu und öffnest die Einstellungen eines Widgets in seinem ⋯-Menü. Widgets, die noch etwas brauchen, zeigen einen Knopf „Einrichten“.',
   'tour.settings.title': 'Einstellungen',
   'tour.settings.body':
     'Aussehen und Sprache, Orte, Suche, Verbindungen zu deinen Diensten, Kalender, Konten, Sicherung und dein Passwort. Die Suche in den Einstellungen findet jede Option.',

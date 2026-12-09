@@ -920,7 +920,7 @@ export const en = {
     'The search finds more than pages. It calculates, converts units and currencies, shows the weather and your appointments, adds to-dos and notes, and starts timers. Type a question, or "?" to see what works.',
   'tour.edit.title': 'Edit mode',
   'tour.edit.body':
-    'Switch to edit mode to move and resize widgets, add new ones, and open the settings of a widget with the gear icon. Widgets that still need something show a "Set up" button.',
+    'Switch to edit mode to move and resize widgets, add new ones, and open the settings of a widget in its ⋯ menu. Widgets that still need something show a "Set up" button.',
   'tour.settings.title': 'Settings',
   'tour.settings.body':
     'Look and language, places, search, connections to your services, calendar, accounts, backup and your password. The search in the settings finds any option.',

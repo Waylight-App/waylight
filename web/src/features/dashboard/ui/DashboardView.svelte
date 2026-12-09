@@ -521,12 +521,12 @@
   }
 
   /** An edge dragged on a zoned tab, where only the size of a tile is its own. */
-  function resizeInZone(widget: Widget, w: number, h: number) {
+  function resizeInZone(widget: Widget, w: number, h: number, shownHeight: number) {
     const tab = tabOf(widget.tabId);
     if (!tab) return;
     const stored = layoutCells(tab.widgets);
     // The drag started from the height on screen, which a dynamic widget does not store.
-    const shown = stored.map((i) => (i.id === widget.id ? { ...i, h: widget.autoHeight ? h : i.h } : i));
+    const shown = stored.map((i) => (i.id === widget.id ? { ...i, h: shownHeight } : i));
     onlayout(toStoredLayout(resizeByDrag(shown, widget.id, w, h), stored));
   }
 

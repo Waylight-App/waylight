@@ -4,6 +4,7 @@ import { account, boxOf, password, widgetMenu } from '../support';
 /** Drags one resize handle of the first widget by the given pixels. */
 async function drag(page: Page, axis: 'x' | 'y', by: number) {
   const handle = page.locator(`[data-widget-id] [data-resize="${axis}"]`).first();
+  await handle.scrollIntoViewIfNeeded();
   const box = await boxOf(handle);
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.move(x, y);

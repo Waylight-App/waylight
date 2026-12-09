@@ -14,7 +14,7 @@ var sampleTitles = []struct{ en, de string }{
 	{"Try edit mode: drag and resize a widget", "Bearbeiten-Modus ausprobieren: ein Widget verschieben und in der Größe ändern"},
 	{"Add your own services under Settings → Services", "Eigene Dienste unter Einstellungen → Dienste hinzufügen"},
 	{"Connect your calendar under Settings → Calendar", "Kalender unter Einstellungen → Kalender verbinden"},
-	{"Choose your weather location (gear icon on the weather widget)", "Ort für das Wetter wählen (Zahnrad am Wetter-Widget)"},
+	{"Choose your weather location (settings of the weather widget)", "Ort für das Wetter wählen (Einstellungen des Wetter-Widgets)"},
 }
 
 // SeedSampleData creates example to-dos if there are none (input port).

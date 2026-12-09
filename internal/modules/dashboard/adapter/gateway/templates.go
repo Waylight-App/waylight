@@ -102,8 +102,8 @@ func (r *Repository) CreateTabWithWidgets(ctx context.Context, t domain.Tab, wid
 		}
 		for _, w := range widgets {
 			rc := w.Rect()
-			if _, err := tx.ExecContext(ctx, `INSERT INTO dashboard_widgets (`+widgetColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-				w.ID(), w.TabID(), w.Kind(), rc.X, rc.Y, rc.W, rc.H, w.Config(), string(w.Size()), string(w.Zone())); err != nil {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO dashboard_widgets (`+widgetColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				w.ID(), w.TabID(), w.Kind(), rc.X, rc.Y, rc.W, rc.H, w.Config(), string(w.Size()), string(w.Zone()), w.AutoHeight()); err != nil {
 				return fmt.Errorf("insert widget: %w", err)
 			}
 		}

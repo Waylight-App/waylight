@@ -636,6 +636,7 @@ test('the main views pass automated WCAG 2.2 AA checks (#113)', async ({ page, b
 
   await account(page, 'Settings');
   const settings = page.getByRole('dialog');
+  await expect(settings).toBeVisible();
   await expectAccessible(page, 'settings', 'dialog[open]');
   // Every area and section, including the ones of self-registering features.
   const nav = settings.getByRole('navigation', { name: 'Settings areas' });

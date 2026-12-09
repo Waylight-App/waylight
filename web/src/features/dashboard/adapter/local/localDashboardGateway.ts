@@ -114,6 +114,7 @@ export class LocalDashboardGateway implements DashboardGateway {
         h: w.h,
         ...(w.size ? { size: w.size } : {}),
         ...(w.zone ? { zone: w.zone } : {}),
+        ...(w.autoHeight ? { autoHeight: true } : {}),
       }));
     return {
       id: row.id,
@@ -225,6 +226,7 @@ export class LocalDashboardGateway implements DashboardGateway {
         h: w.h,
         ...(w.size ? { size: w.size } : {}),
         ...(w.zone ? { zone: w.zone } : {}),
+        ...(w.autoHeight ? { autoHeight: true } : {}),
       };
     });
   }
