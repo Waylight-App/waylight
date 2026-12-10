@@ -216,6 +216,34 @@ func (uc *getIcon) Execute(ctx context.Context, id string) (domain.Icon, error) 
 	return uc.d.Icons.Icon(ctx, id)
 }
 
+type setIcon struct{ d Deps }
+
+// NewSetIcon returns the SetIcon use case.
+func NewSetIcon(d Deps) SetIcon { return &setIcon{d: d} }
+
+// Execute implements SetIcon.
+func (uc *setIcon) Execute(ctx context.Context, id, contentType string, data []byte) (BookmarkView, error) {
+	if uc.d.Icons == nil {
+		return BookmarkView{}, errors.New("icons are not available")
+	}
+	b, err := uc.d.Repo.GetBookmark(ctx, id)
+	if err != nil {
+		return BookmarkView{}, err
+	}
+	// A shared bookmark is visible to others but only its owner changes it.
+	if _, mine := accessOf(ctx, b.Access()); !mine {
+		return BookmarkView{}, kernel.ErrNotOwner
+	}
+	icon, err := domain.NewIcon(contentType, data)
+	if err != nil {
+		return BookmarkView{}, err
+	}
+	if err := uc.d.Icons.SaveIcon(ctx, id, icon); err != nil {
+		return BookmarkView{}, fmt.Errorf("save icon: %w", err)
+	}
+	return uc.d.viewOne(ctx, b)
+}
+
 // viewOne returns a bookmark with its link status and icon flag.
 func (d Deps) viewOne(ctx context.Context, b domain.Bookmark) (BookmarkView, error) {
 	v := toView(ctx, b)

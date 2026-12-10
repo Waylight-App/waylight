@@ -21,6 +21,13 @@ func (fakeIcon) Execute(_ context.Context, id string) (domain.Icon, error) {
 	return domain.Icon{ContentType: "image/png", Data: []byte{1, 2}}, nil
 }
 
+type fakeSetIcon struct{ contentType string }
+
+func (f *fakeSetIcon) Execute(_ context.Context, id, contentType string, _ []byte) (usecase.BookmarkView, error) {
+	f.contentType = contentType
+	return usecase.BookmarkView{ID: id, HasIcon: true}, nil
+}
+
 type fakeSettings struct{ saved usecase.SettingsView }
 
 func (f *fakeSettings) Execute(_ context.Context, s usecase.SettingsView) (usecase.SettingsView, error) {
@@ -37,11 +44,13 @@ func (fakeCheck) Execute(_ context.Context, id string) (usecase.BookmarkView, er
 
 func TestLinkAndIconHandlers(t *testing.T) {
 	list, settings := &fakeList{}, &fakeSettings{}
-	h := NewHandlers(UseCases{List: list, Icon: fakeIcon{}, SaveSettings: settings, CheckLink: fakeCheck{}})
+	upload := &fakeSetIcon{}
+	h := NewHandlers(UseCases{List: list, Icon: fakeIcon{}, SetIcon: upload, SaveSettings: settings, CheckLink: fakeCheck{}})
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/bookmarks", h.List)
 	mux.HandleFunc("GET /api/bookmarks/{id}/icon", h.Icon)
 	mux.HandleFunc("PUT /api/bookmarks/settings", h.SaveSettings)
+	mux.HandleFunc("PUT /api/bookmarks/{id}/icon", h.SetIcon)
 	mux.HandleFunc("POST /api/bookmarks/{id}/check", h.CheckLink)
 	do := func(method, path, body string) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
@@ -59,6 +68,10 @@ func TestLinkAndIconHandlers(t *testing.T) {
 	}
 	if rec := do(http.MethodGet, "/api/bookmarks/b2/icon", ""); rec.Code != http.StatusNotFound {
 		t.Fatalf("missing icon %d", rec.Code)
+	}
+	// The type is read from the bytes of the upload.
+	if rec := do(http.MethodPut, "/api/bookmarks/b1/icon", "\x89PNG\r\n\x1a\n"); rec.Code != http.StatusOK || upload.contentType != "image/png" {
+		t.Fatalf("upload %d %q", rec.Code, upload.contentType)
 	}
 	if rec := do(http.MethodPut, "/api/bookmarks/settings", `{"enrich":true,"checkLinks":false}`); rec.Code != http.StatusOK || !settings.saved.Enrich {
 		t.Fatalf("settings %d %+v", rec.Code, settings.saved)

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"waylight/internal/modules/bookmarks/domain"
+	"waylight/internal/modules/bookmarks/usecase"
 	"waylight/internal/platform/database/dbtest"
 	"waylight/internal/shared/kernel"
 )
@@ -62,6 +63,17 @@ func TestFolderSharedWithGroup(t *testing.T) {
 	}
 	if err := repo.SaveBookmark(anna, list[0]); !errors.Is(err, kernel.ErrNotOwner) {
 		t.Fatalf("shared links are read-only: %v", err)
+	}
+	upload := usecase.NewSetIcon(usecase.Deps{Repo: repo, Icons: repo})
+	png := []byte("\x89PNG\r\n\x1a\n")
+	if _, err := upload.Execute(anna, "b-after", "image/png", png); !errors.Is(err, kernel.ErrNotOwner) {
+		t.Fatalf("only the owner sets an icon: %v", err)
+	}
+	if _, err := upload.Execute(ben, "b-after", "image/png", png); !errors.Is(err, domain.ErrBookmarkNotFound) {
+		t.Fatalf("hidden bookmarks stay hidden: %v", err)
+	}
+	if v, err := upload.Execute(admin, "b-after", "image/png", png); err != nil || !v.HasIcon {
+		t.Fatalf("owner upload: %+v %v", v, err)
 	}
 
 	if err := repo.SetFolderVisibility(admin, "f-tools", kernel.Private); err != nil {

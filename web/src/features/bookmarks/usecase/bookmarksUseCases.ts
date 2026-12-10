@@ -38,6 +38,8 @@ export interface BookmarksGateway {
   saveSettings(s: BookmarkSettings): Promise<BookmarkSettings>;
   enrich(id: string): Promise<Bookmark>;
   checkLink(id: string): Promise<Bookmark>;
+  /** Stores an uploaded icon; absent without a server (#1055). */
+  setIcon?(id: string, image: Blob): Promise<Bookmark>;
 }
 
 /** Result of a browser bookmark import. */
@@ -104,6 +106,17 @@ export class BookmarksUseCases {
   /** Checks a link right away (#72). */
   checkLink(id: string): Promise<Bookmark> {
     return this.gateway.checkLink(id);
+  }
+
+  /** Whether icons can be uploaded; the browser-only mode cannot store them. */
+  get canSetIcon(): boolean {
+    return !!this.gateway.setIcon;
+  }
+
+  /** Uploads an icon for an own bookmark (#1055). */
+  setIcon(id: string, image: Blob): Promise<Bookmark> {
+    if (!this.gateway.setIcon) return Promise.reject(new Error(t('quicklinks.icon_unsupported')));
+    return this.gateway.setIcon(id, image);
   }
 
   /** Imports a browser bookmark export (HTML). */

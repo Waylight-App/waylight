@@ -7,7 +7,7 @@ import type { Bookmark } from './bookmark';
  */
 
 /** Most tiles one widget shows. */
-export const MAX_QUICK_LINKS = 12;
+export const MAX_QUICK_LINKS = 24;
 /** Links that get a digit shortcut. */
 export const SHORTCUT_LINKS = 9;
 
@@ -37,6 +37,17 @@ export function quickLinks(bookmarks: readonly Bookmark[], cfg: QuickLinksConfig
 export function toggleQuickLink(ids: readonly string[], id: string): string[] {
   if (ids.includes(id)) return ids.filter((x) => x !== id);
   return ids.length >= MAX_QUICK_LINKS ? [...ids] : [...ids, id];
+}
+
+/**
+ * The choice after adding a new link from the widget (#1055). The shown
+ * links are written out, so a widget without a choice keeps its tiles.
+ */
+export function addQuickLink(shown: readonly Bookmark[], id: string): string[] {
+  return toggleQuickLink(
+    shown.map((b) => b.id).filter((x) => x !== id),
+    id,
+  );
 }
 
 /** Moves a chosen bookmark one place up (-1) or down (+1). */

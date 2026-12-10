@@ -1,9 +1,12 @@
 package controller
 
 import (
+	"fmt"
+	"io"
 	"net/http"
 
 	"waylight/internal/modules/bookmarks/adapter/presenter"
+	"waylight/internal/modules/bookmarks/domain"
 	"waylight/internal/modules/bookmarks/usecase"
 	"waylight/internal/shared/httpapi"
 	"waylight/internal/shared/kernel"
@@ -25,6 +28,7 @@ type UseCases struct {
 	Enrich       usecase.EnrichBookmark
 	CheckLink    usecase.CheckLink
 	Icon         usecase.GetIcon
+	SetIcon      usecase.SetIcon
 }
 
 // Handlers serves the bookmarks endpoints.
@@ -107,6 +111,23 @@ func (h *Handlers) Icon(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	w.Header().Set("Cache-Control", "private, max-age=86400")
 	_, _ = w.Write(icon.Data)
+}
+
+// SetIcon handles PUT /api/bookmarks/{id}/icon with the image as the body.
+// The type comes from the content, not from the request header.
+func (h *Handlers) SetIcon(w http.ResponseWriter, r *http.Request) {
+	// One byte more than allowed lets the domain refuse an oversized image.
+	data, err := io.ReadAll(io.LimitReader(r.Body, domain.MaxIconBytes+1))
+	if err != nil {
+		httpapi.WriteDomainError(w, r, fmt.Errorf("read icon: %w", err))
+		return
+	}
+	res, err := h.uc.SetIcon.Execute(r.Context(), r.PathValue("id"), http.DetectContentType(data), data)
+	if err != nil {
+		httpapi.WriteDomainError(w, r, err)
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, presenter.Bookmark(res))
 }
 
 // Create handles POST /api/bookmarks.

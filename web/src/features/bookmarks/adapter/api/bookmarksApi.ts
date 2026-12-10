@@ -112,6 +112,10 @@ export class BookmarksApi implements BookmarksGateway {
     return toBookmark(await this.http.post<BookmarkDTO>(`${path(id)}/check`));
   }
 
+  async setIcon(id: string, image: Blob): Promise<Bookmark> {
+    return toBookmark(await this.http.putBlob<BookmarkDTO>(`${path(id)}/icon`, image));
+  }
+
   importHtml(html: string): Promise<BookmarkImportResult> {
     return this.http.postText<BookmarkImportResult>(
       '/api/bookmarks/import',

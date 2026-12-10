@@ -162,3 +162,30 @@ func TestEnrichAndLinkChecks(t *testing.T) {
 		t.Fatalf("weekly recheck %d", n)
 	}
 }
+
+func TestSetIconAcceptsRasterImagesOnly(t *testing.T) {
+	ctx := context.Background()
+	extras := newExtras()
+	d := Deps{Repo: newMem(), Clock: &movingClock{}, IDs: &ids{}, Icons: extras}
+	b, err := NewCreateBookmark(d).Execute(ctx, Input{URL: "https://nas.example"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	upload := NewSetIcon(d)
+	for name, bad := range map[string]struct {
+		contentType string
+		data        []byte
+	}{
+		"svg":       {"image/svg+xml", []byte("<svg/>")},
+		"text":      {"text/plain", []byte("hello")},
+		"empty":     {"image/png", nil},
+		"oversized": {"image/png", make([]byte, domain.MaxIconBytes+1)},
+	} {
+		if _, err := upload.Execute(ctx, b.ID, bad.contentType, bad.data); !errors.Is(err, kernel.ErrInvalid) {
+			t.Errorf("%s accepted: %v", name, err)
+		}
+	}
+	if v, err := upload.Execute(ctx, b.ID, "image/png", []byte{1}); err != nil || !v.HasIcon {
+		t.Fatalf("upload: %+v %v", v, err)
+	}
+}
