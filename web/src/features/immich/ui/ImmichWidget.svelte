@@ -99,7 +99,7 @@
     flex-direction: column;
   }
   .numbers strong {
-    font-size: clamp(1.1rem, 9cqmin, 2.5rem);
+    font-size: var(--figure-size, clamp(1.1rem, 9cqmin, 2.5rem));
   }
   h4 {
     margin: var(--space-2) 0 var(--space-1);

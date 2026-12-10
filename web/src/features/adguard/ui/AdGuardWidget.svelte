@@ -173,7 +173,7 @@
     flex-direction: column;
   }
   .numbers strong {
-    font-size: clamp(1.1rem, 9cqmin, 3rem);
+    font-size: var(--figure-size, clamp(1.1rem, 9cqmin, 3rem));
   }
   .numbers span,
   .small {
