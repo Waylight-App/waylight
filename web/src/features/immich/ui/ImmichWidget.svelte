@@ -101,6 +101,10 @@
   .numbers strong {
     font-size: clamp(1.1rem, 9cqmin, 2.5rem);
   }
+  /* A dynamic height leaves cqmin to the width. */
+  :global(.auto) .numbers strong {
+    font-size: var(--fs-md);
+  }
   h4 {
     margin: var(--space-2) 0 var(--space-1);
   }

@@ -42,8 +42,12 @@ test('widgets resize at their edges and can take their height from the content (
   await expect(page.getByRole('button', { name: '✓ Done' })).toBeVisible();
 
   const before = await boxOf(card);
+  // The text keeps its size however wide a dynamic widget gets.
+  const text = card.locator('.body');
+  await expect(text).toHaveCSS('font-size', '15px');
   await drag(page, 'x', 250);
   await expect.poll(async () => (await boxOf(card)).width).toBeGreaterThan(before.width + 100);
+  await expect(text).toHaveCSS('font-size', '15px');
 
   // A height set by hand ends the dynamic height and is stored.
   const { height } = await boxOf(card);
