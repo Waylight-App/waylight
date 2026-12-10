@@ -173,7 +173,11 @@
     flex-direction: column;
   }
   .numbers strong {
-    font-size: var(--figure-size, clamp(1.1rem, 9cqmin, 3rem));
+    font-size: clamp(1.1rem, 9cqmin, 3rem);
+  }
+  /* A dynamic height leaves cqmin to the width. */
+  :global(.auto) .numbers strong {
+    font-size: var(--fs-md);
   }
   .numbers span,
   .small {

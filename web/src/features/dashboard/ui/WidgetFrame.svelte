@@ -352,11 +352,10 @@
     container-type: inline-size;
   }
   /* Without a fixed height, cqmin would follow the width and enlarge the
-     text, so it keeps one size; --figure-size does the same for large figures. */
+     text, so it keeps one size. */
   .auto .body {
     height: auto;
     font-size: var(--fs-sm);
-    --figure-size: var(--fs-md);
   }
   /* Cards on a phone use 16 px padding (#771). */
   @media (max-width: 639px) {
