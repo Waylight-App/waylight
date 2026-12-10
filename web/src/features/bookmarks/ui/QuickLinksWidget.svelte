@@ -2,9 +2,17 @@
   import { t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
   import { type Bookmark, iconSrc, initials } from '../domain/bookmark';
-  import { parseQuickLinksConfig, quickLinks, SHORTCUT_LINKS } from '../domain/quickLinks';
+  import Icon from '../../../shared/ui/icons/Icon.svelte';
+  import {
+    addQuickLink,
+    MAX_QUICK_LINKS,
+    parseQuickLinksConfig,
+    quickLinks,
+    SHORTCUT_LINKS,
+  } from '../domain/quickLinks';
   import type { BookmarksUseCases } from '../usecase/bookmarksUseCases';
   import type { QuickLinkTargets } from '../usecase/quickLinkTargets';
+  import QuickLinkAdd from './QuickLinkAdd.svelte';
 
   /** Props of the quick links widget (#859). */
   interface Props {
@@ -12,21 +20,35 @@
     /** Where the links are published for the digits 1 to 9. */
     targets: QuickLinkTargets;
     config: Record<string, unknown>;
+    /** Whether the viewer may change this widget. */
+    editable?: boolean;
+    onsave?: (config: Record<string, unknown>) => Promise<void>;
   }
-  let { bookmarks, targets, config }: Props = $props();
+  let { bookmarks, targets, config, editable = false, onsave }: Props = $props();
 
   const cfg = $derived(parseQuickLinksConfig(config));
   let all = $state<Bookmark[] | null>(null);
   let error = $state('');
 
-  $effect(() => {
+  const load = () =>
     bookmarks
       .list()
       .then((l) => ((all = l.bookmarks), (error = '')))
       .catch((err) => (error = errorMessage(err)));
+
+  $effect(() => {
+    load();
   });
 
   const links = $derived(all ? quickLinks(all, cfg) : []);
+  const canAdd = $derived(editable && !!onsave && !!all && links.length < MAX_QUICK_LINKS);
+  let adding = $state(false);
+
+  async function added(id: string) {
+    const ids = addQuickLink(links, id);
+    await load();
+    await onsave?.({ ...config, ids });
+  }
   // Only web links open from the keyboard, like the launcher.
   const isWeb = (url: string) => /^https?:\/\//i.test(url);
 
@@ -42,7 +64,8 @@
 {#if error}<p class="error">{error}</p>{/if}
 {#if all && links.length === 0}
   <p class="muted">{t('quicklinks.empty')}</p>
-{:else}
+{/if}
+{#if links.length > 0 || canAdd}
   <ul class="tiles">
     {#each links as b, i (b.id)}
       {@const icon = iconSrc(b)}
@@ -73,7 +96,19 @@
         </a>
       </li>
     {/each}
+    {#if canAdd}
+      <li>
+        <button class="tile add" type="button" onclick={() => (adding = true)}>
+          <span class="icon" aria-hidden="true"><Icon name="plus" size={16} /></span>
+          <span class="name">{t('quicklinks.add')}</span>
+        </button>
+      </li>
+    {/if}
   </ul>
+{/if}
+
+{#if adding}
+  <QuickLinkAdd {bookmarks} onadded={added} onclose={() => (adding = false)} />
 {/if}
 
 <style>
@@ -100,6 +135,21 @@
   .tile:hover,
   .tile:focus-visible {
     background: var(--color-surface-2);
+  }
+  .add {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .add .icon {
+    border: 1px dashed var(--color-text-subtle);
+    background: none;
+    color: var(--color-accent-text);
+  }
+  .add .name {
+    color: var(--color-text-muted);
   }
   .icon {
     position: relative;

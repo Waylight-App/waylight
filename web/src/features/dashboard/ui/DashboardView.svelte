@@ -48,8 +48,11 @@
     widgetTypes: WidgetType[];
     /** Picker icon per widget kind (#104). */
     widgetIcon: (kind: string) => IconName | undefined;
-    /** Renders the content of a widget; `save` persists a new config (#709). */
-    content: Snippet<[Widget, (config: WidgetConfig) => Promise<void>]>;
+    /**
+     * Renders the content of a widget; `save` persists a new config (#709) and
+     * the third argument says whether the viewer may change the widget.
+     */
+    content: Snippet<[Widget, (config: WidgetConfig) => Promise<void>, boolean]>;
     /** Renders the settings form of a widget; `save` persists a new config. */
     settings: Snippet<[Widget, (config: WidgetConfig) => Promise<void>]>;
     /** Whether a widget kind has a settings form. */
@@ -231,11 +234,14 @@
   // viewer arrange their own tabs.
   const editingTab = $derived(editing && (active?.mine ?? true));
 
+  // Guests, managed dashboards and team tabs cannot change widgets.
+  const mayChange = $derived(!!onedit && (active?.mine ?? false));
+
   // "Widgets" in the phone navigation (#847) opens the picker as the
   // empty-tab button does; accounts that cannot edit (guests, kiosk
   // displays) and team tabs get none.
   const widgetsNav = $derived(
-    onedit && !editing && (active?.mine ?? false)
+    onedit && !editing && mayChange
       ? () => {
           onedit();
           dialog = { kind: 'add-widget' };
@@ -848,7 +854,7 @@
         {#if view === 'compact' && compact}
           {@render compact(widget, { strip: size === 'strip' })}
         {:else}
-          {@render content(widget, (config) => saveConfig(widget, config))}
+          {@render content(widget, (config) => saveConfig(widget, config), mayChange)}
         {/if}
       </WidgetFrame>
     {/snippet}
@@ -937,14 +943,14 @@
 {#if detail}
   {@const widget = detail.widget}
   {@const notify = notifyAction(widget)}
-  {@const mayEdit = !!onedit && (active?.mine ?? false) && hasSettings(widget.kind)}
+  {@const mayEdit = mayChange && hasSettings(widget.kind)}
   <DetailPanel
     title={titles.get(widget.kind) ?? widget.kind}
     opener={detail.opener}
     onclose={() => (detail = null)}
     actions={mayEdit || notify ? panelActions : undefined}
   >
-    {@render content(widget, (config) => saveConfig(widget, config))}
+    {@render content(widget, (config) => saveConfig(widget, config), mayChange)}
   </DetailPanel>
   {#snippet panelActions()}
     {#if notify}

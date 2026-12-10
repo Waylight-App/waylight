@@ -212,13 +212,18 @@
     return module !== undefined && emptyModules.has(module);
   }}
 >
-  {#snippet content(widget: Widget, save: (config: WidgetConfig) => Promise<void>)}
+  {#snippet content(widget: Widget, save: (config: WidgetConfig) => Promise<void>, editable: boolean)}
     {@const def = definitionFor(widget.kind)}
     {#if def}
       <LazyComponent
         {container}
         renderer={def.view}
-        props={{ ...def.view.props(widget.config, container), widgetId: widget.id, onsave: save }}
+        props={{
+          ...def.view.props(widget.config, container),
+          widgetId: widget.id,
+          onsave: save,
+          editable: editable && !container.auth.kiosk,
+        }}
         scheduler={container.refresh}
         label={def.type.title}
       />

@@ -45,6 +45,30 @@ test('quick links open with the digits 1 to 9 (#859)', async ({ page }) => {
   const name = tile.getByText('Quick link e2e');
   expect((await name.boundingBox())?.width).toBeGreaterThan(1);
 
+  // The "+" tile adds a link with an own icon (#1055).
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add a link' });
+  await dialog.getByLabel('Name').fill('Added e2e');
+  await dialog.getByLabel('Address').fill('added.example');
+  // A 1x1 PNG; the dialog scales it before uploading.
+  await dialog.getByLabel('Own icon (optional)').setInputFiles({
+    name: 'icon.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  const added = page.getByRole('link', { name: /Added e2e/ });
+  await expect(added).toHaveAttribute('href', 'https://added.example');
+  await expect(added.locator('img')).toHaveAttribute('src', /\/api\/bookmarks\/.+\/icon$/);
+  await expect
+    .poll(() => added.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(64);
+  const iconPath = (await added.locator('img').getAttribute('src')) ?? '';
+  const addedId = iconPath.split('/')[3];
+
   // The digit opens the link, but not while a field has the focus.
   await page.locator('h1').first().click();
   // The sandbox has no outbound network: answer the request ourselves.
@@ -71,4 +95,5 @@ test('quick links open with the digits 1 to 9 (#859)', async ({ page }) => {
   await page.getByRole('dialog', { name: 'Delete tab' }).getByRole('button', { name: 'Delete tab' }).click();
   await account(page, 'Done');
   await page.request.delete(`/api/bookmarks/${bookmark.id}`, { headers });
+  await page.request.delete(`/api/bookmarks/${addedId}`, { headers });
 });

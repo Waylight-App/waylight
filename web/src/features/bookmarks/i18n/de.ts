@@ -8,6 +8,16 @@ export const de: Record<keyof typeof en, string> = {
   'bookmarks.sort_newest': 'Neueste zuerst',
   'widget.quicklinks.title': 'Schnellzugriff',
   'widget.quicklinks.description': 'Deine liebsten Lesezeichen als Kacheln; 1 bis 9 öffnen sie',
+  'quicklinks.add': 'Hinzufügen',
+  'quicklinks.add_title': 'Link hinzufügen',
+  'quicklinks.name': 'Name',
+  'quicklinks.address': 'Adresse',
+  'quicklinks.icon': 'Eigenes Icon (optional)',
+  'quicklinks.icon_unreadable':
+    'Dieses Bild lässt sich nicht lesen. Wähle eine PNG-, JPEG-, WebP-, GIF- oder ICO-Datei.',
+  'quicklinks.icon_unsupported': 'In diesem Modus lassen sich keine Icons hochladen.',
+  'quicklinks.cancel': 'Abbrechen',
+  'quicklinks.save': 'Speichern',
   'quicklinks.empty':
     'Noch keine Lesezeichen. Lege sie in einem Lesezeichen-Widget an oder mit „b“ und einem Link in der Suche.',
   'quicklinks.key_hint': '{title} (Taste {key})',

@@ -277,7 +277,7 @@ of their own.
 
 ## Quick links
 
-The *Quick links* widget shows up to twelve favourite bookmarks as tiles with
+The *Quick links* widget shows up to 24 favourite bookmarks as tiles with
 the icon and the full name. Open its settings to choose the bookmarks and their
 order; without a choice it shows your first bookmarks. While the dashboard has
 focus and no field is active, the keys `1` to `9` open the first nine links in
@@ -285,6 +285,14 @@ a new tab. Tabs are switched with `Alt+1` to `Alt+9`. If a tab holds more than
 one quick links widget, the first one owns the digits. A widget three rows high
 or more shows icon and name; lower or narrow widgets show icons only, with the
 name in the tooltip. Only `http` and `https` links open from the keyboard.
+
+The *Add* tile at the end creates a bookmark from a name and an address and puts
+it into the widget. You can attach your own icon (PNG, JPEG, WebP, GIF or ICO);
+it is scaled in the browser to 64 pixels. This helps for sites in your network,
+which Waylight does not fetch icons from. Without an own icon the browser tries
+`/favicon.ico` of the site and falls back to the initials. Guests, kiosk
+displays and team tabs have no *Add* tile. Without a server (browser-only mode)
+icons cannot be uploaded.
 
 ## Help on a widget
 

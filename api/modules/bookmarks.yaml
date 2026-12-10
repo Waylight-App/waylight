@@ -42,6 +42,16 @@ paths:
       responses:
         "200": { description: The image, content: { image/png: {}, image/x-icon: {}, image/jpeg: {}, image/gif: {}, image/webp: {} } }
         "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [bookmarks]
+      summary: Upload an icon for one of your own bookmarks (the image is the request body, at most 64 KB)
+      security: [{ session: [], csrf: [] }]
+      requestBody: { required: true, content: { image/png: {}, image/x-icon: {}, image/jpeg: {}, image/gif: {}, image/webp: {} } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bookmark" } } } }
+        "403": { description: The bookmark belongs to another account }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { description: Not a PNG, ICO, JPEG, GIF or WebP image within the size limit }
   /api/bookmarks:
     get:
       tags: [bookmarks]

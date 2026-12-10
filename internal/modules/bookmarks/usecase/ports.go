@@ -77,6 +77,11 @@ type CheckLinks interface {
 	Execute(ctx context.Context) (int, error)
 }
 
+// SetIcon stores an uploaded icon on a bookmark of the account (#1055).
+type SetIcon interface {
+	Execute(ctx context.Context, id, contentType string, data []byte) (BookmarkView, error)
+}
+
 // GetIcon returns a stored favicon (#72).
 type GetIcon interface {
 	Execute(ctx context.Context, id string) (domain.Icon, error)
