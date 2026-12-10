@@ -90,6 +90,7 @@ see the [host integrations](host-integrations.md) and the
 | Variable | Default | Description |
 | --- | --- | --- |
 | `SYSTEM_DISK_PATHS` | `System=/host/rootfs` in Compose | Disks shown by the system widget, as comma-separated `Label=path` pairs. |
+| `HOST_ROOT` | `/` | Compose only: the host directory mounted read-only at `/host/rootfs`. The widget shows the usage of the file system that directory is on, so an empty directory on the same disk gives the same numbers without exposing the host's files to the container. |
 | `HOST_PROC` | `/proc`, `/host/proc` in Compose | The host's procfs, read by the system module. |
 | `HOST_SYS` | `/sys`, `/host/sys` in Compose | The host's sysfs, for temperatures. |
 | `DOCKER_PROXY_URL` | `http://docker-socket-proxy:2375` | The read-only Docker socket proxy. |

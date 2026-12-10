@@ -36,7 +36,7 @@ services:
       - data:/data
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
-      - /:/host/rootfs:ro
+      - ${HOST_ROOT:-/}:/host/rootfs:ro
       - ./wireguard:/wireguard:ro
       - ./smart:/smart:ro
     read_only: true
