@@ -316,7 +316,10 @@
         display: ['Esc'],
         label: 'shortcuts.finish_edit',
         run: () => {
-          if (!document.querySelector('[role="menu"]')) editing = false;
+          // The shortcut takes the key, so an open popover has to be closed here.
+          const popover = document.querySelector<HTMLElement>('[popover="auto"]:popover-open');
+          if (popover) popover.hidePopover();
+          else if (!document.querySelector('[role="menu"]')) editing = false;
         },
       }),
     ];
