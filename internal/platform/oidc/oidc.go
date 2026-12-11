@@ -93,6 +93,9 @@ type discovery struct {
 	JWKSURI       string `json:"jwks_uri"`
 	// DeviceEndpoint is the device authorization endpoint (RFC 8628), if any.
 	DeviceEndpoint string `json:"device_authorization_endpoint"`
+	// EndSessionEndpoint ends the session at the provider (OpenID Connect
+	// RP-Initiated Logout), if the provider offers it.
+	EndSessionEndpoint string `json:"end_session_endpoint"`
 }
 
 // New returns a provider; discovery happens lazily on first use.
@@ -147,6 +150,21 @@ func (p *Provider) discover(ctx context.Context) (*discovery, error) {
 	p.discovery = &doc
 	p.mu.Unlock()
 	return &doc, nil
+}
+
+// EndSessionURL returns the provider's end-session URL for this client, or
+// "" when the provider advertises none (#1061). Without it a sign-in page
+// that redirects to the provider would sign the person straight back in.
+func (p *Provider) EndSessionURL(ctx context.Context) (string, error) {
+	d, err := p.discover(ctx)
+	if err != nil || d.EndSessionEndpoint == "" {
+		return "", err
+	}
+	sep := "?"
+	if strings.Contains(d.EndSessionEndpoint, "?") {
+		sep = "&"
+	}
+	return d.EndSessionEndpoint + sep + url.Values{"client_id": {p.cfg.ClientID}}.Encode(), nil
 }
 
 // PKCEChallenge returns the S256 code challenge for verifier.

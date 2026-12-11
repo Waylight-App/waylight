@@ -3,6 +3,7 @@ package controller
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -145,6 +146,36 @@ func TestCreateAppSession(t *testing.T) {
 		}
 		if want == http.StatusCreated && (!strings.Contains(rec.Body.String(), `"token":"wa_new"`) || len(rec.Result().Cookies()) != 0) {
 			t.Fatalf("unexpected response %s", rec.Body)
+		}
+	}
+}
+
+// logoutSSO answers LogoutURL only.
+type logoutSSO struct {
+	usecase.SSO
+	url string
+	err error
+}
+
+func (f logoutSSO) LogoutURL(context.Context) (string, error) { return f.url, f.err }
+
+// TestOIDCLogout: the browser goes to the provider's end-session page, or to
+// the sign-in page when there is none or the provider is down (#1061).
+func TestOIDCLogout(t *testing.T) {
+	for name, tc := range map[string]struct {
+		sso  usecase.SSO
+		want string
+	}{
+		"no sso":   {nil, "/?signed_out=1"},
+		"endpoint": {logoutSSO{url: "https://id.example/end"}, "https://id.example/end"},
+		"none":     {logoutSSO{}, "/?signed_out=1"},
+		"down":     {logoutSSO{err: errors.New("unreachable")}, "/?signed_out=1"},
+	} {
+		h := &Handlers{uc: UseCases{SSO: tc.sso}}
+		rec := httptest.NewRecorder()
+		h.OIDCLogout(rec, httptest.NewRequest(http.MethodGet, "/api/auth/oidc/logout", nil))
+		if got := rec.Header().Get("Location"); rec.Code != http.StatusFound || got != tc.want {
+			t.Fatalf("%s: %d %q, want %q", name, rec.Code, got, tc.want)
 		}
 	}
 }

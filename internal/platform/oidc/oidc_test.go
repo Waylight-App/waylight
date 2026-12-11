@@ -30,6 +30,8 @@ type idp struct {
 	// issuer is the issuer of the discovery document; empty means the
 	// server's address.
 	issuer string
+	// endSession is the advertised end-session endpoint; empty for none.
+	endSession string
 }
 
 var now = time.Date(2026, 11, 11, 12, 0, 0, 0, time.UTC)
@@ -49,8 +51,12 @@ func newIDP(t *testing.T) *idp {
 		if iss == "" {
 			iss = p.srv.URL
 		}
-		_ = json.NewEncoder(w).Encode(map[string]string{"issuer": iss, "authorization_endpoint": p.srv.URL + "/auth",
-			"token_endpoint": p.srv.URL + "/token", "jwks_uri": p.srv.URL + "/jwks"})
+		doc := map[string]string{"issuer": iss, "authorization_endpoint": p.srv.URL + "/auth",
+			"token_endpoint": p.srv.URL + "/token", "jwks_uri": p.srv.URL + "/jwks"}
+		if p.endSession != "" {
+			doc["end_session_endpoint"] = p.endSession
+		}
+		_ = json.NewEncoder(w).Encode(doc)
 	}
 	mux.HandleFunc("/.well-known/openid-configuration", discovery)
 	// Microsoft's multi-tenant endpoint (#537) lives below /common/v2.0.
@@ -179,6 +185,21 @@ func TestDiscoveryIssuerMismatch(t *testing.T) {
 	rp.cfg.Issuer = p.srv.URL + "/x"
 	if _, err := rp.AuthCodeURL(context.Background(), "s", "n", "v"); err == nil {
 		t.Fatal("issuer mismatch accepted")
+	}
+}
+
+// TestEndSessionURL: logout goes to the advertised end-session endpoint with
+// the client id (#1061); without one there is nothing to go to.
+func TestEndSessionURL(t *testing.T) {
+	p := newIDP(t)
+	rp := New(Config{Issuer: p.srv.URL, ClientID: "client"}, p.srv.Client(), func() time.Time { return now })
+	if got, err := rp.EndSessionURL(context.Background()); err != nil || got != "" {
+		t.Fatalf("without endpoint: %q, %v", got, err)
+	}
+	p.endSession = p.srv.URL + "/end?x=1"
+	rp = New(Config{Issuer: p.srv.URL, ClientID: "client"}, p.srv.Client(), func() time.Time { return now })
+	if got, err := rp.EndSessionURL(context.Background()); err != nil || got != p.srv.URL+"/end?x=1&client_id=client" {
+		t.Fatalf("with endpoint: %q, %v", got, err)
 	}
 }
 

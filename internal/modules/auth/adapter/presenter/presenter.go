@@ -43,6 +43,8 @@ type SSOStatusDTO struct {
 	ButtonIcon string `json:"buttonIcon,omitempty" tstype:"'' | 'microsoft' | 'key'"`
 	// AutoRedirect: go to the provider at once; ?local=1 shows the page.
 	AutoRedirect bool `json:"autoRedirect,omitempty"`
+	// ProviderLogout: after logout go to /api/auth/oidc/logout (#1061).
+	ProviderLogout bool `json:"providerLogout,omitempty"`
 }
 
 // SSOTicketDTO is returned when an SSO sign-in still needs the local code.

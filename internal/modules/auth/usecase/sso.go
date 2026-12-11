@@ -27,6 +27,9 @@ type OIDCProvider interface {
 	AuthCodeURL(ctx context.Context, state, nonce, verifier string) (string, error)
 	// Exchange redeems the code and returns the verified identity.
 	Exchange(ctx context.Context, code, verifier, nonce string) (domain.ExternalIdentity, error)
+	// EndSessionURL is where the browser ends its session at the provider;
+	// "" when the provider has no such endpoint.
+	EndSessionURL(ctx context.Context) (string, error)
 }
 
 // ExternalAccounts decides who besides the owner signs in through OpenID
@@ -59,6 +62,9 @@ type SSOConfig struct {
 	// AutoRedirect sends the sign-in page straight to the provider when no
 	// password form is offered (#514).
 	AutoRedirect bool
+	// ProviderLogout ends the session at the provider as well on logout
+	// (#1061), so an automatic redirect does not sign the person back in.
+	ProviderLogout bool
 	// Issuer is the provider's issuer URL; linked sign-ins are stored per
 	// issuer, so a different provider never matches an old link (#527).
 	Issuer string
@@ -85,12 +91,17 @@ type SSOStatus struct {
 	LocalLogin   bool
 	Button       SSOButton
 	AutoRedirect bool
+	// ProviderLogout: after logout the browser goes to LogoutURL (#1061).
+	ProviderLogout bool
 }
 
 // SSO signs the owner in through an identity provider or a trusted proxy
 // (input port). All methods end in the normal session creation.
 type SSO interface {
 	Status() SSOStatus
+	// LogoutURL is the provider's end-session URL to send the browser to
+	// after logout; "" when provider logout is off or not offered.
+	LogoutURL(ctx context.Context) (string, error)
 	// BeginOIDC returns the provider URL and the state to bind to the
 	// browser; clientKey identifies the client for the per-client limit.
 	BeginOIDC(ctx context.Context, clientKey string) (redirect, state string, err error)
@@ -177,8 +188,21 @@ func (uc *sso) Status() SSOStatus {
 		st.Button = uc.cfg.Button
 		// Only without a password form: otherwise people could never reach it.
 		st.AutoRedirect = uc.cfg.AutoRedirect && !uc.cfg.LocalLogin
+		st.ProviderLogout = uc.cfg.ProviderLogout
 	}
 	return st
+}
+
+// LogoutURL implements SSO.
+func (uc *sso) LogoutURL(ctx context.Context) (string, error) {
+	if uc.cfg.OIDC == nil || !uc.cfg.ProviderLogout {
+		return "", nil
+	}
+	url, err := uc.cfg.OIDC.EndSessionURL(ctx)
+	if err != nil {
+		return "", errProviderUnreachable(err)
+	}
+	return url, nil
 }
 
 func (uc *sso) token() (string, error) {

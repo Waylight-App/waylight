@@ -59,6 +59,10 @@ export interface SSOStatusDTO {
    * AutoRedirect: go to the provider at once; ?local=1 shows the page.
    */
   autoRedirect?: boolean;
+  /**
+   * ProviderLogout: after logout go to /api/auth/oidc/logout (#1061).
+   */
+  providerLogout?: boolean;
 }
 /**
  * SSOTicketDTO is returned when an SSO sign-in still needs the local code.

@@ -42,13 +42,28 @@ export interface SSOStatus {
   buttonIcon?: '' | 'microsoft' | 'key';
   /** Go to the provider at once; ?local=1 shows the page anyway. */
   autoRedirect?: boolean;
+  /** After logout, end the session at the provider too (#1061). */
+  providerLogout?: boolean;
 }
 
 /** Whether the sign-in page should hand over to the provider right away. */
 export function redirectToProvider(sso: SSOStatus, search: URLSearchParams): boolean {
   // Never after a provider error or with a ticket from it: that could loop.
-  if (search.has('sso_error') || search.has('sso_ticket') || search.has('local')) return false;
+  // Nor right after logging out (#1061): the provider would sign the person
+  // straight back in.
+  if (['sso_error', 'sso_ticket', 'local', 'signed_out'].some((k) => search.has(k))) return false;
   return !!sso.autoRedirect && sso.oidc && !sso.localLogin;
+}
+
+/**
+ * Where the browser goes after logging out (#1061): to the provider's
+ * end-session page, or back to a sign-in page that does not redirect again.
+ * null keeps the app's own sign-in screen.
+ */
+export function afterLogoutPath(sso: SSOStatus): string | null {
+  if (sso.oidc && sso.providerLogout) return '/api/auth/oidc/logout';
+  if (sso.autoRedirect) return '/?signed_out=1';
+  return null;
 }
 
 /** Result of a single sign-on attempt. */

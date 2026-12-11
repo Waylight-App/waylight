@@ -55,6 +55,12 @@ paths:
       summary: Redirect to the OpenID provider (sets a short-lived state cookie); 404 when OIDC is not configured
       security: []
       responses: { "302": { description: Redirect to the provider } }
+  /api/auth/oidc/logout:
+    get:
+      tags: [auth]
+      summary: After POST /api/auth/logout, redirect to the provider's end-session endpoint (OIDC_LOGOUT, #1061), or to /?signed_out=1 when there is none or the provider is down
+      security: []
+      responses: { "302": { description: Redirect to the provider or the sign-in page } }
   /api/auth/oidc/callback:
     get:
       tags: [auth]

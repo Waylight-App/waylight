@@ -103,7 +103,8 @@ func (h *Handlers) Status(w http.ResponseWriter, r *http.Request) {
 	if h.uc.SSO != nil {
 		st := h.uc.SSO.Status()
 		dto.SSO = presenter.SSOStatusDTO{OIDC: st.OIDC, Header: st.Header && h.proxy.Header != "" && h.fromTrustedProxy(r), LocalLogin: st.LocalLogin,
-			ButtonLabel: st.Button.Label, ButtonIcon: st.Button.Icon, AutoRedirect: st.AutoRedirect, Microsoft: st.Microsoft}
+			ButtonLabel: st.Button.Label, ButtonIcon: st.Button.Icon, AutoRedirect: st.AutoRedirect, Microsoft: st.Microsoft,
+			ProviderLogout: st.ProviderLogout}
 	} else {
 		dto.SSO = presenter.SSOStatusDTO{LocalLogin: true}
 	}
@@ -562,6 +563,24 @@ func (h *Handlers) OIDCStart(w http.ResponseWriter, r *http.Request) {
 	// The target is the configured provider's authorization URL; the client
 	// key passed above only counts started sign-ins.
 	http.Redirect(w, r, url, http.StatusFound) //nolint:gosec // see comment above
+}
+
+// OIDCLogout handles GET /api/auth/oidc/logout (#1061): the web app comes
+// here after POST /api/auth/logout to end the session at the provider too.
+// Without an end-session endpoint, or with the provider down, it goes back
+// to the sign-in page, which then does not redirect to the provider again.
+func (h *Handlers) OIDCLogout(w http.ResponseWriter, r *http.Request) {
+	target := "/?signed_out=1"
+	if h.uc.SSO != nil {
+		// The person is signed out here already, so an error is no reason
+		// to show them one.
+		if url, err := h.uc.SSO.LogoutURL(r.Context()); err == nil && url != "" {
+			target = url
+		}
+	}
+	// The target is the configured provider's end-session URL from its
+	// discovery document, never anything from the request.
+	http.Redirect(w, r, target, http.StatusFound) //nolint:gosec // see comment above
 }
 
 // OIDCCallback handles GET /api/auth/oidc/callback.
