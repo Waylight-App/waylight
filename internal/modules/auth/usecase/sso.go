@@ -188,14 +188,21 @@ func (uc *sso) Status() SSOStatus {
 		st.Button = uc.cfg.Button
 		// Only without a password form: otherwise people could never reach it.
 		st.AutoRedirect = uc.cfg.AutoRedirect && !uc.cfg.LocalLogin
-		st.ProviderLogout = uc.cfg.ProviderLogout
+		st.ProviderLogout = uc.providerLogout()
 	}
 	return st
 }
 
+// providerLogout tells whether logging out leads to the provider. With a
+// password form the session may not come from the provider at all, and
+// nothing signs the person back in on its own, so it stays untouched.
+func (uc *sso) providerLogout() bool {
+	return uc.cfg.OIDC != nil && uc.cfg.ProviderLogout && !uc.cfg.LocalLogin
+}
+
 // LogoutURL implements SSO.
 func (uc *sso) LogoutURL(ctx context.Context) (string, error) {
-	if uc.cfg.OIDC == nil || !uc.cfg.ProviderLogout {
+	if !uc.providerLogout() {
 		return "", nil
 	}
 	url, err := uc.cfg.OIDC.EndSessionURL(ctx)

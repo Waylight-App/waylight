@@ -190,6 +190,10 @@ func TestSSOLogoutURL(t *testing.T) {
 	if got, _ := off.LogoutURL(ctx); got != "" || off.Status().ProviderLogout {
 		t.Fatalf("off: %q", got)
 	}
+	local := NewSSO(e.deps, SSOConfig{OIDC: provider, ProviderLogout: true, LocalLogin: true})
+	if got, _ := local.LogoutURL(ctx); got != "" || local.Status().ProviderLogout {
+		t.Fatalf("with a password form: %q", got)
+	}
 	header := NewSSO(e.deps, SSOConfig{HeaderUsers: []string{"me"}, ProviderLogout: true})
 	if got, _ := header.LogoutURL(ctx); got != "" || header.Status().ProviderLogout {
 		t.Fatalf("without OIDC: %q", got)

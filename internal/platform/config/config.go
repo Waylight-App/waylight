@@ -152,8 +152,8 @@ type Config struct {
 	OIDCButtonLabel  string
 	OIDCButtonIcon   string
 	OIDCAutoRedirect bool
-	// OIDCLogout ends the session at the provider too when someone logs
-	// out (#1061); on by default.
+	// OIDCLogout sends people to the provider's end-session page when they
+	// log out and no password form is offered (#1061); on by default.
 	OIDCLogout bool
 	// DefaultTheme is the id of a built-in theme for the sign-in page and
 	// every account without its own appearance (#507). Amber unless the

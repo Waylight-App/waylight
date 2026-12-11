@@ -80,10 +80,11 @@ dashboard without typing anything. After an error from the provider the page
 stays, so nothing loops. `https://home.example.org/?local=1` always shows the
 sign-in page, for guests or when the provider is down.
 
-Logging out sends the browser to the provider's end-session page as well,
-so the redirect does not sign you straight back in. Providers that do not
-advertise an `end_session_endpoint` return you to the sign-in page, which
-then waits for a click. `OIDC_LOGOUT=false` keeps the provider session.
+With the password sign-in turned off, logging out continues to the
+provider's end-session page, so the redirect does not sign you straight back
+in. If the provider does not advertise an `end_session_endpoint`, you return
+to the sign-in page, which then waits for a click. `OIDC_LOGOUT=false` leaves
+the provider session alone.
 
 Instead of the address lists, you can link an account at the provider to
 your account here while signed in: *Settings → Account → Sign in with …*.
