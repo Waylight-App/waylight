@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { redirectToProvider, remainingTime, validateNewPassword, viewFor } from './auth';
+import { afterLogoutPath, redirectToProvider, remainingTime, validateNewPassword, viewFor } from './auth';
 
 describe('viewFor', () => {
   it('prefers setup over everything else', () => {
@@ -118,5 +118,16 @@ describe('redirect to the provider (#514)', () => {
     expect(redirectToProvider(sso, q('sso_error=denied'))).toBe(false);
     expect(redirectToProvider(sso, q('sso_ticket=t'))).toBe(false);
     expect(redirectToProvider(sso, q('local=1'))).toBe(false);
+  });
+
+  it('stays on the page right after logging out (#1061)', () => {
+    expect(redirectToProvider(sso, q('signed_out=1'))).toBe(false);
+  });
+
+  it('ends the provider session after logout when offered (#1061)', () => {
+    expect(afterLogoutPath({ ...sso, providerLogout: true })).toBe('/api/auth/oidc/logout');
+    expect(afterLogoutPath(sso)).toBe('/?signed_out=1');
+    expect(afterLogoutPath({ ...sso, autoRedirect: false })).toBeNull();
+    expect(afterLogoutPath({ ...sso, oidc: false, autoRedirect: false, providerLogout: true })).toBeNull();
   });
 });

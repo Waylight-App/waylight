@@ -152,6 +152,9 @@ type Config struct {
 	OIDCButtonLabel  string
 	OIDCButtonIcon   string
 	OIDCAutoRedirect bool
+	// OIDCLogout sends people to the provider's end-session page when they
+	// log out and no password form is offered (#1061); on by default.
+	OIDCLogout bool
 	// DefaultTheme is the id of a built-in theme for the sign-in page and
 	// every account without its own appearance (#507). Amber unless the
 	// operator names another theme; "none" leaves it empty, which keeps the
@@ -252,6 +255,7 @@ func Load(getenv func(string) string) (Config, error) {
 		OIDCButtonLabel:          strings.TrimSpace(l.str("OIDC_BUTTON_LABEL", "")),
 		OIDCButtonIcon:           strings.ToLower(strings.TrimSpace(l.str("OIDC_BUTTON_ICON", ""))),
 		OIDCAutoRedirect:         l.boolean("OIDC_AUTO_REDIRECT", false),
+		OIDCLogout:               l.boolean("OIDC_LOGOUT", true),
 		MicrosoftClientID:        strings.TrimSpace(l.str("MICROSOFT_CLIENT_ID", DefaultMicrosoftClientID)),
 		MicrosoftIssuer:          MicrosoftConsumersIssuer,
 		DefaultTheme:             defaultTheme(l.str("DEFAULT_THEME", "amber")),

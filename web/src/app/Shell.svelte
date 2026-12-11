@@ -1,5 +1,6 @@
 <script lang="ts">
   import WaylightMark from '../shared/ui/WaylightMark.svelte';
+  import { afterLogoutPath } from '../features/auth/domain/auth';
   import { DOCS_URL, PRODUCT_NAME } from '../shared/product';
   import { setupWalk } from '../shared/setup/walk.svelte';
   import { rememberLook } from './branding/lastLook';
@@ -633,7 +634,9 @@
     try {
       await container.auth.logout();
       await container.offline.clear();
-      onlogout();
+      const next = afterLogoutPath(container.auth.sso);
+      if (next) location.assign(next);
+      else onlogout();
     } catch (err) {
       error = errorMessage(err);
     }

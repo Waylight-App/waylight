@@ -14,7 +14,11 @@ type fakeOIDC struct {
 	id    domain.ExternalIdentity
 	err   error
 	nonce string
+	// endSession is the provider's end-session URL; empty for none.
+	endSession string
 }
+
+func (f *fakeOIDC) EndSessionURL(context.Context) (string, error) { return f.endSession, nil }
 
 func (f *fakeOIDC) AuthCodeURL(_ context.Context, state, nonce, _ string) (string, error) {
 	f.nonce = nonce
@@ -169,6 +173,30 @@ func TestSSOStatusButtonAndRedirect(t *testing.T) {
 	}
 	if st := NewSSO(e.deps, SSOConfig{HeaderUsers: []string{"me"}, Button: button, AutoRedirect: true}).Status(); st.AutoRedirect || st.Button.Label != "" {
 		t.Fatalf("without OIDC: %+v", st)
+	}
+}
+
+// TestSSOLogoutURL: provider logout (#1061) is used only when turned on and
+// OpenID Connect is configured.
+func TestSSOLogoutURL(t *testing.T) {
+	e := newEnv()
+	ctx := context.Background()
+	provider := &fakeOIDC{endSession: "https://id.example/end"}
+	on := NewSSO(e.deps, SSOConfig{OIDC: provider, ProviderLogout: true})
+	if got, err := on.LogoutURL(ctx); err != nil || got != "https://id.example/end" || !on.Status().ProviderLogout {
+		t.Fatalf("on: %q, %v, %+v", got, err, on.Status())
+	}
+	off := NewSSO(e.deps, SSOConfig{OIDC: provider})
+	if got, _ := off.LogoutURL(ctx); got != "" || off.Status().ProviderLogout {
+		t.Fatalf("off: %q", got)
+	}
+	local := NewSSO(e.deps, SSOConfig{OIDC: provider, ProviderLogout: true, LocalLogin: true})
+	if got, _ := local.LogoutURL(ctx); got != "" || local.Status().ProviderLogout {
+		t.Fatalf("with a password form: %q", got)
+	}
+	header := NewSSO(e.deps, SSOConfig{HeaderUsers: []string{"me"}, ProviderLogout: true})
+	if got, _ := header.LogoutURL(ctx); got != "" || header.Status().ProviderLogout {
+		t.Fatalf("without OIDC: %q", got)
 	}
 }
 

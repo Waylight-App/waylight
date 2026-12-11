@@ -87,6 +87,8 @@ type SSOConfig struct {
 	ButtonLabel  string
 	ButtonIcon   string
 	AutoRedirect bool
+	// ProviderLogout ends the provider session on logout too (#1061).
+	ProviderLogout bool
 }
 
 // oidcAdapter maps the platform relying party to the use case port.
@@ -94,6 +96,10 @@ type oidcAdapter struct{ p *oidc.Provider }
 
 func (a oidcAdapter) AuthCodeURL(ctx context.Context, state, nonce, verifier string) (string, error) {
 	return a.p.AuthCodeURL(ctx, state, nonce, verifier)
+}
+
+func (a oidcAdapter) EndSessionURL(ctx context.Context) (string, error) {
+	return a.p.EndSessionURL(ctx)
 }
 
 func (a oidcAdapter) Exchange(ctx context.Context, code, verifier, nonce string) (domain.ExternalIdentity, error) {
@@ -342,6 +348,7 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 	r.Public("POST /api/auth/setup", m.handlers.Setup)
 	r.Public("POST /api/auth/login", m.handlers.Login)
 	r.Public("GET /api/auth/oidc/start", m.handlers.OIDCStart)
+	r.Public("GET /api/auth/oidc/logout", m.handlers.OIDCLogout)
 	r.Public("GET /api/auth/oidc/callback", m.handlers.OIDCCallback)
 	r.Protected("GET /api/auth/identities", m.handlers.ListIdentities)
 	r.Protected("POST /api/auth/microsoft/link", m.handlers.StartMicrosoftLink)
@@ -502,7 +509,8 @@ func newSSO(deps usecase.Deps, c SSOConfig) usecase.SSO {
 	}
 	cfg := usecase.SSOConfig{Mapping: domain.IdentityMapping{Subjects: c.AllowedSubjects, Emails: c.AllowedEmails},
 		LocalLogin: c.PasswordLogin, Require2FA: c.Require2FA,
-		Button: usecase.SSOButton{Label: c.ButtonLabel, Icon: c.ButtonIcon}, AutoRedirect: c.AutoRedirect}
+		Button: usecase.SSOButton{Label: c.ButtonLabel, Icon: c.ButtonIcon}, AutoRedirect: c.AutoRedirect,
+		ProviderLogout: c.ProviderLogout}
 	if c.OIDC != nil {
 		cfg.OIDC = oidcAdapter{c.OIDC}
 		cfg.Issuer = c.OIDC.Issuer()
