@@ -101,10 +101,7 @@
 </script>
 
 <section class="lit" aria-label={t('tonight.label')}>
-  <WidgetHeader
-    title={data.weather?.place ? t('tonight.title_in', { place: data.weather.place }) : t('tonight.title')}
-    icon="sun"
-  />
+  <WidgetHeader title={t('tonight.title')} icon="sun" />
   <div class="head">
     <div class="clock">
       <time class="time" datetime={data.now.toISOString()}>{formatTime(data.now, cfg, intlLocale())}</time>
@@ -191,6 +188,10 @@
   .muted {
     color: var(--color-lit-muted);
   }
+  /* The frame's help button floats over the card's top right corner: the header's end stays clear of it. */
+  .lit > :global(.widget-header) {
+    padding-inline-end: var(--space-6);
+  }
   .head {
     display: flex;
     flex-wrap: wrap;
@@ -253,6 +254,7 @@
     flex: 1 1 0;
     min-height: 0;
     margin-top: calc(-1 * var(--space-6));
+    position: relative;
     container: outlook / size;
   }
   /*
@@ -262,9 +264,10 @@
    */
   .outlook {
     list-style: none;
-    margin: var(--space-6) 0 0;
+    position: absolute;
+    inset: var(--space-6) 0 0;
+    margin: 0;
     padding: 0;
-    height: calc(100% - var(--space-6));
     display: flex;
     flex-flow: column wrap;
     align-content: flex-start;
