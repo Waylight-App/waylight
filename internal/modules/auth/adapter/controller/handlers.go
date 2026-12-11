@@ -580,7 +580,7 @@ func (h *Handlers) OIDCLogout(w http.ResponseWriter, r *http.Request) {
 	}
 	// The target is the configured provider's end-session URL from its
 	// discovery document, never anything from the request.
-	http.Redirect(w, r, target, http.StatusFound) //nolint:gosec // see comment above
+	http.Redirect(w, r, target, http.StatusFound)
 }
 
 // OIDCCallback handles GET /api/auth/oidc/callback.
