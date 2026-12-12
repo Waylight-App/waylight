@@ -37,7 +37,11 @@ tab:
       at: { x: 6, y: 10, w: 6, h: 4 }
       zone: today
       phone: { order: 6, rows: 4 }
-    - kind: services
+    - kind: quicklinks
       at: { x: 0, y: 14, w: 12, h: 3 }
-      zone: system
+      zone: today
       phone: { order: 7, rows: 3 }
+    - kind: services
+      at: { x: 0, y: 17, w: 12, h: 3 }
+      zone: system
+      phone: { order: 8, rows: 3 }
