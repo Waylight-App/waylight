@@ -36,31 +36,35 @@ tab:
       zone: mine
       phone: { order: 5, rows: 4 }
       config: { scope: pinned }
+    - kind: quicklinks
+      at: { x: 0, y: 8, w: 12, h: 3 }
+      zone: mine
+      phone: { order: 6, rows: 3 }
     - kind: services
-      at: { x: 0, y: 8, w: 8, h: 4 }
-      zone: system
-      phone: { order: 6, rows: 4 }
-    - kind: backup-status
-      at: { x: 8, y: 8, w: 4, h: 4 }
-      size: medium
+      at: { x: 0, y: 11, w: 8, h: 4 }
       zone: system
       phone: { order: 7, rows: 4 }
-    - kind: system
-      at: { x: 0, y: 12, w: 4, h: 4 }
+    - kind: backup-status
+      at: { x: 8, y: 11, w: 4, h: 4 }
       size: medium
       zone: system
       phone: { order: 8, rows: 4 }
-    - kind: docker
-      at: { x: 4, y: 12, w: 4, h: 4 }
+    - kind: system
+      at: { x: 0, y: 15, w: 4, h: 4 }
       size: medium
       zone: system
       phone: { order: 9, rows: 4 }
-    - kind: diskhealth
-      at: { x: 8, y: 12, w: 4, h: 4 }
+    - kind: docker
+      at: { x: 4, y: 15, w: 4, h: 4 }
       size: medium
       zone: system
       phone: { order: 10, rows: 4 }
-    - kind: speedtest
-      at: { x: 0, y: 16, w: 12, h: 4 }
+    - kind: diskhealth
+      at: { x: 8, y: 15, w: 4, h: 4 }
+      size: medium
       zone: system
       phone: { order: 11, rows: 4 }
+    - kind: speedtest
+      at: { x: 0, y: 19, w: 12, h: 4 }
+      zone: system
+      phone: { order: 12, rows: 4 }

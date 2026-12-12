@@ -85,7 +85,11 @@ tab:
       size: medium
       zone: mine
       phone: { order: 14, rows: 4 }
-    - kind: services
+    - kind: quicklinks
       at: { x: 0, y: 16, w: 12, h: 3 }
-      zone: system
+      zone: mine
       phone: { order: 15, rows: 3 }
+    - kind: services
+      at: { x: 0, y: 19, w: 12, h: 3 }
+      zone: system
+      phone: { order: 16, rows: 3 }
