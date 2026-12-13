@@ -22,6 +22,8 @@ export interface AttentionEntry {
   widgetId?: string;
   /** When the failing thing was last fine (#1105); the line says "Last reachable 4 min ago". */
   lastOkAt?: Date;
+  /** How many things fail behind the entry (services down), when the source counts them. */
+  count?: number;
 }
 
 /** A status widget of the tab and the module that serves its short state. */
@@ -37,6 +39,7 @@ export interface SourceState {
   text: string;
   /** ISO time the failing thing was last fine, when the server knows it. */
   lastOkAt?: string;
+  count?: number;
 }
 
 /** An entry for a status widget whose state is amber or red; null otherwise. */
@@ -49,6 +52,7 @@ export function sourceEntry(source: StatusSource, state: SourceState): Attention
     text: state.text,
     widgetId: source.widgetId,
     ...(state.lastOkAt ? { lastOkAt: new Date(state.lastOkAt) } : {}),
+    ...(state.count !== undefined ? { count: state.count } : {}),
   };
 }
 
@@ -95,4 +99,31 @@ export function byUrgency(entries: readonly AttentionEntry[]): AttentionEntry[] 
 /** One source per module: the services and status overview widgets share theirs. */
 export function uniqueSources(sources: readonly StatusSource[]): StatusSource[] {
   return sources.filter((s, i) => sources.findIndex((o) => o.module === s.module) === i);
+}
+
+/** A snoozed entry as the line needs it (#1104): how bad the entry was and until when it is hidden. */
+export interface SnoozedEntry {
+  entryId: string;
+  level: string;
+  count: number;
+  until: Date;
+}
+
+const levelRank = (level: string) => (level === 'problem' ? 2 : level === 'attention' ? 1 : 0);
+
+/**
+ * The entries that are not snoozed. A snooze hides an entry until it ends,
+ * but not once the entry got worse: a higher level or more failures (a second
+ * service down) show it again at once.
+ */
+export function unsnoozed(
+  entries: readonly AttentionEntry[],
+  snoozes: readonly SnoozedEntry[],
+  now: Date,
+): AttentionEntry[] {
+  return entries.filter((e) => {
+    const s = snoozes.find((x) => x.entryId === e.id);
+    if (!s || s.until.getTime() <= now.getTime()) return true;
+    return levelRank(e.level) > levelRank(s.level) || (e.count ?? 0) > s.count;
+  });
 }

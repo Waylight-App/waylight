@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"testing"
+	"time"
 )
 
 // TestAttentionList: a departures widget without a stop and an unconfigured
@@ -60,5 +61,31 @@ func TestAttentionList(t *testing.T) {
 		if it["integration"] == "transit" {
 			t.Fatalf("the stop was chosen: %+v", list.Items)
 		}
+	}
+}
+
+// TestAttentionSnooze: a snooze of the attention line is stored per account,
+// ends by itself and is rejected when it reaches too far ahead (#1104).
+func TestAttentionSnooze(t *testing.T) {
+	up := fakeUpstream(t)
+	srv := newTestServer(t, up.URL)
+	owner := newClient(t, srv.URL)
+	var session obj
+	owner.json(http.MethodPost, "/api/auth/setup", obj{"setupToken": "e2e-setup-token-0123", "password": "e2e-password-123"}, http.StatusOK, &session)
+	owner.csrf = session["csrfToken"].(string)
+
+	until := time.Now().Add(6 * time.Hour).UTC().Format(time.RFC3339)
+	owner.json(http.MethodPut, "/api/attention/snoozes", obj{"entryId": "compact:services", "level": "problem", "count": 1, "until": until}, http.StatusOK, nil)
+	var list []obj
+	owner.json(http.MethodGet, "/api/attention/snoozes", nil, http.StatusOK, &list)
+	if len(list) != 1 || list[0]["entryId"] != "compact:services" || list[0]["count"] != float64(1) {
+		t.Fatalf("snoozes: %+v", list)
+	}
+	tooFar := time.Now().Add(100 * time.Hour).UTC().Format(time.RFC3339)
+	owner.do(http.MethodPut, "/api/attention/snoozes", obj{"entryId": "x", "level": "problem", "until": tooFar}, http.StatusUnprocessableEntity)
+	owner.do(http.MethodDelete, "/api/attention/snoozes/compact:services", nil, http.StatusNoContent)
+	owner.json(http.MethodGet, "/api/attention/snoozes", nil, http.StatusOK, &list)
+	if len(list) != 0 {
+		t.Fatalf("snooze not removed: %+v", list)
 	}
 }

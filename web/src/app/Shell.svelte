@@ -171,9 +171,13 @@
       const state = m.attention;
       state.attach(container.attention);
       attention = state;
+      m.snoozes.attach(container.snoozes);
       void state.refresh();
+      void m.snoozes.refresh();
       const poll = () => {
-        if (!document.hidden) void state.refresh();
+        if (document.hidden) return;
+        void state.refresh();
+        void m.snoozes.refresh();
       };
       const id = setInterval(poll, 60_000);
       document.addEventListener('visibilitychange', poll);
@@ -181,6 +185,7 @@
         clearInterval(id);
         document.removeEventListener('visibilitychange', poll);
         state.attach(null);
+        m.snoozes.attach(null);
       };
     });
     return () => {

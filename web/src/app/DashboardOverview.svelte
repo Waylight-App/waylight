@@ -8,10 +8,11 @@
     byUrgency,
     listedEntries,
     sourceEntry,
+    unsnoozed,
     type StatusSource,
   } from '../features/dashboard/domain/attentionLine';
   import AttentionLine from '../features/dashboard/ui/AttentionLine.svelte';
-  import { attention, integrationName } from './attention.svelte';
+  import { attention, integrationName, snoozes } from './attention.svelte';
 
   /**
    * The lines above a tab's grid (#593): the attention line and the system
@@ -78,6 +79,7 @@
             level: state.level,
             text,
             ...(state.lastOkAt ? { lastOkAt: state.lastOkAt } : {}),
+            ...(state.count !== undefined ? { count: state.count } : {}),
           });
           return entry ? [entry] : [];
         });
@@ -92,7 +94,7 @@
       })),
       tabId,
     );
-    return byUrgency([...fromWidgets, ...listed]);
+    return unsnoozed(byUrgency([...fromWidgets, ...listed]), snoozes.items, new Date());
   });
 
   // Until the first answer the fold stays as chosen, so a folded tab with a
@@ -101,7 +103,7 @@
   $effect(() => onquiet(loaded && !shown));
 </script>
 
-<AttentionLine {entries} {onview} />
+<AttentionLine {entries} {onview} onsnooze={(e) => void snoozes.snooze(e, new Date())} />
 {#if shown}
   <SystemSummary {items} {collapsed} {ontoggle} />
 {/if}
