@@ -49,6 +49,9 @@
     sand: 'appearance.background_builtin_sand',
     slate: 'appearance.background_builtin_slate',
     paper: 'appearance.background_builtin_paper',
+    'scene-horizon': 'appearance.background_builtin_scene_horizon',
+    'scene-lamp': 'appearance.background_builtin_scene_lamp',
+    'scene-stars': 'appearance.background_builtin_scene_stars',
   };
   const builtinLabel = (name: string): string => {
     const key = builtinLabels[name];

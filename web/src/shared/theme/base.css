@@ -24,8 +24,13 @@ body {
   /* 24 px on 15, the guide's line height; an em-less value so scaled text keeps its ratio. */
   line-height: 1.6;
   color: var(--color-text);
-  background: var(--color-bg) var(--tab-background-image, var(--background-image)) center / cover fixed
-    no-repeat;
+  /* Longhands: a scene is several layers, and the colour may only close a layer list in the shorthand. */
+  background-color: var(--color-bg);
+  background-image: var(--tab-background-image, var(--background-image));
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 h1 {

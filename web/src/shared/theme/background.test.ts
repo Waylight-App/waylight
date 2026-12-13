@@ -22,4 +22,14 @@ describe('backgrounds', () => {
     expect(backgroundCss('/api/appearance/backgrounds/a1')).toBe('url("/api/appearance/backgrounds/a1")');
     expect(backgroundCss('https://x/a.jpg')).toBe('url("https://x/a.jpg")');
   });
+
+  it('dissolves every scene into the page colour', () => {
+    const scenes = BUILTIN_BACKGROUNDS.filter((b) => b.name.startsWith('scene-'));
+    expect(scenes.map((b) => b.name)).toEqual(['scene-horizon', 'scene-lamp', 'scene-stars']);
+    for (const b of scenes) {
+      expect(b.css.startsWith('linear-gradient(to bottom, transparent 0%, var(--color-bg)')).toBe(true);
+      expect(b.css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+      expect(isValidBackground(`builtin:${b.name}`)).toBe(true);
+    }
+  });
 });
