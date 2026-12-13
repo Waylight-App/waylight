@@ -22,8 +22,10 @@
     config: Record<string, unknown>;
     /** Local AI summaries (#75); the button shows only when Ollama is set up. */
     summarizer?: Summarizer;
+    /** Guests and kiosk displays only read notes. */
+    readOnly?: boolean;
   }
-  let { notes, config, summarizer }: Props = $props();
+  let { notes, config, summarizer, readOnly = false }: Props = $props();
   let canSummarise = $state(false);
   $effect(() => {
     void summarizer?.available().then((ok) => (canSummarise = ok));
@@ -59,7 +61,9 @@
   // The add button sits in the card header (#809).
   const headerAction = useHeaderAction();
   $effect(() =>
-    headerAction.set({ icon: 'plus', label: t('notes.new_note'), onclick: () => (open = 'new') }),
+    readOnly
+      ? undefined
+      : headerAction.set({ icon: 'plus', label: t('notes.new_note'), onclick: () => (open = 'new') }),
   );
 
   // A short list needs no search field; it appears once there is something to search.
@@ -106,7 +110,7 @@
   });
 </script>
 
-{#if searchable || !headerAction.inHeader}
+{#if searchable || (!readOnly && !headerAction.inHeader)}
   <div class="head">
     {#if searchable}<input
         class="input search"
@@ -115,7 +119,7 @@
         placeholder={t('notes.search')}
         aria-label={t('notes.search_notes')}
       />{/if}
-    {#if !headerAction.inHeader}
+    {#if !readOnly && !headerAction.inHeader}
       <button
         class="btn btn-icon"
         type="button"
@@ -148,8 +152,8 @@
 {:else if single}
   {@const only = single}
   <!-- No aria-label: the visible note is the name (WCAG 2.5.3); the hidden prefix says what a click does. -->
-  <button class="single" type="button" onclick={() => (open = only)}>
-    <span class="sr-only">{t('notes.edit_prefix')}</span>
+  <button class="single" type="button" onclick={() => (readOnly ? (viewing = only) : (open = only))}>
+    {#if !readOnly}<span class="sr-only">{t('notes.edit_prefix')}</span>{/if}
     {#if !/^\s*#/.test(only.body)}<strong>{only.title}</strong>{/if}
     <Markdown source={only.body} />
   </button>
@@ -180,14 +184,16 @@
         <div class="summary"><SummaryBox run={() => summarizer.text(`${v.title}\n\n${v.body}`)} /></div>
       {/key}
     {/if}
-    <p class="actions">
-      <button class="btn" type="button" onclick={() => ((open = v), (viewing = null))}>
-        {t('notes.edit')}
-      </button>
-      <button class="btn" type="button" onclick={() => ((history = v), (viewing = null))}>
-        {t('notes.history')}
-      </button>
-    </p>
+    {#if !readOnly}
+      <p class="actions">
+        <button class="btn" type="button" onclick={() => ((open = v), (viewing = null))}>
+          {t('notes.edit')}
+        </button>
+        <button class="btn" type="button" onclick={() => ((history = v), (viewing = null))}>
+          {t('notes.history')}
+        </button>
+      </p>
+    {/if}
   </Modal>
 {/if}
 {#if history}

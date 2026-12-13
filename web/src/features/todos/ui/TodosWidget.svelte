@@ -27,8 +27,10 @@
     config: Record<string, unknown>;
     /** Connected lists, for their names and capabilities. */
     sources?: TodoSourcesUseCases;
+    /** Guests and kiosk displays only look; the list offers no way to change it. */
+    readOnly?: boolean;
   }
-  let { todos, config, sources }: Props = $props();
+  let { todos, config, sources, readOnly = false }: Props = $props();
 
   const cfg = $derived(parseTodosConfig(config));
   let connected = $state<TodoSource[]>([]);
@@ -128,24 +130,26 @@
   }
 </script>
 
-<form onsubmit={add}>
-  <!-- The short placeholder keeps the field on one line; the date syntax stays in the title. -->
-  <span class="add">
-    <Icon name="plus" size={16} /><input
-      class="input"
-      bind:value={text}
-      placeholder={t('todos.add_short')}
-      title={t('todos.add_a_to_do_2026_12')}
-      aria-label={t('todos.new_to_do')}
-    />
-  </span>
-</form>
+{#if !readOnly}
+  <form onsubmit={add}>
+    <!-- The short placeholder keeps the field on one line; the date syntax stays in the title. -->
+    <span class="add">
+      <Icon name="plus" size={16} /><input
+        class="input"
+        bind:value={text}
+        placeholder={t('todos.add_short')}
+        title={t('todos.add_a_to_do_2026_12')}
+        aria-label={t('todos.new_to_do')}
+      />
+    </span>
+  </form>
+{/if}
 {#if error}<p class="error">{error}</p>{/if}
 <ul class="list">
   {#each shown as todo (todo.id)}
     <ListRow nowrap showValue={!!todo.due}>
       <label>
-        <input type="checkbox" checked={todo.done} onchange={() => tick(todo)} />
+        <input type="checkbox" checked={todo.done} disabled={readOnly} onchange={() => tick(todo)} />
         <span class="title" class:done={todo.done}>{todo.title}</span>
       </label>
       {#snippet value()}
@@ -169,24 +173,26 @@
           {@const text = describeReminder(todo.reminder)}
           <span class="icon" title={text} aria-label={text} role="img"><Icon name="bell" size={16} /></span>
         {/if}
-        <span class="tools">
-          <button
-            class="btn btn-icon"
-            type="button"
-            aria-label={t('todos.edit', { title: todo.title })}
-            onclick={() => (editing = todo)}
-          >
-            <Icon name="pencil" size={16} />
-          </button>
-          <button
-            class="btn btn-icon"
-            type="button"
-            aria-label={t('todos.delete', { title: todo.title })}
-            onclick={() => remove(todo)}
-          >
-            <Icon name="trash" size={16} />
-          </button>
-        </span>
+        {#if !readOnly}
+          <span class="tools">
+            <button
+              class="btn btn-icon"
+              type="button"
+              aria-label={t('todos.edit', { title: todo.title })}
+              onclick={() => (editing = todo)}
+            >
+              <Icon name="pencil" size={16} />
+            </button>
+            <button
+              class="btn btn-icon"
+              type="button"
+              aria-label={t('todos.delete', { title: todo.title })}
+              onclick={() => remove(todo)}
+            >
+              <Icon name="trash" size={16} />
+            </button>
+          </span>
+        {/if}
       {/snippet}
     </ListRow>
   {:else}
@@ -202,7 +208,7 @@
     onclose={() => (editing = null)}
   />
 {/if}
-{#if hasDone}
+{#if hasDone && !readOnly}
   <button class="btn btn-icon muted" type="button" onclick={() => void clearCompleted()}>
     {t('todos.clear_completed')}
   </button>
