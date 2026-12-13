@@ -6,7 +6,7 @@
  * - "" – default (for a tab: the global background)
  * - an http(s) image URL
  * - "/api/appearance/backgrounds/<id>" – a picture uploaded to this server
- * - "builtin:<name>" – a gradient or colour drawn by CSS, no request at all
+ * - "builtin:<name>" – a gradient, colour or scene drawn by CSS, no request at all
  */
 
 /** A background that ships with the app. */
@@ -14,13 +14,42 @@ export interface BuiltinBackground {
   name: string;
   /** CSS background-image value. */
   css: string;
-  /** True for plain colours, false for gradients. */
+  /** True for plain colours, false for gradients and scenes. */
   plain: boolean;
 }
 
 export const BUILTIN_PREFIX = 'builtin:';
 
-/** Built-in backgrounds: CSS only, so they work offline and weigh nothing. */
+/**
+ * Shares of the accent colour in a scene. The strong glow sits below the
+ * header, away from the bare text of the top bar and the greeting; the tint
+ * behind them stays low enough to keep subtle text at 4.5:1.
+ */
+const SCENE_GLOW = '30%';
+const SCENE_TINT = '14%';
+
+/** Where a scene has dissolved completely into the page colour, as a share of the viewport height. */
+const SCENE_FADE_END = '62%';
+
+/** Dissolves a scene into the page colour below the header. */
+const SCENE_FADE = `linear-gradient(to bottom, transparent 0%, var(--color-bg) ${SCENE_FADE_END})`;
+
+const accent = (share: string): string => `color-mix(in srgb, var(--color-accent) ${share}, transparent)`;
+
+/** A star: a dot of the text colour at a position of the sky. */
+const star = (x: number, y: number): string =>
+  `radial-gradient(circle at ${x}% ${y}%, color-mix(in srgb, var(--color-text) 60%, transparent) 0 1px, transparent 1.5px)`;
+
+const STAR_COUNT = 12;
+/** Spreads the stars over the sky without a table of positions. */
+const stars = (): string[] =>
+  Array.from({ length: STAR_COUNT }, (_, i) => star((i * 61 + 7) % 97, (i * 29 + 5) % 41));
+
+/**
+ * Built-in backgrounds: CSS only, so they work offline and weigh nothing.
+ * The scenes are made of theme tokens and fade into the page colour, so they
+ * follow the colour scheme and the accent colour.
+ */
 export const BUILTIN_BACKGROUNDS: readonly BuiltinBackground[] = [
   { name: 'dusk', css: 'linear-gradient(135deg, #2b1055 0%, #7597de 100%)', plain: false },
   { name: 'dawn', css: 'linear-gradient(135deg, #ff9a8b 0%, #ff6a88 55%, #ff99ac 100%)', plain: false },
@@ -30,6 +59,21 @@ export const BUILTIN_BACKGROUNDS: readonly BuiltinBackground[] = [
   { name: 'sand', css: 'linear-gradient(160deg, #e6dada 0%, #c9b79c 100%)', plain: false },
   { name: 'slate', css: 'linear-gradient(#2f3640, #2f3640)', plain: true },
   { name: 'paper', css: 'linear-gradient(#f4f1ea, #f4f1ea)', plain: true },
+  {
+    name: 'scene-horizon',
+    css: `${SCENE_FADE}, radial-gradient(ellipse 80% 22% at 50% 40%, ${accent(SCENE_GLOW)}, transparent 70%), linear-gradient(to bottom, ${accent(SCENE_TINT)}, transparent 45%)`,
+    plain: false,
+  },
+  {
+    name: 'scene-lamp',
+    css: `${SCENE_FADE}, radial-gradient(ellipse 28% 24% at 50% 34%, ${accent(SCENE_GLOW)}, transparent 75%), conic-gradient(from 155deg at 50% -4%, transparent 0deg, ${accent(SCENE_TINT)} 25deg, transparent 50deg)`,
+    plain: false,
+  },
+  {
+    name: 'scene-stars',
+    css: `${SCENE_FADE}, ${stars().join(', ')}, radial-gradient(ellipse 80% 30% at 50% 36%, ${accent(SCENE_TINT)}, transparent 70%)`,
+    plain: false,
+  },
 ];
 
 const uploaded = /^\/api\/appearance\/backgrounds\/[A-Za-z0-9_-]{1,64}$/;
