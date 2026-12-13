@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundCss, BUILTIN_BACKGROUNDS, isValidBackground } from './background';
+import {
+  backgroundCss,
+  backgroundTile,
+  BUILTIN_BACKGROUNDS,
+  dayPhase,
+  isValidBackground,
+} from './background';
 
 describe('backgrounds', () => {
   it('accepts the four forms the server accepts', () => {
@@ -21,5 +27,27 @@ describe('backgrounds', () => {
     expect(backgroundCss('builtin:unknown')).toBeNull();
     expect(backgroundCss('/api/appearance/backgrounds/a1')).toBe('url("/api/appearance/backgrounds/a1")');
     expect(backgroundCss('https://x/a.jpg')).toBe('url("https://x/a.jpg")');
+  });
+
+  it('derives the phase of the day, wrapping at midnight', () => {
+    const at = (h: number) => dayPhase(new Date(2026, 0, 1, h));
+    expect([at(5), at(6), at(16), at(17), at(21), at(22), at(0)]).toEqual([
+      'night',
+      'morning',
+      'morning',
+      'evening',
+      'evening',
+      'night',
+      'night',
+    ]);
+  });
+
+  it('makes the dot grid stronger as the day goes on', () => {
+    const share = (h: number) => backgroundCss('builtin:dots', new Date(2026, 0, 1, h));
+    expect(share(9)).not.toBe(share(19));
+    expect(share(19)).not.toBe(share(23));
+    expect(backgroundTile('builtin:dots')).toBe('24px 24px');
+    expect(backgroundTile('builtin:dusk')).toBeNull();
+    expect(isValidBackground('builtin:dots')).toBe(true);
   });
 });

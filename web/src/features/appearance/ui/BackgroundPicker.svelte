@@ -3,6 +3,7 @@
   import { type MessageKey, t } from '../../../shared/i18n';
   import {
     backgroundCss,
+    backgroundTile,
     BUILTIN_BACKGROUNDS,
     BUILTIN_PREFIX,
     isUploadedBackground,
@@ -49,6 +50,7 @@
     sand: 'appearance.background_builtin_sand',
     slate: 'appearance.background_builtin_slate',
     paper: 'appearance.background_builtin_paper',
+    dots: 'appearance.background_builtin_dots',
   };
   const builtinLabel = (name: string): string => {
     const key = builtinLabels[name];
@@ -145,7 +147,12 @@
       </fieldset>
     {/if}
 
-    <div class="preview" style:background-image={preview ?? 'none'} aria-live="polite">
+    <div
+      class="preview"
+      style:background-image={preview ?? 'none'}
+      style:background-size={backgroundTile(value) ?? 'cover'}
+      aria-live="polite"
+    >
       {#if !preview}<span>
           {scope === 'tab' ? t('appearance.background_none_tab') : t('appearance.background_default')}
         </span>{/if}
@@ -169,6 +176,7 @@
             class="swatch"
             class:selected={value === BUILTIN_PREFIX + b.name}
             style:background-image={b.css}
+            style:background-size={b.tile ?? 'cover'}
             aria-label={builtinLabel(b.name)}
             aria-pressed={value === BUILTIN_PREFIX + b.name}
             onclick={() => (value = BUILTIN_PREFIX + b.name)}

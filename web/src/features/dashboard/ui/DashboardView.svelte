@@ -1,7 +1,7 @@
 <script lang="ts">
   import { EditHistory, type EditCommand, layoutCommand } from '../domain/history';
   import { t } from '../../../shared/i18n';
-  import { backgroundCss } from '../../../shared/theme/background';
+  import { backgroundCss, backgroundTile } from '../../../shared/theme/background';
   import type { Snippet } from 'svelte';
   import { errorMessage } from '../../../shared/api-client/http';
   import Modal from '../../../shared/ui/Modal.svelte';
@@ -649,9 +649,15 @@
   $effect(() => {
     const bg = backgroundCss(active?.background ?? '');
     const root = document.documentElement.style;
+    const tile = backgroundTile(active?.background ?? '');
     if (bg) root.setProperty('--tab-background-image', bg);
     else root.removeProperty('--tab-background-image');
-    return () => root.removeProperty('--tab-background-image');
+    if (bg && tile) root.setProperty('--tab-background-size', tile);
+    else root.removeProperty('--tab-background-size');
+    return () => {
+      root.removeProperty('--tab-background-image');
+      root.removeProperty('--tab-background-size');
+    };
   });
 
   // No confirmation any more: a deleted widget can be restored with Undo.

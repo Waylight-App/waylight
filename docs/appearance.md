@@ -80,8 +80,11 @@ in edit mode, from the **Background** button in the action bar or the tab's
 menu. It offers three kinds of backgrounds and shows a live preview before
 you save:
 
-- **Built in:** a few gradients and plain colours. They are drawn with CSS,
-  so they cost nothing and work offline.
+- **Built in:** a few gradients, plain colours and a dot grid. They are drawn
+  with CSS, so they cost nothing and work offline. The dot grid uses the
+  accent colour and gets stronger from morning to evening to night. The phase
+  is taken from the local time when the page loads, so it does not change
+  while the page stays open.
 - **Your pictures:** upload a JPEG, PNG or GIF of up to 25 MB. Waylight
   turns it upright, scales it to at most 2560 pixels and stores it as JPEG
   without EXIF data, so the location where a photo was taken is not kept.

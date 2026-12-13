@@ -1,4 +1,4 @@
-import { backgroundCss } from '../../../shared/theme/background';
+import { backgroundCss, backgroundTile } from '../../../shared/theme/background';
 import type { SunPlace, ThemeMode } from '../../../shared/theme/theme';
 
 /** Visual preferences of the start page. */
@@ -96,6 +96,11 @@ export function cssVariables(a: Appearance): Record<string, string> {
   const bg = backgroundCss(a.backgroundImage);
   if (bg) {
     vars['--background-image'] = bg;
+    const tile = backgroundTile(a.backgroundImage);
+    if (tile) {
+      vars['--background-size'] = tile;
+      vars['--background-repeat'] = 'repeat';
+    }
     // Slightly translucent cards keep the background visible.
     vars['--widget-opacity'] = '0.94';
   }

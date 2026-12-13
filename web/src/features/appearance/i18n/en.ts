@@ -19,6 +19,7 @@ export const en = {
   'appearance.background_builtin_sand': 'Sand',
   'appearance.background_builtin_slate': 'Slate',
   'appearance.background_builtin_paper': 'Paper',
+  'appearance.background_builtin_dots': 'Dots (follows the time of day)',
   'appearance.background_uploads': 'Your pictures',
   'appearance.background_upload': 'Upload a picture',
   'appearance.background_upload_pick': 'Your picture, {w} × {h}',

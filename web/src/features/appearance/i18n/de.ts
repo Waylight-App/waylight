@@ -22,6 +22,7 @@ export const de: Record<keyof typeof en, string> = {
   'appearance.background_builtin_sand': 'Sand',
   'appearance.background_builtin_slate': 'Schiefer',
   'appearance.background_builtin_paper': 'Papier',
+  'appearance.background_builtin_dots': 'Punkte (folgt der Tageszeit)',
   'appearance.background_uploads': 'Deine Bilder',
   'appearance.background_upload': 'Bild hochladen',
   'appearance.background_upload_pick': 'Dein Bild, {w} × {h}',
