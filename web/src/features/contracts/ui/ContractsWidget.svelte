@@ -12,8 +12,10 @@
   interface Props {
     contracts: ContractsUseCases;
     config: Record<string, unknown>;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { contracts, config }: Props = $props();
+  let { contracts, config, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   const cfg = $derived(parseConfig(config));
@@ -74,7 +76,7 @@
           {t(`contracts.per.${c.period}`)}
         </span>{/snippet}
       {#snippet trail()}
-        {#if c.mine}
+        {#if c.mine && !readOnly}
           <span class="actions">
             <button
               class="btn btn-icon"
@@ -100,7 +102,9 @@
     <li class="muted">{t('contracts.empty')}</li>
   {/each}
 </ul>
-<button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('contracts.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('contracts.new')}</button>
+{/if}
 
 {#if editing !== undefined}
   <ContractDialog

@@ -11,8 +11,10 @@
   /** Props of the chore plan widget. */
   interface Props {
     chores: ChoresUseCases;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { chores }: Props = $props();
+  let { chores, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   let items = $state<Chore[]>([]);
@@ -67,7 +69,7 @@
 {#snippet row(c: Chore)}
   <ListRow nowrap>
     {#snippet lead()}
-      {#if c.dueNow}
+      {#if c.dueNow && !readOnly}
         <button
           class="btn btn-icon tick"
           type="button"
@@ -86,7 +88,7 @@
       </span>
     {/snippet}
     {#snippet trail()}
-      {#if c.mine}
+      {#if c.mine && !readOnly}
         <span class="actions">
           <button
             class="btn btn-icon"
@@ -129,7 +131,9 @@
     </ul>
   {/if}
 {/if}
-<button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('chores.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('chores.new')}</button>
+{/if}
 
 {#if editing !== undefined}
   <ChoreDialog
