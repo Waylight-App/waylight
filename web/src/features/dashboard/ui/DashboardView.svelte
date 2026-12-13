@@ -652,11 +652,18 @@
     const tile = backgroundTile(active?.background ?? '');
     if (bg) root.setProperty('--tab-background-image', bg);
     else root.removeProperty('--tab-background-image');
-    if (bg && tile) root.setProperty('--tab-background-size', tile);
-    else root.removeProperty('--tab-background-size');
+    // A tab picture sets its own size and repeat, so it never inherits those of a global pattern.
+    if (bg) {
+      root.setProperty('--tab-background-size', tile ?? 'cover');
+      root.setProperty('--tab-background-repeat', tile ? 'repeat' : 'no-repeat');
+    } else {
+      root.removeProperty('--tab-background-size');
+      root.removeProperty('--tab-background-repeat');
+    }
     return () => {
       root.removeProperty('--tab-background-image');
       root.removeProperty('--tab-background-size');
+      root.removeProperty('--tab-background-repeat');
     };
   });
 

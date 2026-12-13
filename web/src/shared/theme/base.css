@@ -30,7 +30,7 @@ body {
   background-position: center;
   background-size: var(--tab-background-size, var(--background-size, cover));
   background-attachment: fixed;
-  background-repeat: var(--background-repeat, no-repeat);
+  background-repeat: var(--tab-background-repeat, var(--background-repeat, no-repeat));
 }
 
 h1 {
