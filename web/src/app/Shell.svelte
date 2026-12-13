@@ -673,7 +673,13 @@
         {:else}
           <span class="logo"><WaylightMark size={24} /></span>
         {/if}
-        <span class:wordmark={branding().name === PRODUCT_NAME}>{branding().name}</span>
+        <span
+          class="brand-name"
+          class:wordmark={branding().name === PRODUCT_NAME}
+          class:with-logo={!!branding().logo}
+        >
+          {branding().name}
+        </span>
       </a>
       <div class="center">
         <TopInfo
@@ -1055,6 +1061,14 @@
     }
     .topbar {
       grid-template-columns: auto minmax(0, 1fr);
+    }
+    /* An own logo takes the place of the name; screen readers keep the text. */
+    .brand-name.with-logo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
     .right {
       min-width: 0;
