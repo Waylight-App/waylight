@@ -19,7 +19,7 @@ export const widgets: WidgetDefinition[] = [
     icon: 'bookmark',
     view: lazy(
       () => import('../../features/readlater/ui/ReadLaterWidget.svelte'),
-      (config, c) => ({ config, readlater: c.readlater }),
+      (config, c) => ({ config, readlater: c.readlater, readOnly: c.auth.guest }),
       'readlater',
     ),
     settings: lazy(

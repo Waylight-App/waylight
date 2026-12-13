@@ -10,8 +10,10 @@
   /** Props of the parcels widget. */
   interface Props {
     parcels: ParcelsUseCases;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { parcels }: Props = $props();
+  let { parcels, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   const POLL_MS = 10 * 60_000;
@@ -63,12 +65,14 @@
     d.toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
 </script>
 
-<div class="head">
-  <button class="btn btn-icon" type="button" aria-expanded={adding} onclick={() => (adding = !adding)}>
-    {adding ? '✕' : t('parcels.add_button')}
-  </button>
-</div>
-{#if adding}
+{#if !readOnly}
+  <div class="head">
+    <button class="btn btn-icon" type="button" aria-expanded={adding} onclick={() => (adding = !adding)}>
+      {adding ? '✕' : t('parcels.add_button')}
+    </button>
+  </div>
+{/if}
+{#if adding && !readOnly}
   <form class="add" onsubmit={add}>
     <input
       class="input"
@@ -115,14 +119,16 @@
             ↗
           </a>
         {/if}
-        <button
-          class="btn btn-icon rm"
-          type="button"
-          aria-label={t('parcels.remove', { value: parcelName(p) })}
-          onclick={() => remove(p)}
-        >
-          ✕
-        </button>
+        {#if !readOnly}
+          <button
+            class="btn btn-icon rm"
+            type="button"
+            aria-label={t('parcels.remove', { value: parcelName(p) })}
+            onclick={() => remove(p)}
+          >
+            ✕
+          </button>
+        {/if}
       {/snippet}
       {#snippet sub()}
         {#if !p.trackable}

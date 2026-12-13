@@ -13,8 +13,10 @@
   interface Props {
     readlater: ReadLaterUseCases;
     config: Record<string, unknown>;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { readlater, config }: Props = $props();
+  let { readlater, config, readOnly = false }: Props = $props();
   const poll = usePolling();
   const cfg = $derived(parseReadLaterConfig(config));
 
@@ -56,20 +58,22 @@
   }
 </script>
 
-<form
-  onsubmit={(e) => {
-    e.preventDefault();
-    run(() => readlater.save(url)).then(() => !error && (url = ''));
-  }}
->
-  <input
-    class="input"
-    type="url"
-    bind:value={url}
-    placeholder={t('readlater.save_placeholder')}
-    aria-label={t('readlater.save_label')}
-  />
-</form>
+{#if !readOnly}
+  <form
+    onsubmit={(e) => {
+      e.preventDefault();
+      run(() => readlater.save(url)).then(() => !error && (url = ''));
+    }}
+  >
+    <input
+      class="input"
+      type="url"
+      bind:value={url}
+      placeholder={t('readlater.save_placeholder')}
+      aria-label={t('readlater.save_label')}
+    />
+  </form>
+{/if}
 {#if busy}<p class="muted small" role="status">{t('readlater.saving')}</p>{/if}
 {#if error}<p class="error small" role="alert">{error}</p>{/if}
 <ul class="list">
@@ -79,6 +83,7 @@
         <input
           type="checkbox"
           aria-label={t('readlater.mark_read', { title: a.title })}
+          disabled={readOnly}
           onchange={() => finish(a, 'read')}
         />
       {/snippet}
@@ -95,11 +100,13 @@
   <ArticleReader
     article={open}
     onclose={() => ((open = null), void load())}
-    onarchive={() => {
-      const a = open;
-      open = null;
-      if (a) finish(a, 'archived');
-    }}
+    onarchive={readOnly
+      ? undefined
+      : () => {
+          const a = open;
+          open = null;
+          if (a) finish(a, 'archived');
+        }}
   />
 {/if}
 
