@@ -171,6 +171,9 @@ func TestSSOValidation(t *testing.T) {
 		with("OIDC_AUTO_REDIRECT", "true"),
 		with("OIDC_BUTTON_ICON", "https://evil.example/logo.svg"),
 		with("OIDC_BUTTON_LABEL", "A provider whose name is far too long to fit"),
+		// #1070: only absolute web addresses.
+		with("OIDC_LOGOUT_URL", "javascript:alert(1)"),
+		with("OIDC_LOGOUT_URL", "/flows/-/default/invalidation/"),
 	}
 	for _, vars := range bad {
 		if _, err := Load(env(vars)); err == nil {
@@ -186,6 +189,10 @@ func TestSSOValidation(t *testing.T) {
 		"OIDC_ISSUER", "https://id.example", "OIDC_CLIENT_ID", "c", "OIDC_REDIRECT_URL", "https://h/cb", "OIDC_ALLOWED_EMAILS", "me@example.org")...)
 	if cfg, err := Load(env(button)); err != nil || cfg.OIDCButtonLabel != "Microsoft" || cfg.OIDCButtonIcon != "microsoft" || !cfg.OIDCAutoRedirect {
 		t.Fatalf("%+v %v", cfg, err)
+	}
+	logout := with("OIDC_LOGOUT_URL", "https://id.example/logout")
+	if cfg, err := Load(env(logout)); err != nil || cfg.OIDCLogoutURL != "https://id.example/logout" {
+		t.Fatalf("%q %v", cfg.OIDCLogoutURL, err)
 	}
 }
 

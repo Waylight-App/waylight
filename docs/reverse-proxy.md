@@ -84,7 +84,10 @@ With the password sign-in turned off, logging out continues to the
 provider's end-session page, so the redirect does not sign you straight back
 in. If the provider does not advertise an `end_session_endpoint`, you return
 to the sign-in page, which then waits for a click. `OIDC_LOGOUT=false` leaves
-the provider session alone.
+the provider session alone, and `OIDC_LOGOUT_URL` names another page, for
+example `https://auth.example.org/flows/-/default/invalidation/` for
+authentik, whose end-session page can stay empty while another sign-in is
+still pending in the browser.
 
 Instead of the address lists, you can link an account at the provider to
 your account here while signed in: *Settings → Account → Sign in with …*.

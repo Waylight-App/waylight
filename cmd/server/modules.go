@@ -682,7 +682,7 @@ func ssoConfig(cfg config.Config, client *http.Client, clk clock.System) auth.SS
 		ProviderLogout: cfg.OIDCLogout}
 	if cfg.OIDCIssuer != "" {
 		sso.OIDC = oidc.New(oidc.Config{Issuer: cfg.OIDCIssuer, ClientID: cfg.OIDCClientID, ClientSecret: cfg.OIDCClientSecret,
-			RedirectURL: cfg.OIDCRedirectURL, GroupsClaim: cfg.OIDCGroupsClaim}, client, clk.Now)
+			RedirectURL: cfg.OIDCRedirectURL, GroupsClaim: cfg.OIDCGroupsClaim, LogoutURL: cfg.OIDCLogoutURL}, client, clk.Now)
 	}
 	// Sign in with a Microsoft account by code (#535): a public client, no
 	// secret, no redirect address.

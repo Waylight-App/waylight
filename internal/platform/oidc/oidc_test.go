@@ -201,6 +201,11 @@ func TestEndSessionURL(t *testing.T) {
 	if got, err := rp.EndSessionURL(context.Background()); err != nil || got != p.srv.URL+"/end?x=1&client_id=client" {
 		t.Fatalf("with endpoint: %q, %v", got, err)
 	}
+	// OIDC_LOGOUT_URL wins over discovery (#1070).
+	rp = New(Config{Issuer: p.srv.URL, ClientID: "client", LogoutURL: "https://id.example/bye"}, p.srv.Client(), func() time.Time { return now })
+	if got, err := rp.EndSessionURL(context.Background()); err != nil || got != "https://id.example/bye" {
+		t.Fatalf("configured: %q, %v", got, err)
+	}
 }
 
 // TestGroupsClaim: members' groups come from a configurable claim (#302); a
