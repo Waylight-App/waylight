@@ -676,7 +676,7 @@
         <span
           class="brand-name"
           class:wordmark={branding().name === PRODUCT_NAME}
-          class:with-logo={!!branding().logo}
+          class:sr-only={!!branding().logo}
         >
           {branding().name}
         </span>
@@ -1061,14 +1061,6 @@
     }
     .topbar {
       grid-template-columns: auto minmax(0, 1fr);
-    }
-    /* An own logo takes the place of the name; screen readers keep the text. */
-    .brand-name.with-logo {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
     }
     .right {
       min-width: 0;

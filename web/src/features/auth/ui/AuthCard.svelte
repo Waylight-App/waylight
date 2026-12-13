@@ -32,7 +32,8 @@
       {:else}
         <span class="mark"><WaylightMark size={28} /></span>
       {/if}
-      <span class:wordmark={brand.name === PRODUCT_NAME}>{brand.name}</span>
+      <!-- An own logo takes the place of the name; screen readers keep the text. -->
+      <span class:wordmark={brand.name === PRODUCT_NAME} class:sr-only={!!brand.logo}>{brand.name}</span>
     </p>
   {/if}
   <!-- The frame carries the theme's glow (#505), apart from the card's own
