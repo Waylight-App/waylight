@@ -53,6 +53,8 @@
   /* Title, meta text and a compact view's status text share one baseline
      (#794): the title's own baseline is its text, not the icon's edge. */
   .widget-header {
+    /* The row is a size container, so the status badge can drop its text in a narrow tile. */
+    container: widget-header / inline-size;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
