@@ -151,7 +151,12 @@
   {#each shown as todo (todo.id)}
     <ListRow nowrap showValue={!!todo.due}>
       <label>
-        <input type="checkbox" checked={todo.done} disabled={readOnly} onchange={(e) => tick(todo, e.currentTarget)} />
+        <input
+          type="checkbox"
+          checked={todo.done}
+          disabled={readOnly}
+          onchange={(e) => tick(todo, e.currentTarget)}
+        />
         <span class="title" class:done={todo.done}>{todo.title}</span>
       </label>
       {#snippet value()}
