@@ -35,6 +35,7 @@ export const widgets: WidgetDefinition[] = [
       // A household template stores who sees new notes (#871).
       (config, c) => ({
         board: c.board,
+        readOnly: c.auth.guest,
         defaultVisibility: typeof config.visibility === 'string' ? config.visibility : undefined,
       }),
       'board',

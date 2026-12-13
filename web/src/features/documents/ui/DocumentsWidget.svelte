@@ -12,8 +12,10 @@
   /** Props of the warranty and documents widget. */
   interface Props {
     documents: DocumentsUseCases;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { documents }: Props = $props();
+  let { documents, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   let items = $state<Doc[]>([]);
@@ -73,7 +75,7 @@
               <Icon name="download" size={16} />
             </a>
           {/if}
-          {#if d.mine}
+          {#if d.mine && !readOnly}
             <button
               class="btn btn-icon"
               type="button"
@@ -98,7 +100,9 @@
     <li class="muted">{t('documents.empty')}</li>
   {/each}
 </ul>
-<button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('documents.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('documents.new')}</button>
+{/if}
 
 {#if editing !== undefined}
   <DocumentDialog

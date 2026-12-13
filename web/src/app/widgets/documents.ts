@@ -32,7 +32,7 @@ export const widgets: WidgetDefinition[] = [
     compactExample: () => t('compact.example.documents'),
     view: lazy(
       () => import('../../features/documents/ui/DocumentsWidget.svelte'),
-      (_config, c) => ({ documents: c.documents }),
+      (_config, c) => ({ documents: c.documents, readOnly: c.auth.guest }),
       'documents',
     ),
   },
