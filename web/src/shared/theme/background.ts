@@ -40,20 +40,10 @@ const accent = (share: string): string => `color-mix(in srgb, var(--color-accent
 const star = (x: number, y: number): string =>
   `radial-gradient(circle at ${x}% ${y}%, color-mix(in srgb, var(--color-text) 60%, transparent) 0 1px, transparent 1.5px)`;
 
-const STARS: readonly { x: number; y: number }[] = [
-  { x: 6, y: 9 },
-  { x: 14, y: 31 },
-  { x: 23, y: 14 },
-  { x: 34, y: 38 },
-  { x: 41, y: 7 },
-  { x: 52, y: 24 },
-  { x: 61, y: 12 },
-  { x: 69, y: 35 },
-  { x: 78, y: 6 },
-  { x: 86, y: 27 },
-  { x: 93, y: 15 },
-  { x: 97, y: 40 },
-];
+const STAR_COUNT = 12;
+/** Spreads the stars over the sky without a table of positions. */
+const stars = (): string[] =>
+  Array.from({ length: STAR_COUNT }, (_, i) => star((i * 61 + 7) % 97, (i * 29 + 5) % 41));
 
 /**
  * Built-in backgrounds: CSS only, so they work offline and weigh nothing.
@@ -81,7 +71,7 @@ export const BUILTIN_BACKGROUNDS: readonly BuiltinBackground[] = [
   },
   {
     name: 'scene-stars',
-    css: `${SCENE_FADE}, ${STARS.map(({ x, y }) => star(x, y)).join(', ')}, radial-gradient(ellipse 80% 30% at 50% 36%, ${accent(SCENE_TINT)}, transparent 70%)`,
+    css: `${SCENE_FADE}, ${stars().join(', ')}, radial-gradient(ellipse 80% 30% at 50% 36%, ${accent(SCENE_TINT)}, transparent 70%)`,
     plain: false,
   },
 ];
