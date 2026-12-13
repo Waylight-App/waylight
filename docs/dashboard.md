@@ -223,6 +223,14 @@ working, such as an expired sign-in. It disappears when all is well. Colour
 is used only for what needs action: amber asks for a look, red means
 something is broken.
 
+When exactly one service is down, the line adds when it was last reachable,
+for example *Services: 11 of 12 running · Nextcloud is down · Last reachable 4
+min ago*, and the service's tile in the services widget shows the same. The
+time is the last successful health check; Waylight stores it for each service,
+so it survives a restart. It is not shown while the service is up or if the
+service has never been seen up. With two or more services down the line shows
+no time, because one time would not fit them all; their tiles still show theirs.
+
 A tab with two or more status widgets also gets a summary line while one of
 them is amber or red, for example *Services: 12 of 12 running · Backups: 1 of
 6 failed · Disk health: 3 drives healthy*. While all is well there is no

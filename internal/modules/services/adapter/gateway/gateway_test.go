@@ -157,3 +157,28 @@ func TestDiscoveryStore(t *testing.T) {
 		t.Fatalf("saving settings keeps the last sync: %+v", last)
 	}
 }
+
+func TestUptimeStoreLastOnline(t *testing.T) {
+	ctx := context.Background()
+	db := dbtest.Open(t, "services", Migrations())
+	repo := NewRepository(db)
+	s, _ := domain.NewService("s1", "NAS", "http://nas.lan", "", "", "", false, 0)
+	if err := repo.Create(ctx, s); err != nil {
+		t.Fatal(err)
+	}
+	store := NewUptimeStore(db)
+	first := time.Date(2026, 11, 12, 10, 0, 0, 0, time.UTC)
+	for _, at := range []time.Time{first, first.Add(time.Minute)} {
+		if err := store.MarkOnline(ctx, "s1", at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := store.LastOnline(ctx)
+	if err != nil || len(got) != 1 || !got["s1"].Equal(first.Add(time.Minute)) {
+		t.Fatalf("%v %v", got, err)
+	}
+	_ = repo.Delete(ctx, "s1")
+	if got, _ := store.LastOnline(ctx); len(got) != 0 {
+		t.Fatal("last-seen time not removed with the service")
+	}
+}

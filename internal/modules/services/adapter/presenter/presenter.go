@@ -26,6 +26,9 @@ type ServiceDTO struct {
 	// CertExpiresAt is the TLS certificate expiry (null for plain HTTP).
 	CertExpiresAt   *time.Time `json:"certExpiresAt"`
 	CertExpiresSoon bool       `json:"certExpiresSoon"`
+	// LastOnlineAt is the latest successful check of an unreachable
+	// service; null while it is online or was never seen online (#1105).
+	LastOnlineAt *time.Time `json:"lastOnlineAt"`
 	// Container is the source container of a discovered tile, empty for
 	// manual tiles; Hidden tiles lost their container (#78).
 	Container string `json:"container"`
@@ -53,6 +56,10 @@ func Service(v usecase.ServiceView) ServiceDTO {
 	if !v.CertExpiresAt.IsZero() {
 		t := v.CertExpiresAt
 		dto.CertExpiresAt = &t
+	}
+	if !v.LastOnlineAt.IsZero() {
+		t := v.LastOnlineAt
+		dto.LastOnlineAt = &t
 	}
 	return dto
 }

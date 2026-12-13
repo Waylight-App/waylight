@@ -4,6 +4,7 @@ import {
   certificateDaysLeft,
   emptyServiceInput,
   isImageIcon,
+  lastReachable,
   statusText,
   validateServiceInput,
   type Service,
@@ -22,6 +23,7 @@ const base: Service = {
   error: '',
   certExpiresAt: null,
   certExpiresSoon: false,
+  lastOnlineAt: null,
   container: '',
   hidden: false,
   example: false,
@@ -34,6 +36,14 @@ describe('services domain', () => {
     expect(validateServiceInput({ ...emptyServiceInput(), name: 'x', url: 'ftp://x' })).toMatch(/address/);
     expect(validateServiceInput({ ...emptyServiceInput(), name: 'x', url: 'http://x:8080' })).toBeNull();
   });
+  it('says when an unreachable service was last reachable and stays silent otherwise (#1105)', () => {
+    const now = new Date('2026-12-13T12:00:00Z');
+    const seen = new Date('2026-12-13T11:56:00Z');
+    expect(lastReachable({ state: 'offline', lastOnlineAt: seen }, now)).toBe('Last reachable 4 min ago');
+    expect(lastReachable({ state: 'online', lastOnlineAt: seen }, now)).toBeNull();
+    expect(lastReachable({ state: 'offline', lastOnlineAt: null }, now)).toBeNull();
+  });
+
   it('detects image icons', () => {
     expect(isImageIcon('https://x/icon.png')).toBe(true);
     expect(isImageIcon('🖥️')).toBe(false);

@@ -40,6 +40,8 @@ export interface CompactState {
   level: CompactLevel;
   count?: number;
   updatedAt: string;
+  /** When what the state complains about was last fine (#1105); absent when unknown. */
+  lastOkAt?: string;
   action?: CompactAction;
   /** Nothing to show; zoned dashboards hide the widget (#619). */
   empty?: boolean;

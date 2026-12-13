@@ -3,6 +3,12 @@ import type { HttpClient } from '../../../../shared/api-client/http';
 import { CompactApi, toCompactState } from './compactApi';
 
 describe('CompactApi (#595)', () => {
+  it('keeps the time a failing thing was last fine (#1105)', () => {
+    const d = { title: { key: 'k', text: 'x' }, level: 'problem', updatedAt: '2026-12-13T12:00:00Z' };
+    expect(toCompactState({ ...d, lastOkAt: '2026-12-13T11:56:00Z' }).lastOkAt).toBe('2026-12-13T11:56:00Z');
+    expect(toCompactState(d)).not.toHaveProperty('lastOkAt');
+  });
+
   it('reads the state from the module endpoint', async () => {
     const get = vi.fn().mockResolvedValue({
       title: { key: 'k1', text: '3 open', params: { count: '3' } },

@@ -59,6 +59,11 @@ export interface ServiceDTO {
   certExpiresAt?: string /* RFC 3339 */;
   certExpiresSoon: boolean;
   /**
+   * LastOnlineAt is the latest successful check of an unreachable
+   * service; null while it is online or was never seen online (#1105).
+   */
+  lastOnlineAt?: string /* RFC 3339 */;
+  /**
    * Container is the source container of a discovered tile, empty for
    * manual tiles; Hidden tiles lost their container (#78).
    */

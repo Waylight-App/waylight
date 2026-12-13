@@ -27,8 +27,13 @@ func TestCompactState(t *testing.T) {
 	if s.Title.String() != "1 of 3 running" || s.Level != kernel.CompactProblem || s.Detail.String() != "Nextcloud is down" || *s.Count != 1 {
 		t.Fatalf("one down: %+v", s)
 	}
-	s = CompactState([]ServiceView{down("A"), down("B")}, now)
-	if s.Detail.String() != "2 services down" || *s.Count != 2 {
+	seen := now.Add(-4 * time.Minute)
+	s = CompactState([]ServiceView{up("Wiki"), {Name: "Nextcloud", State: "offline", LastOnlineAt: seen}}, now)
+	if !s.LastOKAt.Equal(seen) {
+		t.Fatalf("last reachable of the one service down: %v", s.LastOKAt)
+	}
+	s = CompactState([]ServiceView{{Name: "A", State: "offline", LastOnlineAt: seen}, down("B")}, now)
+	if !s.LastOKAt.IsZero() || s.Detail.String() != "2 services down" || *s.Count != 2 {
 		t.Fatalf("two down: %+v", s)
 	}
 	// Not checked yet: neither good nor bad.
