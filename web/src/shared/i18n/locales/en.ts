@@ -1797,6 +1797,8 @@ export const en = {
   'dashboard.open_details': '{name}: show details',
   'dashboard.attention_more': 'and {count} more',
   'dashboard.attention_view': 'View',
+  'dashboard.attention_snooze': 'Snooze',
+  'dashboard.attention_snooze_hint': 'Hide until tomorrow morning. It comes back sooner if it gets worse.',
   'dashboard.edit_widget': 'Edit widget',
   'dashboard.notify_on_failure': 'Notify me when this fails',
   'dashboard.mobile_moved': '“{name}” moved to position {position}.',

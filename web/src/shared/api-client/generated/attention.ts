@@ -65,3 +65,13 @@ export interface ConnectionDTO {
   action?: string;
   widgets: WidgetRefDTO[];
 }
+/**
+ * SnoozeDTO is one snooze of GET /api/attention/snoozes: the entry of the
+ * attention line, how bad it was and when the snooze ends.
+ */
+export interface SnoozeDTO {
+  entryId: string;
+  level: 'attention' | 'problem';
+  count: number /* int */;
+  until: string /* RFC 3339 */;
+}
