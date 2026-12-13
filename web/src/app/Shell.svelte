@@ -1015,6 +1015,7 @@
   }
   /* Icon buttons of the bar: 32 px, subtle until hovered. */
   .icon-btn {
+    flex-shrink: 0;
     width: 32px;
     height: 32px;
     border-radius: var(--radius-sm);
@@ -1052,11 +1053,25 @@
     .icon-btn.edit {
       display: none;
     }
+    .topbar {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .right {
+      min-width: 0;
+      justify-self: stretch;
+      justify-content: flex-end;
+    }
+    .status {
+      min-width: 0;
+    }
     .status .long {
       display: none;
     }
     .status .short {
-      display: inline;
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
   .content {
