@@ -66,11 +66,13 @@
     );
   });
 
-  async function run(action: () => Promise<unknown>) {
+  /** Runs a change and reloads the list; resolves to false when it failed. */
+  async function run(action: () => Promise<unknown>): Promise<boolean> {
     error = '';
     try {
       await action();
       list = await todos.list(cfg.showDone);
+      return true;
     } catch (err) {
       error = errorMessage(err);
       // Changed in the other app meanwhile: its version wins, show it (#169).
@@ -78,6 +80,7 @@
         error = t('todos.changed_elsewhere');
         list = await todos.list(cfg.showDone).catch(() => list);
       }
+      return false;
     }
   }
 
@@ -119,7 +122,9 @@
   function add(e: SubmitEvent) {
     e.preventDefault();
     if (text.trim() === '') return;
-    run(() => todos.add(text)).then(() => (text = ''));
+    run(() => todos.add(text)).then((ok) => {
+      if (ok) text = '';
+    });
   }
 </script>
 
