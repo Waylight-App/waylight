@@ -21,7 +21,7 @@ export const widgets: WidgetDefinition[] = [
     compactExample: () => t('compact.example.habits'),
     view: lazy(
       () => import('../../features/habits/ui/HabitsWidget.svelte'),
-      (config, c) => ({ config, habits: c.habits }),
+      (config, c) => ({ config, habits: c.habits, readOnly: c.auth.guest }),
       'habits',
     ),
     settings: lazy(

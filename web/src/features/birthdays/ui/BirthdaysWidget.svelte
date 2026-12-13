@@ -12,8 +12,10 @@
   interface Props {
     birthdays: BirthdaysUseCases;
     config: Record<string, unknown>;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { birthdays, config }: Props = $props();
+  let { birthdays, config, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   const cfg = $derived(parseConfig(config));
@@ -72,7 +74,7 @@
             <span class="muted small" title={t('birthdays.from_book')} aria-label={t('birthdays.from_book')}>
               <Icon name="cloud" size={16} />
             </span>
-          {:else}
+          {:else if !readOnly}
             <button
               class="btn btn-icon"
               type="button"
@@ -89,7 +91,9 @@
     <li class="muted">{t('birthdays.empty')}</li>
   {/each}
 </ul>
-<button class="btn add" type="button" onclick={() => (adding = true)}>+ {t('birthdays.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (adding = true)}>+ {t('birthdays.new')}</button>
+{/if}
 
 {#if adding}
   <BirthdayDialog {birthdays} onsaved={() => load().catch(() => {})} onclose={() => (adding = false)} />

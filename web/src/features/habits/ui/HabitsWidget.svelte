@@ -13,8 +13,10 @@
   interface Props {
     habits: HabitsUseCases;
     config: Record<string, unknown>;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { habits, config }: Props = $props();
+  let { habits, config, readOnly = false }: Props = $props();
   const poll = usePolling();
   const cfg = $derived(parseHabitsConfig(config));
 
@@ -82,21 +84,26 @@
           <input
             type="checkbox"
             checked={h.doneToday}
+            disabled={readOnly}
             aria-label={t('habits.done_today', { name: h.name })}
             onchange={() => run(habits.toggleToday(h.id))}
           />
           {#if h.emoji}<span class="emoji" aria-hidden="true">{h.emoji}</span>{/if}
         </label>
       {/snippet}
-      <button
-        class="name"
-        class:done={h.doneToday}
-        type="button"
-        onclick={() => (editing = h)}
-        title={t('habits.edit')}
-      >
-        {h.name}
-      </button>
+      {#if readOnly}
+        <span class="name" class:done={h.doneToday}>{h.name}</span>
+      {:else}
+        <button
+          class="name"
+          class:done={h.doneToday}
+          type="button"
+          onclick={() => (editing = h)}
+          title={t('habits.edit')}
+        >
+          {h.name}
+        </button>
+      {/if}
       {#snippet sub()}
         <span class="streak" title={t('habits.streak_title', { best: h.best })}>
           {h.current === 1
@@ -110,7 +117,7 @@
         <!-- The last 7 days as squares; a wide tile shows all four weeks. -->
         <span class="week" role="group" aria-label={t('habits.last_weeks', { name: h.name })}>
           {#each h.heatmap as c (c.date)}
-            {#if c.date === yesterday}
+            {#if c.date === yesterday && !readOnly}
               <button
                 type="button"
                 class="cell"
@@ -137,7 +144,9 @@
     <li class="muted">{t('habits.empty')}</li>
   {/each}
 </ul>
-<button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('habits.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('habits.new')}</button>
+{/if}
 
 {#if editing !== undefined}
   <HabitDialog
@@ -172,6 +181,7 @@
     font-size: var(--fs-sm);
   }
   .name {
+    display: inline-block;
     max-width: 100%;
     border: none;
     background: none;
@@ -183,6 +193,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  span.name {
+    cursor: default;
   }
   .name.done {
     color: var(--color-text-subtle);
