@@ -32,7 +32,7 @@ export const widgets: WidgetDefinition[] = [
     compactExample: () => t('compact.example.chores'),
     view: lazy(
       () => import('../../features/chores/ui/ChoresWidget.svelte'),
-      (_config, c) => ({ chores: c.chores }),
+      (_config, c) => ({ chores: c.chores, readOnly: c.auth.guest }),
       'chores',
     ),
   },

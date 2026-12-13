@@ -19,7 +19,7 @@ export const widgets: WidgetDefinition[] = [
     icon: 'hourglass',
     view: lazy(
       () => import('../../features/countdown/ui/CountdownWidget.svelte'),
-      (config, c) => ({ config, countdown: c.countdown }),
+      (config, c) => ({ config, countdown: c.countdown, readOnly: c.auth.guest }),
       'countdown',
     ),
     settings: lazy(

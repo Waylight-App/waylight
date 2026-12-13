@@ -20,8 +20,10 @@
   interface Props {
     countdown: CountdownUseCases;
     config: Record<string, unknown>;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { countdown, config }: Props = $props();
+  let { countdown, config, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   const cfg = $derived(parseCountdownConfig(config));
@@ -98,31 +100,35 @@
         {/if}
       {/snippet}
       {#snippet trail()}
-        <span class="actions">
-          <button
-            class="btn btn-icon"
-            type="button"
-            aria-label={t('countdown.edit_named', { title: c.title })}
-            onclick={() => (editing = c)}
-          >
-            ✎
-          </button>
-          <button
-            class="btn btn-icon"
-            type="button"
-            aria-label={t('countdown.remove', { title: c.title })}
-            onclick={() => remove(c)}
-          >
-            ✕
-          </button>
-        </span>
+        {#if !readOnly}
+          <span class="actions">
+            <button
+              class="btn btn-icon"
+              type="button"
+              aria-label={t('countdown.edit_named', { title: c.title })}
+              onclick={() => (editing = c)}
+            >
+              ✎
+            </button>
+            <button
+              class="btn btn-icon"
+              type="button"
+              aria-label={t('countdown.remove', { title: c.title })}
+              onclick={() => remove(c)}
+            >
+              ✕
+            </button>
+          </span>
+        {/if}
       {/snippet}
     </ListRow>
   {:else}
     <li class="muted">{t('countdown.empty')}</li>
   {/each}
 </ul>
-<button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('countdown.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('countdown.new')}</button>
+{/if}
 
 {#if editing !== undefined}
   <CountdownDialog
