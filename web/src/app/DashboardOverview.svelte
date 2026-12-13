@@ -74,7 +74,11 @@
           const state = states[s.module];
           if (!state) return [];
           const text = compactText(state.title) + (state.detail ? ` · ${compactText(state.detail)}` : '');
-          const entry = sourceEntry(s, { level: state.level, text });
+          const entry = sourceEntry(s, {
+            level: state.level,
+            text,
+            ...(state.lastOkAt ? { lastOkAt: state.lastOkAt } : {}),
+          });
           return entry ? [entry] : [];
         });
     const listed = listedEntries(

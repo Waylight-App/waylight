@@ -134,6 +134,7 @@ schemas:
           error: { type: string }
           certExpiresAt: { type: [string, "null"], format: date-time }
           certExpiresSoon: { type: boolean, description: TLS certificate expires within 14 days }
+          lastOnlineAt: { type: [string, "null"], format: date-time, description: "Latest successful check of an unreachable service (#1105); null while it is online or was never seen online" }
           container: { type: string, description: Source container of a discovered tile, empty for manual tiles }
           hidden: { type: boolean, description: The container is gone; the tile is not shown on the dashboard }
   DiscoveryInput:

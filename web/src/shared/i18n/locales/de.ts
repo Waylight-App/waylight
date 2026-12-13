@@ -1111,6 +1111,7 @@ export const de: Record<BaseMessageKey, string> = {
   'transfer.result_failed': 'Fehlgeschlagen: {list}.',
   'time.in_days': 'in {n} Tagen',
   'time.just_now': 'gerade eben',
+  'time.last_reachable': 'Zuletzt erreichbar {time}',
   'time.now': 'jetzt',
   'time.minutes': '{n} Min.',
   'calendar.choose_calendar': 'Bitte wähle einen Kalender.',

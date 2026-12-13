@@ -16,6 +16,7 @@ import (
 func CompactState(list []ServiceView, now time.Time) kernel.CompactState {
 	total, online, offline, examples := 0, 0, 0, 0
 	var down string
+	var lastOnline time.Time
 	for _, s := range list {
 		if s.Example && !s.Hidden {
 			examples++
@@ -30,7 +31,7 @@ func CompactState(list []ServiceView, now time.Time) kernel.CompactState {
 		case domain.StateOffline:
 			offline++
 			if down == "" {
-				down = s.Name
+				down, lastOnline = s.Name, s.LastOnlineAt
 			}
 		}
 	}
@@ -53,6 +54,8 @@ func CompactState(list []ServiceView, now time.Time) kernel.CompactState {
 	switch {
 	case offline == 1:
 		state.Detail = kernel.NewTextf("{name} is down", "name", down)
+		// With several services down one time would be ambiguous.
+		state.LastOKAt = lastOnline
 	case offline > 1:
 		state.Detail = kernel.NewTextf("{count} services down", "count", offline)
 	}

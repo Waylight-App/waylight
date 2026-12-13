@@ -118,3 +118,35 @@ func (s *UptimeStore) PruneIncidentsBefore(ctx context.Context, t time.Time) err
 	_, err := s.db.ExecContext(ctx, `DELETE FROM services_incidents WHERE ended_at IS NOT NULL AND ended_at < ?`, sqlutil.FormatTime(t))
 	return err
 }
+
+// MarkOnline implements usecase.UptimeStore.
+func (s *UptimeStore) MarkOnline(ctx context.Context, serviceID string, at time.Time) error {
+	_, err := s.db.ExecContext(ctx, `INSERT INTO services_last_online (service_id, online_at) VALUES (?, ?)
+		ON CONFLICT (service_id) DO UPDATE SET online_at = excluded.online_at`, serviceID, sqlutil.FormatTime(at))
+	if err != nil {
+		return fmt.Errorf("upsert last online: %w", err)
+	}
+	return nil
+}
+
+// LastOnline implements usecase.UptimeStore.
+func (s *UptimeStore) LastOnline(ctx context.Context) (map[string]time.Time, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT service_id, online_at FROM services_last_online`)
+	if err != nil {
+		return nil, fmt.Errorf("query last online: %w", err)
+	}
+	defer rows.Close()
+	out := map[string]time.Time{}
+	for rows.Next() {
+		var id, at string
+		if err := rows.Scan(&id, &at); err != nil {
+			return nil, fmt.Errorf("scan last online: %w", err)
+		}
+		t, err := sqlutil.ParseTime(at)
+		if err != nil {
+			return nil, fmt.Errorf("parse last online: %w", err)
+		}
+		out[id] = t
+	}
+	return out, rows.Err()
+}

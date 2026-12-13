@@ -16,6 +16,18 @@ describe('attention line (#593)', () => {
     });
   });
 
+  it('carries the time a failing source was last fine (#1105)', () => {
+    const entry = sourceEntry(source, {
+      level: 'problem',
+      text: 'Nextcloud is down',
+      lastOkAt: '2026-12-13T11:56:00Z',
+    });
+    expect(entry?.lastOkAt).toEqual(new Date('2026-12-13T11:56:00Z'));
+    expect(sourceEntry(source, { level: 'problem', text: 'Nextcloud is down' })).not.toHaveProperty(
+      'lastOkAt',
+    );
+  });
+
   it('puts problems first and keeps the tab order within a level', () => {
     const e = (id: string, level: 'attention' | 'problem') => ({ id, level, title: id, text: '' });
     const ordered = byUrgency([

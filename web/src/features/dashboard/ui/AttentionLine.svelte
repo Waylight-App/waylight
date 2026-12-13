@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lastReachableText } from '../../../shared/date/ago';
   import { t } from '../../../shared/i18n';
   import StatusDot from '../../../shared/ui/StatusDot.svelte';
   import type { AttentionEntry } from '../domain/attentionLine';
@@ -28,7 +29,9 @@
     />
     <span class="text">
       <strong>{first.title}:</strong>
-      {first.text}
+      {first.text}{#if first.lastOkAt}<span class="seen" data-testid="attention-last-seen">
+          · {lastReachableText(first.lastOkAt, new Date())}
+        </span>{/if}
       {#if entries.length > 1}<span class="more">
           {t('dashboard.attention_more', { count: entries.length - 1 })}
         </span>{/if}
@@ -61,6 +64,7 @@
     flex: 1;
     min-width: 0;
   }
+  .seen,
   .more {
     margin-left: var(--space-1);
     color: var(--color-text-subtle);
