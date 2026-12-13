@@ -18,8 +18,10 @@
   /** Props of the meter readings widget. */
   interface Props {
     meters: MetersUseCases;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { meters }: Props = $props();
+  let { meters, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   const currentYear = new Date().getFullYear();
@@ -144,7 +146,7 @@
         {#each items as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
       </select>
     </label>
-    {#if selected.mine}
+    {#if selected.mine && !readOnly}
       <button
         class="btn btn-icon"
         type="button"
@@ -164,25 +166,27 @@
     {/if}
   </div>
 
-  <form class="entry" onsubmit={addReading}>
-    <label class="field">
-      <span>{t('meters.day')}</span>
-      <input class="input" type="date" bind:value={entry.day} max={todayIso()} required />
-    </label>
-    <label class="field">
-      <span>{t('meters.value')} ({selected.unit})</span>
-      <input
-        class="input"
-        type="number"
-        inputmode="decimal"
-        step="any"
-        min="0"
-        bind:value={entry.value}
-        required
-      />
-    </label>
-    <button class="btn btn-primary" type="submit" disabled={busy}>{t('meters.add_reading')}</button>
-  </form>
+  {#if !readOnly}
+    <form class="entry" onsubmit={addReading}>
+      <label class="field">
+        <span>{t('meters.day')}</span>
+        <input class="input" type="date" bind:value={entry.day} max={todayIso()} required />
+      </label>
+      <label class="field">
+        <span>{t('meters.value')} ({selected.unit})</span>
+        <input
+          class="input"
+          type="number"
+          inputmode="decimal"
+          step="any"
+          min="0"
+          bind:value={entry.value}
+          required
+        />
+      </label>
+      <button class="btn btn-primary" type="submit" disabled={busy}>{t('meters.add_reading')}</button>
+    </form>
+  {/if}
 
   {#if detail}
     <div class="year">
@@ -222,14 +226,16 @@
           <ListRow>
             {t('meters.reading_line', { date: date(r.day), value: withUnit(r.value) })}
             {#snippet trail()}
-              <button
-                class="btn btn-icon"
-                type="button"
-                aria-label={t('meters.remove_reading', { date: date(r.day) })}
-                onclick={() => removeReading(r.day)}
-              >
-                ✕
-              </button>
+              {#if !readOnly}
+                <button
+                  class="btn btn-icon"
+                  type="button"
+                  aria-label={t('meters.remove_reading', { date: date(r.day) })}
+                  onclick={() => removeReading(r.day)}
+                >
+                  ✕
+                </button>
+              {/if}
             {/snippet}
           </ListRow>
         {/each}
@@ -239,7 +245,9 @@
 {:else}
   <p class="muted">{t('meters.empty')}</p>
 {/if}
-<button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('meters.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('meters.new')}</button>
+{/if}
 
 {#if editing !== undefined}
   <MeterDialog {meters} meter={editing} onsaved={saved} onclose={() => (editing = undefined)} />
