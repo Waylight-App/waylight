@@ -19,7 +19,7 @@ export const widgets: WidgetDefinition[] = [
     icon: 'calendar',
     view: lazy(
       () => import('../../features/birthdays/ui/BirthdaysWidget.svelte'),
-      (config, c) => ({ config, birthdays: c.birthdays }),
+      (config, c) => ({ config, birthdays: c.birthdays, readOnly: c.auth.guest }),
       'birthdays',
     ),
     settings: lazy(

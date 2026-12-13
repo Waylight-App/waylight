@@ -21,8 +21,10 @@
   interface Props {
     bookmarks: BookmarksUseCases;
     config: Record<string, unknown>;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { bookmarks, config }: Props = $props();
+  let { bookmarks, config, readOnly = false }: Props = $props();
 
   const cfg = $derived(parseBookmarksConfig(config));
   let data = $state<BookmarkList | null>(null);
@@ -66,7 +68,13 @@
   // The add button sits in the card header (#809).
   const headerAction = useHeaderAction();
   $effect(() =>
-    headerAction.set({ icon: 'plus', label: t('bookmarks.add_bookmark'), onclick: () => (editing = 'new') }),
+    readOnly
+      ? undefined
+      : headerAction.set({
+          icon: 'plus',
+          label: t('bookmarks.add_bookmark'),
+          onclick: () => (editing = 'new'),
+        }),
   );
 
   const rows = $derived.by(() => {
@@ -84,7 +92,7 @@
   }
 </script>
 
-{#if filterable || anyBroken || anyDuplicate || !headerAction.inHeader}
+{#if filterable || anyBroken || anyDuplicate || (!readOnly && !headerAction.inHeader)}
   <div class="toolbar">
     {#if filterable}<input
         class="input"
@@ -117,7 +125,7 @@
         <Icon name="warning" size={16} />
       </button>
     {/if}
-    {#if !headerAction.inHeader}
+    {#if !readOnly && !headerAction.inHeader}
       <button
         class="btn btn-icon"
         type="button"
@@ -169,7 +177,9 @@
             </span>{/if}
         {/snippet}
         {#snippet trail()}
-          {#if b.mine}
+          {#if readOnly}
+            <!-- Guests change nothing and own nothing. -->
+          {:else if b.mine}
             <span class="tools" class:shown={duplicates}>
               <button
                 class="btn btn-icon"

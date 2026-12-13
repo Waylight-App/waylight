@@ -165,7 +165,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     icon: 'bookmark',
     view: lazy(
       () => import('../features/bookmarks/ui/BookmarksWidget.svelte'),
-      (config, c) => ({ config, bookmarks: c.bookmarks }),
+      (config, c) => ({ config, bookmarks: c.bookmarks, readOnly: c.auth.guest }),
     ),
     settings: lazy(
       () => import('../features/bookmarks/ui/BookmarksWidgetSettings.svelte'),
