@@ -1,9 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { account, password, widgetMenu } from '../support';
 
+// The service worker would answer instead of page.route.
+test.use({ serviceWorkers: 'block' });
+
 test('a small tile in its empty state neither scrolls nor cuts off its title or actions (#1067)', async ({
   page,
 }) => {
+  // Other specs create lists on the shared account; this one needs none.
+  await page.route('**/api/shopping/lists', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ json: { lists: [], caldav: false, current: '' } })
+      : route.continue(),
+  );
   await page.goto('/');
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
