@@ -22,6 +22,7 @@ export const de: Record<keyof typeof en, string> = {
   'appearance.background_builtin_sand': 'Sand',
   'appearance.background_builtin_slate': 'Schiefer',
   'appearance.background_builtin_paper': 'Papier',
+  'appearance.background_builtin_dots': 'Punkte (folgt der Tageszeit)',
   'appearance.background_builtin_scene_horizon': 'Horizont',
   'appearance.background_builtin_scene_lamp': 'Lichtkegel',
   'appearance.background_builtin_scene_stars': 'Sternenhimmel',

@@ -19,6 +19,7 @@ export const en = {
   'appearance.background_builtin_sand': 'Sand',
   'appearance.background_builtin_slate': 'Slate',
   'appearance.background_builtin_paper': 'Paper',
+  'appearance.background_builtin_dots': 'Dots (follows the time of day)',
   'appearance.background_builtin_scene_horizon': 'Horizon',
   'appearance.background_builtin_scene_lamp': 'Lamp light',
   'appearance.background_builtin_scene_stars': 'Starry sky',

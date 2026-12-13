@@ -16,6 +16,33 @@ export interface BuiltinBackground {
   css: string;
   /** True for plain colours, false for gradients and scenes. */
   plain: boolean;
+  /** Tile size of a repeating pattern; other backgrounds cover the page. */
+  tile?: string;
+}
+
+/** Phases of the day that change how strongly the dot grid shows. */
+export type DayPhase = 'morning' | 'evening' | 'night';
+
+const MORNING_START_HOUR = 6;
+const EVENING_START_HOUR = 17;
+const NIGHT_START_HOUR = 22;
+
+/** The phase of the day for a local time. */
+export function dayPhase(now: Date): DayPhase {
+  const h = now.getHours();
+  if (h >= NIGHT_START_HOUR || h < MORNING_START_HOUR) return 'night';
+  return h >= EVENING_START_HOUR ? 'evening' : 'morning';
+}
+
+/** Share of the accent colour in the dots, by phase: quiet by day, brighter at night. */
+const DOT_STRENGTH: Record<DayPhase, number> = { morning: 14, evening: 24, night: 40 };
+const DOT_RADIUS_PX = 1.5;
+const DOT_TILE = '24px 24px';
+
+/** A dot grid in the accent colour; the dots get stronger as the day goes on. */
+export function dotsCss(phase: DayPhase): string {
+  const share = DOT_STRENGTH[phase];
+  return `radial-gradient(circle, color-mix(in srgb, var(--color-accent) ${share}%, transparent) ${DOT_RADIUS_PX}px, transparent ${DOT_RADIUS_PX + 0.5}px)`;
 }
 
 export const BUILTIN_PREFIX = 'builtin:';
@@ -59,6 +86,7 @@ export const BUILTIN_BACKGROUNDS: readonly BuiltinBackground[] = [
   { name: 'sand', css: 'linear-gradient(160deg, #e6dada 0%, #c9b79c 100%)', plain: false },
   { name: 'slate', css: 'linear-gradient(#2f3640, #2f3640)', plain: true },
   { name: 'paper', css: 'linear-gradient(#f4f1ea, #f4f1ea)', plain: true },
+  { name: 'dots', css: dotsCss('evening'), plain: false, tile: DOT_TILE },
   {
     name: 'scene-horizon',
     css: `${SCENE_FADE}, radial-gradient(ellipse 80% 22% at 50% 40%, ${accent(SCENE_GLOW)}, transparent 70%), linear-gradient(to bottom, ${accent(SCENE_TINT)}, transparent 45%)`,
@@ -75,6 +103,7 @@ export const BUILTIN_BACKGROUNDS: readonly BuiltinBackground[] = [
     plain: false,
   },
 ];
+const DOTS = 'dots';
 
 const uploaded = /^\/api\/appearance\/backgrounds\/[A-Za-z0-9_-]{1,64}$/;
 const builtin = /^builtin:[a-z0-9-]{1,32}$/;
@@ -101,10 +130,16 @@ export function builtinBackground(value: string): BuiltinBackground | undefined 
  * The CSS background-image for a value, or null for the default. Unknown
  * built-in names (from a newer version) fall back to the default.
  */
-export function backgroundCss(value: string): string | null {
+export function backgroundCss(value: string, now: Date = new Date()): string | null {
   const v = value.trim();
   if (v === '') return null;
+  if (v === BUILTIN_PREFIX + DOTS) return dotsCss(dayPhase(now));
   if (v.startsWith(BUILTIN_PREFIX)) return builtinBackground(v)?.css ?? null;
   if (uploaded.test(v) || imageUrl.test(v)) return `url("${v}")`;
   return null;
+}
+
+/** The tile size of a patterned background, or null when it covers the page. */
+export function backgroundTile(value: string): string | null {
+  return builtinBackground(value)?.tile ?? null;
 }
