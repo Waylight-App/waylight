@@ -35,7 +35,7 @@ export const widgets: WidgetDefinition[] = [
     compactExample: () => t('compact.example.meters'),
     view: lazy(
       () => import('../../features/meters/ui/MetersWidget.svelte'),
-      (_config, c) => ({ meters: c.meters }),
+      (_config, c) => ({ meters: c.meters, readOnly: c.auth.guest }),
       'meters',
     ),
   },
