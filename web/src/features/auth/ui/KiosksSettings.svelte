@@ -202,7 +202,10 @@
       <span>{t('auth.kiosk_night_to')}</span><input class="input" type="time" bind:value={form.nightTo} />
     </label>
   </div>
-  <label><input type="checkbox" bind:checked={form.largeText} /> {t('auth.kiosk_large_text')}</label>
+  <label class="large">
+    <input type="checkbox" bind:checked={form.largeText} />
+    {t('auth.kiosk_large_text')}
+  </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <button class="btn btn-primary" type="submit" disabled={!form.name || form.tabs.length === 0}>
     {t('auth.kiosk_create')}
@@ -228,6 +231,10 @@
     display: flex;
     gap: var(--space-2);
     flex-wrap: wrap;
+  }
+  .large {
+    display: block;
+    margin: var(--space-2) 0;
   }
   .link {
     padding: var(--space-3);
