@@ -40,7 +40,8 @@ owner() { stat -c %U "$STACK_DIR"; }
 # edition prints "ee" when the stack's .env sets WAYLIGHT_EDITION=ee, else nothing.
 edition() {
 	local value
-	value=$(sed -n 's/^WAYLIGHT_EDITION=//p' "$STACK_DIR/.env" 2>/dev/null | tail -n 1)
+	[[ -r $STACK_DIR/.env ]] || return 0
+	value=$(sed -n 's/^WAYLIGHT_EDITION=//p' "$STACK_DIR/.env" | tail -n 1)
 	[[ $value == ee ]] && printf '%s\n' "$value"
 	return 0
 }
