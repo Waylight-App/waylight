@@ -1848,7 +1848,7 @@ export const en = {
   'quick.not_allowed_wake': 'There is no service with this name and a MAC address.',
   'quick.prefixes': 'Quick capture',
   'quick.prefixes_hint':
-    'A prefix followed by a space creates an item instead of searching, e.g. “t Milch kaufen morgen”. Shift+Enter always searches.',
+    'A prefix followed by a space creates an item instead of searching, e.g. “t buy milk tomorrow”. Shift+Enter always searches.',
   'quick.prefix_todo': 'Prefix for to-dos',
   'quick.prefix_note': 'Prefix for notes',
   'quick.prefix_bookmark': 'Prefix for bookmarks',
