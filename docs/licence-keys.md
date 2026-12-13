@@ -13,6 +13,11 @@ into the server. Without that step the `ee` features still work through
 the API, but the app shows none of their pages; `GET /api/plugins` then
 lists no plugin.
 
+To build the Docker image with these features, pass `--build-arg EDITION=ee`
+to `docker build`, or set `WAYLIGHT_EDITION=ee` in the stack's `.env` when you
+build with `compose.build.yaml`. Without it the image is built as before.
+`GET /api/plugins` lists `/ee/plugin.js` once it runs.
+
 ## What a key contains
 
 A key is a line of text starting with `THL1.`. It names the licensee, the
