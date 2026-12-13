@@ -105,6 +105,13 @@
   .badge.inline.error {
     display: flex;
   }
+  /* In a narrow header the title keeps its room: the badge shows only the
+     refresh button, and the age stays in its tooltip. */
+  @container widget-header (max-width: 300px) {
+    .badge.inline .age {
+      display: none;
+    }
+  }
   .badge.stale {
     color: var(--color-warning);
   }
