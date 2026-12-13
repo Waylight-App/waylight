@@ -205,6 +205,8 @@ test('a guest sees only the shared tab and cannot edit', async ({ page }) => {
   await expect(page.getByRole('checkbox').first()).toBeDisabled();
   await expect(page.getByRole('textbox', { name: 'New to-do' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Delete / })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /New habit|Add birthday/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add bookmark' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Account menu', exact: true }).click();
   await expect(page.getByRole('menuitem', { name: 'Edit', exact: true })).toHaveCount(0);
   await page.getByRole('menuitem', { name: 'Settings', exact: true }).click();
