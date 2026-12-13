@@ -92,6 +92,11 @@ the tunnel and drops the `DNS` line, so the runner's other traffic is unaffected
 The `.env` of the stack stays on the server and is never touched; a new
 environment variable that a release needs must be added there by hand.
 
+Set `WAYLIGHT_EDITION=ee` in that `.env` and every deploy builds the image with
+the `ee/` features ([licence keys](licence-keys.md)). The script accepts only
+`ee`; any other value builds the default image. After changing the script,
+install it again as described below.
+
 ## Operating
 
 - **Deploy by hand:** re-run the workflow in GitHub (Actions → Deploy → Re-run),

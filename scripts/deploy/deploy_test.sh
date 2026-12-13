@@ -167,6 +167,19 @@ setup newer
 OLDER= deploy
 check "a newer commit still deploys" eq "$T/head" "$MAIN"
 
+echo "== edition"
+setup default-edition
+deploy
+check "the default build asks for no edition" called "EDITION= "
+setup ee-edition
+echo "WAYLIGHT_EDITION=ee" >"$T/stack/.env"
+deploy
+check "WAYLIGHT_EDITION=ee in the stack's .env is passed to the build" called "EDITION=ee "
+setup other-edition
+echo "WAYLIGHT_EDITION=pro" >"$T/stack/.env"
+deploy
+check "any other value is not passed on" called "EDITION= "
+
 echo "== build failure"
 setup buildfail
 FAIL_BUILD=1 deploy
