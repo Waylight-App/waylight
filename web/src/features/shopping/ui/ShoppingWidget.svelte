@@ -22,8 +22,10 @@
   /** Props of the shopping list widget. */
   interface Props {
     shopping: ShoppingUseCases;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { shopping }: Props = $props();
+  let { shopping, readOnly = false }: Props = $props();
   const poll = usePolling();
   // svelte-ignore state_referenced_locally
   const setup = shoppingSetup(shopping);
@@ -178,7 +180,9 @@
   }
 </script>
 
-{#if loaded && !current}
+{#if loaded && !current && readOnly}
+  <p class="muted">{t('shopping.no_list')}</p>
+{:else if loaded && !current}
   <SetupInPlace
     text={t('shopping.no_list')}
     descriptor={setup}
@@ -208,44 +212,48 @@
       {#each shown as it (it.id)}
         <ListRow>
           <label class="item" class:done={it.done}>
-            <input type="checkbox" checked={it.done} onchange={() => toggle(it)} />
+            <input type="checkbox" checked={it.done} disabled={readOnly} onchange={() => toggle(it)} />
             <span>{it.summary}</span>
           </label>
           {#snippet trail()}
-            <button
-              class="btn link remove"
-              type="button"
-              aria-label={t('shopping.remove_item', { name: it.summary })}
-              onclick={() => remove(it)}
-            >
-              ×
-            </button>
+            {#if !readOnly}
+              <button
+                class="btn link remove"
+                type="button"
+                aria-label={t('shopping.remove_item', { name: it.summary })}
+                onclick={() => remove(it)}
+              >
+                ×
+              </button>
+            {/if}
           {/snippet}
         </ListRow>
       {:else}
         {#if loaded}<li class="muted">{t('shopping.the_list_is_empty')}</li>{/if}
       {/each}
     </ul>
-    {#if doneCount}
+    {#if doneCount && !readOnly}
       <button class="btn link" type="button" onclick={clear}>
         {t('shopping.remove_done', { doneCount: doneCount })}
       </button>
     {/if}
     {#snippet footer()}
       {#if error}<p class="error small" role="alert">{error}</p>{/if}
-      <form class="add" onsubmit={add}>
-        <input
-          class="input"
-          bind:value={draft}
-          placeholder={t('shopping.add_item')}
-          aria-label={t('shopping.new_item')}
-          maxlength="200"
-          disabled={!loaded}
-        />
-        <button class="btn btn-primary" type="submit" disabled={busy || !draft.trim()}>
-          {t('shopping.add')}
-        </button>
-      </form>
+      {#if !readOnly}
+        <form class="add" onsubmit={add}>
+          <input
+            class="input"
+            bind:value={draft}
+            placeholder={t('shopping.add_item')}
+            aria-label={t('shopping.new_item')}
+            maxlength="200"
+            disabled={!loaded}
+          />
+          <button class="btn btn-primary" type="submit" disabled={busy || !draft.trim()}>
+            {t('shopping.add')}
+          </button>
+        </form>
+      {/if}
     {/snippet}
   </TileLayout>
 {/if}

@@ -488,7 +488,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     icon: 'cart',
     view: lazy(
       () => import('../features/shopping/ui/ShoppingWidget.svelte'),
-      (_config, c) => ({ shopping: c.shopping }),
+      (_config, c) => ({ shopping: c.shopping, readOnly: c.auth.guest }),
       'shopping',
     ),
   },
