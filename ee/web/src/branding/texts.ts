@@ -18,7 +18,7 @@ export const texts: Catalogue = {
   secondary: { en: 'Second colour', de: 'Zweite Farbe' },
   none: { en: 'Default', de: 'Standard' },
   hide_powered_by: {
-    en: 'Hide "Powered by waylight" on the sign-in page',
+    en: 'Hide "Powered by Waylight" on the sign-in page',
     de: '„Läuft mit waylight“ auf der Anmeldeseite ausblenden',
   },
   default_theme: {
