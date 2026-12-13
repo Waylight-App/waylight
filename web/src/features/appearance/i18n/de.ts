@@ -57,4 +57,7 @@ export const de: Record<keyof typeof en, string> = {
     'Zeigt im Zeitfenster keine Animationen und dämpft die Zahlen von Wetter, Uhr und anderen zahlenlastigen Widgets. Deine Layouts bleiben unverändert, und der Text behält einen gut lesbaren Kontrast. Die Zeiten richten sich nach der Uhr dieses Geräts.',
   'appearance.quiet_start': 'Beginnt um',
   'appearance.quiet_end': 'Endet um',
+  'appearance.prompt_quiet_title': 'Dashboard nachts beruhigen?',
+  'appearance.prompt_quiet_body':
+    'Der Ruhemodus schaltet in gewählten Nachtstunden die Animationen ab und dämpft die Zahlen einiger Widgets. Deine Layouts bleiben unverändert. Die Zeiten legst du, und diese Wahl änderst du jederzeit, in den Einstellungen unter Darstellung & Sprache, Darstellung, Ruhemodus fest.',
 };

@@ -110,6 +110,26 @@ who find the full dashboard too busy are under *Accessibility* on the same
 page. [Accessibility](accessibility.md#options-for-each-account) describes
 what each option does.
 
+## Quiet mode
+
+*Quiet mode* switches off animation and softens the numbers of some widgets
+during night hours you choose. It is off by default.
+[Accessibility](accessibility.md#quiet-mode) lists what it changes.
+
+### The first-use question
+
+The first time you enter edit mode, Waylight asks once whether to switch the
+quiet mode on. *Apply* saves your answer, *Skip* (or `Esc`) leaves the setting
+as it is. Either way the question does not come back. You can change the
+setting at any time under **Settings → Appearance & language → Appearance →
+Quiet mode**.
+
+Which questions were answered is stored in this browser, per account, not on
+the server. In another browser, or after clearing the site data of this one,
+the question appears once more. A browser that blocks local storage shows it
+on every visit. Guests do not see it, and the question does not open while
+the setup wizard or the tour is running.
+
 ## Greeting and top bar
 
 Below the top bar you can show a greeting that changes with the time of day
