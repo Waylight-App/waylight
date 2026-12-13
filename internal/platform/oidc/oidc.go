@@ -39,6 +39,9 @@ type Config struct {
 	ClientID     string
 	ClientSecret string
 	RedirectURL  string
+	// LogoutURL, when set, is used instead of the discovered
+	// end_session_endpoint (#1070).
+	LogoutURL string
 	// GroupsClaim names a claim with a list of groups (e.g. "groups" or
 	// "roles"); empty reads none. Used by single sign-on for members (#302).
 	GroupsClaim string
@@ -156,6 +159,9 @@ func (p *Provider) discover(ctx context.Context) (*discovery, error) {
 // "" when the provider advertises none (#1061). Without it a sign-in page
 // that redirects to the provider would sign the person straight back in.
 func (p *Provider) EndSessionURL(ctx context.Context) (string, error) {
+	if p.cfg.LogoutURL != "" {
+		return p.cfg.LogoutURL, nil
+	}
 	d, err := p.discover(ctx)
 	if err != nil || d.EndSessionEndpoint == "" {
 		return "", err

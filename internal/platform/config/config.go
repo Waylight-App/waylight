@@ -155,6 +155,9 @@ type Config struct {
 	// OIDCLogout sends people to the provider's end-session page when they
 	// log out and no password form is offered (#1061); on by default.
 	OIDCLogout bool
+	// OIDCLogoutURL replaces the provider's end_session_endpoint for that
+	// redirect (#1070); empty uses the discovered one.
+	OIDCLogoutURL string
 	// DefaultTheme is the id of a built-in theme for the sign-in page and
 	// every account without its own appearance (#507). Amber unless the
 	// operator names another theme; "none" leaves it empty, which keeps the
@@ -256,6 +259,7 @@ func Load(getenv func(string) string) (Config, error) {
 		OIDCButtonIcon:           strings.ToLower(strings.TrimSpace(l.str("OIDC_BUTTON_ICON", ""))),
 		OIDCAutoRedirect:         l.boolean("OIDC_AUTO_REDIRECT", false),
 		OIDCLogout:               l.boolean("OIDC_LOGOUT", true),
+		OIDCLogoutURL:            l.str("OIDC_LOGOUT_URL", ""),
 		MicrosoftClientID:        strings.TrimSpace(l.str("MICROSOFT_CLIENT_ID", DefaultMicrosoftClientID)),
 		MicrosoftIssuer:          MicrosoftConsumersIssuer,
 		DefaultTheme:             defaultTheme(l.str("DEFAULT_THEME", "amber")),
@@ -335,6 +339,11 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if cfg.OIDCButtonIcon != "" && cfg.OIDCButtonIcon != "microsoft" && cfg.OIDCButtonIcon != "key" {
 		l.fail("OIDC_BUTTON_ICON", "must be microsoft, key or empty")
+	}
+	if cfg.OIDCLogoutURL != "" {
+		if u, err := url.Parse(cfg.OIDCLogoutURL); err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+			l.fail("OIDC_LOGOUT_URL", "must be an absolute http(s):// address")
+		}
 	}
 	if cfg.OIDCAutoRedirect && cfg.OIDCIssuer == "" {
 		l.fail("OIDC_AUTO_REDIRECT", "needs OpenID Connect (OIDC_ISSUER)")
