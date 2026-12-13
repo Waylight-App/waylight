@@ -12,8 +12,10 @@
   interface Props {
     gifts: GiftsUseCases;
     birthdays: BirthdaySource;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { gifts, birthdays }: Props = $props();
+  let { gifts, birthdays, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   let ideas = $state<GiftIdea[]>([]);
@@ -75,14 +77,16 @@
     <h3>
       <span class="person">{g.person}</span>
       {#if g.birthday}<span class="birthday muted">{birthdayLabel(g.birthday)}</span>{/if}
-      <button
-        class="btn btn-icon"
-        type="button"
-        aria-label={t('gifts.add_for', { person: g.person })}
-        onclick={() => (editing = { idea: null, person: g.person })}
-      >
-        +
-      </button>
+      {#if !readOnly}
+        <button
+          class="btn btn-icon"
+          type="button"
+          aria-label={t('gifts.add_for', { person: g.person })}
+          onclick={() => (editing = { idea: null, person: g.person })}
+        >
+          +
+        </button>
+      {/if}
     </h3>
     <ul>
       {#each g.ideas as idea (idea.id)}
@@ -91,6 +95,7 @@
             <input
               type="checkbox"
               checked={idea.bought}
+              disabled={readOnly}
               aria-label={t('gifts.bought_named', { title: idea.title })}
               onchange={() => toggle(idea)}
             />
@@ -104,31 +109,35 @@
           </span>
           {#snippet sub()}{#if idea.note}{idea.note}{/if}{/snippet}
           {#snippet trail()}
-            <button
-              class="btn btn-icon"
-              type="button"
-              aria-label={t('gifts.edit_named', { title: idea.title })}
-              onclick={() => (editing = { idea, person: idea.person })}
-            >
-              ✎
-            </button>
-            <button
-              class="btn btn-icon"
-              type="button"
-              aria-label={t('gifts.remove', { title: idea.title })}
-              onclick={() => remove(idea)}
-            >
-              ✕
-            </button>
+            {#if !readOnly}
+              <button
+                class="btn btn-icon"
+                type="button"
+                aria-label={t('gifts.edit_named', { title: idea.title })}
+                onclick={() => (editing = { idea, person: idea.person })}
+              >
+                ✎
+              </button>
+              <button
+                class="btn btn-icon"
+                type="button"
+                aria-label={t('gifts.remove', { title: idea.title })}
+                onclick={() => remove(idea)}
+              >
+                ✕
+              </button>
+            {/if}
           {/snippet}
         </ListRow>
       {/each}
     </ul>
   </section>
 {/each}
-<button class="btn add" type="button" onclick={() => (editing = { idea: null, person: '' })}>
-  + {t('gifts.new')}
-</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = { idea: null, person: '' })}>
+    + {t('gifts.new')}
+  </button>
+{/if}
 
 {#if editing}
   <GiftDialog

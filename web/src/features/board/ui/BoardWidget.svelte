@@ -16,8 +16,10 @@
     board: BoardUseCases;
     /** Who sees new notes unless the writer picks otherwise; everyone without one. */
     defaultVisibility?: string;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { board, defaultVisibility }: Props = $props();
+  let { board, defaultVisibility, readOnly = false }: Props = $props();
   const poll = usePolling();
   let groups = $state<ShareGroup[]>([]);
 
@@ -86,7 +88,7 @@
         {#if n.visibility === 'private'}<span class="muted small">{t('sharing.private')}</span>{/if}
       {/snippet}
       {#snippet trail()}
-        {#if n.mine}
+        {#if n.mine && !readOnly}
           <span class="actions">
             <button
               class="btn btn-icon"
@@ -121,7 +123,9 @@
     <li class="muted empty">{t('board.empty')}</li>
   {/each}
 </ul>
-<button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('board.new')}</button>
+{#if !readOnly}
+  <button class="btn add" type="button" onclick={() => (editing = null)}>+ {t('board.new')}</button>
+{/if}
 
 {#if editing !== undefined}
   <NoteDialog

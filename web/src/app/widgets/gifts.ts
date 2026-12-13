@@ -50,7 +50,7 @@ export const widgets: WidgetDefinition[] = [
     compactExample: () => t('compact.example.gifts'),
     view: lazy(
       () => import('../../features/gifts/ui/GiftsWidget.svelte'),
-      (_config, c) => ({ gifts: c.gifts, birthdays: birthdaySource(c) }),
+      (_config, c) => ({ gifts: c.gifts, birthdays: birthdaySource(c), readOnly: c.auth.guest }),
       'gifts',
       'birthdays',
     ),
