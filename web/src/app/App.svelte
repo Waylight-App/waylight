@@ -73,7 +73,7 @@
       if (look) defaultTheme = { id: '', css: look.css, scheme: '' };
       else if (!container.localMode) defaultTheme = await loadDefaultTheme(container.http);
       const scheme = look?.theme || brand.defaultTheme || defaultTheme.scheme;
-      if (scheme) applyTheme(scheme);
+      applyTheme(scheme || 'system');
       // A kiosk link (#50): the token is in the fragment, so it never reaches
       // the server log; it signs this browser in as the display.
       if (location.pathname === '/kiosk' && location.hash.length > 1) {
