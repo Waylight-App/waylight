@@ -27,6 +27,35 @@ the options of the admin.
 The options are part of `GET /api/appearance` (`textSize`, `highContrast`,
 `simpleView`), so the mobile app can follow them.
 
+## Quiet mode
+
+**Settings → Appearance → Quiet mode** calms the dashboard during chosen
+hours, for example at night. It is off by default and belongs to the account,
+like the accessibility options.
+
+- **Window:** a start and an end time, for example 22:00 to 07:00. An end
+  before the start wraps past midnight. The start counts as inside the
+  window, the end does not. Start and end must differ.
+- **While it is active:** no animation and no smooth scrolling, and the
+  numbers of number-heavy widgets (clock, weather, speed test, system, disk
+  health, router, markets, electricity, fuel, meters, sports, downloads,
+  Proxmox and TrueNAS) use the subtle text colour instead of the main one.
+  That colour reaches WCAG AA (4.5:1) on every surface in the light and the
+  dark scheme; a unit test checks it.
+- **Unchanged:** stored layouts, tabs and widget sizes are never modified, and
+  the attention line looks the same.
+- **High contrast:** while high contrast is on, the quiet mode softens no
+  colours; it still switches the animation off.
+
+The browser decides whether the window is active, using the clock of the
+device. The window is the same on every device of the account, but each
+device follows its own clock and time zone. The server only stores the
+window (`quietHours` in `GET` and `PUT /api/appearance`, with `enabled`,
+`start` and `end` as `HH:MM`).
+
+Not supported: different windows per weekday, windows that follow sunset and
+sunrise, and quiet hours for notifications or the phone app.
+
 ## What is checked automatically
 
 - **axe-core in the Playwright suite** (`web/e2e/a11y.ts`) runs the WCAG 2.0–2.2 A/AA rules on:
@@ -46,6 +75,7 @@ The options are part of `GET /api/appearance` (`textSize`, `highContrast`,
   - The light and dark design tokens must reach 4.5:1 for text: normal and muted text on all surfaces, accent and status colours on surfaces, and text on accent (`web/src/shared/theme/tokens.test.ts`).
   - The same check runs for every built-in theme of the gallery (`TestBuiltinThemesMeetWCAGAA`).
   - The high-contrast colours must reach 7:1 (WCAG AAA) for the same pairs, light and dark.
+  - The quiet mode only swaps number-heavy widgets to text colours that pass the 4.5:1 check.
 - Components may only use colour tokens that exist. An undefined token would fall back to a colour with poor contrast, and a test catches it.
 
 ## Keyboard

@@ -26,6 +26,8 @@ type AppearanceResponse struct {
 	// SunPlace is the place whose sunset and sunrise switch the automatic
 	// scheme (#863); its ID is empty when the scheme follows the system.
 	SunPlace SunPlace
+	// QuietHours is the quiet window of the dashboard (#1106).
+	QuietHours QuietHours
 	// ThemeLocked: the organisation set theme and accent colour (#305).
 	ThemeLocked bool
 }
@@ -34,6 +36,12 @@ type AppearanceResponse struct {
 type SunPlace struct {
 	ID       string
 	Lat, Lon float64
+}
+
+// QuietHours is the window of the quiet mode: local clock times as HH:MM.
+type QuietHours struct {
+	Enabled    bool
+	Start, End string
 }
 
 // UpdateAppearanceRequest is the input of UpdateAppearance.
@@ -59,6 +67,8 @@ type UpdateAppearanceRequest struct {
 	// SunPlace sets the place of the sun schedule (#863); an empty ID turns
 	// the schedule off. Nil keeps the stored value.
 	SunPlace *SunPlace
+	// QuietHours sets the quiet window (#1106). Nil keeps the stored value.
+	QuietHours *QuietHours
 }
 
 // keepsStored reports whether the request leaves a stored value as it is,
@@ -88,7 +98,7 @@ func toResponse(a domain.Appearance) AppearanceResponse {
 	return AppearanceResponse{Theme: string(a.Theme()), AccentColor: a.AccentColor(), BackgroundImage: a.BackgroundImage(), CustomCSS: a.CustomCSS(), Language: a.Language(),
 		GreetingName: a.GreetingName(), GreetingMoment: a.GreetingMoment(), Launcher: string(a.Launcher()), Profile: string(a.Profile()),
 		ShowAdvanced: a.ShowAdvanced(), TextSize: string(a.Accessibility().TextSize), HighContrast: a.Accessibility().HighContrast,
-		SimpleView: a.Accessibility().SimpleView, SunPlace: SunPlace(a.SunPlace())}
+		SimpleView: a.Accessibility().SimpleView, SunPlace: SunPlace(a.SunPlace()), QuietHours: QuietHours(a.QuietHours())}
 }
 
 type getAppearance struct {
@@ -170,6 +180,11 @@ func (uc *updateAppearance) Execute(ctx context.Context, req UpdateAppearanceReq
 		sun, err = domain.NewSunPlace(req.SunPlace.ID, req.SunPlace.Lat, req.SunPlace.Lon)
 		a.SetSunPlace(sun)
 	}
+	if err == nil {
+		var quiet domain.QuietHours
+		quiet, err = domain.NewQuietHours(req.QuietHours.Enabled, req.QuietHours.Start, req.QuietHours.End)
+		a.SetQuietHours(quiet)
+	}
 	if err != nil {
 		return AppearanceResponse{}, err
 	}
@@ -203,6 +218,10 @@ func withStored(req UpdateAppearanceRequest, stored domain.Appearance) UpdateApp
 	if req.SunPlace == nil {
 		sun := SunPlace(stored.SunPlace())
 		req.SunPlace = &sun
+	}
+	if req.QuietHours == nil {
+		quiet := QuietHours(stored.QuietHours())
+		req.QuietHours = &quiet
 	}
 	return req
 }

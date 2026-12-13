@@ -40,11 +40,15 @@ func (h *Handlers) Update(w http.ResponseWriter, r *http.Request) {
 	if dto.SunPlace != nil {
 		sun = &usecase.SunPlace{ID: dto.SunPlace.ID, Lat: dto.SunPlace.Lat, Lon: dto.SunPlace.Lon}
 	}
+	var quiet *usecase.QuietHours
+	if dto.QuietHours != nil {
+		quiet = &usecase.QuietHours{Enabled: dto.QuietHours.Enabled, Start: dto.QuietHours.Start, End: dto.QuietHours.End}
+	}
 	res, err := h.update.Execute(r.Context(), usecase.UpdateAppearanceRequest{
 		Theme: dto.Theme, AccentColor: dto.AccentColor, BackgroundImage: dto.BackgroundImage, CustomCSS: dto.CustomCSS, Language: dto.Language,
 		GreetingName: dto.GreetingName, GreetingMoment: dto.GreetingMoment, Launcher: dto.Launcher, Profile: dto.Profile,
 		ShowAdvanced: dto.ShowAdvanced, TextSize: dto.TextSize, HighContrast: dto.HighContrast, SimpleView: dto.SimpleView,
-		SunPlace: sun,
+		SunPlace: sun, QuietHours: quiet,
 	})
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)

@@ -7,6 +7,7 @@ import type {
   ThemeDTO,
 } from '../../../../shared/api-client/generated/appearance';
 import type { BackgroundLibrary, UploadedBackground } from '../../domain/backgrounds';
+import { defaultQuietHours } from '../../../../shared/theme/quiet';
 import { type Appearance, parseTextSize } from '../../domain/appearance';
 import type { ThemeGallery, ThemeInfo } from '../../domain/themes';
 import type { AppearanceGateway } from '../../usecase/appearanceUseCases';
@@ -27,6 +28,7 @@ const toAppearance = (d: AppearanceDTO): Appearance => ({
   highContrast: d.highContrast ?? false,
   simpleView: d.simpleView ?? false,
   sunPlace: d.sunPlace ?? { id: '', lat: 0, lon: 0 },
+  quietHours: d.quietHours ?? { ...defaultQuietHours },
 });
 
 /** AppearanceGateway backed by the REST API. */

@@ -83,6 +83,10 @@ export const OWN_SECTIONS: CatalogSection[] = [
       'schrift',
       'contrast',
       'kontrast',
+      'quiet',
+      'night',
+      'ruhig',
+      'nacht',
     ],
     fields: [
       'appearance.theme',
@@ -96,6 +100,7 @@ export const OWN_SECTIONS: CatalogSection[] = [
       'appearance.text_size',
       'appearance.high_contrast',
       'appearance.simple_view',
+      'appearance.quiet_mode',
     ],
     advancedFields: ['appearance.custom_css_override_variables_such_as'],
   },

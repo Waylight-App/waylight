@@ -45,6 +45,12 @@ export const en = {
   'appearance.simple_view': 'Simple view',
   'appearance.simple_view_hint':
     'One column with the short state of each widget, larger buttons and no edit mode. Switch it off here to edit the dashboard.',
+  'appearance.quiet_mode': 'Quiet mode',
+  'appearance.quiet_mode_on': 'Calm the dashboard at night',
+  'appearance.quiet_mode_hint':
+    'Shows no animation and softens the numbers of the weather, clock and other number-heavy widgets during the window. Your layouts stay as they are, and text keeps readable contrast. The times follow the clock of this device.',
+  'appearance.quiet_start': 'Starts at',
+  'appearance.quiet_end': 'Ends at',
 } as const;
 
 declare module '../../../shared/i18n/registry' {

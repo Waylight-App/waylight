@@ -71,7 +71,10 @@
           "profile": "everyday",
           "text_size": "normal",
           "high_contrast": 0,
-          "simple_view": 0
+          "simple_view": 0,
+          "quiet_enabled": 0,
+          "quiet_start": "22:00",
+          "quiet_end": "07:00"
         }
       ]
     },

@@ -136,6 +136,23 @@ func TestSunPlace(t *testing.T) {
 	}
 }
 
+func TestQuietHours(t *testing.T) {
+	if q := Default().QuietHours(); q.Enabled || q.Start != DefaultQuietStart || q.End != DefaultQuietEnd {
+		t.Fatalf("off by default with the default night: %+v", q)
+	}
+	if q, err := NewQuietHours(true, "", ""); err != nil || !q.Enabled || q.Start != DefaultQuietStart || q.End != DefaultQuietEnd {
+		t.Fatalf("empty times take the defaults: %+v %v", q, err)
+	}
+	if q, err := NewQuietHours(true, "00:00", "23:59"); err != nil || q.Start != "00:00" {
+		t.Fatalf("day boundaries: %+v %v", q, err)
+	}
+	for name, c := range map[string][2]string{"hour": {"24:00", "07:00"}, "format": {"22", "07:00"}, "end": {"22:00", "7am"}, "equal": {"08:00", "08:00"}} {
+		if _, err := NewQuietHours(true, c[0], c[1]); err == nil {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}
+
 func TestSingleSchemeThemeCSS(t *testing.T) {
 	if IsSingleSchemeThemeCSS("body { color: red }") {
 		t.Error("own CSS is no theme")

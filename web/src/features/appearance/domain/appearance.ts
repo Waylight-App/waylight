@@ -1,4 +1,5 @@
 import { backgroundCss } from '../../../shared/theme/background';
+import type { QuietHours } from '../../../shared/theme/quiet';
 import type { SunPlace, ThemeMode } from '../../../shared/theme/theme';
 
 /** Visual preferences of the start page. */
@@ -35,6 +36,11 @@ export interface Appearance {
    * an empty id follows the system.
    */
   sunPlace?: SunPlace;
+  /**
+   * Quiet mode (#1106): during the window the dashboard shows no animation
+   * and softens number-heavy widgets; off by default.
+   */
+  quietHours?: QuietHours;
 }
 
 /** Text sizes of the accessibility options (#681). */

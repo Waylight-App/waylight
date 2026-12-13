@@ -48,4 +48,10 @@ export const de: Record<keyof typeof en, string> = {
   'appearance.simple_view': 'Einfache Ansicht',
   'appearance.simple_view_hint':
     'Eine Spalte mit dem kurzen Stand jedes Widgets, größere Schaltflächen und kein Bearbeitungsmodus. Zum Bearbeiten des Dashboards hier wieder ausschalten.',
+  'appearance.quiet_mode': 'Ruhemodus',
+  'appearance.quiet_mode_on': 'Dashboard nachts beruhigen',
+  'appearance.quiet_mode_hint':
+    'Zeigt im Zeitfenster keine Animationen und dämpft die Zahlen von Wetter, Uhr und anderen zahlenlastigen Widgets. Deine Layouts bleiben unverändert, und der Text behält einen gut lesbaren Kontrast. Die Zeiten richten sich nach der Uhr dieses Geräts.',
+  'appearance.quiet_start': 'Beginnt um',
+  'appearance.quiet_end': 'Endet um',
 };
