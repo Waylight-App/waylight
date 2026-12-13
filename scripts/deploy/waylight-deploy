@@ -37,6 +37,14 @@ log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 die() { log "ERROR: $*"; exit "${2:-1}"; }
 
 owner() { stat -c %U "$STACK_DIR"; }
+# edition prints "ee" when the stack's .env sets WAYLIGHT_EDITION=ee, else nothing.
+edition() {
+	local value
+	[[ -r $STACK_DIR/.env ]] || return 0
+	value=$(sed -n 's/^WAYLIGHT_EDITION=//p' "$STACK_DIR/.env" | tail -n 1)
+	[[ $value == ee ]] && printf '%s\n' "$value"
+	return 0
+}
 # Git runs as the owner of the checkout so the files it writes stay theirs.
 gitc() { runuser -u "$(owner)" -- git -C "$STACK_DIR" "$@"; }
 compose() { (cd "$STACK_DIR" && docker compose "${COMPOSE_FILES[@]}" "$@"); }
@@ -153,7 +161,7 @@ main() {
 	BUILD_DIR=$(runuser -u "$(owner)" -- mktemp -d "$STATE_DIR/builds/build.XXXXXX")
 	trap cleanup EXIT
 	gitc worktree add --quiet --detach "$BUILD_DIR" "$target"
-	docker build --quiet --build-arg "VERSION=$short" -t "$IMAGE:candidate" "$BUILD_DIR" >/dev/null ||
+	docker build --quiet --build-arg "VERSION=$short" --build-arg "EDITION=$(edition)" -t "$IMAGE:candidate" "$BUILD_DIR" >/dev/null ||
 		die "the image build failed, nothing was changed" 6
 
 	log "stopping $SERVICE and backing up the data to $backup"

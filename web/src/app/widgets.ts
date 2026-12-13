@@ -188,7 +188,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     icon: 'note',
     view: lazy(
       () => import('../features/notes/ui/NotesWidget.svelte'),
-      (config, c) => ({ config, notes: c.notes, summarizer: c.summary }),
+      (config, c) => ({ config, notes: c.notes, summarizer: c.summary, readOnly: c.auth.guest }),
       'summary',
     ),
     settings: lazy(
@@ -219,6 +219,7 @@ const legacyDefinitions: WidgetDefinition[] = [
         config,
         todos: c.todosFor(typeof config['source'] === 'string' ? config['source'] : ''),
         sources: c.todoSources,
+        readOnly: c.auth.guest,
       }),
       'todoSources',
     ),
