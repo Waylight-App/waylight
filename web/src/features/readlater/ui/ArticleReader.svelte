@@ -13,7 +13,8 @@
   interface Props {
     article: Article;
     onclose: () => void;
-    onarchive: () => void;
+    /** Omitted when the reader may not archive (guests). */
+    onarchive?: () => void;
   }
   let { article, onclose, onarchive }: Props = $props();
   const content = $derived(
@@ -39,7 +40,7 @@
     <p class="muted">{article.error || t('readlater.no_copy')}</p>
   {/if}
   <p class="actions">
-    {#if article.status !== 'archived'}<button class="btn" type="button" onclick={onarchive}>
+    {#if onarchive && article.status !== 'archived'}<button class="btn" type="button" onclick={onarchive}>
         {t('readlater.archive')}
       </button>{/if}
   </p>

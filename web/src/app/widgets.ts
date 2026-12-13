@@ -526,7 +526,7 @@ const legacyDefinitions: WidgetDefinition[] = [
     compactExample: () => t('compact.example.parcels'),
     view: lazy(
       () => import('../features/parcels/ui/ParcelsWidget.svelte'),
-      (_config, c) => ({ parcels: c.parcels }),
+      (_config, c) => ({ parcels: c.parcels, readOnly: c.auth.guest }),
       'parcels',
     ),
   },

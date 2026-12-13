@@ -29,7 +29,7 @@ export const widgets: WidgetDefinition[] = [
     icon: 'package',
     view: lazy(
       () => import('../../features/drop/ui/DropWidget.svelte'),
-      (_config, c) => ({ drop: c.drop }),
+      (_config, c) => ({ drop: c.drop, readOnly: c.auth.guest }),
       'drop',
     ),
   },

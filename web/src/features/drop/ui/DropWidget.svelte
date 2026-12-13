@@ -17,8 +17,10 @@
   /** The drop zone (#101): paste text or links, drop files, pick them up elsewhere. */
   interface Props {
     drop: DropUseCases;
+    /** Guests and kiosk displays only look. */
+    readOnly?: boolean;
   }
-  let { drop }: Props = $props();
+  let { drop, readOnly = false }: Props = $props();
   const poll = usePolling();
 
   let items = $state<DropItem[]>([]);
@@ -66,45 +68,49 @@
   }
 </script>
 
-<div
-  class="zone"
-  class:over
-  role="group"
-  aria-label={t('drop.zone')}
-  ondragover={(e) => (e.preventDefault(), (over = true))}
-  ondragleave={() => (over = false)}
-  ondrop={(e) => (e.preventDefault(), (over = false), void files(e.dataTransfer?.files))}
->
-  <form
-    onsubmit={async (e) => {
-      e.preventDefault();
-      if (await run(() => drop.addText(text, expiry))) text = '';
-    }}
+{#if !readOnly}
+  <div
+    class="zone"
+    class:over
+    role="group"
+    aria-label={t('drop.zone')}
+    ondragover={(e) => (e.preventDefault(), (over = true))}
+    ondragleave={() => (over = false)}
+    ondrop={(e) => (e.preventDefault(), (over = false), void files(e.dataTransfer?.files))}
   >
-    <textarea
-      class="input"
-      rows="2"
-      bind:value={text}
-      placeholder={t('drop.placeholder')}
-      aria-label={t('drop.text')}></textarea>
-    <div class="row">
-      <select class="input" bind:value={expiry} aria-label={t('drop.expiry')}>
-        {#each EXPIRIES as h (h)}<option value={h}>{t(`drop.expiry_${h}`)}</option>{/each}
-      </select>
-      <label class="btn">
-        {t('drop.file')}<input
-          class="file"
-          bind:this={picker}
-          type="file"
-          multiple
-          disabled={busy}
-          onchange={() => files(picker?.files).then(() => picker && (picker.value = ''))}
-        />
-      </label>
-      <button class="btn btn-primary" type="submit" disabled={busy || !text.trim()}>{t('drop.drop')}</button>
-    </div>
-  </form>
-</div>
+    <form
+      onsubmit={async (e) => {
+        e.preventDefault();
+        if (await run(() => drop.addText(text, expiry))) text = '';
+      }}
+    >
+      <textarea
+        class="input"
+        rows="2"
+        bind:value={text}
+        placeholder={t('drop.placeholder')}
+        aria-label={t('drop.text')}></textarea>
+      <div class="row">
+        <select class="input" bind:value={expiry} aria-label={t('drop.expiry')}>
+          {#each EXPIRIES as h (h)}<option value={h}>{t(`drop.expiry_${h}`)}</option>{/each}
+        </select>
+        <label class="btn">
+          {t('drop.file')}<input
+            class="file"
+            bind:this={picker}
+            type="file"
+            multiple
+            disabled={busy}
+            onchange={() => files(picker?.files).then(() => picker && (picker.value = ''))}
+          />
+        </label>
+        <button class="btn btn-primary" type="submit" disabled={busy || !text.trim()}>
+          {t('drop.drop')}
+        </button>
+      </div>
+    </form>
+  </div>
+{/if}
 {#if error}<p class="error small" role="alert">{error}</p>{/if}
 <ul class="list">
   {#each items as i (i.id)}
@@ -140,14 +146,16 @@
             {#if copied === i.id}<Icon name="done" size={16} />{:else}<Icon name="copy" size={16} />{/if}
           </button>
         {/if}
-        <button
-          class="btn btn-icon"
-          type="button"
-          aria-label={t('drop.delete')}
-          onclick={() => run(() => drop.remove(i.id))}
-        >
-          ✕
-        </button>
+        {#if !readOnly}
+          <button
+            class="btn btn-icon"
+            type="button"
+            aria-label={t('drop.delete')}
+            onclick={() => run(() => drop.remove(i.id))}
+          >
+            ✕
+          </button>
+        {/if}
       {/snippet}
     </ListRow>
   {:else}
