@@ -9,17 +9,19 @@ import type { Container } from './container';
  */
 export function launcherSources(c: Container, modules: Set<string>): LauncherSources {
   return {
-    services: modules.has('services')
-      ? async () =>
-          (await c.services.list()).map((s) => ({
-            id: s.id,
-            name: s.name,
-            url: s.url,
-            state: s.state,
-            latencyMs: s.latencyMs,
-            example: s.example,
-          }))
-      : null,
+    // The server lists services for accounts only, not for guests.
+    services:
+      modules.has('services') && !c.auth.guest
+        ? async () =>
+            (await c.services.list()).map((s) => ({
+              id: s.id,
+              name: s.name,
+              url: s.url,
+              state: s.state,
+              latencyMs: s.latencyMs,
+              example: s.example,
+            }))
+        : null,
     bookmarks: modules.has('bookmarks')
       ? async () => {
           const l = await c.bookmarks.list();

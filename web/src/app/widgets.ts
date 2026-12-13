@@ -188,7 +188,12 @@ const legacyDefinitions: WidgetDefinition[] = [
     icon: 'note',
     view: lazy(
       () => import('../features/notes/ui/NotesWidget.svelte'),
-      (config, c) => ({ config, notes: c.notes, summarizer: c.summary, readOnly: c.auth.guest }),
+      (config, c) => ({
+        config,
+        notes: c.notes,
+        summarizer: c.auth.guest ? undefined : c.summary,
+        readOnly: c.auth.guest,
+      }),
       'summary',
     ),
     settings: lazy(
@@ -245,7 +250,12 @@ const legacyDefinitions: WidgetDefinition[] = [
     icon: 'rss',
     view: lazy(
       () => import('../features/rss/ui/RssWidget.svelte'),
-      (config, c) => ({ config, rss: c.rss, readLater: c.readlater, summarizer: c.summary }),
+      (config, c) => ({
+        config,
+        rss: c.rss,
+        readLater: c.readlater,
+        summarizer: c.auth.guest ? undefined : c.summary,
+      }),
       'rss',
       'readlater',
       'summary',
