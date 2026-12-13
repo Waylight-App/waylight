@@ -19,6 +19,7 @@
     defaultAppearance,
   } from '../features/appearance';
   import { errorMessage } from '../shared/api-client/http';
+  import { applyQuietMode } from '../shared/theme/quiet';
   import { applyTheme } from '../shared/theme/theme';
   import type { Container } from './container';
   import { provideRefresh } from '../shared/refresh';
@@ -444,6 +445,8 @@
   const shownLook = $derived(lookPreview ? { ...appearance, ...lookPreview } : appearance);
 
   $effect(() => applyTheme(shownLook.theme, shownLook.sunPlace));
+  // Quiet mode (#1106) follows the clock of the browser.
+  $effect(() => applyQuietMode(appearance.quietHours));
   $effect(() => setLanguage(shownLook.language));
 
   // Accessibility options (#681): text size, high contrast and the simple

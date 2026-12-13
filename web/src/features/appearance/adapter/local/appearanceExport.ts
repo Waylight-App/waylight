@@ -1,4 +1,5 @@
 import { EXPORT_OWNER, type ExportTables } from '../../../../shared/local/exportRows';
+import { defaultQuietHours } from '../../../../shared/theme/quiet';
 import type { Appearance } from '../../domain/appearance';
 
 /**
@@ -23,6 +24,9 @@ export function appearanceExport(a: Appearance): ExportTables {
         text_size: a.textSize ?? 'normal',
         high_contrast: a.highContrast ? 1 : 0,
         simple_view: a.simpleView ? 1 : 0,
+        quiet_enabled: a.quietHours?.enabled ? 1 : 0,
+        quiet_start: a.quietHours?.start ?? defaultQuietHours.start,
+        quiet_end: a.quietHours?.end ?? defaultQuietHours.end,
       },
     ],
   };

@@ -55,6 +55,11 @@ export interface AppearanceDTO {
    */
   sunPlace?: SunPlaceDTO;
   /**
+   * QuietHours is the window of the quiet mode (#1106). Always sent in
+   * answers, omitted on PUT to keep the stored value.
+   */
+  quietHours?: QuietHoursDTO;
+  /**
    * ThemeLocked: the organisation set theme and accent colour (#305); a
    * change to them is ignored. Never read from a PUT.
    */
@@ -68,6 +73,15 @@ export interface SunPlaceDTO {
   id: string;
   lat: number /* float64 */;
   lon: number /* float64 */;
+}
+/**
+ * QuietHoursDTO is the quiet window: local clock times as HH:MM; an end
+ * before the start wraps past midnight.
+ */
+export interface QuietHoursDTO {
+  enabled: boolean;
+  start: string;
+  end: string;
 }
 /**
  * ThemeDTO is a gallery theme.

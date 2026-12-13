@@ -5,6 +5,7 @@
   import { type Appearance, parseTextSize, TEXT_SIZES } from '../domain/appearance';
   import type { AppearanceUseCases } from '../usecase/appearanceUseCases';
   import type { SavedPlace, SavedPlaces } from '../../../shared/places/places';
+  import { defaultQuietHours, type QuietHours } from '../../../shared/theme/quiet';
   import ThemeGallery from './ThemeGallery.svelte';
 
   /** Props of the appearance settings section. */
@@ -20,8 +21,16 @@
   }
   let { appearance, current, onchange, advanced = true, places }: Props = $props();
 
+  // The form always has a quiet window to bind the fields to.
+  type Form = Appearance & { quietHours: QuietHours };
+  const toForm = (a: Appearance): Form => ({
+    ...a,
+    textSize: parseTextSize(a.textSize),
+    quietHours: { ...(a.quietHours ?? defaultQuietHours) },
+  });
+
   // svelte-ignore state_referenced_locally
-  let form = $state<Appearance>({ ...current, textSize: parseTextSize(current.textSize) });
+  let form = $state<Form>(toForm(current));
   let error = $state('');
   let saved = $state(false);
   let picking = $state(false);
@@ -175,6 +184,24 @@
     </label>
     <p class="muted small hint" id="simple-view-hint">{t('appearance.simple_view_hint')}</p>
   </fieldset>
+  <fieldset class="access" id="settings-quiet-mode">
+    <legend>{t('appearance.quiet_mode')}</legend>
+    <label class="check">
+      <input type="checkbox" bind:checked={form.quietHours.enabled} aria-describedby="quiet-mode-hint" />
+      <span>{t('appearance.quiet_mode_on')}</span>
+    </label>
+    <p class="muted small hint" id="quiet-mode-hint">{t('appearance.quiet_mode_hint')}</p>
+    <div class="times">
+      <label class="field">
+        <span>{t('appearance.quiet_start')}</span>
+        <input class="input" type="time" bind:value={form.quietHours.start} required />
+      </label>
+      <label class="field">
+        <span>{t('appearance.quiet_end')}</span>
+        <input class="input" type="time" bind:value={form.quietHours.end} required />
+      </label>
+    </div>
+  </fieldset>
   {#if advanced || current.customCss.trim() !== ''}
     <label class="field">
       <span>{t('appearance.custom_css_override_variables_such_as')}</span>
@@ -189,7 +216,7 @@
 <ThemeGallery
   {appearance}
   onapply={(a) => {
-    form = { ...a };
+    form = toForm(a);
     saved = false;
     onchange(a);
   }}
@@ -249,6 +276,10 @@
   .access legend {
     padding: 0 var(--space-1);
     font-weight: 600;
+  }
+  .times {
+    display: flex;
+    gap: var(--space-3);
   }
   .hint {
     margin: 0 0 var(--space-2);
