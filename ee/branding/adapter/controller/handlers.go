@@ -29,7 +29,7 @@ type SettingsDTO struct {
 	HidePoweredBy bool                 `json:"hidePoweredBy"`
 	DefaultTheme  string               `json:"defaultTheme"`
 	LockTheme     bool                 `json:"lockTheme"`
-	Assets        map[string]time.Time `json:"assets,omitempty"`
+	Assets        map[string]time.Time `json:"assets"`
 	Applied       bool                 `json:"applied"`
 	Warnings      []string             `json:"warnings"`
 }
@@ -39,8 +39,12 @@ func dto(v usecase.View) SettingsDTO {
 	if w == nil {
 		w = []string{}
 	}
+	assets := v.Assets
+	if assets == nil {
+		assets = map[string]time.Time{}
+	}
 	return SettingsDTO{Name: v.Name, Accent: v.Accent, Secondary: v.Secondary, HidePoweredBy: v.HidePoweredBy, DefaultTheme: v.DefaultTheme,
-		LockTheme: v.LockTheme, Assets: v.Assets,
+		LockTheme: v.LockTheme, Assets: assets,
 		Applied: v.Applied, Warnings: w}
 }
 
