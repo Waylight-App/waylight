@@ -20,6 +20,8 @@ export interface AttentionEntry {
   text: string;
   /** The widget to show for it, when it is on this tab. */
   widgetId?: string;
+  /** When the failing thing was last fine (#1105); the line says "Last reachable 4 min ago". */
+  lastOkAt?: Date;
   /** How many things fail behind the entry (services down), when the source counts them. */
   count?: number;
 }
@@ -35,6 +37,8 @@ export interface StatusSource {
 export interface SourceState {
   level: string;
   text: string;
+  /** ISO time the failing thing was last fine, when the server knows it. */
+  lastOkAt?: string;
   count?: number;
 }
 
@@ -47,6 +51,7 @@ export function sourceEntry(source: StatusSource, state: SourceState): Attention
     title: source.title,
     text: state.text,
     widgetId: source.widgetId,
+    ...(state.lastOkAt ? { lastOkAt: new Date(state.lastOkAt) } : {}),
     ...(state.count !== undefined ? { count: state.count } : {}),
   };
 }

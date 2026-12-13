@@ -15,6 +15,7 @@ const svc = (id: string): Service => ({
   error: '',
   certExpiresAt: null,
   certExpiresSoon: false,
+  lastOnlineAt: null,
   container: '',
   hidden: false,
   example: false,

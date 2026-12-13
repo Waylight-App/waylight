@@ -35,6 +35,7 @@ const toService = (d: ServiceDTO): Service => ({
   error: d.error,
   certExpiresAt: d.certExpiresAt ? new Date(d.certExpiresAt) : null,
   certExpiresSoon: d.certExpiresSoon,
+  lastOnlineAt: d.lastOnlineAt ? new Date(d.lastOnlineAt) : null,
   container: d.container,
   hidden: d.hidden,
   example: d.example,

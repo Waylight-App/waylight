@@ -78,6 +78,7 @@
           const entry = sourceEntry(s, {
             level: state.level,
             text,
+            ...(state.lastOkAt ? { lastOkAt: state.lastOkAt } : {}),
             ...(state.count !== undefined ? { count: state.count } : {}),
           });
           return entry ? [entry] : [];

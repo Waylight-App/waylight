@@ -62,7 +62,7 @@ modules in detail.
 
 | Module | What it does |
 | --- | --- |
-| Services (`services`) | Tiles for your services with online status, response time, TLS certificate warnings and Wake-on-LAN; a status page with uptime and incidents. Tiles can be created from [Docker labels](host-integrations.md#docker-autodiscovery). |
+| Services (`services`) | Tiles for your services with online status, response time, TLS certificate warnings and Wake-on-LAN; a service that is down shows when it was last reachable; a status page with uptime and incidents. Tiles can be created from [Docker labels](host-integrations.md#docker-autodiscovery). |
 | System (`system`) | CPU, memory, swap, disks, load, uptime and temperature with a 24-hour history, and a forecast of when a disk will be full. |
 | Docker (`docker`) | Container status and health through a read-only proxy. Opt-in: image update hints, and restart and logs for [chosen containers](host-integrations.md#docker-actions). |
 | Disk health (`diskhealth`) | S.M.A.R.T. verdict, temperature, sector counts and SSD wear from a [host export](host-integrations.md#disk-health). |

@@ -8,6 +8,12 @@ import type { ServerMessageKey } from '../../../api-client/generated/server-mess
 export const serverDe: Record<ServerMessageKey, string> = {
   // The place has no valid coordinates.
   srv_b5fe3821019d8977: 'Der Ort hat keine gültigen Koordinaten.',
+  // The start time must look like 22:00.
+  srv_8a46c2edfe6d8750: 'Die Startzeit muss wie 22:00 aussehen.',
+  // The end time must look like 07:00.
+  srv_926f1fed5ef1b316: 'Die Endzeit muss wie 07:00 aussehen.',
+  // The start and end time must differ.
+  srv_383d5445224f2cd8: 'Start- und Endzeit müssen sich unterscheiden.',
   // The place is not valid.
   srv_f8bccd0b00bc392c: 'Der Ort ist ungültig.',
   // The launcher shows both, services or bookmarks.

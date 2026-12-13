@@ -24,8 +24,13 @@ body {
   /* 24 px on 15, the guide's line height; an em-less value so scaled text keeps its ratio. */
   line-height: 1.6;
   color: var(--color-text);
-  background: var(--color-bg) var(--tab-background-image, var(--background-image)) center / cover fixed
-    no-repeat;
+  /* Longhands: a scene is several layers, and the colour may only close a layer list in the shorthand. */
+  background-color: var(--color-bg);
+  background-image: var(--tab-background-image, var(--background-image));
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 h1 {
@@ -218,4 +223,44 @@ html.read-only [data-action] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Quiet mode (#1106): no animation or smooth scrolling while the window is
+ * active. Layouts are never touched.
+ */
+:root[data-quiet] *,
+:root[data-quiet] ::before,
+:root[data-quiet] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/*
+ * Number-heavy widgets step one level down the text scale in quiet mode: the
+ * primary text takes the subtle colour, which the token test keeps at
+ * WCAG AA on every surface. High contrast keeps its own colours.
+ */
+:root[data-quiet]:not([data-contrast='high'])
+  :is(
+    [data-kind='clock'],
+    [data-kind='weather'],
+    [data-kind='speedtest'],
+    [data-kind='system'],
+    [data-kind='diskhealth'],
+    [data-kind='fritzbox'],
+    [data-kind='markets'],
+    [data-kind='electricity'],
+    [data-kind='fuel'],
+    [data-kind='meters'],
+    [data-kind='sports'],
+    [data-kind='downloads'],
+    [data-kind='proxmox'],
+    [data-kind='truenas']
+  ) {
+  --color-text: var(--color-text-subtle);
+  --color-text-muted: var(--color-text-subtle);
+  --color-lit-text: var(--color-lit-muted);
 }

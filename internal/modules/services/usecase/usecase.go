@@ -31,6 +31,9 @@ type ServiceView struct {
 	Error                                           string
 	CertExpiresAt                                   time.Time
 	CertExpiresSoon                                 bool
+	// LastOnlineAt is the latest successful check; zero while the service
+	// is online or has never been seen online (#1105).
+	LastOnlineAt time.Time
 	// Container is set for discovered tiles; Hidden ones lost their container.
 	Container string
 	Hidden    bool
@@ -141,7 +144,25 @@ func (uc *services) List(ctx context.Context) ([]ServiceView, error) {
 	for _, s := range list {
 		out = append(out, uc.view(s))
 	}
+	uc.addLastOnline(ctx, out)
 	return out, nil
+}
+
+// addLastOnline fills in when the unreachable services were last seen. It
+// is best effort: without the information the views stay as they are.
+func (uc *services) addLastOnline(ctx context.Context, views []ServiceView) {
+	if uc.d.Uptime == nil {
+		return
+	}
+	seen, err := uc.d.Uptime.LastOnline(ctx)
+	if err != nil {
+		return
+	}
+	for i := range views {
+		if views[i].State == string(domain.StateOffline) {
+			views[i].LastOnlineAt = seen[views[i].ID]
+		}
+	}
 }
 
 // Create implements Services; the new tile is checked immediately.

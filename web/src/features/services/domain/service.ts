@@ -1,3 +1,4 @@
+import { lastReachableText } from '../../../shared/date/ago';
 import { t } from '../../../shared/i18n';
 /** Health state of a service. */
 export type ServiceState = 'online' | 'offline' | 'unknown';
@@ -25,6 +26,8 @@ export interface Service extends ServiceInput {
   error: string;
   certExpiresAt: Date | null;
   certExpiresSoon: boolean;
+  /** Latest successful check of an unreachable service; null while it is online (#1105). */
+  lastOnlineAt: Date | null;
   /** Source container of a discovered tile, empty for manual tiles (#78). */
   container: string;
   /** The container is gone: the tile is kept but not shown on the dashboard. */
@@ -77,6 +80,12 @@ export function statusText(s: Service): string {
       ? t('services.offline_error', { error: s.error })
       : t('services.offline_http', { status: s.httpStatus });
   return t('services.online', { status: s.httpStatus, ms: s.latencyMs });
+}
+
+/** "Last reachable 4 min ago" for an unreachable service; null while it is online or was never seen. */
+export function lastReachable(s: Pick<Service, 'state' | 'lastOnlineAt'>, now: Date): string | null {
+  if (s.state !== 'offline' || !s.lastOnlineAt) return null;
+  return lastReachableText(s.lastOnlineAt, now);
 }
 
 /** The dot a state is drawn with; a service that was never checked reads as stopped. */

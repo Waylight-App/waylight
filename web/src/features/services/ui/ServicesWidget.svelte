@@ -7,6 +7,7 @@
   import {
     canWake,
     certificateDaysLeft,
+    lastReachable,
     type LatencyPoint,
     type Service,
     serviceLevel,
@@ -69,11 +70,13 @@
 {/if}
 <ul class="tiles" class:compact>
   {#each list as s (s.id)}
+    {@const seen = lastReachable(s, new Date())}
     <li>
       <a href={s.url} target="_blank" rel="noopener noreferrer" title={statusText(s)}>
         <ServiceIcon icon={s.icon} name={s.name} />
         <span class="text">
           <span class="name">{s.name}</span>
+          {#if seen}<span class="muted desc" data-testid="last-reachable">{seen}</span>{/if}
           {#if s.description && !compact}<span class="muted desc">{s.description}</span>{/if}
           {#if history[s.id]?.length}
             <LatencyChart name={s.name} points={history[s.id] ?? []} />

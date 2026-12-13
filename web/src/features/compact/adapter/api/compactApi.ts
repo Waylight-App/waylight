@@ -37,6 +37,7 @@ export function toCompactState(d: CompactResponse): CompactState {
     level: parseLevel(d.level),
     ...(d.count !== undefined && d.count !== null ? { count: d.count } : {}),
     updatedAt: d.updatedAt,
+    ...(d.lastOkAt ? { lastOkAt: d.lastOkAt } : {}),
     ...(d.action ? { action: toAction(d.action) } : {}),
     ...(d.empty ? { empty: true } : {}),
   };

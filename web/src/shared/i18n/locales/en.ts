@@ -1088,6 +1088,7 @@ export const en = {
   'transfer.result_failed': 'Failed: {list}.',
   'time.in_days': 'in {n} days',
   'time.just_now': 'just now',
+  'time.last_reachable': 'Last reachable {time}',
   'time.now': 'now',
   'time.minutes': '{n} min',
   'calendar.choose_calendar': 'Please choose a calendar.',

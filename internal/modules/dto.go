@@ -56,12 +56,14 @@ type CompactAction struct {
 // CompactResponse is the DTO of GET /api/<module>/compact: the short state
 // of the module's widget. Level is one of none, ok, attention, problem.
 type CompactResponse struct {
-	Title     CompactText    `json:"title"`
-	Detail    *CompactText   `json:"detail,omitempty"`
-	Level     string         `json:"level"`
-	Count     *int           `json:"count,omitempty"`
-	UpdatedAt time.Time      `json:"updatedAt"`
-	Action    *CompactAction `json:"action,omitempty"`
+	Title     CompactText  `json:"title"`
+	Detail    *CompactText `json:"detail,omitempty"`
+	Level     string       `json:"level"`
+	Count     *int         `json:"count,omitempty"`
+	UpdatedAt time.Time    `json:"updatedAt"`
+	// LastOKAt is when a failing thing was last fine; absent when unknown (#1105).
+	LastOKAt *time.Time     `json:"lastOkAt,omitempty"`
+	Action   *CompactAction `json:"action,omitempty"`
 	// Empty is true when the widget has nothing to show (#619).
 	Empty bool `json:"empty,omitempty"`
 }

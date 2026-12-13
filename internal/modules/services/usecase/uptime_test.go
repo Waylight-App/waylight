@@ -14,6 +14,22 @@ type memUptime struct {
 	mu        sync.Mutex
 	aggs      map[string]domain.DailyAggregate
 	incidents []domain.Incident
+	online    map[string]time.Time
+}
+
+func (m *memUptime) MarkOnline(_ context.Context, id string, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.online == nil {
+		m.online = map[string]time.Time{}
+	}
+	m.online[id] = at
+	return nil
+}
+func (m *memUptime) LastOnline(context.Context) (map[string]time.Time, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.online, nil
 }
 
 func (m *memUptime) AddCheck(_ context.Context, id, day string, online, maint bool) error {
@@ -114,6 +130,30 @@ func TestUptimeAndIncidents(t *testing.T) {
 	want := 100 * 8.0 / 11.0
 	if v.Month == nil || *v.Month != want || v.Day == nil || *v.Day != want || len(v.Days) != 90 || v.Days[89] == nil {
 		t.Fatalf("uptime month %v day %v", deref(v.Month), deref(v.Day))
+	}
+}
+
+func TestLastOnline(t *testing.T) {
+	ctx := context.Background()
+	clock := &tickClock{t: time.Date(2026, 11, 12, 10, 0, 0, 0, time.UTC)}
+	checker := fakeChecker{down: map[string]bool{}}
+	uc := NewServices(Deps{Repo: &memRepo{}, Status: &memStatus{m: map[string]domain.Status{}}, Checker: checker, History: &memHistory{},
+		Observations: kernel.DiscardObservations{}, Clock: clock, IDs: &ids{}, Uptime: &memUptime{aggs: map[string]domain.DailyAggregate{}}})
+	if _, err := uc.Create(ctx, ServiceInput{Name: "NAS", URL: "http://nas.lan"}); err != nil {
+		t.Fatal(err)
+	}
+	lastUp := clock.t // the check of Create
+	clock.t = clock.t.Add(time.Minute)
+	if list, _ := uc.List(ctx); !list[0].LastOnlineAt.IsZero() {
+		t.Fatalf("healthy service has a last-seen time: %v", list[0].LastOnlineAt)
+	}
+	checker.down["http://nas.lan"] = true
+	_ = uc.CheckAll(ctx)
+	clock.t = clock.t.Add(time.Minute)
+	_ = uc.CheckAll(ctx)
+	list, _ := uc.List(ctx)
+	if list[0].State != string(domain.StateOffline) || !list[0].LastOnlineAt.Equal(lastUp) {
+		t.Fatalf("offline service: state %s last online %v, want %v", list[0].State, list[0].LastOnlineAt, lastUp)
 	}
 }
 

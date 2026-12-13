@@ -81,7 +81,12 @@ menu. It offers three kinds of backgrounds and shows a live preview before
 you save:
 
 - **Built in:** a few gradients and plain colours. They are drawn with CSS,
-  so they cost nothing and work offline.
+  so they cost nothing and work offline. Three of them are scenes: *Horizon*
+  (a glow along the top edge), *Lamp light* (a cone of light from the top
+  centre) and *Starry sky*. A scene covers the top of the page and fades into
+  the background colour of your theme, so it follows light and dark and your
+  accent colour. Scenes are static and tinted only lightly, so text on them
+  keeps its contrast. High contrast turns every background off.
 - **Your pictures:** upload a JPEG, PNG or GIF of up to 25 MB. Waylight
   turns it upright, scales it to at most 2560 pixels and stores it as JPEG
   without EXIF data, so the location where a photo was taken is not kept.

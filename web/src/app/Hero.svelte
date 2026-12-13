@@ -48,11 +48,16 @@
     return () => clearInterval(id);
   });
 
-  // The placeholder rotates every few seconds; paused on focus, off for reduced motion.
+  // The placeholder rotates every few seconds; paused on focus, off for reduced motion
+  // and while the quiet mode is active (#1106).
   $effect(() => {
     if (reducedMotion) return;
     const id = setInterval(
-      () => (hint = nextHint(hint, hints.length, { focused, reducedMotion })),
+      () =>
+        (hint = nextHint(hint, hints.length, {
+          focused,
+          reducedMotion: document.documentElement.hasAttribute('data-quiet'),
+        })),
       HINT_INTERVAL_MS,
     );
     return () => clearInterval(id);
