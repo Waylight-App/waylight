@@ -19,6 +19,10 @@ type UptimeStore interface {
 	// Incidents returns the newest incidents first; empty serviceID = all.
 	Incidents(ctx context.Context, serviceID string, limit int) ([]domain.Incident, error)
 	PruneIncidentsBefore(ctx context.Context, t time.Time) error
+	// MarkOnline records the time of a service's latest successful check (#1105).
+	MarkOnline(ctx context.Context, serviceID string, at time.Time) error
+	// LastOnline returns the latest successful check per service ID.
+	LastOnline(ctx context.Context) (map[string]time.Time, error)
 }
 
 // MaintenanceReader tells whether a service is in a maintenance window
@@ -49,6 +53,9 @@ func (uc *services) recordUptime(ctx context.Context, s domain.Service, online b
 		return
 	}
 	_ = uc.d.Uptime.AddCheck(ctx, s.ID, domain.DayOf(now.In(uc.d.Location)), online, maintenance) // best effort
+	if online {
+		_ = uc.d.Uptime.MarkOnline(ctx, s.ID, now) // best effort
+	}
 	uc.mu.Lock()
 	tr, known := uc.tracks[s.ID]
 	uc.mu.Unlock()

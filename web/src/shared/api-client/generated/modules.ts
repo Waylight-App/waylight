@@ -75,6 +75,10 @@ export interface CompactResponse {
   level: string;
   count?: number /* int */;
   updatedAt: string /* RFC 3339 */;
+  /**
+   * LastOKAt is when a failing thing was last fine; absent when unknown (#1105).
+   */
+  lastOkAt?: string /* RFC 3339 */;
   action?: CompactAction;
   /**
    * Empty is true when the widget has nothing to show (#619).

@@ -51,6 +51,9 @@
     slate: 'appearance.background_builtin_slate',
     paper: 'appearance.background_builtin_paper',
     dots: 'appearance.background_builtin_dots',
+    'scene-horizon': 'appearance.background_builtin_scene_horizon',
+    'scene-lamp': 'appearance.background_builtin_scene_lamp',
+    'scene-stars': 'appearance.background_builtin_scene_stars',
   };
   const builtinLabel = (name: string): string => {
     const key = builtinLabels[name];

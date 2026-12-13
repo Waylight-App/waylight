@@ -166,6 +166,7 @@
 <article
   bind:this={card}
   class="widget card"
+  data-kind={kind}
   class:auto={autoHeight}
   class:chromeless={chromeless && !editing}
   class:compact={compact && !editing}

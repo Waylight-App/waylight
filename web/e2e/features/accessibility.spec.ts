@@ -8,7 +8,13 @@ test.afterEach(async ({ page }) => {
   const current = await (await page.request.get('/api/appearance')).json();
   await page.request.put('/api/appearance', {
     headers: { 'X-CSRF-Token': status.csrfToken as string },
-    data: { ...current, textSize: 'normal', highContrast: false, simpleView: false },
+    data: {
+      ...current,
+      textSize: 'normal',
+      highContrast: false,
+      simpleView: false,
+      quietHours: { enabled: false, start: '22:00', end: '07:00' },
+    },
   });
 });
 
@@ -56,4 +62,28 @@ test('text size, high contrast and the simple view apply per account (#681)', as
   await expect(html).not.toHaveAttribute('data-simple');
   await expect(html).not.toHaveAttribute('data-contrast');
   await expect(html).not.toHaveAttribute('data-text-size');
+});
+
+test('quiet mode follows its window and stores no layout change (#1106)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-01-15T12:00:00'));
+  await page.goto('/');
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByTestId('dashboard')).toBeVisible();
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-quiet');
+
+  await openSettings(page, 'Appearance & language', 'Appearance');
+  const quiet = page.getByRole('group', { name: 'Quiet mode' });
+  await quiet.getByLabel('Calm the dashboard at night').check();
+  await quiet.getByLabel('Starts at').fill('11:00');
+  await quiet.getByLabel('Ends at').fill('13:00');
+  await page.getByRole('button', { name: 'Save appearance' }).click();
+  await expect(html).toHaveAttribute('data-quiet', 'true');
+  const saved = await (await page.request.get('/api/appearance')).json();
+  expect(saved.quietHours).toEqual({ enabled: true, start: '11:00', end: '13:00' });
+
+  await quiet.getByLabel('Calm the dashboard at night').uncheck();
+  await page.getByRole('button', { name: 'Save appearance' }).click();
+  await expect(html).not.toHaveAttribute('data-quiet');
 });

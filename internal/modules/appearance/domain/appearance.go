@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -46,6 +47,59 @@ type Appearance struct {
 	access Accessibility
 	// sun switches the automatic scheme by sunset and sunrise (#863).
 	sun SunPlace
+	// quiet calms the dashboard during night hours (#1106).
+	quiet QuietHours
+}
+
+// Defaults of the quiet window, used until an account chooses its own times.
+const (
+	DefaultQuietStart = "22:00"
+	DefaultQuietEnd   = "07:00"
+)
+
+// quietClockLayout is the layout of the start and end time ("15:04").
+const quietClockLayout = "15:04"
+
+// QuietHours is the window during which the dashboard shows no animation and
+// softens number-heavy widgets (#1106). Start and end are local clock times
+// of the browser; a window whose end is before its start wraps past midnight.
+// The server only stores the window, the client decides whether it is active.
+type QuietHours struct {
+	Enabled    bool
+	Start, End string
+}
+
+// NewQuietHours validates a window. Empty times mean the defaults, so an
+// account that only switches the feature on gets a sensible night.
+func NewQuietHours(enabled bool, start, end string) (QuietHours, error) {
+	if start == "" {
+		start = DefaultQuietStart
+	}
+	if end == "" {
+		end = DefaultQuietEnd
+	}
+	if _, err := time.Parse(quietClockLayout, start); err != nil {
+		return QuietHours{}, kernel.NewValidationError("quietHours", "The start time must look like 22:00.")
+	}
+	if _, err := time.Parse(quietClockLayout, end); err != nil {
+		return QuietHours{}, kernel.NewValidationError("quietHours", "The end time must look like 07:00.")
+	}
+	if start == end {
+		return QuietHours{}, kernel.NewValidationError("quietHours", "The start and end time must differ.")
+	}
+	return QuietHours{Enabled: enabled, Start: start, End: end}, nil
+}
+
+// SetQuietHours sets the quiet window.
+func (a *Appearance) SetQuietHours(q QuietHours) { a.quiet = q }
+
+// QuietHours returns the quiet window; a fresh appearance has it switched
+// off with the default times.
+func (a Appearance) QuietHours() QuietHours {
+	if a.quiet.Start == "" {
+		return QuietHours{Start: DefaultQuietStart, End: DefaultQuietEnd}
+	}
+	return a.quiet
 }
 
 // SunPlace is the saved place whose sunset and sunrise switch the automatic
@@ -245,7 +299,7 @@ func (a Appearance) WithScheme(theme Theme, accentColor string) (Appearance, err
 		return Appearance{}, err
 	}
 	b.language, b.greetingName, b.greetingMoment, b.launcher, b.profile = a.language, a.greetingName, a.greetingMoment, a.launcher, a.profile
-	b.showAdvanced, b.access, b.sun = a.showAdvanced, a.access, a.sun
+	b.showAdvanced, b.access, b.sun, b.quiet = a.showAdvanced, a.access, a.sun, a.quiet
 	return b, nil
 }
 

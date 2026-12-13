@@ -9,7 +9,9 @@ import { QuickLinkTargets } from '../features/bookmarks/usecase/quickLinkTargets
 import { QuickActionsUseCases } from '../features/quickactions/usecase/quickActionsUseCases';
 import { quickTargets } from './quickTargets';
 import { AttentionApi } from '../features/attention/adapter/api/attentionApi';
+import { SnoozeApi } from '../features/attention/adapter/api/snoozeApi';
 import { AttentionUseCases } from '../features/attention/usecase/attentionUseCases';
+import { SnoozeUseCases } from '../features/attention/usecase/snoozeUseCases';
 import { AppearanceApi } from '../features/appearance/adapter/api/appearanceApi';
 import { AppearanceUseCases } from '../features/appearance/usecase/appearanceUseCases';
 import { AuthApi } from '../features/auth/adapter/api/authApi';
@@ -75,6 +77,8 @@ export interface Container {
   todosFor: (source: string) => TodosUseCases;
   /** What needs the account's attention (#592). */
   attention: AttentionUseCases;
+  /** Snoozed entries of the attention line (#1104). */
+  snoozes: SnoozeUseCases;
   /** Shared refresh scheduler of all widgets (#117). */
   refresh: RefreshScheduler;
   /** Global keyboard shortcuts (#95). */
@@ -158,6 +162,7 @@ export function createContainer(onUnauthorized: () => void, overrides: ServiceOv
     },
     offline,
     attention: new AttentionUseCases(new AttentionApi(http)),
+    snoozes: new SnoozeUseCases(new SnoozeApi(http)),
     refresh: createRefreshScheduler(),
     shortcuts: new ShortcutRegistry(),
     quickLinks: new QuickLinkTargets((url) => window.open(url, '_blank', 'noopener,noreferrer')),

@@ -140,3 +140,25 @@ describe('contrast of the high-contrast tokens (#681)', () => {
     expect(failing(t, 7)).toEqual([]);
   });
 });
+
+describe('contrast in the quiet mode (#1106)', () => {
+  const base = readFileSync(join(__dirname, 'base.css'), 'utf8');
+  const quietRule =
+    /:root\[data-quiet\]:not\(\[data-contrast='high'\]\)[^{]*\{([^}]*)\}/.exec(base)?.[1] ?? '';
+
+  // Number-heavy widgets only swap to tokens whose pairs the AA test covers,
+  // so the softer text stays readable in both schemes.
+  it('only swaps text colours to tokens that meet WCAG AA', () => {
+    const swaps = [...quietRule.matchAll(/(--color-[a-z-]+):\s*var\((--color-[a-z-]+)\)/g)].map((m) => [
+      m[1],
+      m[2],
+    ]);
+    expect(swaps).toEqual([
+      ['--color-text', '--color-text-subtle'],
+      ['--color-text-muted', '--color-text-subtle'],
+      ['--color-lit-text', '--color-lit-muted'],
+    ]);
+    const covered = new Set(pairs.map(([fg]) => fg));
+    for (const [, to] of swaps) expect(covered.has(to ?? ''), to).toBe(true);
+  });
+});

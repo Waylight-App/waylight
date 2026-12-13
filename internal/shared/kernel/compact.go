@@ -73,6 +73,10 @@ type CompactState struct {
 	Count *int
 	// UpdatedAt is when the underlying data was last read or changed.
 	UpdatedAt time.Time
+	// LastOKAt is when the thing the state complains about was last fine
+	// (#1105); zero when unknown or when nothing is wrong. Clients turn it
+	// into "last reachable 4 min ago".
+	LastOKAt time.Time
 	// Action is the one primary action of the compact view (#598); nil when
 	// the widget offers none.
 	Action *CompactAction

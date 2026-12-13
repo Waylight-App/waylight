@@ -36,6 +36,9 @@ type AppearanceDTO struct {
 	// automatic scheme (#863); an empty id means the system decides. Always
 	// sent in answers, omitted on PUT to keep the stored value.
 	SunPlace *SunPlaceDTO `json:"sunPlace,omitempty"`
+	// QuietHours is the window of the quiet mode (#1106). Always sent in
+	// answers, omitted on PUT to keep the stored value.
+	QuietHours *QuietHoursDTO `json:"quietHours,omitempty"`
 	// ThemeLocked: the organisation set theme and accent colour (#305); a
 	// change to them is ignored. Never read from a PUT.
 	ThemeLocked bool `json:"themeLocked,omitempty"`
@@ -49,12 +52,21 @@ type SunPlaceDTO struct {
 	Lon float64 `json:"lon"`
 }
 
+// QuietHoursDTO is the quiet window: local clock times as HH:MM; an end
+// before the start wraps past midnight.
+type QuietHoursDTO struct {
+	Enabled bool   `json:"enabled"`
+	Start   string `json:"start"`
+	End     string `json:"end"`
+}
+
 // Appearance maps an AppearanceResponse.
 func Appearance(r usecase.AppearanceResponse) AppearanceDTO {
 	return AppearanceDTO{Theme: r.Theme, AccentColor: r.AccentColor, BackgroundImage: r.BackgroundImage, CustomCSS: r.CustomCSS, Language: r.Language,
 		GreetingName: r.GreetingName, GreetingMoment: r.GreetingMoment, Launcher: r.Launcher, Profile: r.Profile, ThemeLocked: r.ThemeLocked,
 		ShowAdvanced: &r.ShowAdvanced, TextSize: r.TextSize, HighContrast: &r.HighContrast, SimpleView: &r.SimpleView,
-		SunPlace: &SunPlaceDTO{ID: r.SunPlace.ID, Lat: r.SunPlace.Lat, Lon: r.SunPlace.Lon}}
+		SunPlace:   &SunPlaceDTO{ID: r.SunPlace.ID, Lat: r.SunPlace.Lat, Lon: r.SunPlace.Lon},
+		QuietHours: &QuietHoursDTO{Enabled: r.QuietHours.Enabled, Start: r.QuietHours.Start, End: r.QuietHours.End}}
 }
 
 // ThemeDTO is a gallery theme.

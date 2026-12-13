@@ -99,3 +99,22 @@ func TestSunPlaceKeptWhenNotSent(t *testing.T) {
 		t.Fatalf("switch off: %+v %v", got, err)
 	}
 }
+
+// TestQuietHoursKeptWhenNotSent: a client that does not know the quiet mode
+// (#1106) saves its form without switching it off.
+func TestQuietHoursKeptWhenNotSent(t *testing.T) {
+	ctx := context.Background()
+	update := NewUpdateAppearance(&memRepo{}, nil)
+	if got, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system", QuietHours: &QuietHours{Enabled: true, Start: "23:00", End: "06:00"}}); err != nil || !got.QuietHours.Enabled {
+		t.Fatalf("set: %+v %v", got, err)
+	}
+	if got, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system"}); err != nil || got.QuietHours != (QuietHours{Enabled: true, Start: "23:00", End: "06:00"}) {
+		t.Fatalf("an old client switched it off: %+v %v", got, err)
+	}
+	if _, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system", QuietHours: &QuietHours{Enabled: true, Start: "08:00", End: "08:00"}}); !errors.Is(err, kernel.ErrInvalid) {
+		t.Fatalf("equal times: %v", err)
+	}
+	if got, err := update.Execute(ctx, UpdateAppearanceRequest{Theme: "system", QuietHours: &QuietHours{}}); err != nil || got.QuietHours.Enabled {
+		t.Fatalf("switch off: %+v %v", got, err)
+	}
+}

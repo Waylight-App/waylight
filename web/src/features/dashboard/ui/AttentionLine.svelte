@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lastReachableText } from '../../../shared/date/ago';
   import { t } from '../../../shared/i18n';
   import StatusDot from '../../../shared/ui/StatusDot.svelte';
   import type { AttentionEntry } from '../domain/attentionLine';
@@ -13,8 +14,10 @@
     entries: AttentionEntry[];
     /** Shows the widget an entry belongs to. */
     onview: (widgetId: string) => void;
+    /** Hides an entry until the next morning (#1104); without it the line offers no snooze. */
+    onsnooze?: (entry: AttentionEntry) => void;
   }
-  let { entries, onview }: Props = $props();
+  let { entries, onview, onsnooze }: Props = $props();
 
   const first = $derived(entries[0]);
 </script>
@@ -28,17 +31,32 @@
     />
     <span class="text">
       <strong>{first.title}:</strong>
-      {first.text}
+      {first.text}{#if first.lastOkAt}<span class="seen" data-testid="attention-last-seen">
+          · {lastReachableText(first.lastOkAt, new Date())}
+        </span>{/if}
       {#if entries.length > 1}<span class="more">
           {t('dashboard.attention_more', { count: entries.length - 1 })}
         </span>{/if}
     </span>
-    {#if first.widgetId}
-      {@const id = first.widgetId}
-      <button class="btn btn-sm view" type="button" onclick={() => onview(id)}>
-        {t('dashboard.attention_view')}<span class="sr-only">: {first.title}</span>
-      </button>
-    {/if}
+    <span class="actions">
+      {#if onsnooze}
+        <button
+          class="btn btn-sm"
+          type="button"
+          title={t('dashboard.attention_snooze_hint')}
+          onclick={() => onsnooze(first)}
+          data-testid="attention-snooze"
+        >
+          {t('dashboard.attention_snooze')}<span class="sr-only">: {first.title}</span>
+        </button>
+      {/if}
+      {#if first.widgetId}
+        {@const id = first.widgetId}
+        <button class="btn btn-sm" type="button" onclick={() => onview(id)}>
+          {t('dashboard.attention_view')}<span class="sr-only">: {first.title}</span>
+        </button>
+      {/if}
+    </span>
   </div>
 {/if}
 
@@ -61,12 +79,15 @@
     flex: 1;
     min-width: 0;
   }
+  .seen,
   .more {
     margin-left: var(--space-1);
     color: var(--color-text-subtle);
   }
-  .view {
+  .actions {
+    display: flex;
     flex: none;
+    gap: var(--space-2);
   }
   @media (max-width: 640px) {
     .alert {
@@ -79,7 +100,7 @@
       flex-basis: 100%;
       order: 2;
     }
-    .view {
+    .actions {
       order: 1;
       margin-left: auto;
     }

@@ -18,6 +18,7 @@
   import type { TodoSourcesUseCases, TodosUseCases } from '../usecase/todosUseCases';
   import { useHeaderMeta } from '../../../shared/ui/widgetHeaderMeta';
   import { offerUndo, undoQueue } from '../../../shared/ui/undo.svelte';
+  import { playBurst } from '../../../shared/ui/burst';
   import { SvelteSet } from 'svelte/reactivity';
 
   /** Props of the to-do widget. */
@@ -101,11 +102,12 @@
     return poll(() => run(async () => {}), 60_000);
   });
 
-  function tick(todo: Todo) {
+  function tick(todo: Todo, box: HTMLElement) {
     if (todo.done) {
       void run(() => todos.toggle(todo));
       return;
     }
+    playBurst(box);
     offerUndo(ticked, todo.id, t('todos.ticked', { title: todo.title }), () => run(() => todos.toggle(todo)));
   }
 
@@ -149,7 +151,12 @@
   {#each shown as todo (todo.id)}
     <ListRow nowrap showValue={!!todo.due}>
       <label>
-        <input type="checkbox" checked={todo.done} disabled={readOnly} onchange={() => tick(todo)} />
+        <input
+          type="checkbox"
+          checked={todo.done}
+          disabled={readOnly}
+          onchange={(e) => tick(todo, e.currentTarget)}
+        />
         <span class="title" class:done={todo.done}>{todo.title}</span>
       </label>
       {#snippet value()}

@@ -1111,6 +1111,7 @@ export const de: Record<BaseMessageKey, string> = {
   'transfer.result_failed': 'Fehlgeschlagen: {list}.',
   'time.in_days': 'in {n} Tagen',
   'time.just_now': 'gerade eben',
+  'time.last_reachable': 'Zuletzt erreichbar {time}',
   'time.now': 'jetzt',
   'time.minutes': '{n} Min.',
   'calendar.choose_calendar': 'Bitte wähle einen Kalender.',
@@ -1835,6 +1836,9 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.open_details': '{name}: Details anzeigen',
   'dashboard.attention_more': 'und {count} weitere',
   'dashboard.attention_view': 'Anzeigen',
+  'dashboard.attention_snooze': 'Zurückstellen',
+  'dashboard.attention_snooze_hint':
+    'Bis morgen früh ausblenden. Bei einer Verschlechterung erscheint die Meldung früher wieder.',
   'dashboard.edit_widget': 'Widget bearbeiten',
   'dashboard.notify_on_failure': 'Bei Störung benachrichtigen',
   'dashboard.mobile_moved': '„{name}“ an Position {position} verschoben.',

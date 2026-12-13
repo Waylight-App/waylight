@@ -19,6 +19,7 @@
     defaultAppearance,
   } from '../features/appearance';
   import { errorMessage } from '../shared/api-client/http';
+  import { applyQuietMode } from '../shared/theme/quiet';
   import { applyTheme } from '../shared/theme/theme';
   import type { Container } from './container';
   import { provideRefresh } from '../shared/refresh';
@@ -167,9 +168,13 @@
       const state = m.attention;
       state.attach(container.attention);
       attention = state;
+      m.snoozes.attach(container.snoozes);
       void state.refresh();
+      void m.snoozes.refresh();
       const poll = () => {
-        if (!document.hidden) void state.refresh();
+        if (document.hidden) return;
+        void state.refresh();
+        void m.snoozes.refresh();
       };
       const id = setInterval(poll, 60_000);
       document.addEventListener('visibilitychange', poll);
@@ -177,6 +182,7 @@
         clearInterval(id);
         document.removeEventListener('visibilitychange', poll);
         state.attach(null);
+        m.snoozes.attach(null);
       };
     });
     return () => {
@@ -444,6 +450,8 @@
   const shownLook = $derived(lookPreview ? { ...appearance, ...lookPreview } : appearance);
 
   $effect(() => applyTheme(shownLook.theme, shownLook.sunPlace));
+  // Quiet mode (#1106) follows the clock of the browser.
+  $effect(() => applyQuietMode(appearance.quietHours));
   $effect(() => setLanguage(shownLook.language));
 
   // Accessibility options (#681): text size, high contrast and the simple

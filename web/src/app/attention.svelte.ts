@@ -8,6 +8,7 @@
 // Imported file by file, not through the feature's index, so the page
 // stays out of the first chunk (ADR 0011).
 import { AttentionState } from '../features/attention/ui/attentionState.svelte';
+import { SnoozeState } from '../features/attention/ui/snoozeState.svelte';
 import {
   actionTarget,
   type AttentionItem,
@@ -15,6 +16,9 @@ import {
 } from '../features/attention/domain/attention';
 
 export const attention = new AttentionState();
+
+/** The snoozes of the attention line (#1104). */
+export const snoozes = new SnoozeState();
 
 /** What the shell knows: where things are and how to open them. */
 export interface AttentionHandlers {

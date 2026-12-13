@@ -155,6 +155,29 @@ func TestSunPlaceIsPersonal(t *testing.T) {
 	}
 }
 
+// TestQuietHoursArePersonal: the quiet window (#1106) is saved with the
+// account and not inherited from the admin.
+func TestQuietHoursArePersonal(t *testing.T) {
+	repo := NewRepository(dbtest.Open(t, "appearance", Migrations()))
+	admin := kernel.WithPrincipal(context.Background(), kernel.AdminPrincipal())
+	anna := kernel.WithPrincipal(context.Background(), kernel.Principal{AccountID: "anna", Role: "member"})
+	quiet, err := domain.NewQuietHours(true, "23:00", "06:30")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := domain.Default()
+	a.SetQuietHours(quiet)
+	if err := repo.Save(admin, a); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := repo.Load(admin); got.QuietHours() != quiet {
+		t.Fatalf("admin: %+v", got.QuietHours())
+	}
+	if got, _ := repo.Load(anna); got.QuietHours().Enabled {
+		t.Fatalf("anna inherited the admin's quiet mode: %+v", got.QuietHours())
+	}
+}
+
 // TestMemberFollowsSystemScheme: light or dark is the account's own choice, so
 // a member who starts from the admin's look follows the system (#863), unless
 // the admin's look is a theme made for one scheme.

@@ -78,6 +78,9 @@ func NewCompactResponse(s kernel.CompactState) CompactResponse {
 		d := compactText(s.Detail)
 		res.Detail = &d
 	}
+	if !s.LastOKAt.IsZero() {
+		res.LastOKAt = &s.LastOKAt
+	}
 	if a := s.Action; a != nil {
 		action := CompactAction{ID: a.ID, Label: compactText(a.Label), Method: a.Method, Path: a.Path, Body: a.Body}
 		for _, c := range a.Choices {
