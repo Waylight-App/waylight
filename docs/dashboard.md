@@ -223,6 +223,18 @@ working, such as an expired sign-in. It disappears when all is well. Colour
 is used only for what needs action: amber asks for a look, red means
 something is broken.
 
+**Snooze** hides the entry on the line until 06:00 the next morning in your
+time zone, so a problem you already know about stops taking the top of the
+page. The snooze belongs to your account and applies on every device you sign
+in on. A snoozed entry comes back at once if it gets worse: an amber entry
+turns red, or more things fail behind it, for example a second service goes
+down. It stays visible in its widget the whole time, and the dot and the list
+under Settings → Needs your attention are not affected. Snooze is not offered
+to guests, kiosk displays or API tokens, and not for entries that only
+appear in the summary line below, which has no snooze. The app and scripts can
+read, set and end snoozes with `/api/attention/snoozes` (see the API reference);
+a snooze can last at most 48 hours and an account can have 100 at a time.
+
 A tab with two or more status widgets also gets a summary line while one of
 them is amber or red, for example *Services: 12 of 12 running · Backups: 1 of
 6 failed · Disk health: 3 drives healthy*. While all is well there is no

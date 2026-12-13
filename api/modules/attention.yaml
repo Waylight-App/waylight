@@ -23,7 +23,43 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AttentionConnection" } } } } }
 
+  /api/attention/snoozes:
+    get:
+      tags: [attention]
+      summary: "The entries of the attention line (#1104) the signed-in account snoozed and whose snooze has not ended. Guests, kiosk displays and API tokens get an empty list."
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AttentionSnooze" } } } } }
+    put:
+      tags: [attention]
+      summary: "Snoozes one entry of the attention line until `until`, which must lie in the future but within 48 hours. A second snooze of the same entry replaces the first. At most 100 entries can be snoozed at once; ended snoozes are dropped. Guests, kiosk displays and API tokens get 403."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AttentionSnooze" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AttentionSnooze" } } } }
+        "403": { description: "Not available to guests, kiosk displays and API tokens", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorBody" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  /api/attention/snoozes/{id}:
+    delete:
+      tags: [attention]
+      summary: "Ends the snooze of an entry early. An entry that is not snoozed is not an error."
+      parameters:
+        - { name: id, in: path, required: true, description: "Key of the entry, e.g. compact:services", schema: { type: string } }
+      responses:
+        "204": { description: Snooze ended }
+        "403": { description: "Not available to guests, kiosk displays and API tokens", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorBody" } } } }
+
 schemas:
+  AttentionSnooze:
+    type: object
+    required: [entryId, level, count, until]
+    description: "A snoozed entry of the attention line. level and count say how bad the entry was when it was snoozed; clients show it again early when it gets worse."
+    properties:
+      entryId: { type: string, maxLength: 200, description: "Key of the entry on the line, e.g. compact:services or attention:<id>" }
+      level: { type: string, enum: [attention, problem] }
+      count: { type: integer, minimum: 0, maximum: 10000, description: "Number of failures behind the entry, 0 when it has none" }
+      until: { type: string, format: date-time }
   AttentionConnection:
     type: object
     required: [integration, instance, state, widgets]

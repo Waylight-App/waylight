@@ -358,7 +358,13 @@ func buildModules(cfg config.Config, log *slog.Logger, db *sql.DB, cipher secret
 		connections.Set(im)
 	}
 	// The attention list asks the other modules, so it comes last (#599).
-	registry.Register(attention.New(registry.All(), ownWidgets(dash), authModule.MayRead, clk))
+	attentionModule := attention.New(db, registry.All(), ownWidgets(dash), authModule.MayRead, clk)
+	authModule.OnAccountDeleted(func(ctx context.Context, accountID string) {
+		if err := attentionModule.ForgetAccount(ctx, accountID); err != nil {
+			log.Warn("attention: remove a deleted account's snoozes", "err", err)
+		}
+	})
+	registry.Register(attentionModule)
 	// Discovery asks the other modules how their service is found (#590).
 	if cfg.ModuleEnabled("discovery") {
 		var found discovery.Containers

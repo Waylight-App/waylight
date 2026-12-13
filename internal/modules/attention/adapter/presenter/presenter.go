@@ -97,3 +97,26 @@ func Connections(list []domain.Connection) []ConnectionDTO {
 	}
 	return out
 }
+
+// SnoozeDTO is one snooze of GET /api/attention/snoozes: the entry of the
+// attention line, how bad it was and when the snooze ends.
+type SnoozeDTO struct {
+	EntryID string    `json:"entryId"`
+	Level   string    `json:"level" tstype:"'attention' | 'problem'"`
+	Count   int       `json:"count"`
+	Until   time.Time `json:"until"`
+}
+
+// Snooze maps one snooze.
+func Snooze(s domain.Snooze) SnoozeDTO {
+	return SnoozeDTO{EntryID: s.EntryID, Level: string(s.Level), Count: s.Count, Until: s.Until.UTC()}
+}
+
+// Snoozes maps the snoozes; an empty list stays an empty array, never null.
+func Snoozes(list []domain.Snooze) []SnoozeDTO {
+	out := make([]SnoozeDTO, 0, len(list))
+	for _, s := range list {
+		out = append(out, Snooze(s))
+	}
+	return out
+}
