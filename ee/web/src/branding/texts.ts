@@ -19,7 +19,7 @@ export const texts: Catalogue = {
   none: { en: 'Default', de: 'Standard' },
   hide_powered_by: {
     en: 'Hide "Powered by Waylight" on the sign-in page',
-    de: '„Läuft mit waylight“ auf der Anmeldeseite ausblenden',
+    de: '„Läuft mit Waylight“ auf der Anmeldeseite ausblenden',
   },
   default_theme: {
     en: 'Theme for the sign-in page and new members',
