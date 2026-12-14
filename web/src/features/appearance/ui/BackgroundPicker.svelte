@@ -7,8 +7,11 @@
     BUILTIN_BACKGROUNDS,
     BUILTIN_PREFIX,
     isUploadedBackground,
+    SPECIAL_SCENE_NAMES,
+    specialScene,
     isValidBackground,
   } from '../../../shared/theme/background';
+  import SceneThumb from '../../../shared/theme/SceneThumb.svelte';
   import Modal from '../../../shared/ui/Modal.svelte';
   import type { BackgroundLibrary, BackgroundScope } from '../domain/backgrounds';
   import type { AppearanceUseCases } from '../usecase/appearanceUseCases';
@@ -69,6 +72,8 @@
   };
 
   const preview = $derived(backgroundCss(value));
+  const previewScene = $derived(specialScene(value));
+  const flatBackgrounds = BUILTIN_BACKGROUNDS.filter((b) => !specialScene(BUILTIN_PREFIX + b.name));
   const overridden = $derived(scope === 'global' && !!tab?.background);
 
   $effect(() => {
@@ -160,10 +165,11 @@
 
     <div
       class="preview"
-      style:background-image={preview ?? 'none'}
+      style:background-image={previewScene ? 'none' : (preview ?? 'none')}
       style:background-size={backgroundTile(value) ?? 'cover'}
       aria-live="polite"
     >
+      {#if previewScene}<SceneThumb name={previewScene} />{/if}
       {#if !preview}<span>
           {scope === 'tab' ? t('appearance.background_none_tab') : t('appearance.background_default')}
         </span>{/if}
@@ -180,7 +186,7 @@
 
     <h3>{t('appearance.background_builtin')}</h3>
     <ul class="swatches">
-      {#each BUILTIN_BACKGROUNDS as b (b.name)}
+      {#each flatBackgrounds as b (b.name)}
         <li>
           <button
             type="button"
@@ -192,6 +198,25 @@
             aria-pressed={value === BUILTIN_PREFIX + b.name}
             onclick={() => (value = BUILTIN_PREFIX + b.name)}
           ></button>
+        </li>
+      {/each}
+    </ul>
+
+    <h3>{t('appearance.background_animated')}</h3>
+    <ul class="swatches scenes">
+      {#each SPECIAL_SCENE_NAMES as name (name)}
+        {@const bg = BUILTIN_PREFIX + 'special-' + name}
+        <li>
+          <button
+            type="button"
+            class="scene"
+            class:selected={value === bg}
+            aria-pressed={value === bg}
+            onclick={() => (value = bg)}
+          >
+            <span class="thumb"><SceneThumb {name} /></span>
+            <span class="name">{builtinLabel('special-' + name)}</span>
+          </button>
         </li>
       {/each}
     </ul>
@@ -275,6 +300,7 @@
     background-position: center;
     display: grid;
     place-items: center;
+    overflow: hidden;
   }
   .notice {
     border-left: 3px solid var(--color-accent);
@@ -314,6 +340,33 @@
     padding: 0;
   }
   .swatch.selected {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+  .scenes {
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  }
+  .scene {
+    display: grid;
+    gap: var(--space-1);
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: center;
+    cursor: pointer;
+  }
+  .thumb {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  .scene.selected .thumb {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 2px var(--color-accent);
   }

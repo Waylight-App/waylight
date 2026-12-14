@@ -32,6 +32,7 @@ export const en = {
   'appearance.background_builtin_special_city': 'City at night',
   'appearance.background_builtin_special_constellation': 'Constellation',
   'appearance.background_uploads': 'Your pictures',
+  'appearance.background_animated': 'Animated scenes',
   'appearance.background_upload': 'Upload a picture',
   'appearance.background_upload_pick': 'Your picture, {w} × {h}',
   'appearance.background_upload_hint':
