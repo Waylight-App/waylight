@@ -605,6 +605,14 @@ export const de: Record<BaseMessageKey, string> = {
   'services.latency_summary_none':
     'Antwortzeit von {name} der letzten 24 Stunden: keine Antwort. Ausfälle: {outages}.',
   'services.tls_certificate_expires': 'Zertifikat läuft ab am {value}',
+  'services.dot_reachable': 'Erreichbar',
+  'services.dot_response': 'Antwortzeit',
+  'services.dot_certificate': 'Zertifikat',
+  'services.dot_http': 'HTTP-Antwort',
+  'services.dot_ok': 'In Ordnung',
+  'services.dot_warning': 'Prüfen',
+  'services.dot_failed': 'Problem',
+  'services.dot_unknown': 'Nicht geprüft',
   'services.wake_up_wake_on_lan': 'Aufwecken (Wake-on-LAN)',
   'services.wake_up': '{name} aufwecken',
   'wireguard.the_wireguard_widget_reads_a_file':
