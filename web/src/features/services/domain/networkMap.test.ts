@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAP_HEIGHT,
+  MAP_LABEL_MAX,
   MAP_MAX_NODES,
   MAP_WIDTH,
+  mapLabel,
   mapNodes,
   nodePositions,
   parseServicesConfig,
