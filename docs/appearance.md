@@ -85,8 +85,16 @@ you save:
   them are scenes: *Horizon* (a glow along the top edge), *Lamp light* (a
   cone of light from the top centre) and *Starry sky*. A scene covers the top
   of the page and fades into the background colour of your theme, so it
-  follows light and dark and your accent colour. Scenes are static and tinted
-  only lightly, so text on them keeps its contrast. The dot grid uses the
+  follows light and dark and your accent colour. Scenes are tinted only
+  lightly, so text on them keeps its contrast.
+- **Animated scenes:** eight more scenes move slowly: *Lighthouse*, *Torch
+  light*, *Runway*, *Sun and moon*, *Northern lights*, *Fireflies*, *City at
+  night* and *Constellation*. They are drawn on a canvas from your theme
+  colours and dissolve into the page colour below the header. *Torch light*
+  follows the mouse pointer, *Sun and moon* follows the local time and
+  *City at night* lights more windows in the evening. They stop while the tab
+  is hidden, and with reduced motion in your system settings they show one
+  still frame. They load only when you choose one. The dot grid uses the
   accent colour and gets stronger from morning to evening to night; the phase
   is taken from the local time when the page loads, so it does not change
   while the page stays open. High contrast turns every background off.

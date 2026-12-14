@@ -5,6 +5,9 @@ import {
   BUILTIN_BACKGROUNDS,
   dayPhase,
   isValidBackground,
+  pageBackgroundCss,
+  SPECIAL_SCENE_NAMES,
+  specialScene,
 } from './background';
 
 describe('backgrounds', () => {
@@ -59,5 +62,18 @@ describe('backgrounds', () => {
       expect(b.css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
       expect(isValidBackground(`builtin:${b.name}`)).toBe(true);
     }
+  });
+
+  it('knows the animated scenes and keeps them off the page CSS', () => {
+    for (const name of SPECIAL_SCENE_NAMES) {
+      const value = `builtin:special-${name}`;
+      expect(specialScene(value)).toBe(name);
+      expect(isValidBackground(value)).toBe(true);
+      expect(backgroundCss(value)).toContain('var(--color-bg)');
+      expect(pageBackgroundCss(value)).toBeNull();
+    }
+    expect(specialScene('builtin:special-unknown')).toBeUndefined();
+    expect(specialScene('builtin:scene-lamp')).toBeUndefined();
+    expect(pageBackgroundCss('builtin:scene-lamp')).toBe(backgroundCss('builtin:scene-lamp'));
   });
 });

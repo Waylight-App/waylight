@@ -1,4 +1,4 @@
-import { backgroundCss, backgroundTile } from '../../../shared/theme/background';
+import { backgroundTile, pageBackgroundCss } from '../../../shared/theme/background';
 import type { QuietHours } from '../../../shared/theme/quiet';
 import type { SunPlace, ThemeMode } from '../../../shared/theme/theme';
 
@@ -99,7 +99,7 @@ export function cssVariables(a: Appearance): Record<string, string> {
   // picture behind translucent cards would lower the contrast again (#681).
   if (a.highContrast) return vars;
   if (/^#[0-9a-f]{6}$/i.test(a.accentColor)) vars['--color-accent'] = a.accentColor;
-  const bg = backgroundCss(a.backgroundImage);
+  const bg = pageBackgroundCss(a.backgroundImage);
   if (bg) {
     vars['--background-image'] = bg;
     const tile = backgroundTile(a.backgroundImage);

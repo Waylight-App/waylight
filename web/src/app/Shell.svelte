@@ -44,6 +44,7 @@
   import Icon from '../shared/ui/icons/Icon.svelte';
   import AccountMenu from './AccountMenu.svelte';
   import Hero from './Hero.svelte';
+  import { sceneChoice } from '../shared/theme/scene.svelte';
   import TopInfo from './TopInfo.svelte';
   import { launcherSources } from './launcherSources';
   import { LauncherUseCases } from '../features/launcher/usecase/launcherUseCases';
@@ -508,6 +509,11 @@
   });
 
   $effect(() => {
+    sceneChoice.setGlobal(shownLook.backgroundImage);
+    return () => sceneChoice.setGlobal('');
+  });
+
+  $effect(() => {
     // textContent (not innerHTML) so user CSS can never inject markup.
     const style = document.createElement('style');
     style.dataset['source'] = 'custom-css';
@@ -832,6 +838,11 @@
         {/await}
       {/if}
     </header>
+    {#if sceneChoice.active && !shownLook.highContrast}
+      {#await import('../shared/theme/SceneLayer.svelte') then { default: SceneLayer }}
+        <SceneLayer name={sceneChoice.active} />
+      {/await}
+    {/if}
     <Hero
       bind:this={hero}
       name={appearance.greetingName}
