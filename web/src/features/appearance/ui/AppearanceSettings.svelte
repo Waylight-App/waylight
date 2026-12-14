@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { backgroundCss, backgroundTile } from '../../../shared/theme/background';
+  import { backgroundCss, backgroundTile, specialScene } from '../../../shared/theme/background';
+  import SceneThumb from '../../../shared/theme/SceneThumb.svelte';
   import { t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
   import { type Appearance, parseTextSize, TEXT_SIZES } from '../domain/appearance';
@@ -34,6 +35,7 @@
   let error = $state('');
   let saved = $state(false);
   let picking = $state(false);
+  const scene = $derived(specialScene(form.backgroundImage));
   let savedPlaces = $state<SavedPlace[]>([]);
   $effect(() => {
     places
@@ -159,9 +161,11 @@
     <span class="bg-row">
       <span
         class="bg-preview"
-        style:background-image={backgroundCss(form.backgroundImage) ?? 'none'}
+        style:background-image={scene ? 'none' : (backgroundCss(form.backgroundImage) ?? 'none')}
         style:background-size={backgroundTile(form.backgroundImage) ?? 'cover'}
-      ></span>
+      >
+        {#if scene}<SceneThumb name={scene} />{/if}
+      </span>
       <button class="btn" type="button" onclick={() => (picking = true)}>
         {t('appearance.background_choose')}
       </button>
@@ -250,6 +254,8 @@
     align-items: center;
   }
   .bg-preview {
+    display: block;
+    overflow: hidden;
     width: 5rem;
     aspect-ratio: 16 / 10;
     border-radius: var(--radius-sm);

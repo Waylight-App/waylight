@@ -35,6 +35,7 @@ export const de: Record<keyof typeof en, string> = {
   'appearance.background_builtin_special_city': 'Stadt bei Nacht',
   'appearance.background_builtin_special_constellation': 'Sternbild',
   'appearance.background_uploads': 'Deine Bilder',
+  'appearance.background_animated': 'Bewegte Szenen',
   'appearance.background_upload': 'Bild hochladen',
   'appearance.background_upload_pick': 'Dein Bild, {w} × {h}',
   'appearance.background_upload_hint':
