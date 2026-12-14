@@ -167,7 +167,7 @@
 </section>
 
 <style>
-  /* The one lit card of the screen: it inverts the scheme (design guide, Surfaces). */
+  /* The one lit card of the screen: its colours follow the theme (design guide, Surfaces). */
   .lit {
     box-sizing: border-box;
     min-height: 100%;

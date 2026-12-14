@@ -83,17 +83,8 @@ function failing(t: Record<string, string>, min: number): string[] {
   );
 }
 
-const rules = blocks(readFileSync(join(__dirname, 'tokens.css'), 'utf8'));
-const light = rules.get(':root') ?? {};
-const dark = { ...light, ...rules.get(":root[data-theme='dark']") };
-
-describe('contrast of the light and dark tokens (#113)', () => {
-  const schemes = { light, dark };
-
-  it.each(Object.entries(schemes))('%s meets WCAG AA (4.5:1) for text', (_name, t) => {
-    expect(failing(t, 4.5)).toEqual([]);
-  });
-});
+/** Share of the accent in the lit card; keep equal to --color-lit in tokens.css. */
+const LIT_TINT = 0.1;
 
 /** Mixes ink into a background like color-mix(in srgb, ink p, bg). */
 function tint(bg: string, ink: string, p: number): string {
@@ -106,7 +97,44 @@ function tint(bg: string, ink: string, p: number): string {
   return `#${mixed.join('')}`;
 }
 
+/**
+ * Adds the lit card colours the way tokens.css derives them from the theme:
+ * a tint of the accent over the surface (the plain surface in high contrast).
+ */
+function withLit(t: Record<string, string>, tinted: boolean): Record<string, string> {
+  const surface = t['--color-surface'] ?? '#fff';
+  return {
+    ...t,
+    '--color-lit': tinted ? tint(surface, t['--color-accent'] ?? '#000', LIT_TINT) : surface,
+    '--color-lit-text': t['--color-text'] ?? '#000',
+    '--color-lit-muted': t['--color-text-muted'] ?? '#000',
+    '--color-lit-accent': t['--color-accent-text'] ?? '#000',
+    '--color-lit-warning': t['--color-warning'] ?? '#000',
+    '--color-lit-danger': t['--color-danger'] ?? '#000',
+  };
+}
+
+const rules = blocks(readFileSync(join(__dirname, 'tokens.css'), 'utf8'));
+const baseLight = rules.get(':root') ?? {};
+const light = withLit(baseLight, true);
+const dark = withLit({ ...baseLight, ...rules.get(":root[data-theme='dark']") }, true);
+
+describe('contrast of the light and dark tokens (#113)', () => {
+  const schemes = { light, dark };
+
+  it.each(Object.entries(schemes))('%s meets WCAG AA (4.5:1) for text', (_name, t) => {
+    expect(failing(t, 4.5)).toEqual([]);
+  });
+});
+
 describe('contrast on the cells inside the lit card (#768)', () => {
+  it('derives the lit card from the theme tokens', () => {
+    const css = readFileSync(join(__dirname, 'tokens.css'), 'utf8');
+    expect(css).toContain(
+      `--color-lit: color-mix(in srgb, var(--color-accent) ${LIT_TINT * 100}%, var(--color-surface));`,
+    );
+  });
+
   // The forecast days and the warning sit on a 9% tint of the text colour.
   it.each(Object.entries({ light, dark }))('%s text stays readable on the tinted cells', (_name, t) => {
     const cell = tint(t['--color-lit'] ?? '#000', t['--color-lit-text'] ?? '#fff', 0.09);
@@ -125,8 +153,12 @@ describe('contrast of the night icon plate (#785)', () => {
 });
 
 describe('contrast of the high-contrast tokens (#681)', () => {
-  const highLight = rules.get(":root:root:root[data-contrast='high']") ?? {};
-  const highDark = { ...highLight, ...rules.get(":root:root:root[data-contrast='high'][data-theme='dark']") };
+  const rawLight = rules.get(":root:root:root[data-contrast='high']") ?? {};
+  const highLight = withLit(rawLight, false);
+  const highDark = withLit(
+    { ...rawLight, ...rules.get(":root:root:root[data-contrast='high'][data-theme='dark']") },
+    false,
+  );
 
   it('sets every colour the checks need', () => {
     for (const t of [highLight, highDark])

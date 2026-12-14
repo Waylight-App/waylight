@@ -24,16 +24,16 @@
   --color-success: #18794e;
   --color-warning: #8a5700;
   /*
-   * The lit card inverts the scheme: navy on the paper theme, warm paper on
-   * the night theme. Text, muted text and the accent reach 4.5:1 on it, also
-   * on the 9% tint of the cells inside the card; a test checks it.
+   * The lit card follows the theme: a warm tint of the accent over the
+   * surface, with the theme's own text and status colours on it. Those reach
+   * 4.5:1 on a 10% tint; a test checks it.
    */
-  --color-lit: #1b2238;
-  --color-lit-text: #f2efe8;
-  --color-lit-muted: #c9ced8;
-  --color-lit-accent: #f2b441;
-  --color-lit-warning: #f5c04e;
-  --color-lit-danger: #ff6b6b;
+  --color-lit: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  --color-lit-text: var(--color-text);
+  --color-lit-muted: var(--color-text-muted);
+  --color-lit-accent: var(--color-accent-text);
+  --color-lit-warning: var(--color-warning);
+  --color-lit-danger: var(--color-danger);
   /*
    * Behind site icons, which come in any colour. On night a mid tone keeps
    * dark and light artwork at 3:1 or more (#785); a test checks it.
@@ -129,12 +129,6 @@
   --color-danger: #f2a199;
   --color-success: #3dd68c;
   --color-warning: #f5c04e;
-  --color-lit: #fff3d6;
-  --color-lit-text: #1b2238;
-  --color-lit-muted: #525c7c;
-  --color-lit-accent: #855000;
-  --color-lit-warning: #7c4a00;
-  --color-lit-danger: #bd2f2f;
   --color-icon-plate: #7b849c;
   --color-ok: #8fd6a8;
   --color-border-strong: color-mix(in srgb, var(--color-text) 16%, transparent);
@@ -170,12 +164,7 @@
   --color-danger: #a00000;
   --color-success: #005a2c;
   --color-warning: #6b4400;
-  --color-lit: #000000;
-  --color-lit-text: #ffffff;
-  --color-lit-muted: #e0e0e0;
-  --color-lit-accent: #ffd400;
-  --color-lit-warning: #ffd400;
-  --color-lit-danger: #ff8a8a;
+  --color-lit: var(--color-surface);
   --color-ok: var(--color-text-muted);
   --color-border-strong: var(--color-border);
   --color-accent-hover: var(--color-accent);
@@ -200,12 +189,7 @@
   --color-danger: #ff8a8a;
   --color-success: #5cff8d;
   --color-warning: #ffd400;
-  --color-lit: #ffffff;
-  --color-lit-text: #000000;
-  --color-lit-muted: #2e2e2e;
-  --color-lit-accent: #0039a6;
-  --color-lit-warning: #6b4400;
-  --color-lit-danger: #a00000;
+  --color-lit: var(--color-surface);
   --color-ok: var(--color-text-muted);
   --color-border-strong: var(--color-border);
   --color-accent-hover: var(--color-accent);

@@ -93,20 +93,21 @@ mockup values fall short and use the next darker value in the app: the accent
 as text on paper is `#935800` where the mockup draws `#a86400`, and a warning
 as text on paper is `#8a5700` where the mockup draws `#a86400`.
 
-The lit card has its own colours, set together by a theme.
+The lit card takes its colours from the theme, so it matches every theme and
+scheme. It sits on `--color-surface-2` and reads the theme's text, accent and
+status colours, which already reach 4.5:1 on that surface (7:1 in high
+contrast).
 
-| Token                | Night     | Paper     |
-| -------------------- | --------- | --------- |
-| `--color-lit`        | `#fff3d6` | `#131829` |
-| `--color-lit-text`   | `#1b2238` | `#f2efe8` |
-| `--color-lit-muted`  | `#525c7c` | `#c9ced8` |
-| `--color-lit-accent` | `#855000` | `#f2b441` |
+| Token                | Value                 |
+| -------------------- | --------------------- |
+| `--color-lit`        | `--color-surface-2`   |
+| `--color-lit-text`   | `--color-text`        |
+| `--color-lit-muted`  | `--color-text-muted`  |
+| `--color-lit-accent` | `--color-accent-text` |
 
-The mockup draws the muted text of the lit card as `#6b5f45` and its accent as
-`#a86400` on night; both are darker in the table so that they reach 4.5:1. Its
-inner lines are `#ead9ae` on night and `#2e3650` on paper, and its chips
-`#fce2a6` and `#2b2414`. `--color-lit-warning` and `--color-lit-danger` colour
-the dot of a weather warning there.
+`--color-lit-warning` and `--color-lit-danger` follow `--color-warning` and
+`--color-danger` and colour the dot of a weather warning. The mockup draws the
+card inverted; the app follows the theme instead.
 
 A status is always a dot plus a word, never colour alone. `StatusDot`
 (`web/src/shared/ui/StatusDot.svelte`) draws it with four levels: ok, warning,
@@ -122,8 +123,7 @@ which fades the line's own colour to transparent. The page background is a
 single colour.
 
 Each screen has at most one lit card, such as the clock and weather card on the
-Home tab (the Tonight widget). It inverts the scheme: warm paper on the night
-theme, navy on the paper theme. It shows the time, the date, the current
+Home tab (the Tonight widget). It stands out by its size and its shadow. It shows the time, the date, the current
 weather, the active weather warning and a four-day forecast. Nothing else on
 the screen competes with it.
 
