@@ -55,6 +55,9 @@ export const en = {
     'Shows no animation and softens the numbers of the weather, clock and other number-heavy widgets during the window. Your layouts stay as they are, and text keeps readable contrast. The times follow the clock of this device.',
   'appearance.quiet_start': 'Starts at',
   'appearance.quiet_end': 'Ends at',
+  'appearance.prompt_quiet_title': 'Calm the dashboard at night?',
+  'appearance.prompt_quiet_body':
+    'Quiet mode switches off animation and softens the numbers of some widgets during chosen night hours. Your layouts stay as they are. Set the times, and change this choice any time, in Settings under Appearance & language, Appearance, Quiet mode.',
 } as const;
 
 declare module '../../../shared/i18n/registry' {

@@ -17,8 +17,11 @@
     accessibilityAttributes,
     cssVariables,
     defaultAppearance,
+    quietModePrompt,
   } from '../features/appearance';
   import { errorMessage } from '../shared/api-client/http';
+  import { LocalSeenStore, PromptUseCases } from '../features/prompts';
+  import type { Prompt, PromptValue } from '../shared/prompts/prompt';
   import { applyQuietMode } from '../shared/theme/quiet';
   import { applyTheme } from '../shared/theme/theme';
   import type { Container } from './container';
@@ -263,6 +266,37 @@
   let dashboardManaged = $state(false);
   // The simple view has no edit controls (#681).
   const simpleView = $derived(!!appearance.simpleView);
+
+  // First-use prompts (#1107): features declare them, the app registers them
+  // and opens one after its trigger. The seen state stays in this browser.
+  const prompts = new PromptUseCases(new LocalSeenStore(), () => container.auth.username);
+  prompts.register(
+    quietModePrompt({
+      current: () => appearance.quietHours,
+      save: async (quietHours) => {
+        appearance = await container.appearance.save({ ...appearance, quietHours });
+      },
+      available: () => !!modules?.has('appearance') && !container.auth.guest,
+    }),
+  );
+  let activePrompt = $state<Prompt | null>(null);
+  let wasEditing = false;
+  // Entering edit mode asks once; the wizard and the tour go first.
+  $effect(() => {
+    const now = editing;
+    if (now && !wasEditing && !touring && wizardStep === null)
+      activePrompt = prompts.next('edit-mode') ?? null;
+    wasEditing = now;
+  });
+
+  async function answerPrompt(prompt: Prompt, answers: Record<string, PromptValue>) {
+    await prompts.answer(prompt, answers);
+    activePrompt = null;
+  }
+  function skipPrompt(prompt: Prompt) {
+    prompts.skip(prompt);
+    activePrompt = null;
+  }
   $effect(() => {
     if (simpleView) editing = false;
   });
@@ -917,6 +951,17 @@
       fallback={definitionFor(kind)?.type.description ?? ''}
       docsUrl={DOCS_URL}
       onclose={() => (helpKind = null)}
+    />
+  {/await}
+{/if}
+
+{#if activePrompt}
+  {@const prompt = activePrompt}
+  {#await import('../features/prompts/ui/PromptDialog.svelte') then { default: PromptDialog }}
+    <PromptDialog
+      {prompt}
+      onanswer={(answers) => answerPrompt(prompt, answers)}
+      onskip={() => skipPrompt(prompt)}
     />
   {/await}
 {/if}

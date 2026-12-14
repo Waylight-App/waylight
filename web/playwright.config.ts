@@ -27,6 +27,21 @@ const serverEnv = {
   MODULES_DISABLED: 'docker,adguard,rss,weather,markets,sports,electricity',
 };
 
+/**
+ * The question that opens on the first edit mode (#1107) would cover the
+ * dashboard in every spec that edits, so the browsers start with it answered
+ * for the owner; first-use-prompts.spec.ts starts without.
+ */
+const promptsAnswered = {
+  cookies: [],
+  origins: [
+    {
+      origin: `http://127.0.0.1:${port}`,
+      localStorage: [{ name: 'waylight.prompts.seen.owner', value: JSON.stringify(['quiet-mode']) }],
+    },
+  ],
+};
+
 const chrome = { ...devices['Desktop Chrome'] };
 
 export default defineConfig({
@@ -37,7 +52,7 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   reporter: 'list',
-  use: { baseURL: `http://127.0.0.1:${port}`, trace: 'retain-on-failure' },
+  use: { baseURL: `http://127.0.0.1:${port}`, trace: 'retain-on-failure', storageState: promptsAnswered },
   // The specs share one server and one account, so they run as a chain of
   // projects (#235): setup creates the account, the general flows and the
   // feature specs (one file each, e2e/features/) use it, and two-factor

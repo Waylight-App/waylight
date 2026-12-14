@@ -8,3 +8,4 @@ export {
   defaultAppearance,
 } from './domain/appearance';
 export { default as AppearanceSettings } from './ui/AppearanceSettings.svelte';
+export { type QuietModePromptDeps, quietModePrompt } from './prompts';
