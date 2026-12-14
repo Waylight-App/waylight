@@ -10,13 +10,13 @@
     lastReachable,
     type LatencyPoint,
     type Service,
-    serviceLevel,
     stateWord,
     statusText,
   } from '../domain/service';
   import type { ServicesUseCases } from '../usecase/servicesUseCases';
-  import StatusDot from '../../../shared/ui/StatusDot.svelte';
+  import { serviceDots } from '../domain/serviceDots';
   import ServiceIcon from './ServiceIcon.svelte';
+  import ServiceDots from './ServiceDots.svelte';
   import LatencyChart from './LatencyChart.svelte';
 
   /** Props of the service tiles widget. */
@@ -94,11 +94,8 @@
             {days}d
           </span>
         {/if}
-        <StatusDot
-          level={serviceLevel(s.state)}
-          label={s.state === 'online' ? statusText(s) : stateWord(s)}
-          word={s.state === 'offline' && !compact}
-        />
+        <ServiceDots dots={serviceDots(s, new Date())} />
+        {#if s.state !== 'online' && !compact}<span class="state">{stateWord(s)}</span>{/if}
       </a>
       {#if canWake(s)}
         <button
@@ -119,6 +116,10 @@
 <style>
   li {
     position: relative;
+  }
+  .state {
+    font-size: var(--fs-xs);
+    color: var(--color-text-subtle);
   }
   .wake {
     position: absolute;
