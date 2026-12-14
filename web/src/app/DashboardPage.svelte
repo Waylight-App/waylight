@@ -192,6 +192,10 @@
   widgetTypes={types}
   widgetIcon={iconFor}
   hasSettings={(kind) => !!definitionFor(kind)?.settings}
+  opensSettingsOnAdd={(kind) => {
+    const d = definitionFor(kind);
+    return !!d?.settings && !d.settingsOptional;
+  }}
   {onhelp}
   chromeless={(kind) => !!definitionFor(kind)?.chromeless}
   {tabBarTarget}

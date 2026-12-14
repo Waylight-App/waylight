@@ -57,6 +57,8 @@
     settings: Snippet<[Widget, (config: WidgetConfig) => Promise<void>]>;
     /** Whether a widget kind has a settings form. */
     hasSettings: (kind: string) => boolean;
+    /** Whether adding a widget of this kind opens its settings right away. */
+    opensSettingsOnAdd?: (kind: string) => boolean;
     /** Opens the short help of a widget kind (#678); without it no "?" is shown. */
     onhelp?: (kind: string) => void;
     /** Whether a widget kind is rendered without card chrome outside edit mode. */
@@ -125,6 +127,7 @@
     content,
     settings,
     hasSettings,
+    opensSettingsOnAdd = hasSettings,
     onhelp,
     chromeless,
     tabBarTarget = '',
@@ -544,7 +547,7 @@
       const widget = await uc.addWidget(tab, type, undefined, size);
       replaceTab({ ...tab, widgets: [...tab.widgets, widget] });
       record({ type: 'add', widget });
-      if (hasSettings(type.kind)) dialog = { kind: 'settings', widget };
+      if (opensSettingsOnAdd(type.kind)) dialog = { kind: 'settings', widget };
       pendingHighlight = widget.id;
     });
   }
