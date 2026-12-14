@@ -1,7 +1,8 @@
 <script lang="ts">
   import { EditHistory, type EditCommand, layoutCommand } from '../domain/history';
   import { t } from '../../../shared/i18n';
-  import { backgroundCss, backgroundTile } from '../../../shared/theme/background';
+  import { backgroundTile, pageBackgroundCss } from '../../../shared/theme/background';
+  import { sceneChoice } from '../../../shared/theme/scene.svelte';
   import type { Snippet } from 'svelte';
   import { errorMessage } from '../../../shared/api-client/http';
   import Modal from '../../../shared/ui/Modal.svelte';
@@ -648,9 +649,14 @@
     });
   }
 
+  $effect(() => {
+    sceneChoice.setTab(active?.background ?? '');
+    return () => sceneChoice.setTab('');
+  });
+
   // A tab background overrides the global one (see base.css).
   $effect(() => {
-    const bg = backgroundCss(active?.background ?? '');
+    const bg = pageBackgroundCss(active?.background ?? '');
     const root = document.documentElement.style;
     const tile = backgroundTile(active?.background ?? '');
     if (bg) root.setProperty('--tab-background-image', bg);

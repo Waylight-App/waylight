@@ -54,6 +54,14 @@
     'scene-horizon': 'appearance.background_builtin_scene_horizon',
     'scene-lamp': 'appearance.background_builtin_scene_lamp',
     'scene-stars': 'appearance.background_builtin_scene_stars',
+    'special-lighthouse': 'appearance.background_builtin_special_lighthouse',
+    'special-torch': 'appearance.background_builtin_special_torch',
+    'special-runway': 'appearance.background_builtin_special_runway',
+    'special-horizon': 'appearance.background_builtin_special_horizon',
+    'special-aurora': 'appearance.background_builtin_special_aurora',
+    'special-fireflies': 'appearance.background_builtin_special_fireflies',
+    'special-city': 'appearance.background_builtin_special_city',
+    'special-constellation': 'appearance.background_builtin_special_constellation',
   };
   const builtinLabel = (name: string): string => {
     const key = builtinLabels[name];

@@ -47,6 +47,29 @@ export function dotsCss(phase: DayPhase): string {
 
 export const BUILTIN_PREFIX = 'builtin:';
 
+/** Names of the animated scenes (#1119); their drawing code loads on first use. */
+export const SPECIAL_SCENE_NAMES = [
+  'lighthouse',
+  'torch',
+  'runway',
+  'horizon',
+  'aurora',
+  'fireflies',
+  'city',
+  'constellation',
+] as const;
+export type SpecialSceneName = (typeof SPECIAL_SCENE_NAMES)[number];
+
+const SPECIAL_PREFIX = 'special-';
+
+/** The animated scene of a background value, if it is one. */
+export function specialScene(value: string): SpecialSceneName | undefined {
+  const v = value.trim();
+  if (!v.startsWith(BUILTIN_PREFIX + SPECIAL_PREFIX)) return undefined;
+  const name = v.slice((BUILTIN_PREFIX + SPECIAL_PREFIX).length);
+  return SPECIAL_SCENE_NAMES.find((n) => n === name);
+}
+
 /**
  * Shares of the accent colour in a scene. The strong glow sits below the
  * header, away from the bare text of the top bar and the greeting; the tint
@@ -60,6 +83,21 @@ const SCENE_FADE_END = '62%';
 
 /** Dissolves a scene into the page colour below the header. */
 const SCENE_FADE = `linear-gradient(to bottom, transparent 0%, var(--color-bg) ${SCENE_FADE_END})`;
+
+const SPECIAL_GLOW_Y: Record<SpecialSceneName, number> = {
+  lighthouse: 38,
+  torch: 30,
+  runway: 22,
+  horizon: 40,
+  aurora: 26,
+  fireflies: 34,
+  city: 44,
+  constellation: 30,
+};
+
+/** The still look of an animated scene: the picker preview and the reduced-motion fallback. */
+const specialCss = (name: SpecialSceneName): string =>
+  `${SCENE_FADE}, radial-gradient(ellipse 70% 20% at 50% ${SPECIAL_GLOW_Y[name]}%, ${accent(SCENE_GLOW)}, transparent 70%)`;
 
 const accent = (share: string): string => `color-mix(in srgb, var(--color-accent) ${share}, transparent)`;
 
@@ -102,6 +140,11 @@ export const BUILTIN_BACKGROUNDS: readonly BuiltinBackground[] = [
     css: `${SCENE_FADE}, ${stars().join(', ')}, radial-gradient(ellipse 80% 30% at 50% 36%, ${accent(SCENE_TINT)}, transparent 70%)`,
     plain: false,
   },
+  ...SPECIAL_SCENE_NAMES.map((name) => ({
+    name: SPECIAL_PREFIX + name,
+    css: specialCss(name),
+    plain: false,
+  })),
 ];
 const DOTS = 'dots';
 
@@ -142,4 +185,12 @@ export function backgroundCss(value: string, now: Date = new Date()): string | n
 /** The tile size of a patterned background, or null when it covers the page. */
 export function backgroundTile(value: string): string | null {
   return builtinBackground(value)?.tile ?? null;
+}
+
+/**
+ * The CSS background of the page itself. An animated scene draws on a canvas
+ * instead, so it adds nothing here; its static look is for previews.
+ */
+export function pageBackgroundCss(value: string, now: Date = new Date()): string | null {
+  return specialScene(value) ? null : backgroundCss(value, now);
 }
