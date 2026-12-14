@@ -44,3 +44,11 @@ describe('mapNodes', () => {
     expect(mapNodes([1, 2]).hidden).toBe(0);
   });
 });
+
+describe('mapLabel', () => {
+  it('shortens only long names', () => {
+    expect(mapLabel('Grafana')).toBe('Grafana');
+    expect(mapLabel('A very long service name')).toHaveLength(MAP_LABEL_MAX);
+    expect(mapLabel('A very long service name').endsWith('…')).toBe(true);
+  });
+});

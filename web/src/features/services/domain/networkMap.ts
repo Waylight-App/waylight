@@ -42,3 +42,11 @@ export function nodePositions(count: number): MapPoint[] {
 export function mapNodes<T>(items: readonly T[]): { shown: T[]; hidden: number } {
   return { shown: items.slice(0, MAP_MAX_NODES), hidden: Math.max(0, items.length - MAP_MAX_NODES) };
 }
+
+/** Longest label drawn under a node; the full name stays in the link text. */
+export const MAP_LABEL_MAX = 14;
+
+/** Shortens a name so the label stays inside the drawing area. */
+export function mapLabel(name: string): string {
+  return name.length > MAP_LABEL_MAX ? `${name.slice(0, MAP_LABEL_MAX - 1)}…` : name;
+}

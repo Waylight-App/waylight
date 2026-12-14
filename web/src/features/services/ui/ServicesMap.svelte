@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '../../../shared/i18n';
   import type { Service } from '../domain/service';
-  import { MAP_HEIGHT, MAP_WIDTH, mapNodes, nodePositions } from '../domain/networkMap';
+  import { MAP_HEIGHT, MAP_WIDTH, mapLabel, mapNodes, nodePositions } from '../domain/networkMap';
   import { serviceDots } from '../domain/serviceDots';
 
   /**
@@ -42,7 +42,7 @@
     {#if p}
       <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: ${t(levelText[l])}`}>
         <circle class="node" data-level={l} cx={p.x} cy={p.y} r="10" />
-        <text x={p.x} y={p.y + 24} text-anchor="middle">{s.name}</text>
+        <text x={p.x} y={p.y + 24} text-anchor="middle">{mapLabel(s.name)}</text>
       </a>
     {/if}
   {/each}
