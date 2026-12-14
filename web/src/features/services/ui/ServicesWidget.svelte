@@ -14,9 +14,11 @@
     statusText,
   } from '../domain/service';
   import type { ServicesUseCases } from '../usecase/servicesUseCases';
+  import { MAP_MIN_WIDTH_PX, parseServicesConfig } from '../domain/networkMap';
   import { serviceDots } from '../domain/serviceDots';
   import ServiceIcon from './ServiceIcon.svelte';
   import ServiceDots from './ServiceDots.svelte';
+  import ServicesMap from './ServicesMap.svelte';
   import LatencyChart from './LatencyChart.svelte';
 
   /** Props of the service tiles widget. */
@@ -44,6 +46,9 @@
   }
   let error = $state('');
   const compact = $derived(config['compact'] === true);
+  // The map needs room for its labels; a narrow widget keeps the list.
+  let width = $state(0);
+  const asMap = $derived(parseServicesConfig(config).view === 'map' && width >= MAP_MIN_WIDTH_PX);
 
   $effect(() => {
     const load = () => {
@@ -68,50 +73,56 @@
 {#if list.length === 0 && !error}
   <EmptyState text={t('services.no_services_yet_add_them_under')} section="services" />
 {/if}
-<ul class="tiles" class:compact>
-  {#each list as s (s.id)}
-    {@const seen = lastReachable(s, new Date())}
-    <li>
-      <a href={s.url} target="_blank" rel="noopener noreferrer" title={statusText(s)}>
-        <ServiceIcon icon={s.icon} name={s.name} />
-        <span class="text">
-          <span class="name">{s.name}</span>
-          {#if seen}<span class="muted desc" data-testid="last-reachable">{seen}</span>{/if}
-          {#if s.description && !compact}<span class="muted desc">{s.description}</span>{/if}
-          {#if history[s.id]?.length}
-            <LatencyChart name={s.name} points={history[s.id] ?? []} />
+<div class="view" bind:clientWidth={width}>
+  {#if asMap}
+    <ServicesMap services={list} />
+  {:else}
+    <ul class="tiles" class:compact>
+      {#each list as s (s.id)}
+        {@const seen = lastReachable(s, new Date())}
+        <li>
+          <a href={s.url} target="_blank" rel="noopener noreferrer" title={statusText(s)}>
+            <ServiceIcon icon={s.icon} name={s.name} />
+            <span class="text">
+              <span class="name">{s.name}</span>
+              {#if seen}<span class="muted desc" data-testid="last-reachable">{seen}</span>{/if}
+              {#if s.description && !compact}<span class="muted desc">{s.description}</span>{/if}
+              {#if history[s.id]?.length}
+                <LatencyChart name={s.name} points={history[s.id] ?? []} />
+              {/if}
+            </span>
+            {#if s.certExpiresSoon}
+              {@const days = certificateDaysLeft(s, new Date())}
+              <span
+                class="cert"
+                title={t('services.tls_certificate_expires', {
+                  value: s.certExpiresAt?.toLocaleDateString(intlLocale()) ?? '',
+                })}
+              >
+                <Icon name="lock" size={12} />
+                {days}d
+              </span>
+            {/if}
+            <ServiceDots dots={serviceDots(s, new Date())} />
+            {#if s.state !== 'online' && !compact}<span class="state">{stateWord(s)}</span>{/if}
+          </a>
+          {#if canWake(s)}
+            <button
+              data-action
+              class="btn btn-icon wake"
+              type="button"
+              title={t('services.wake_up_wake_on_lan')}
+              aria-label={t('services.wake_up', { name: s.name })}
+              onclick={() => wake(s)}
+            >
+              ⏻
+            </button>
           {/if}
-        </span>
-        {#if s.certExpiresSoon}
-          {@const days = certificateDaysLeft(s, new Date())}
-          <span
-            class="cert"
-            title={t('services.tls_certificate_expires', {
-              value: s.certExpiresAt?.toLocaleDateString(intlLocale()) ?? '',
-            })}
-          >
-            <Icon name="lock" size={12} />
-            {days}d
-          </span>
-        {/if}
-        <ServiceDots dots={serviceDots(s, new Date())} />
-        {#if s.state !== 'online' && !compact}<span class="state">{stateWord(s)}</span>{/if}
-      </a>
-      {#if canWake(s)}
-        <button
-          data-action
-          class="btn btn-icon wake"
-          type="button"
-          title={t('services.wake_up_wake_on_lan')}
-          aria-label={t('services.wake_up', { name: s.name })}
-          onclick={() => wake(s)}
-        >
-          ⏻
-        </button>
-      {/if}
-    </li>
-  {/each}
-</ul>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</div>
 
 <style>
   li {

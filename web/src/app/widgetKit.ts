@@ -29,6 +29,8 @@ export interface WidgetDefinition {
   view: Renderer;
   /** Settings form; it additionally receives an `onsave(config)` prop, as does the view. */
   settings?: Renderer;
+  /** The settings are only options: adding the widget does not open them. */
+  settingsOptional?: boolean;
   /**
    * The source of the compact state (GET /api/<module>/compact, #597) the
    * widget's compact view shows in small and strip tiles (#595): the module,

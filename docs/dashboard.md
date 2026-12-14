@@ -238,6 +238,13 @@ means there is nothing to judge yet, for example no certificate on a plain
 HTTP service. The dots use the data of the existing health check; backup state
 is not part of a service and is not shown there.
 
+The services widget can also draw a **network map**: choose *Network map* in
+the widget settings and the services appear as nodes around a central host.
+A node's colour follows the worst of its four dots, and its link text names
+the state. The map shows up to 12 services and needs a widget at least about
+300 pixels wide; a narrower widget keeps the list. It does not show real
+network links, because Waylight does not know how your services connect.
+
 **Snooze** hides the entry on the line until 06:00 the next morning in your
 time zone, so a problem you already know about stops taking the top of the
 page. The snooze belongs to your account and applies on every device you sign

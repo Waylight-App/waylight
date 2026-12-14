@@ -126,6 +126,11 @@ const legacyDefinitions: WidgetDefinition[] = [
       () => import('../features/services/ui/ServicesWidget.svelte'),
       (config, c) => ({ config, services: c.services }),
     ),
+    settings: lazy(
+      () => import('../features/services/ui/ServicesWidgetSettings.svelte'),
+      (config) => ({ config }),
+    ),
+    settingsOptional: true,
   },
   {
     type: {
