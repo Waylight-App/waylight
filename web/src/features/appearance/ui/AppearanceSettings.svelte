@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { backgroundCss } from '../../../shared/theme/background';
+  import { backgroundCss, backgroundTile } from '../../../shared/theme/background';
   import { t } from '../../../shared/i18n';
   import { errorMessage } from '../../../shared/api-client/http';
   import { type Appearance, parseTextSize, TEXT_SIZES } from '../domain/appearance';
@@ -157,7 +157,11 @@
   <div class="field">
     <span>{t('appearance.background_image')}</span>
     <span class="bg-row">
-      <span class="bg-preview" style:background-image={backgroundCss(form.backgroundImage) ?? 'none'}></span>
+      <span
+        class="bg-preview"
+        style:background-image={backgroundCss(form.backgroundImage) ?? 'none'}
+        style:background-size={backgroundTile(form.backgroundImage) ?? 'cover'}
+      ></span>
       <button class="btn" type="button" onclick={() => (picking = true)}>
         {t('appearance.background_choose')}
       </button>
