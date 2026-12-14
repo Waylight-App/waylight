@@ -605,6 +605,13 @@ export const de: Record<BaseMessageKey, string> = {
   'services.latency_summary_none':
     'Antwortzeit von {name} der letzten 24 Stunden: keine Antwort. Ausfälle: {outages}.',
   'services.tls_certificate_expires': 'Zertifikat läuft ab am {value}',
+  'services.view': 'Ansicht',
+  'services.view_list': 'Liste',
+  'services.view_map': 'Netzplan',
+  'services.view_hint':
+    'Der Netzplan zeigt die Dienste als Knoten rund um deinen Server. Er braucht ein breites Widget; ein schmales bleibt bei der Liste.',
+  'services.map_label': 'Netzplan deiner Dienste',
+  'services.map_more': '{n} weitere Dienste sind im Netzplan nicht abgebildet.',
   'services.wake_up_wake_on_lan': 'Aufwecken (Wake-on-LAN)',
   'services.wake_up': '{name} aufwecken',
   'wireguard.the_wireguard_widget_reads_a_file':

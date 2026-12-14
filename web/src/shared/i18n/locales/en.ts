@@ -593,6 +593,13 @@ export const en = {
   'services.latency_summary_none':
     'Response time of {name} over the last 24 hours: no answer. Outages: {outages}.',
   'services.tls_certificate_expires': 'Certificate expires {value}',
+  'services.view': 'View',
+  'services.view_list': 'List',
+  'services.view_map': 'Network map',
+  'services.view_hint':
+    'The map shows the services as nodes around your server. It needs a wide widget; a narrow one keeps the list.',
+  'services.map_label': 'Network map of your services',
+  'services.map_more': '{n} more services are not shown on the map.',
   'services.wake_up_wake_on_lan': 'Wake up (Wake-on-LAN)',
   'services.wake_up': 'Wake up {name}',
   'wireguard.the_wireguard_widget_reads_a_file': 'The WireGuard widget reads a file written every minute by',
