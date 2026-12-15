@@ -2,7 +2,7 @@
 
 # Stage 1: build the Svelte single-page application, and with EDITION=ee the
 # frontend plugin of the ee/ features.
-FROM node:26.14.0-alpine AS web
+FROM node:26.15.0-alpine AS web
 ARG EDITION=
 WORKDIR /src/web
 RUN mkdir -p ../internal/platform/webui ../ee/web/dist
