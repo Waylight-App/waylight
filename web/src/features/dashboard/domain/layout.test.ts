@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   clampRect,
   collides,
-  compact,
   describeKeyboardStep,
   describeRect,
   findFreeSpot,
   keyboardStep,
   layoutCells,
   moveItem,
+  pushDown,
   resizeItem,
   sameLayout,
   setItemSize,
@@ -34,26 +34,32 @@ describe('clampRect', () => {
   });
 });
 
-describe('compact', () => {
-  it('pulls items up without overlaps', () => {
-    const out = compact([item('a', 0, 5, 4, 2), item('b', 0, 9, 4, 2), item('c', 4, 3, 4, 1)]);
-    expect(out.find((i) => i.id === 'a')).toMatchObject({ y: 0 });
-    expect(out.find((i) => i.id === 'b')).toMatchObject({ y: 2 });
-    expect(out.find((i) => i.id === 'c')).toMatchObject({ y: 0 });
+describe('pushDown', () => {
+  it('keeps items that overlap nothing where they are', () => {
+    const out = pushDown([item('a', 0, 5, 4, 2), item('b', 0, 9, 4, 2), item('c', 4, 3, 4, 1)]);
+    expect(out.find((i) => i.id === 'a')).toMatchObject({ y: 5 });
+    expect(out.find((i) => i.id === 'b')).toMatchObject({ y: 9 });
+    expect(out.find((i) => i.id === 'c')).toMatchObject({ y: 3 });
   });
-  it('keeps the pinned item in place', () => {
-    const out = compact([item('a', 0, 0, 4, 2), item('p', 0, 1, 4, 2)], 'p');
+  it('keeps the pinned item in place and pushes the others below it', () => {
+    const out = pushDown([item('a', 0, 0, 4, 2), item('p', 0, 1, 4, 2)], 'p');
     expect(out.find((i) => i.id === 'p')).toMatchObject({ y: 1 });
+    expect(out.find((i) => i.id === 'a')).toMatchObject({ y: 3 });
     expect(noOverlaps(out)).toBe(true);
   });
 });
 
 describe('moveItem', () => {
-  it('swaps vertical order when dragging an item above another', () => {
+  it('pushes the overlapped item down when dropped on another', () => {
     const items = [item('a', 0, 0, 6, 2), item('b', 0, 2, 6, 2)];
     const out = moveItem(items, 'b', 0, 0);
     expect(out.find((i) => i.id === 'b')).toMatchObject({ y: 0 });
     expect(out.find((i) => i.id === 'a')).toMatchObject({ y: 2 });
+  });
+  it('keeps an item where it is dropped, below a gap', () => {
+    const out = moveItem([item('a', 0, 0, 4, 2), item('b', 6, 0, 4, 2)], 'b', 6, 5);
+    expect(out.find((i) => i.id === 'b')).toMatchObject({ x: 6, y: 5 });
+    expect(out.find((i) => i.id === 'a')).toMatchObject({ x: 0, y: 0 });
   });
   it('moves an item to a free column', () => {
     const out = moveItem([item('a', 0, 0, 4, 2), item('b', 0, 2, 4, 2)], 'b', 6, 0);
@@ -98,12 +104,10 @@ describe('sameLayout', () => {
       const edge = [{ id: 'a', x: 8, y: 0, w: 4, h: 2 }];
       expect(keyboardStep(edge, 'a', 'ArrowRight', false)).toBeNull();
     });
-    it('moves down past the widget below', () => {
+    it('moves down one row and pushes the widget below', () => {
       const next = keyboardStep(items, 'a', 'ArrowDown', false);
-      const a = next?.find((i) => i.id === 'a');
-      const b = next?.find((i) => i.id === 'b');
-      expect(b?.y).toBe(0);
-      expect(a?.y).toBe(2);
+      expect(next?.find((i) => i.id === 'a')?.y).toBe(1);
+      expect(next?.find((i) => i.id === 'b')?.y).toBe(3);
     });
     it('resizes with shift', () => {
       expect(keyboardStep(items, 'a', 'ArrowRight', true)?.find((i) => i.id === 'a')?.w).toBe(5);
@@ -131,11 +135,11 @@ describe('sameLayout', () => {
 });
 
 describe('sized tiles (#595)', () => {
-  it('gives an item the cells of a size and reflows the others', () => {
+  it('gives an item the cells of a size and leaves the others in place', () => {
     const items = [item('a', 0, 0, 4, 4), item('b', 0, 4, 4, 2)];
     const next = setItemSize(items, 'a', 'small');
     expect(next.find((i) => i.id === 'a')).toEqual({ id: 'a', x: 0, y: 0, w: 3, h: 2, size: 'small' });
-    expect(next.find((i) => i.id === 'b')?.y).toBe(2);
+    expect(next.find((i) => i.id === 'b')?.y).toBe(4);
     expect(noOverlaps(next)).toBe(true);
   });
 
