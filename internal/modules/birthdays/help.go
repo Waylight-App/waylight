@@ -11,7 +11,7 @@ func (m *Module) WidgetHelp() []modules.WidgetHelp {
 		{
 			Kind:  "birthdays",
 			Shows: kernel.NewText("The next birthdays and how old everyone turns."),
-			SetUp: kernel.NewText("Add birthdays in Settings under Birthdays, import a contacts file or connect an address book."),
+			SetUp: kernel.NewText("Add birthdays in Settings under Birthdays, import a contacts or calendar file, or connect an address book or a birthday calendar."),
 			Docs:  "modules/birthdays/",
 		},
 	}

@@ -28,6 +28,7 @@ type SettingsDTO struct {
 	RemindEnabled bool   `json:"remindEnabled"`
 	RemindAt      string `json:"remindAt"`
 	CardDAVURL    string `json:"cardDavUrl"`
+	ICSURL        string `json:"icsUrl"`
 	Username      string `json:"username"`
 	HasPassword   bool   `json:"hasPassword"`
 }
@@ -50,5 +51,5 @@ func Upcoming(list []domain.Upcoming) []BirthdayDTO {
 
 // Settings maps the settings view.
 func Settings(v usecase.SettingsView) SettingsDTO {
-	return SettingsDTO{RemindEnabled: v.Reminder.Enabled, RemindAt: v.Reminder.At, CardDAVURL: v.CardDAVURL, Username: v.Username, HasPassword: v.HasPassword}
+	return SettingsDTO{RemindEnabled: v.Reminder.Enabled, RemindAt: v.Reminder.At, CardDAVURL: v.CardDAVURL, ICSURL: v.ICSURL, Username: v.Username, HasPassword: v.HasPassword}
 }

@@ -14,6 +14,12 @@ func init() {
 		Name: "birthdays",
 		Upstream: func(mux *http.ServeMux) {
 			// A CardDAV address book with one contact whose birthday is today.
+			// A birthday calendar with one all-day event, far from today.
+			mux.HandleFunc("/birthdays.ics", func(w http.ResponseWriter, _ *http.Request) {
+				day := time.Now().AddDate(0, 0, 40).Format("20060102")
+				_, _ = io.WriteString(w, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:d1\r\nDTSTART;VALUE=DATE:1985"+day[4:]+
+					"\r\nRRULE:FREQ=YEARLY\r\nSUMMARY:Dora's birthday\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+			})
 			mux.HandleFunc("/carddav/contacts/", func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != "REPORT" {
 					w.WriteHeader(http.StatusMethodNotAllowed)
@@ -54,7 +60,20 @@ func init() {
 			if s["hasPassword"] != true || s["password"] != nil {
 				t.Fatalf("settings: %v", s)
 			}
+			// A calendar link with an all-day event: read when saved, replaced by the sync.
+			c.json(http.MethodPut, "/api/birthdays/settings", obj{"remindAt": "08:00", "icsUrl": e.up.URL + "/birthdays.ics",
+				"cardDavUrl": e.up.URL + "/carddav/contacts", "username": "u"}, http.StatusOK, &s)
+			if s["icsUrl"] != e.up.URL+"/birthdays.ics" {
+				t.Fatalf("settings: %v", s)
+			}
 			var list []obj
+			c.json(http.MethodGet, "/api/birthdays", nil, http.StatusOK, &list)
+			if len(list) != 4 || list[2]["name"] != "Dora" || list[2]["source"] != "icsfeed" {
+				t.Fatalf("calendar entry: %v", list)
+			}
+			c.do(http.MethodDelete, "/api/birthdays/"+list[2]["id"].(string), nil, http.StatusUnprocessableEntity)
+			c.json(http.MethodPut, "/api/birthdays/settings", obj{"remindAt": "08:00",
+				"cardDavUrl": e.up.URL + "/carddav/contacts", "username": "u"}, http.StatusOK, &s)
 			c.json(http.MethodGet, "/api/birthdays", nil, http.StatusOK, &list)
 			if len(list) != 3 || list[0]["name"] != "Carla" || list[0]["inDays"] != float64(0) || list[0]["source"] != "carddav" {
 				t.Fatalf("list: %v", list)

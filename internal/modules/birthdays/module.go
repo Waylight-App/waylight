@@ -26,9 +26,9 @@ type Module struct {
 }
 
 // New builds the module. client is the guarded integration client for the
-// CardDAV address book; alerts receives the reminders (nil = none).
+// CardDAV address book and the birthday calendar; alerts receives the reminders (nil = none).
 func New(db *sql.DB, cipher gateway.Cipher, client *http.Client, alerts kernel.AlertSink, ids kernel.IDGenerator, clock kernel.Clock, loc *time.Location) *Module {
-	uc := usecase.New(usecase.Deps{Repo: gateway.NewRepository(db, cipher), Book: gateway.NewCardDAV(client), IDs: ids, Clock: clock, Location: loc, Alerts: alerts})
+	uc := usecase.New(usecase.Deps{Repo: gateway.NewRepository(db, cipher), Book: gateway.NewCardDAV(client), Cal: gateway.NewICS(client), IDs: ids, Clock: clock, Location: loc, Alerts: alerts})
 	return &Module{
 		Transferable: modules.Transferable{DB: db, Tables: gateway.TransferTables},
 		uc:           uc,
@@ -60,7 +60,7 @@ func (m *Module) RegisterRoutes(r modules.Router) {
 	r.Protected("PUT /api/birthdays/settings", h.SaveSettings)
 }
 
-// Jobs implements modules.Module: the address book every six hours, the
+// Jobs implements modules.Module: the address book and calendar every six hours, the
 // reminder check every five minutes.
 func (m *Module) Jobs() []modules.Job {
 	return []modules.Job{

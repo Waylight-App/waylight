@@ -1,7 +1,10 @@
 import type { MessageKey } from '../../../shared/i18n';
 
-/** Where an entry comes from (#287); address book entries are read-only here. */
-export type BirthdaySource = 'manual' | 'vcard' | 'carddav';
+/** Where an entry comes from (#287); synced entries are read-only here. */
+export type BirthdaySource = 'manual' | 'vcard' | 'carddav' | 'ics' | 'icsfeed';
+
+/** Sources the server keeps in sync, so they are changed at their origin. */
+export const SYNCED_SOURCES: readonly BirthdaySource[] = ['carddav', 'icsfeed'];
 
 /** A birthday with its next occurrence. */
 export interface Birthday {
@@ -30,6 +33,8 @@ export interface BirthdaySettings {
   remindEnabled: boolean;
   remindAt: string;
   cardDavUrl: string;
+  /** Birthday calendar link; empty when none is connected. */
+  icsUrl: string;
   username: string;
   hasPassword: boolean;
 }
@@ -38,6 +43,7 @@ export interface BirthdaySettingsInput {
   remindEnabled: boolean;
   remindAt: string;
   cardDavUrl: string;
+  icsUrl: string;
   username: string;
   /** Empty keeps the stored password. */
   password: string;

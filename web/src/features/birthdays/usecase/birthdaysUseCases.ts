@@ -13,7 +13,7 @@ export interface BirthdaysGateway {
   upcoming(limit: number): Promise<Birthday[]>;
   add(name: string, month: number, day: number, year: number): Promise<void>;
   remove(id: string): Promise<void>;
-  importVCard(text: string): Promise<ImportReport>;
+  importFile(text: string): Promise<ImportReport>;
   settings(): Promise<BirthdaySettings>;
   saveSettings(input: BirthdaySettingsInput): Promise<BirthdaySettings>;
 }
@@ -25,7 +25,7 @@ export class InvalidBirthday extends Error {
   }
 }
 
-/** Upcoming birthdays, manual entries, vCard import and the address book (#287). */
+/** Upcoming birthdays, manual entries, file import, the address book and the birthday calendar (#287). */
 export class BirthdaysUseCases {
   constructor(private readonly gateway: BirthdaysGateway) {}
 
@@ -43,8 +43,8 @@ export class BirthdaysUseCases {
     return this.gateway.remove(id);
   }
 
-  async importVCard(file: { text(): Promise<string> }): Promise<ImportReport> {
-    return this.gateway.importVCard(await file.text());
+  async importFile(file: { text(): Promise<string> }): Promise<ImportReport> {
+    return this.gateway.importFile(await file.text());
   }
 
   settings(): Promise<BirthdaySettings> {
@@ -55,6 +55,7 @@ export class BirthdaysUseCases {
     return this.gateway.saveSettings({
       ...input,
       cardDavUrl: input.cardDavUrl.trim(),
+      icsUrl: input.icsUrl.trim(),
       username: input.username.trim(),
     });
   }

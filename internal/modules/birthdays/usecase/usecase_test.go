@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -46,7 +47,7 @@ func (r *repo) Settings(context.Context) (Settings, error) { return r.s, nil }
 
 // SyncAccounts: the fake has one address book, the owner's, when configured.
 func (r *repo) SyncAccounts(context.Context) ([]string, error) {
-	if r.s.CardDAVURL == "" {
+	if r.s.CardDAVURL == "" && r.s.ICSURL == "" {
 		return nil, nil
 	}
 	return []string{"owner"}, nil
@@ -64,6 +65,26 @@ func (b *book) Cards(_ context.Context, _, _, pw string) ([]domain.Card, error) 
 		return nil, errors.New("401")
 	}
 	return b.cards, nil
+}
+
+// cal is a fake birthday calendar; Parse treats every line as "name,month,day".
+type cal struct {
+	cards []domain.Card
+	fail  bool
+}
+
+func (c *cal) Fetch(context.Context, string) ([]domain.Card, error) {
+	if c.fail {
+		return nil, errors.New("404")
+	}
+	return c.cards, nil
+}
+
+func (c *cal) Parse(data string) ([]domain.Card, error) {
+	if !strings.Contains(data, "VCALENDAR") {
+		return nil, errors.New("not an iCalendar file")
+	}
+	return c.cards, nil
 }
 
 type clk struct{ t time.Time }
@@ -84,17 +105,17 @@ func TestBirthdays(t *testing.T) {
 	bk := &book{cards: []domain.Card{{UID: "u1", Name: "Carla", Month: 11, Day: 14, Year: 1980}}}
 	c := &clk{t: time.Date(2026, 11, 14, 7, 0, 0, 0, time.UTC)}
 	al := &alerts{}
-	uc := New(Deps{Repo: r, Book: bk, IDs: &ids{}, Clock: c, Location: time.UTC, Alerts: al})
+	uc := New(Deps{Repo: r, Book: bk, Cal: &cal{}, IDs: &ids{}, Clock: c, Location: time.UTC, Alerts: al})
 
 	if _, err := uc.Add(ctx, "Anna", 2, 30, 0); err == nil {
 		t.Fatal("invalid date")
 	}
 	a, _ := uc.Add(ctx, "Anna", 11, 20, 1990)
 	vcf := "BEGIN:VCARD\nFN:Anna\nBDAY:1990-11-20\nEND:VCARD\nBEGIN:VCARD\nFN:Bernd\nBDAY:--12-01\nEND:VCARD\n"
-	if rep, err := uc.ImportVCard(ctx, []byte(vcf)); err != nil || rep.Added != 1 || rep.Duplicates != 1 {
+	if rep, err := uc.Import(ctx, []byte(vcf)); err != nil || rep.Added != 1 || rep.Duplicates != 1 {
 		t.Fatalf("Anna is already there: %+v %v", rep, err)
 	}
-	if _, err := uc.ImportVCard(ctx, []byte("no vcard")); !errors.Is(err, kernel.ErrInvalid) {
+	if _, err := uc.Import(ctx, []byte("no vcard")); !errors.Is(err, kernel.ErrInvalid) {
 		t.Fatal(err)
 	}
 	// CardDAV: tested and read when saved.

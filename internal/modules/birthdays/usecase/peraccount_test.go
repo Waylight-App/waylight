@@ -25,6 +25,6 @@ func TestBirthdayReminderIsAdminOnly(t *testing.T) {
 
 func newTestBirthdays(t *testing.T) Birthdays {
 	t.Helper()
-	return New(Deps{Repo: &repo{m: map[string]domain.Birthday{}}, Book: &book{}, IDs: &ids{},
+	return New(Deps{Repo: &repo{m: map[string]domain.Birthday{}}, Book: &book{}, Cal: &cal{}, IDs: &ids{},
 		Clock: &clk{t: time.Date(2026, 11, 14, 7, 0, 0, 0, time.UTC)}, Location: time.UTC, Alerts: &alerts{}})
 }

@@ -28,10 +28,11 @@ func Migrations() fs.FS {
 }
 
 // TransferTables are the tables included in data exports, without the
-// encrypted address book password.
+// encrypted address book password and the calendar link, which may carry a
+// private token.
 var TransferTables = []sqlutil.Table{
 	{Name: "birthdays"},
-	{Name: "birthday_settings", Exclude: []string{"password_encrypted"}},
+	{Name: "birthday_settings", Exclude: []string{"password_encrypted", "ics_url"}},
 }
 
 // Cipher encrypts secrets before they are written to the database.
@@ -141,9 +142,9 @@ func (r *Repository) ReplaceSource(ctx context.Context, source string, list []do
 }
 
 // SyncAccounts implements usecase.Repository: the accounts with an address
-// book to synchronise.
+// book or calendar to synchronise.
 func (r *Repository) SyncAccounts(ctx context.Context) ([]string, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT account_id FROM birthday_settings WHERE carddav_url != '' ORDER BY account_id`)
+	rows, err := r.db.QueryContext(ctx, `SELECT account_id FROM birthday_settings WHERE carddav_url != '' OR ics_url != '' ORDER BY account_id`)
 	if err != nil {
 		return nil, fmt.Errorf("select address books: %w", err)
 	}
@@ -165,9 +166,9 @@ func (r *Repository) Settings(ctx context.Context) (usecase.Settings, error) {
 	var enabled bool
 	var enc string
 	// The own settings only; the address book credentials are personal.
-	err := r.db.QueryRowContext(ctx, `SELECT remind_enabled, remind_at, last_reminded, carddav_url, username, password_encrypted FROM birthday_settings WHERE account_id = ?`,
+	err := r.db.QueryRowContext(ctx, `SELECT remind_enabled, remind_at, last_reminded, carddav_url, username, password_encrypted, ics_url FROM birthday_settings WHERE account_id = ?`,
 		kernel.PrincipalFrom(ctx).SettingsAccount()).
-		Scan(&enabled, &s.Reminder.At, &s.LastReminded, &s.CardDAVURL, &s.Username, &enc)
+		Scan(&enabled, &s.Reminder.At, &s.LastReminded, &s.CardDAVURL, &s.Username, &enc, &s.ICSURL)
 	if errors.Is(err, sql.ErrNoRows) {
 		return usecase.Settings{Reminder: domain.Reminder{At: "08:00"}}, nil
 	}
@@ -192,10 +193,10 @@ func (r *Repository) SaveSettings(ctx context.Context, s usecase.Settings) error
 			return fmt.Errorf("encrypt CardDAV password: %w", err)
 		}
 	}
-	_, err := r.db.ExecContext(ctx, `INSERT INTO birthday_settings (account_id, remind_enabled, remind_at, last_reminded, carddav_url, username, password_encrypted)
-		VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET remind_enabled = excluded.remind_enabled, remind_at = excluded.remind_at,
-		last_reminded = excluded.last_reminded, carddav_url = excluded.carddav_url, username = excluded.username, password_encrypted = excluded.password_encrypted`,
-		kernel.PrincipalFrom(ctx).SettingsAccount(), s.Reminder.Enabled, s.Reminder.At, s.LastReminded, s.CardDAVURL, s.Username, enc)
+	_, err := r.db.ExecContext(ctx, `INSERT INTO birthday_settings (account_id, remind_enabled, remind_at, last_reminded, carddav_url, username, password_encrypted, ics_url)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET remind_enabled = excluded.remind_enabled, remind_at = excluded.remind_at,
+		last_reminded = excluded.last_reminded, carddav_url = excluded.carddav_url, username = excluded.username, password_encrypted = excluded.password_encrypted, ics_url = excluded.ics_url`,
+		kernel.PrincipalFrom(ctx).SettingsAccount(), s.Reminder.Enabled, s.Reminder.At, s.LastReminded, s.CardDAVURL, s.Username, enc, s.ICSURL)
 	if err != nil {
 		return fmt.Errorf("save birthday settings: %w", err)
 	}

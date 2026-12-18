@@ -33,8 +33,8 @@ export class BirthdaysApi implements BirthdaysGateway {
   async remove(id: string): Promise<void> {
     await this.http.delete(`/api/birthdays/${encodeURIComponent(id)}`);
   }
-  async importVCard(text: string): Promise<ImportReport> {
-    return { ...(await this.http.postText<ImportReportDTO>('/api/birthdays/import', text, 'text/vcard')) };
+  async importFile(text: string): Promise<ImportReport> {
+    return { ...(await this.http.postText<ImportReportDTO>('/api/birthdays/import', text, 'text/plain')) };
   }
   async settings(): Promise<BirthdaySettings> {
     return { ...(await this.http.get<SettingsDTO>('/api/birthdays/settings')) };

@@ -19,6 +19,10 @@ const (
 	SourceManual  = "manual"
 	SourceVCard   = "vcard"
 	SourceCardDAV = "carddav"
+	// SourceICSFile is a one-time import of an uploaded calendar file.
+	SourceICSFile = "ics"
+	// SourceICSFeed is a subscribed calendar, replaced on every sync.
+	SourceICSFeed = "icsfeed"
 )
 
 // MaxEntries limits the list.

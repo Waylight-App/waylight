@@ -6,7 +6,7 @@ function gateway(): BirthdaysGateway {
     upcoming: vi.fn(async () => []),
     add: vi.fn(async () => {}),
     remove: vi.fn(async () => {}),
-    importVCard: vi.fn(async () => ({ added: 1, duplicates: 0 })),
+    importFile: vi.fn(async () => ({ added: 1, duplicates: 0 })),
     settings: vi.fn(),
     saveSettings: vi.fn(async (s) => ({ ...s, hasPassword: true })),
   };
@@ -24,20 +24,21 @@ describe('BirthdaysUseCases', () => {
     expect(g.add).toHaveBeenCalledWith('Anna', 11, 20, 0);
   });
 
-  it('reads the file and trims the address book fields', async () => {
+  it('reads the file and trims the address book and calendar fields', async () => {
     const g = gateway();
     const uc = new BirthdaysUseCases(g);
-    await uc.importVCard({ text: async () => 'BEGIN:VCARD' });
-    expect(g.importVCard).toHaveBeenCalledWith('BEGIN:VCARD');
+    await uc.importFile({ text: async () => 'BEGIN:VCARD' });
+    expect(g.importFile).toHaveBeenCalledWith('BEGIN:VCARD');
     await uc.saveSettings({
       remindEnabled: false,
       remindAt: '08:00',
       cardDavUrl: ' https://x/ ',
+      icsUrl: ' https://c/b.ics ',
       username: ' u ',
       password: '',
     });
     expect(g.saveSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ cardDavUrl: 'https://x/', username: 'u' }),
+      expect.objectContaining({ cardDavUrl: 'https://x/', icsUrl: 'https://c/b.ics', username: 'u' }),
     );
   });
 });
