@@ -7,7 +7,18 @@ export const widgets: WidgetDefinition[] = [
     type: {
       kind: 'birthdays',
       category: 'everyday',
-      keywords: ['birthday', 'geburtstag', 'anniversary', 'contacts', 'kontakte', 'vcard', 'carddav'],
+      keywords: [
+        'birthday',
+        'geburtstag',
+        'anniversary',
+        'contacts',
+        'kontakte',
+        'vcard',
+        'carddav',
+        'ics',
+        'kalender',
+        'calendar',
+      ],
       get title() {
         return t('widget.birthdays.title');
       },

@@ -4,7 +4,7 @@
   import { errorMessage } from '../../../shared/api-client/http';
   import { intlLocale, t } from '../../../shared/i18n';
   import { usePolling } from '../../../shared/refresh';
-  import { type Birthday, parseConfig, SOON_DAYS, whenKey } from '../domain/birthdays';
+  import { type Birthday, parseConfig, SOON_DAYS, SYNCED_SOURCES, whenKey } from '../domain/birthdays';
   import type { BirthdaysUseCases } from '../usecase/birthdaysUseCases';
   import BirthdayDialog from './BirthdayDialog.svelte';
 
@@ -70,7 +70,7 @@
       {#snippet value()}{when(b)}{/snippet}
       {#snippet trail()}
         <span class="actions">
-          {#if b.source === 'carddav'}
+          {#if SYNCED_SOURCES.includes(b.source)}
             <span class="muted small" title={t('birthdays.from_book')} aria-label={t('birthdays.from_book')}>
               <Icon name="cloud" size={16} />
             </span>

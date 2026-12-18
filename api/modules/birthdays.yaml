@@ -21,7 +21,7 @@ paths:
     parameters: [{ $ref: "#/components/parameters/id" }]
     delete:
       tags: [birthdays]
-      summary: Delete a birthday; entries from the address book are refused (422), they are removed at their source
+      summary: Delete a birthday; entries from the address book or the birthday calendar are refused (422), they are removed at their source
       security: [{ session: [], csrf: [] }]
       responses:
         "204": { description: Deleted }
@@ -30,9 +30,9 @@ paths:
   /api/birthdays/import:
     post:
       tags: [birthdays]
-      summary: Import the birthdays of a vCard file (.vcf, at most 5 MB); entries with the same name and day are skipped
+      summary: Import the birthdays of a vCard file (.vcf) or a calendar file (.ics, .cal) with all-day events, at most 5 MB; the format is recognised by the content, entries with the same name and day are skipped
       security: [{ session: [], csrf: [] }]
-      requestBody: { required: true, content: { text/vcard: { schema: { type: string } } } }
+      requestBody: { required: true, content: { text/vcard: { schema: { type: string } }, text/calendar: { schema: { type: string } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BirthdayImportReport" } } } }
         "413": { description: The file is larger than 5 MB }
@@ -40,18 +40,18 @@ paths:
   /api/birthdays/settings:
     get:
       tags: [birthdays]
-      summary: Reminder and CardDAV address book; the password is never returned
+      summary: Reminder, CardDAV address book and birthday calendar link; the password is never returned
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BirthdaySettings" } } } }
     put:
       tags: [birthdays]
-      summary: "Save the settings. A CardDAV URL is read right away and replaces the synced entries; an empty password keeps the stored one, an empty URL disconnects the address book and removes its entries"
+      summary: "Save the settings. A CardDAV URL is read right away and replaces the synced entries; an empty password keeps the stored one, an empty URL disconnects the address book and removes its entries. An icsUrl (https, http or webcal) is read right away and then every six hours; each all-day event is one birthday, and an empty icsUrl removes the calendar and its entries"
       security: [{ session: [], csrf: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BirthdaySettingsInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BirthdaySettings" } } } }
         "422": { $ref: "#/components/responses/Invalid" }
-        "502": { description: The address book did not answer or refused the login }
+        "502": { description: The address book or calendar did not answer or refused the login }
 
 schemas:
   Birthday:
@@ -62,7 +62,7 @@ schemas:
       month: { type: integer, minimum: 1, maximum: 12 }
       day: { type: integer, minimum: 1, maximum: 31 }
       year: { type: integer, description: Omitted when unknown }
-      source: { type: string, enum: [manual, vcard, carddav] }
+      source: { type: string, enum: [manual, vcard, carddav, ics, icsfeed] }
       next: { type: string, format: date }
       inDays: { type: integer }
       age: { type: integer, description: Age reached on next; omitted when the year is unknown }
@@ -83,6 +83,7 @@ schemas:
       remindEnabled: { type: boolean }
       remindAt: { type: string, example: "08:00" }
       cardDavUrl: { type: string }
+      icsUrl: { type: string, description: Birthday calendar link; may contain a private token }
       username: { type: string }
       hasPassword: { type: boolean }
   BirthdaySettingsInput:
@@ -91,5 +92,6 @@ schemas:
       remindEnabled: { type: boolean }
       remindAt: { type: string, example: "08:00" }
       cardDavUrl: { type: string }
+      icsUrl: { type: string, description: Birthday calendar link; may contain a private token }
       username: { type: string }
       password: { type: string }

@@ -29,6 +29,7 @@ export interface SettingsDTO {
   remindEnabled: boolean;
   remindAt: string;
   cardDavUrl: string;
+  icsUrl: string;
   username: string;
   hasPassword: boolean;
 }

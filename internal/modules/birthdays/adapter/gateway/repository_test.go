@@ -32,7 +32,7 @@ func TestRepository(t *testing.T) {
 	if err := r.Delete(ctx, "x"); !errors.Is(err, domain.ErrNotFound) {
 		t.Fatal(err)
 	}
-	s := usecase.Settings{Reminder: domain.Reminder{Enabled: true, At: "07:30"}, LastReminded: "2026-11-14", CardDAVURL: "https://x/", Username: "u", Password: "pw"}
+	s := usecase.Settings{Reminder: domain.Reminder{Enabled: true, At: "07:30"}, LastReminded: "2026-11-14", CardDAVURL: "https://x/", ICSURL: "https://c/b.ics", Username: "u", Password: "pw"}
 	_ = r.SaveSettings(ctx, s)
 	var enc string
 	_ = r.db.QueryRowContext(ctx, `SELECT password_encrypted FROM birthday_settings`).Scan(&enc)

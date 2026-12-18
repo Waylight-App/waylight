@@ -22,11 +22,13 @@ type BirthdayInputDTO struct {
 }
 
 // SettingsInputDTO is the body of PUT /api/birthdays/settings; an empty
-// password keeps the stored one, an empty URL disconnects the address book.
+// password keeps the stored one, an empty URL disconnects the address book,
+// an empty icsUrl the birthday calendar.
 type SettingsInputDTO struct {
 	RemindEnabled bool   `json:"remindEnabled"`
 	RemindAt      string `json:"remindAt"`
 	CardDAVURL    string `json:"cardDavUrl"`
+	ICSURL        string `json:"icsUrl"`
 	Username      string `json:"username"`
 	Password      string `json:"password"`
 }
@@ -71,14 +73,14 @@ func (h *Handlers) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// Import handles POST /api/birthdays/import with the .vcf file as body.
+// Import handles POST /api/birthdays/import with a .vcf or .ics file as body.
 func (h *Handlers) Import(w http.ResponseWriter, r *http.Request) {
 	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, usecase.MaxImportBytes))
 	if err != nil {
-		httpapi.WriteError(w, http.StatusRequestEntityTooLarge, "too_large", "The vCard file must be at most 5 MB.")
+		httpapi.WriteError(w, http.StatusRequestEntityTooLarge, "too_large", "The file must be at most 5 MB.")
 		return
 	}
-	rep, err := h.uc.ImportVCard(r.Context(), data)
+	rep, err := h.uc.Import(r.Context(), data)
 	if err != nil {
 		httpapi.WriteDomainError(w, r, err)
 		return

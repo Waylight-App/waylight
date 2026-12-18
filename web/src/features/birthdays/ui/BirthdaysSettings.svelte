@@ -17,6 +17,7 @@
   let remindEnabled = $state(false);
   let remindAt = $state('08:00');
   let cardDavUrl = $state('');
+  let icsUrl = $state('');
   let username = $state('');
   let password = $state('');
   let hasPassword = $state(false);
@@ -30,7 +31,7 @@
     birthdays
       .settings()
       .then((s) => {
-        ({ remindEnabled, remindAt, cardDavUrl, username, hasPassword } = s);
+        ({ remindEnabled, remindAt, cardDavUrl, icsUrl, username, hasPassword } = s);
       })
       .catch((err) => (error = errorMessage(err)));
   });
@@ -40,8 +41,15 @@
     error = message = '';
     busy = true;
     try {
-      const s = await birthdays.saveSettings({ remindEnabled, remindAt, cardDavUrl, username, password });
-      ({ cardDavUrl, username, hasPassword } = s);
+      const s = await birthdays.saveSettings({
+        remindEnabled,
+        remindAt,
+        cardDavUrl,
+        icsUrl,
+        username,
+        password,
+      });
+      ({ cardDavUrl, icsUrl, username, hasPassword } = s);
       password = '';
       message = t('birthdays.saved');
     } catch (err) {
@@ -57,7 +65,7 @@
     if (!file) return;
     importMessage = importError = '';
     try {
-      const r = await birthdays.importVCard(file);
+      const r = await birthdays.importFile(file);
       importMessage = t('birthdays.imported', { added: r.added, duplicates: r.duplicates });
     } catch (err) {
       importError = errorMessage(err);
@@ -72,7 +80,7 @@
 <label class="btn file">
   {t('birthdays.import_button')}<input
     type="file"
-    accept=".vcf,text/vcard,text/x-vcard"
+    accept=".vcf,.ics,.cal,text/vcard,text/x-vcard,text/calendar"
     onchange={importFile}
   />
 </label>
@@ -80,6 +88,19 @@
 {#if importMessage}<p class="muted" role="status">{importMessage}</p>{/if}
 
 <form onsubmit={submit}>
+  <h3>{t('birthdays.ics_title')}</h3>
+  <p class="muted small">{t('birthdays.ics_hint')}</p>
+  <label class="field">
+    <span>{t('birthdays.ics_url')} {t('common.optional')}</span><input
+      class="input"
+      type="text"
+      inputmode="url"
+      autocomplete="off"
+      bind:value={icsUrl}
+      placeholder="https://calendar.example.org/birthdays.ics"
+    />
+  </label>
+
   <h3>{t('birthdays.book_title')}</h3>
   <p class="muted small">{t('birthdays.book_hint')}</p>
   <label class="field">
