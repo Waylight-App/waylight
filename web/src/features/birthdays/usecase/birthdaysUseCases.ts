@@ -47,6 +47,12 @@ export class BirthdaysUseCases {
     return this.gateway.importFile(await file.text());
   }
 
+  /** Stores the birthday calendar link and leaves the other settings as they are. */
+  async connectCalendar(icsUrl: string): Promise<BirthdaySettings> {
+    const current = await this.gateway.settings();
+    return this.saveSettings({ ...current, icsUrl, password: '' });
+  }
+
   settings(): Promise<BirthdaySettings> {
     return this.gateway.settings();
   }

@@ -24,6 +24,27 @@ describe('BirthdaysUseCases', () => {
     expect(g.add).toHaveBeenCalledWith('Anna', 11, 20, 0);
   });
 
+  it('stores the calendar link without touching the other settings', async () => {
+    const g = gateway();
+    vi.mocked(g.settings).mockResolvedValue({
+      remindEnabled: true,
+      remindAt: '07:30',
+      cardDavUrl: 'https://x/',
+      icsUrl: '',
+      username: 'u',
+      hasPassword: true,
+    });
+    await new BirthdaysUseCases(g).connectCalendar(' https://c/b.ics ');
+    expect(g.saveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        remindAt: '07:30',
+        cardDavUrl: 'https://x/',
+        icsUrl: 'https://c/b.ics',
+        password: '',
+      }),
+    );
+  });
+
   it('reads the file and trims the address book and calendar fields', async () => {
     const g = gateway();
     const uc = new BirthdaysUseCases(g);
