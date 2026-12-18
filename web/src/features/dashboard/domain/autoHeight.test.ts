@@ -33,9 +33,10 @@ describe('withAutoRows', () => {
     expect(byId(shown, 'b')?.y).toBe(6);
   });
 
-  it('shrinks it and pulls the one below up', () => {
+  it('shrinks it and leaves the one below where it is', () => {
     const shown = withAutoRows(items, new Map([['a', 100]]), ROW, GAP);
-    expect(byId(shown, 'b')?.y).toBe(2);
+    expect(byId(shown, 'a')?.h).toBe(2);
+    expect(byId(shown, 'b')?.y).toBe(4);
   });
 
   it('leaves other items and unmeasured ones as stored', () => {

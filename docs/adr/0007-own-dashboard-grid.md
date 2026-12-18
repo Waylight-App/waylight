@@ -12,9 +12,13 @@ were framework-agnostic DOM libraries that fight with Svelte's rendering.
 ## Decision
 
 Implement the grid ourselves: the layout algorithm (collision detection,
-vertical compaction, moving and resizing) is pure TypeScript in
+moving and resizing) is pure TypeScript in
 `features/dashboard/domain/layout.ts` and fully unit-tested; the Svelte
 component only renders CSS grid positions and translates pointer events.
+
+Items stay where they are placed. Moving or resizing an item only pushes the
+items it overlaps downwards; there is no vertical gravity, so a layout can have
+empty cells (#1134).
 
 ## Consequences
 

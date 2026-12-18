@@ -4,7 +4,7 @@
  * option off brings it back; only the view and the gestures work with the
  * measured rows.
  */
-import { compact, type LayoutItem, resizeItem } from './layout';
+import { pushDown, type LayoutItem, resizeItem } from './layout';
 import { sizeRect } from './sizes';
 
 /** The smallest and largest number of rows a dynamic widget takes; beyond the maximum it scrolls. */
@@ -18,7 +18,7 @@ export function rowsForHeight(height: number, rowHeight: number, gap: number): n
 
 /**
  * The layout as it is shown: dynamic items take their measured height and the
- * grid reflows around them. Without any, the items are returned untouched.
+ * items below make room. Without any, the items are returned untouched.
  */
 export function withAutoRows<T extends LayoutItem>(
   items: readonly T[],
@@ -35,8 +35,8 @@ export function withAutoRows<T extends LayoutItem>(
     changed = true;
     return { ...i, h };
   });
-  // compact copies the items, so their other fields survive.
-  return changed ? (compact(shown) as T[]) : [...items];
+  // pushDown copies the items, so their other fields survive.
+  return changed ? (pushDown(shown) as T[]) : [...items];
 }
 
 /**
@@ -53,7 +53,7 @@ export function toStoredLayout(edited: readonly LayoutItem[], stored: readonly L
     changed = true;
     return { ...i, h };
   });
-  return changed ? compact(result) : result;
+  return changed ? pushDown(result) : result;
 }
 
 /**

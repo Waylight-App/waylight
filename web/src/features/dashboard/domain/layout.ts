@@ -2,8 +2,8 @@ import { t } from '../../../shared/i18n';
 import { sizeRect, stepSize, type WidgetSize } from './sizes';
 /**
  * Pure layout algorithm of the dashboard grid (see ADR 0007). Items live on
- * a 12-column grid with unbounded rows; gravity pulls every item up as far
- * as possible without overlapping others.
+ * a 12-column grid with unbounded rows. Items stay where they are placed;
+ * an item that is moved or resized pushes the items it overlaps downwards.
  */
 
 /** Number of grid columns; matches the backend. */
@@ -61,17 +61,24 @@ export function sortByPosition<T extends Rect>(items: readonly T[]): T[] {
 }
 
 /**
- * Applies gravity: every item moves up as far as possible. The pinned item
- * (e.g. the one being dragged) keeps its position and others flow around it.
+ * Resolves overlaps: the pinned item (e.g. the one being dragged) keeps its
+ * position and every item it overlaps moves down to the next free row. Items
+ * that overlap nothing stay where they are, so the layout keeps its gaps.
  */
-export function compact(items: readonly LayoutItem[], pinnedId?: string): LayoutItem[] {
+export function pushDown(items: readonly LayoutItem[], pinnedId?: string): LayoutItem[] {
   const placed: LayoutItem[] = [];
   const pinned = items.find((i) => i.id === pinnedId);
   if (pinned) placed.push({ ...pinned });
   for (const item of sortByPosition(items)) {
     if (item.id === pinnedId) continue;
-    const candidate = { ...item, y: 0 };
-    while (placed.some((p) => collides(p, candidate))) candidate.y++;
+    const candidate = { ...item };
+    for (
+      let hit = placed.find((p) => collides(p, candidate));
+      hit;
+      hit = placed.find((p) => collides(p, candidate))
+    ) {
+      candidate.y = hit.y + hit.h;
+    }
     placed.push(candidate);
   }
   return sortByPosition(placed);
@@ -80,13 +87,13 @@ export function compact(items: readonly LayoutItem[], pinnedId?: string): Layout
 /** Moves item `id` to (x, y) and lets the other items make room. */
 export function moveItem(items: readonly LayoutItem[], id: string, x: number, y: number): LayoutItem[] {
   const moved = items.map((i) => (i.id === id ? { ...i, ...clampRect({ ...i, x, y }) } : i));
-  return compact(compact(moved, id));
+  return pushDown(moved, id);
 }
 
 /** Resizes item `id` to w × h (clamped to the grid) and reflows the layout. */
 export function resizeItem(items: readonly LayoutItem[], id: string, w: number, h: number): LayoutItem[] {
   const resized = items.map((i) => (i.id === id ? { ...i, ...clampRect({ ...i, w, h }) } : i));
-  return compact(compact(resized, id));
+  return pushDown(resized, id);
 }
 
 /**
@@ -151,7 +158,7 @@ export type ArrowKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
 /**
  * Moves (or with resize=true resizes) item `id` by one cell in the direction
  * of the arrow key. Returns the new layout, or null when nothing changes
- * (e.g. at the grid edge or blocked by gravity).
+ * (e.g. at the grid edge).
  */
 export function keyboardStep(
   items: readonly LayoutItem[],
@@ -163,15 +170,7 @@ export function keyboardStep(
   if (!it) return null;
   const dx = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
   const dy = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0;
-  // Moving down past the next item needs a bigger jump because gravity would
-  // pull it straight back: jump below the item underneath.
-  let ty = it.y + dy;
-  if (!resize && dy > 0) {
-    const below = items.filter(
-      (o) => o.id !== id && o.y >= it.y + it.h && o.x < it.x + it.w && it.x < o.x + o.w,
-    );
-    if (below.length) ty = Math.min(...below.map((o) => o.y)) + 1;
-  }
+  const ty = it.y + dy;
   let next: LayoutItem[];
   if (resize && it.size) {
     // A sized tile walks through the sizes instead of growing cell by cell.
