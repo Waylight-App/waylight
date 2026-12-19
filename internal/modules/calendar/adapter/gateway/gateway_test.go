@@ -12,6 +12,7 @@ import (
 
 	"waylight/internal/modules/calendar/domain"
 	"waylight/internal/platform/database/dbtest"
+	"waylight/internal/shared/kernel"
 )
 
 const sample = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" +
@@ -70,6 +71,32 @@ func TestCalDAV(t *testing.T) {
 	s.Password = "wrong"
 	if _, err := c.Events(context.Background(), s, srv.URL+"/x/", time.Now(), time.Now()); err == nil || !strings.Contains(err.Error(), "401") {
 		t.Fatalf("expected 401, got %v", err)
+	} else if !errors.Is(err, kernel.ErrTargetAuth) {
+		t.Fatalf("401 must map to ErrTargetAuth, got %v", err)
+	}
+}
+
+func TestCalDAVStatusAndUnreadableObjects(t *testing.T) {
+	status, data := http.StatusNotFound, ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(`<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav"><d:response><d:propstat><d:prop><cal:calendar-data>` + data + `</cal:calendar-data></d:prop></d:propstat></d:response></d:multistatus>`))
+	}))
+	defer srv.Close()
+	c := NewCalDAV(srv.Client(), time.UTC)
+	events := func() ([]domain.Event, error) {
+		return c.Events(context.Background(), domain.Settings{}, srv.URL+"/c/", time.Now(), time.Now())
+	}
+	if _, err := events(); !errors.Is(err, kernel.ErrTargetNotFound) {
+		t.Fatalf("404 must map to ErrTargetNotFound, got %v", err)
+	}
+	status, data = http.StatusMultiStatus, "not a calendar"
+	if _, err := events(); err == nil || !strings.Contains(err.Error(), "none readable") {
+		t.Fatalf("expected an error when no object is readable, got %v", err)
+	}
+	data = sample
+	if got, err := events(); err != nil || len(got) != 3 {
+		t.Fatalf("readable objects must pass, got %v %v", got, err)
 	}
 }
 
