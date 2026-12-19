@@ -286,10 +286,13 @@
     void tick().then(() => highlightWidget(id, true));
   });
 
+  /** A zoned tab has no free placement, so its hint points to the Zones button. */
+  const editHint = $derived(t(active?.zoned ? 'dashboard.edit_mode_hint_zoned' : 'dashboard.edit_mode_hint'));
+
   // Entering edit mode is announced once (#271).
   let wasEditing = false;
   $effect(() => {
-    if (editing && !wasEditing) announce(t('dashboard.edit_mode_hint'));
+    if (editing && !wasEditing) announce(editHint);
     wasEditing = editing;
   });
 
@@ -754,7 +757,7 @@
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if editing && !editingTab}<p class="edit-hint">{t('dashboard.team_tab_read_only')}</p>
-  {:else if editing}<p class="edit-hint">{t('dashboard.edit_mode_hint')}</p>{/if}
+  {:else if editing}<p class="edit-hint">{editHint}</p>{/if}
   <!-- Above the grid and in the flow (#837): a bar pinned to the viewport covered
        the resize handles of cards below it. -->
   {#if editingTab && active}
