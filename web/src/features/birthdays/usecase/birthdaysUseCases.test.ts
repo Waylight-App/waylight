@@ -43,6 +43,8 @@ describe('BirthdaysUseCases', () => {
         password: '',
       }),
     );
+    // The API rejects unknown fields, so the read-only flag must not be sent back.
+    expect(vi.mocked(g.saveSettings).mock.calls[0][0]).not.toHaveProperty('hasPassword');
   });
 
   it('reads the file and trims the address book and calendar fields', async () => {
