@@ -613,7 +613,6 @@ export const de: Record<BaseMessageKey, string> = {
   'services.view_hint':
     'Der Netzplan zeigt die Dienste als Knoten rund um deinen Server. Er braucht ein breites Widget; ein schmales bleibt bei der Liste.',
   'services.map_label': 'Netzplan deiner Dienste',
-  'services.map_more': '{n} weitere Dienste sind im Netzplan nicht abgebildet.',
   'services.dot_reachable': 'Erreichbar',
   'services.dot_response': 'Antwortzeit',
   'services.dot_certificate': 'Zertifikat',

@@ -75,7 +75,7 @@
 {/if}
 <div class="view" bind:clientWidth={width}>
   {#if asMap}
-    <ServicesMap services={list} />
+    <ServicesMap services={list} {width} />
   {:else}
     <ul class="tiles" class:compact>
       {#each list as s (s.id)}

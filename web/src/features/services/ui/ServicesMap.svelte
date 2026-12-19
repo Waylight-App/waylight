@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '../../../shared/i18n';
   import type { Service } from '../domain/service';
-  import { MAP_HEIGHT, MAP_WIDTH, mapLabel, mapNodes, nodePositions } from '../domain/networkMap';
+  import { MAP_HOST_RADIUS, MAP_NODE_RADIUS, mapLabel, mapSize, nodePositions } from '../domain/networkMap';
   import { serviceDots } from '../domain/serviceDots';
 
   /**
@@ -11,11 +11,13 @@
    */
   interface Props {
     services: Service[];
+    /** Width of the widget in px; the map is drawn at this size, not scaled. */
+    width: number;
   }
-  let { services }: Props = $props();
+  let { services, width }: Props = $props();
 
-  const nodes = $derived(mapNodes(services));
-  const points = $derived(nodePositions(nodes.shown.length));
+  const size = $derived(mapSize(services.length, width));
+  const points = $derived(nodePositions(services.length, width));
 
   function level(s: Service): 'ok' | 'warning' | 'failed' | 'stopped' {
     const levels = serviceDots(s, new Date()).map((d) => d.level);
@@ -31,30 +33,28 @@
   } as const;
 </script>
 
-<svg viewBox="0 0 {MAP_WIDTH} {MAP_HEIGHT}" role="group" aria-label={t('services.map_label')}>
-  {#each points as p, i (nodes.shown[i]?.id)}
-    <line class="edge" x1={MAP_WIDTH / 2} y1={MAP_HEIGHT / 2} x2={p.x} y2={p.y} />
+<svg {width} height={size.height} role="group" aria-label={t('services.map_label')}>
+  {#each points as p, i (services[i]?.id)}
+    <line class="edge" x1={width / 2} y1={size.height / 2} x2={p.x} y2={p.y} />
   {/each}
-  <circle class="host" cx={MAP_WIDTH / 2} cy={MAP_HEIGHT / 2} r="14" />
-  {#each nodes.shown as s, i (s.id)}
+  <circle class="host" cx={width / 2} cy={size.height / 2} r={MAP_HOST_RADIUS} />
+  {#each services as s, i (s.id)}
     {@const p = points[i]}
     {@const l = level(s)}
     {#if p}
       <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: ${t(levelText[l])}`}>
-        <circle class="node" data-level={l} cx={p.x} cy={p.y} r="10" />
-        <text x={p.x} y={p.y + 24} text-anchor="middle">{mapLabel(s.name)}</text>
+        <circle class="node" data-level={l} cx={p.x} cy={p.y} r={MAP_NODE_RADIUS} />
+        <text x={p.labelX} y={p.labelY} text-anchor={p.anchor} dominant-baseline="central">
+          {mapLabel(s.name)}
+        </text>
       </a>
     {/if}
   {/each}
 </svg>
-{#if nodes.hidden > 0}<p class="muted small">{t('services.map_more', { n: nodes.hidden })}</p>{/if}
 
 <style>
   svg {
     display: block;
-    width: 100%;
-    height: auto;
-    max-height: 100%;
   }
   .edge {
     stroke: var(--color-border);
