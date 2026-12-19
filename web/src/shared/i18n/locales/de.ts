@@ -242,6 +242,8 @@ export const de: Record<BaseMessageKey, string> = {
   'dashboard.team_tab_read_only': 'Diesen Team-Tab pflegt ein Admin. Deine eigenen Tabs kannst du anordnen.',
   'dashboard.edit_mode_hint':
     'Bearbeitungsmodus: Titelleiste ziehen zum Verschieben, Rand oder Ecke zum Vergrößern, Esc zum Beenden.',
+  'dashboard.edit_mode_hint_zoned':
+    'Bearbeitungsmodus: Dieser Tab ist in Bereiche aufgeteilt. Schalte Bereiche ab, um Widgets frei zu platzieren. Rand oder Ecke zum Vergrößern ziehen, Esc zum Beenden.',
   'dashboard.edit_actions': 'Bearbeitungsaktionen',
   'dashboard.done': 'Fertig',
   'dashboard.cancel': 'Abbrechen',

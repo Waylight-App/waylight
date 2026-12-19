@@ -727,6 +727,13 @@ test('edit mode: Done button, Esc, tab menu, rename by double-click, delete in a
   // The live region repeats the hint for screen readers; look at the visible one.
   await expect(page.getByTestId('dashboard').getByText('Edit mode: drag a title bar to move')).toBeVisible();
   const bar = page.getByRole('toolbar', { name: 'Edit actions' });
+  // A zoned tab has no free placement; its hint says how to get it (#1140).
+  await bar.getByRole('button', { name: 'Zones' }).click();
+  await expect(
+    page.getByTestId('dashboard').getByText('Turn off Zones to place widgets freely'),
+  ).toBeVisible();
+  await bar.getByRole('button', { name: 'Zones' }).click();
+  await expect(page.getByTestId('dashboard').getByText('Edit mode: drag a title bar to move')).toBeVisible();
   // The bar sits above the grid in the flow, so it never covers a resize handle (#837).
   const barBox = await bar.boundingBox();
   const gridBox = await page.getByTestId('dashboard').locator('.grid').boundingBox();

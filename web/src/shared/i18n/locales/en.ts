@@ -237,6 +237,8 @@ export const en = {
   'dashboard.team_tab_read_only': 'This team tab is maintained by an admin. You can arrange your own tabs.',
   'dashboard.edit_mode_hint':
     'Edit mode: drag a title bar to move, an edge or the corner to resize, Esc to finish.',
+  'dashboard.edit_mode_hint_zoned':
+    'Edit mode: this tab is laid out in zones. Turn off Zones to place widgets freely. Drag an edge or the corner to resize, Esc to finish.',
   'dashboard.edit_actions': 'Edit actions',
   'dashboard.done': 'Done',
   'dashboard.cancel': 'Cancel',
