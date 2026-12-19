@@ -6,11 +6,13 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"time"
 
 	"waylight/internal/modules/calendar/domain"
 	"waylight/internal/shared/caldav"
+	"waylight/internal/shared/kernel"
 )
 
 const (
@@ -67,7 +69,13 @@ func (c *CalDAV) Events(ctx context.Context, s domain.Settings, calendarURL stri
 		return nil, fmt.Errorf("request failed: %w", err)
 	}
 	defer res.Body.Close()
-	if res.StatusCode != http.StatusMultiStatus {
+	switch res.StatusCode {
+	case http.StatusMultiStatus:
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return nil, fmt.Errorf("%w: server answered %s", kernel.ErrTargetAuth, res.Status)
+	case http.StatusNotFound:
+		return nil, fmt.Errorf("%w: server answered %s", kernel.ErrTargetNotFound, res.Status)
+	default:
 		return nil, fmt.Errorf("server answered %s", res.Status)
 	}
 	var ms multistatus
@@ -76,13 +84,16 @@ func (c *CalDAV) Events(ctx context.Context, s domain.Settings, calendarURL stri
 	}
 	name := domain.CalendarName(calendarURL)
 	var events []domain.Event
+	var objects, unreadable int
 	for _, r := range ms.Responses {
 		for _, ps := range r.Propstats {
 			if ps.CalendarData == "" {
 				continue
 			}
+			objects++
 			parsed, err := ParseICalendar(ps.CalendarData, c.loc)
 			if err != nil {
+				unreadable++
 				continue // one broken object should not hide the rest of the calendar
 			}
 			for _, e := range parsed {
@@ -90,6 +101,12 @@ func (c *CalDAV) Events(ctx context.Context, s domain.Settings, calendarURL stri
 				events = append(events, e)
 			}
 		}
+	}
+	if unreadable > 0 {
+		slog.Warn("caldav: unreadable calendar objects", "calendar", name, "objects", objects, "unreadable", unreadable)
+	}
+	if objects > 0 && unreadable == objects {
+		return nil, fmt.Errorf("server sent %d calendar objects, none readable", objects)
 	}
 	return events, nil
 }
